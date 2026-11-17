@@ -1,7 +1,7 @@
 """Demo data written by an older release, for testing the upgrade path.
 
-With BLUEMELD_TEST_DEMO_FROM set to a git revision (a branch, tag or commit; `master` is the base
-design), the demo template is not seeded by this code. The backend at that revision is taken out of
+With BLUEMELD_TEST_DEMO_FROM set to a git revision (a branch, tag or commit; check.toml uses the last
+release's tag), the demo template is not seeded by this code. The backend at that revision is taken out of
 git and seeds the demo into the template database with its own migrations; this code then migrates
 the database to the head. Every test that uses `demo` then runs against data an older release
 wrote, upgraded in place as a deployed database would be. The upgraded schema must match the models
@@ -44,7 +44,7 @@ DEMO_FROM_VAR: Final = "BLUEMELD_TEST_DEMO_FROM"
 DEMO_PASSWORD_VAR: Final = "BLUEMELD_TEST_DEMO_PASSWORD"
 REPO_ROOT: Final = Path(__file__).resolve().parents[2]
 # The package and settings prefix of a release, and of one from before the rename to BlueMeld, which
-# still says casebook (`master`, the base design, is one).
+# still says casebook.
 NAMES: Final = ("bluemeld", "BLUEMELD_")
 NAMES_BEFORE_THE_RENAME: Final = ("casebook", "CASEBOOK_")
 # Tables a migration knowingly removes rows from (or drops), and why; every other table keeps every

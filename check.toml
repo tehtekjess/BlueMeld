@@ -331,32 +331,32 @@ paths = ["backend/bluemeld/migrations/*", "backend/bluemeld/models.py", "backend
 [[step]]
 name = "python-upgrade"
 stage = "functional"
-description = "the backend suite on PostgreSQL 16 against demo data the base design (master) wrote, migrated to the head (needs Docker)"
+description = "the backend suite on PostgreSQL 16 against demo data the last release (v0.1.0) wrote, migrated to the head (needs Docker)"
 enabled = false
 cwd = "backend"
 # The demo template is seeded by the backend at BLUEMELD_TEST_DEMO_FROM and then migrated by this
 # code (tests/upgrade.py); the run stops at once if the upgraded schema differs from the models.
-# Move the revision forward to the last release once there is one.
+# Move the revision forward to each new release's tag.
 cmd = [
   ["{docker}", "compose", "-f", "../docker-compose.test.yml", "up", "-d", "--wait"],
   ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-n", "auto", "--maxprocesses=8", "-m", "not slow"],
 ]
 cleanup = ["{docker}", "compose", "-f", "../docker-compose.test.yml", "down", "-v"]
-env = { BLUEMELD_TEST_DATABASE_URL = "postgresql+psycopg://bluemeld:bluemeld@127.0.0.1:54329/bluemeld", BLUEMELD_TEST_DEMO_FROM = "master" }
+env = { BLUEMELD_TEST_DATABASE_URL = "postgresql+psycopg://bluemeld:bluemeld@127.0.0.1:54329/bluemeld", BLUEMELD_TEST_DEMO_FROM = "v0.1.0" }
 timeout = 3600
 paths = ["backend/bluemeld/migrations/*", "backend/bluemeld/models.py", "backend/bluemeld/*/models.py", "backend/bluemeld/schema.py", "backend/bluemeld/seed/*", "backend/tests/upgrade.py", "backend/tests/conftest.py", "docker-compose.test.yml"]
 
 [[step]]
 name = "python-upgrade-sqlite"
 stage = "functional"
-description = "the migration and tenancy tests on SQLite against demo data the base design (master) wrote, migrated to the head"
+description = "the migration and tenancy tests on SQLite against demo data the last release (v0.1.0) wrote, migrated to the head"
 enabled = false
 cwd = "backend"
 # SQLite is the development database. Its batch migrations copy tables, which PostgreSQL never
 # does, so a migration that loses rows through a cascade only shows here (tests/upgrade.py stops
 # the run when any table lost rows). Move the revision forward with python-upgrade's.
 cmd = ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-n", "2", "tests/test_migrations.py", "tests/test_tenancy.py"]
-env = { BLUEMELD_TEST_DEMO_FROM = "master" }
+env = { BLUEMELD_TEST_DEMO_FROM = "v0.1.0" }
 timeout = 1800
 paths = ["backend/bluemeld/migrations/*", "backend/bluemeld/models.py", "backend/bluemeld/*/models.py", "backend/bluemeld/schema.py", "backend/bluemeld/seed/*", "backend/tests/upgrade.py", "backend/tests/conftest.py"]
 
