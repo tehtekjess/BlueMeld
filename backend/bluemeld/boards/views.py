@@ -36,6 +36,7 @@ from ..serialize import (
 )
 from ..ttp.models import UNDER_REVIEW, TTPReport, TTPStatus
 from . import adjacency
+from .holds import holds_while_archived
 from .models import (
     CLOSABLE_STATUSES,
     READ_ONLY_STATUSES,
@@ -168,11 +169,13 @@ class BoardHeader(TypedDict):
 def permissions(p: Principal, inv: Investigation, *, archived: bool) -> dict[str, bool]:
     """What the caller may do on this board. The page shows or hides its controls by these; the
     routes check the same rules again. While the incident is `archived` nobody may do anything that
-    changes the board (SPEC 2.20), so every `can_` permission is false."""
+    changes the board (SPEC 2.20), so every `can_` permission is false, but for an admin's legal hold."""
     granted = _granted(p, inv)
     if not archived:
         return granted
-    return {name: allowed and not name.startswith(CHANGE_PERMISSION) for name, allowed in granted.items()}
+    frozen = {name: allowed and not name.startswith(CHANGE_PERMISSION) for name, allowed in granted.items()}
+    frozen["can_legal_hold"] = granted["can_legal_hold"] and holds_while_archived(p)
+    return frozen
 
 
 def _granted(p: Principal, inv: Investigation) -> dict[str, bool]:

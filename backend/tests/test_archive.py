@@ -14,9 +14,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from bluemeld.core.models import AuditLog
+from bluemeld.core.models import AuditLog, Organization
 from bluemeld.core.principal import ARCHIVED_MESSAGE
+from bluemeld.core.request_errors import StateError
 from bluemeld.incident.archive import NOT_ARCHIVED_MESSAGE
+from bluemeld.incident.purge import LEGAL_HOLD, check_purgeable
 
 from agents_testkit import Team, other_team
 from conftest import UserClient
@@ -196,6 +198,55 @@ def test_a_service_account_gets_a_token_and_reads_but_changes_nothing_while_arch
     assert anon.get(f"/v1/workspaces/{team.ws_id}/investigations", headers=bearer).status_code == 200
     r = anon.post(f"/v1/workspaces/{team.ws_id}/intake", headers=bearer, json={"title": "From the SIEM"})
     assert (r.status_code, r.json()["detail"]) == (409, ARCHIVED_MESSAGE)
+
+
+def _held_board(team: Team) -> str:
+    """A board of the team's, put on legal hold by its lead, and then the incident archived; its id."""
+    inv = new_board(team.lead, team.ws_id, complete=False)["id"]
+    team.lead.ok("put", f"/v1/investigations/{inv}/legal-hold", json={"legal_hold": True})
+    _archive(team)
+    return str(inv)
+
+
+def test_regression_an_admin_lifts_a_boards_legal_hold_while_archived_so_the_purge_can_follow(team, db):
+    """The purge refuses while any board is held: the admin lifts a board's hold on the archived incident as
+    they lift the organization's, without unarchiving it (which would mean building the handover again)."""
+    inv = _held_board(team)
+    org = db.get(Organization, team.org_id)
+    assert org is not None
+    with pytest.raises(StateError, match=LEGAL_HOLD):
+        check_purgeable(db, org, None)
+
+    lifted = team.admin.ok("put", f"/v1/investigations/{inv}/legal-hold", json={"legal_hold": False})
+    placed = team.admin.ok("put", f"/v1/investigations/{inv}/legal-hold", json={"legal_hold": True})
+    team.admin.ok("put", f"/v1/investigations/{inv}/legal-hold", json={"legal_hold": False})
+
+    assert (lifted["legal_hold"], placed["legal_hold"]) == (False, True)
+    db.expire_all()
+    check_purgeable(db, org, None)
+    assert _actions(db, team.org_id).count("investigation.legal_hold") == 4
+
+
+def test_a_lead_cant_change_a_boards_legal_hold_while_archived(team):
+    inv = _held_board(team)
+
+    r = team.lead.put(f"/v1/investigations/{inv}/legal-hold", json={"legal_hold": False})
+
+    assert (r.status_code, r.json()["detail"]) == (409, ARCHIVED_MESSAGE)
+    assert team.lead.ok("get", f"/v1/investigations/{inv}")["legal_hold_placed"] is not None
+
+
+def test_while_archived_the_board_offers_its_legal_hold_to_an_admin_on_the_team_only(team):
+    inv = _held_board(team)
+    admin_id = team.admin.me["user"]["id"]
+    roles = [{"role": "admin"}, {"role": "lead", "workspace_id": team.ws_id}]
+    team.admin.ok("patch", f"/v1/admin/users/{admin_id}", json={"roles": roles})
+
+    as_admin = team.admin.ok("get", f"/v1/investigations/{inv}")["permissions"]
+    as_lead = team.lead.ok("get", f"/v1/investigations/{inv}")["permissions"]
+
+    assert [name for name, allowed in as_admin.items() if name.startswith("can_") and allowed] == ["can_legal_hold"]
+    assert as_lead["can_legal_hold"] is False
 
 
 def test_the_boards_presence_heartbeat_goes_on_while_archived(team):

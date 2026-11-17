@@ -4,14 +4,16 @@ both are wrapped in <untrusted>, and an event's description counts as the team's
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import pytest
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from bluemeld.agents.context import coach_context
-from bluemeld.agents.context_timeline import MAX_TIMELINE_CHARS, NO_EVIDENCE
-from bluemeld.boards.models import Investigation
+from bluemeld.agents.context_timeline import MAX_TIMELINE_CHARS, MAX_TIMELINE_EVENTS, NO_EVIDENCE
+from bluemeld.boards.models import Event, Investigation
 
 from agents_testkit import Team, other_team
 from conftest import run_jobs
@@ -92,3 +94,15 @@ def test_a_long_timeline_keeps_the_newest_events_and_says_how_many_it_left_out(t
 
     assert "earlier events omitted …" in timeline
     assert len(timeline) < MAX_TIMELINE_CHARS + 1_000
+
+
+def test_regression_the_count_left_out_includes_the_events_past_the_newest_hundred(team, board, db):
+    for n in range(MAX_TIMELINE_EVENTS + 5):
+        _event(team, board, occurred_at=f"2026-09-22T{n // 60:02d}:{n % 60:02d}:00Z")
+
+    timeline = _section(_context(db, board)["prompt"], "TIMELINE")
+    total = db.scalar(select(func.count()).select_from(Event).where(Event.investigation_id == board["id"]))
+    omitted = re.search(r"… (\d+) earlier events omitted …", timeline)
+
+    assert omitted is not None
+    assert int(omitted.group(1)) + len(re.findall(r"^- \[", timeline, re.M)) == total

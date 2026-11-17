@@ -251,8 +251,9 @@ def optional_principal(request: Request, db: Session = Depends(get_db)) -> Princ
 def writable_when_archived(endpoint: EndpointT) -> EndpointT:
     """Let a route change things while the caller's organization is archived (SPEC 2.20): signing
     out, a person's own preferences and picture, the board's presence heartbeat, unarchiving, and the admin's
-    control of access and configuration (settings, people, service accounts, webhooks). Put it under
-    the route's decorator, so the route registers the function it marks."""
+    control of access and configuration (settings, people, service accounts, webhooks, a board's legal
+    hold). Put it under the route's decorator, so the route registers the function it marks. A route
+    that lets only some callers through calls `refuse_while_archived` for the others."""
     setattr(endpoint, _WRITABLE_WHEN_ARCHIVED, True)
     return endpoint
 
@@ -270,6 +271,14 @@ def _refuse_while_archived(request: Request, db: Session, p: Principal) -> None:
         return
     if is_writable_when_archived(getattr(request.scope.get("route"), "endpoint", None)):
         return
+    refuse_while_archived(db, p)
+
+
+def refuse_while_archived(db: Session, p: Principal) -> None:
+    """Refuse (409) a change while the caller's organization is archived, and check again when it
+    commits (`_still_live_at_commit`). `current_principal` does this for every route that changes
+    something; a `writable_when_archived` route calls it for the callers it lets through only while
+    the incident is live (a board's legal hold: SPEC 2.20)."""
     org = db.get(Organization, p.org_id)
     if org is not None and org.is_archived:
         raise HTTPException(HTTPStatus.CONFLICT, ARCHIVED_MESSAGE)

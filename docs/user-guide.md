@@ -198,7 +198,7 @@ Both are recorded in the audit log, the command as the server's own action.
 **What read-only means:**
 - Every change to the incident's data is refused, for everyone, whatever their role: "The incident is archived, so it is read-only". That includes service accounts, and a change someone was saving at the moment you archived.
 - People can still sign in and out, read everything, download evidence and exports, and change their own preferences.
-- Admin can still change what controls access and configuration: the organization's settings (including legal hold, which must be lifted before sanitizing), people (to deactivate an account or add a reviewer), service accounts and webhooks. Teams, the pipeline, the action catalog, a kit import and everything else stay read-only.
+- Admin can still change what controls access and configuration: the organization's settings (including legal hold, which must be lifted before sanitizing), a board's own legal hold (from the board's More menu, if you are on its team), people (to deactivate an account or add a reviewer), service accounts and webhooks. Teams, the pipeline, the action catalog, a kit import and everything else stay read-only.
 - Every area shows "Archived <date>: this incident is read-only" under its top bar, and boards show no controls that change anything. Other people's open pages show it as soon as they come back to the window.
 - Background work waits: queued jobs stay queued, scheduled bulletins are not sent, and the retention sweep leaves the organization alone, so nothing disappears before the handover. Webhooks still deliver what the organization recorded before you archived.
 - A background job that was already running when you archived finishes. Archive once the analysts have stopped working.
@@ -346,7 +346,7 @@ When the customer has confirmed the handover's SHA-256, destroy every copy of th
 
 ### Purge the organization
 
-The incident must be archived (part 3), and any legal hold lifted: a hold says the data must be kept, so the purge refuses while one is on. Run it once nobody is working in BlueMeld any more:
+The incident must be archived (part 3), and any legal hold lifted, the organization's and every board's: a hold says the data must be kept, so the purge refuses while one is on. An admin can lift either on the archived incident. Run it once nobody is working in BlueMeld any more:
 
 ```bash
 docker compose exec -T app sh -c 'bluemeld purge-org --org acme --confirm acme --handover-sha256 <the SHA-256 the customer confirmed> > /tmp/acme-sanitize-record.json'

@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from typing_extensions import TypedDict
 
 from ...core.models import AccessMode
-from ...core.principal import Principal, current_principal
+from ...core.principal import Principal, current_principal, refuse_while_archived, writable_when_archived
 from ...core.scoping import get_investigation, reads_whole_board, require
 from ...db import get_db
 from ...reports.models import Version, VersionState
@@ -108,11 +108,15 @@ class LegalHoldOut(TypedDict):
 
 
 @router.put("/investigations/{inv_id}/legal-hold")
+@writable_when_archived
 def put_legal_hold(
     inv_id: str, body: LegalHoldIn, p: Principal = Depends(current_principal), db: Session = Depends(get_db)
 ) -> LegalHoldOut:
     """Place the board on legal hold, or lift it: a lead of its team, or an admin. While it is on,
-    retention keeps the board and its evidence can't be tombstoned. Audited; a merged board is 409."""
+    retention keeps the board and its evidence can't be tombstoned. Audited; a merged board is 409.
+    While the incident is archived only an admin may (anyone else: 409, as for any change)."""
+    if not holds.holds_while_archived(p):
+        refuse_while_archived(db, p)
     inv = holds.get_holdable(db, p, inv_id)
     holds.set_legal_hold(db, p, inv, on=body.legal_hold)
     db.commit()

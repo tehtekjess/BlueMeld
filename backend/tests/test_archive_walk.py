@@ -1,12 +1,14 @@
 """Every route that changes something answers 409 "The incident is archived, so it is read-only" while
 the organization is archived, to every caller the authorization matrix has a column for (SPEC 2.20),
-apart from the routes still allowed (`STILL_ALLOWED`, which `test_archive.py` tests). The walk sends
-the matrix's requests (`authz_walk.py`), so a new route is walked as soon as it has its row, and the
-routes marked `writable_when_archived` must be exactly the allowed ones."""
+apart from the routes still allowed (`STILL_ALLOWED`, which `test_archive.py` tests) and, to the admin,
+the routes still allowed to them alone (`ADMIN_ONLY`). The walk sends the matrix's requests
+(`authz_walk.py`), so a new route is walked as soon as it has its row, and the routes marked
+`writable_when_archived` must be exactly the allowed ones."""
 
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Final
 
 import pytest
 from fastapi.routing import APIRoute, iter_route_contexts
@@ -42,6 +44,10 @@ STILL_ALLOWED = frozenset(
         "POST /v1/admin/webhooks/{hook_id}/test",
     }
 )
+# The routes still allowed to the admin alone (SPEC 2.20): a board's legal hold, which the purge needs lifted.
+# Everyone else is refused as archived, which the walk checks.
+ADMIN_ONLY = frozenset({"PUT /v1/investigations/{inv_id}/legal-hold"})
+ADMIN: Final = "A"
 # Every matrix row that changes something, apart from those.
 CHANGES = [
     key
@@ -49,7 +55,9 @@ CHANGES = [
     if route_of(key).split(" ", 1)[0] not in SAFE_METHODS
     and route_of(key) not in NOT_WALKED
     and route_of(key) not in STILL_ALLOWED
+    and route_of(key) not in ADMIN_ONLY
 ]
+ADMIN_ONLY_CHANGES = [key for key in MATRIX if route_of(key) in ADMIN_ONLY]
 SIGNED_IN = [column for column in COLUMNS if column != SIGNED_OUT]
 # The callers the quick walk sends as: the admin, who may change the most, and a service account
 # holding every scope.
@@ -70,7 +78,7 @@ def _not_refused(world: World, column: str) -> list[str]:
     """Each change the caller asked for that was not refused as archived."""
     caller = world.caller(column)
     found = []
-    for key in CHANGES:
+    for key in CHANGES + ([] if column == ADMIN else ADMIN_ONLY_CHANGES):
         r = send(world, caller, key)
         if r.status_code != 409 or r.json().get("detail") != ARCHIVED_MESSAGE:
             found.append(f"{column} {key}: {r.status_code} {r.text[:120]}")
@@ -89,7 +97,8 @@ def test_the_routes_marked_writable_while_archived_are_the_allowed_ones(app):
         for method in rc.methods or ()
     }
 
-    assert marked == STILL_ALLOWED
+    assert marked == STILL_ALLOWED | ADMIN_ONLY
+    assert len(ADMIN_ONLY_CHANGES) == len(ADMIN_ONLY)
 
 
 def test_every_change_is_refused_to_the_admin_and_a_service_account(app, demo, db, client_for):

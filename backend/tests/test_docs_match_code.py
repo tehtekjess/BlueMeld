@@ -12,7 +12,8 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Final
 
-from bluemeld.admin.settings import SETTING_CHOICES, SETTING_SECONDS, OrgIn
+from bluemeld.admin.settings import SETTING_CHOICES, SETTING_COUNTS, SETTING_FLAGS, SETTING_SECONDS, OrgIn
+from bluemeld.agents.routing import MODELS_SETTING
 from bluemeld.boards.models import CardKind
 from bluemeld.core.models import AckTarget
 from bluemeld.environment.models import EnvRowKind
@@ -200,7 +201,8 @@ def _settings_in_spec() -> set[str]:
 def test_the_spec_lists_every_organization_setting():
     spec = _settings_in_spec()
     fields = set(OrgIn.model_fields) - NOT_SETTINGS
-    stored = {f"settings.{key}" for key in (*SETTING_CHOICES, *SETTING_SECONDS, INTERNAL_DOMAINS)}
+    checked = (*SETTING_CHOICES, *SETTING_SECONDS, *SETTING_COUNTS, *SETTING_FLAGS, MODELS_SETTING, INTERNAL_DOMAINS)
+    stored = {f"settings.{key}" for key in checked}
 
     assert fields <= spec, _missing("admin settings not in SPEC 3", spec, fields)
     assert stored <= spec, _missing("checked settings not in SPEC 3", spec, stored)

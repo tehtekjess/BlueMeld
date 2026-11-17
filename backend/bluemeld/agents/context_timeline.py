@@ -51,6 +51,7 @@ def timeline(db: Session, inv: Investigation) -> Timeline:
         .where(Event.investigation_id == inv.id)
         .order_by(Event.occurred_at.is_(None), Event.occurred_at, Event.created_at, Event.id)
     ).all()
+    beyond = max(len(events) - MAX_TIMELINE_EVENTS, 0)  # older than the newest ones: left out, and counted
     events = list(events)[-MAX_TIMELINE_EVENTS:]
     labels = _labels(db, events)
     principals = _principals(db, events)
@@ -59,7 +60,8 @@ def timeline(db: Session, inv: Investigation) -> Timeline:
         "TIMELINE (oldest first, events without a time last; each event's id in square brackets, then the evidence "
         f'it cites by id, or "{NO_EVIDENCE}"):\n'
     )
-    kept, left_out = _within_limit(lines)
+    kept, cut = _within_limit(lines)
+    left_out = beyond + cut
     omitted = f"… {left_out} earlier events omitted …\n" if left_out else ""
     block = head + (omitted + untrusted("\n".join(kept)) if kept else "(no events yet)")
     return Timeline(block, [ev.description_analyst for ev in events if ev.description_analyst])

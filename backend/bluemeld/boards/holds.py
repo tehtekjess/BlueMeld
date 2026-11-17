@@ -26,6 +26,13 @@ LEGAL_HOLD_AUDIT: Final = "investigation.legal_hold"
 MERGED_BOARD_HELD: Final = "This board was merged into another, which holds its content; put that board on legal hold"
 
 
+def holds_while_archived(p: Principal) -> bool:
+    """Whether `p` may place or lift a board's legal hold while the incident is archived: an admin, as
+    for the organization's hold, so the purge, which refuses while any board is held, can follow (SPEC
+    2.20). A lead's hold waits for the incident to be live again."""
+    return p.is_user and p.is_admin
+
+
 def get_holdable(db: Session, p: Principal, inv_id: str) -> Investigation:
     """A board whose legal hold `p` may place or lift: a lead of its team, or an admin of its
     organization (who reads no board, but answers for keeping them).
