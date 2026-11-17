@@ -1,0 +1,274 @@
+/* Management: the report version page and action requests. */
+
+/* version page */
+.mg-vhead {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mg-vhead h1 {
+  font-size: 1.9em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.mg-qlist {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+.mg-vgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-areas: "main side";
+  gap: 18px;
+  align-items: start;
+}
+
+.mg-vmain {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.mg-vside {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 16px;
+  min-width: 0;
+}
+
+.mg-decide {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mg-decide .btn-lg {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.mg-decide-title {
+  font-size: 0.78em;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.mg-decide-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  margin-top: 2px;
+  padding-top: 12px;
+}
+
+.mg-decide .menu button {
+  align-items: flex-start;
+}
+
+.mg-leadpanel {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mg-lead {
+  font-size: 1.28em;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+
+.mg-replay-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: linear-gradient(90deg, var(--accent-soft), var(--surface));
+  color: var(--accent);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    box-shadow 0.12s,
+    border-color 0.12s;
+}
+
+.mg-replay-btn:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+.mg-replay-btn > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mg-replay-btn b {
+  font-size: 1.08em;
+  color: var(--text);
+}
+
+.mg-replay-btn .small {
+  color: var(--muted);
+}
+
+.mg-report {
+  padding: 22px 24px;
+}
+
+.mg-report .rview-table {
+  display: block;
+  overflow-x: auto;
+}
+
+.mg-replay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-fullscreen);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+
+.mg-replay > .rp {
+  flex: 1;
+  min-height: 0;
+}
+
+/* action requests */
+.mg-arlist {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mg-ar {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-left: 4px solid var(--border-strong);
+  min-width: 0;
+}
+
+.mg-ar.awaiting {
+  border-left-color: var(--accent);
+}
+
+/* An urgent request gets the Intel cell's urgent card treatment (.ar-card.urgent in intel/styles/editor.css): a
+   solid red border and a soft red glow. The left edge keeps its width, and red wins over .awaiting's accent. */
+.mg-ar.urgent {
+  border: 1.5px solid var(--danger);
+  border-left-width: 4px;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--danger) 14%, transparent),
+    var(--shadow);
+}
+
+.mg-ar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mg-ar-head .grow {
+  min-width: 160px;
+}
+
+.mg-ar-what {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mg-ar-action {
+  font-weight: 650;
+}
+
+.mg-ar-target {
+  font-size: 1.35em;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.mg-ar-kv {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.mg-ar-kv dd {
+  overflow-wrap: anywhere;
+}
+
+.mg-endorse {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--k-intel-soft);
+  color: var(--text);
+}
+
+.mg-endorse > svg {
+  flex: 0 0 auto;
+  color: var(--k-intel);
+  margin-top: 2px;
+}
+
+.mg-ar-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: -4px -8px;
+}
+
+.mg-ar-evidence,
+.mg-ar-history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mg-ar-history {
+  padding-left: 12px;
+  border-left: 2px solid var(--border);
+}
+
+.mg-ar-img {
+  max-width: 100%;
+  max-height: 260px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  margin-top: 4px;
+}
+
+.mg-ar-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}

@@ -1,0 +1,281 @@
+/* Play mode player: the frame, the title bar, the map stage and the description card. Part 1 of
+   replay.css. */
+.rp {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  background: var(--bg);
+  color: var(--text);
+
+  --rp-card-w: 360px;
+}
+
+.rp-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.rp-map {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rp-card-right .rp-map {
+  margin-right: 0;
+}
+
+.rp-top {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.rp-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.rp-title {
+  font-weight: 750;
+  font-size: 1.02em;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rp-sub {
+  color: var(--muted);
+  font-size: 0.84em;
+}
+
+.rp-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-2);
+}
+
+.rp .nm-zoom {
+  right: calc(var(--rp-card-w) + 12px);
+}
+
+.rp-card-bottom .nm-zoom {
+  right: 12px;
+}
+
+.rp .nm-zoom button.on {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* description card */
+.rp-card {
+  flex: 0 0 var(--rp-card-w);
+  width: var(--rp-card-w);
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  padding: 18px 18px 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rp-card-bottom .rp-card {
+  position: absolute;
+  left: 12px;
+  bottom: 52px;
+  width: min(460px, calc(100% - 24px));
+  max-height: 55%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+/* The device key at the foot of the card. */
+.rp-devices {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.rp-card-bottom .nm-legend,
+.rp-card-bottom .rp-devices {
+  display: none;
+}
+
+.rp-card-kind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.rp-kind {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+
+.rp-kind.kind-connection,
+.rp-kind.kind-exfil {
+  background: var(--band-red-soft);
+  color: var(--band-red-text);
+}
+
+.rp-kind.kind-movement,
+.rp-kind.kind-execution,
+.rp-kind.kind-persistence {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.rp-kind.kind-containment {
+  background: var(--st-contained-soft);
+  color: var(--st-contained-text);
+}
+
+.rp-count {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--surface-3);
+}
+
+.rp-count.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.rp-card-title {
+  font-size: 1.2em;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.rp-card-text {
+  font-size: 1.04em;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.rp-card-analyst {
+  font-family: var(--mono);
+  font-size: 0.8em;
+  color: var(--muted);
+  border-left: 3px solid var(--border);
+  padding-left: 8px;
+}
+
+.rp-card-empty .rp-card-text {
+  color: var(--muted);
+}
+
+.rp-meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 2px 0 0;
+  font-size: 0.9em;
+}
+
+.rp-meta dt {
+  color: var(--muted);
+}
+
+.rp-meta dd {
+  margin: 0;
+}
+
+.rp-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* a text excerpt or a file: a row across the card */
+.rp-doc {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.rp-doc svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.rp-doc-body {
+  min-width: 0;
+}
+
+.rp-doc-kind {
+  font-size: 0.72em;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rp-doc figcaption {
+  font-size: 0.8em;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+/* pictures: thumbnails that share the card's width, one alone takes all of it */
+.rp-thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.rp-thumb {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.rp-thumb img {
+  display: block;
+  width: 100%;
+  height: 90px;
+  object-fit: cover;
+}
+
+.rp-thumb figcaption {
+  font-size: 0.74em;
+  padding: 4px 6px;
+  color: var(--text-2);
+}

@@ -1,0 +1,14 @@
+# source: Splunk (proxy / content filter PROXY-CORE-01)
+# query (SPL): index=proxy src=10.88.10.17 earliest=10/02/2026:14:00:00 latest=10/02/2026:14:30:00
+#              | table _time src_ip host uri_path http_user_agent action bytes
+# who: Theo Marsh (Engineering) — "WKS-ENG-07 (Theo's own box) read the Tri-County Herald, then went somewhere it never goes"
+# when: hunt T+0005. Events are from 2 Oct 2026 (UTC).
+
+_time                src_ip       host                          uri_path                       http_user_agent                                             action  bytes
+2026-10-02 14:11:58  10.88.10.17  tri-county-herald.example     /                              Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/128.0.0.0  ALLOW   48213
+2026-10-02 14:12:03  10.88.10.17  tri-county-herald.example     /local/power-outage-ring-road  Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/128.0.0.0  ALLOW   71822
+2026-10-02 14:12:07  10.88.10.17  tri-county-herald.example     /wp-content/uploads/stats.js   Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/128.0.0.0  ALLOW   9044
+2026-10-02 14:12:09  10.88.10.17  dl.winsvc-telemetry.example   /pkg/check-update.ps1          WinHTTP/1.0 svc-telemetry/2.6                               ALLOW   3317
+2026-10-02 14:12:14  10.88.10.17  dl.winsvc-telemetry.example   /pkg/winsvc-telemetry.exe      WinHTTP/1.0 svc-telemetry/2.6                               ALLOW   286720
+2026-10-02 14:20:11  10.88.10.17  cfg.winsvc-telemetry.example  /u/collect                     WinHTTP/1.0 svc-telemetry/2.6                               ALLOW   512
+2026-10-02 14:25:40  10.88.10.17  cfg.winsvc-telemetry.example  /u/collect                     WinHTTP/1.0 svc-telemetry/2.6                               ALLOW   512

@@ -1,0 +1,80 @@
+# Single-VM deployment: BlueMeld (API + embedded worker + front end) and PostgreSQL 16 with
+# pg_trgm. Evidence goes to a local volume by default (files are written once, read-only, and
+# hash-verified on every read). For object lock, point BlueMeld at an S3-compatible store
+# with a lock-enabled bucket (MinIO, Ceph RGW, AWS S3): set BLUEMELD_STORAGE_BACKEND=s3 and
+# the BLUEMELD_S3_* variables in .env.
+#
+#   cp .env.example .env   # set secrets
+#   docker compose up -d --build
+#   docker compose exec app bluemeld create-org --name "Acme" --slug acme --admin-email you@acme.test --admin-password -
+#   (`-` asks for the password without showing it; docs/user-guide.md loads a kit, teams and people too)
+#   (or BLUEMELD_SEED_DEMO=true for the demo organization)
+#
+# Put TLS in front (Caddy, nginx, or the platform's load balancer) and set BLUEMELD_COOKIE_SECURE=true.
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${BLUEMELD_PORT:-8000}:8000"
+    volumes:
+      - objects:/data
+    environment:
+      BLUEMELD_DATABASE_URL: postgresql+psycopg://bluemeld:${POSTGRES_PASSWORD:-bluemeld}@db:5432/bluemeld
+      BLUEMELD_DATABASE_CONNECT_TIMEOUT_SECONDS: ${BLUEMELD_DATABASE_CONNECT_TIMEOUT_SECONDS:-10}
+      BLUEMELD_STORAGE_BACKEND: ${BLUEMELD_STORAGE_BACKEND:-local}
+      BLUEMELD_STORAGE_DIR: /data/objects
+      BLUEMELD_S3_ENDPOINT: ${BLUEMELD_S3_ENDPOINT:-}
+      BLUEMELD_S3_BUCKET: ${BLUEMELD_S3_BUCKET:-bluemeld-evidence}
+      BLUEMELD_S3_ACCESS_KEY: ${BLUEMELD_S3_ACCESS_KEY:-}
+      BLUEMELD_S3_SECRET_KEY: ${BLUEMELD_S3_SECRET_KEY:-}
+      BLUEMELD_OBJECT_LOCK_DAYS: ${BLUEMELD_OBJECT_LOCK_DAYS:-0}
+      BLUEMELD_BASE_URL: ${BLUEMELD_BASE_URL:-http://localhost:8000}
+      BLUEMELD_COOKIE_SECURE: ${BLUEMELD_COOKIE_SECURE:-false}
+      BLUEMELD_SEED_DEMO: ${BLUEMELD_SEED_DEMO:-false}
+      # Each setting below is passed as given in .env; an empty one keeps BlueMeld's default.
+      BLUEMELD_SESSION_HOURS: ${BLUEMELD_SESSION_HOURS:-}
+      BLUEMELD_SIGN_IN_FAILURE_LIMIT: ${BLUEMELD_SIGN_IN_FAILURE_LIMIT:-}
+      BLUEMELD_SIGN_IN_WINDOW_MINUTES: ${BLUEMELD_SIGN_IN_WINDOW_MINUTES:-}
+      # uvicorn's: whose X-Forwarded-For it trusts (the reverse proxy's address; uvicorn's default otherwise).
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1,::1}
+      BLUEMELD_CORS_ORIGINS: ${BLUEMELD_CORS_ORIGINS:-}
+      BLUEMELD_MAX_UPLOAD_MB: ${BLUEMELD_MAX_UPLOAD_MB:-}
+      BLUEMELD_MAX_REQUEST_MB: ${BLUEMELD_MAX_REQUEST_MB:-}
+      BLUEMELD_MAX_ATTACK_IMPORT_MB: ${BLUEMELD_MAX_ATTACK_IMPORT_MB:-}
+      BLUEMELD_WEBHOOK_ALLOW_PRIVATE: ${BLUEMELD_WEBHOOK_ALLOW_PRIVATE:-}
+      BLUEMELD_RUN_WORKER: ${BLUEMELD_RUN_WORKER:-}
+      BLUEMELD_WORKER_POLL_SECONDS: ${BLUEMELD_WORKER_POLL_SECONDS:-}
+      BLUEMELD_S3_REGION: ${BLUEMELD_S3_REGION:-}
+      BLUEMELD_ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      BLUEMELD_LOCAL_MODEL_BASE_URL: ${BLUEMELD_LOCAL_MODEL_BASE_URL:-}
+      BLUEMELD_LOCAL_MODEL_API_KEY: ${BLUEMELD_LOCAL_MODEL_API_KEY:-}
+      BLUEMELD_ROUTING_FILE: ${BLUEMELD_ROUTING_FILE:-}
+      BLUEMELD_OIDC_ISSUER: ${BLUEMELD_OIDC_ISSUER:-}
+      BLUEMELD_OIDC_CLIENT_ID: ${BLUEMELD_OIDC_CLIENT_ID:-}
+      BLUEMELD_OIDC_CLIENT_SECRET: ${BLUEMELD_OIDC_CLIENT_SECRET:-}
+      BLUEMELD_OIDC_SCOPES: ${BLUEMELD_OIDC_SCOPES:-}
+      BLUEMELD_OIDC_ORG_SLUG: ${BLUEMELD_OIDC_ORG_SLUG:-}
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bluemeld
+      POSTGRES_USER: bluemeld
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bluemeld}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bluemeld -d bluemeld"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
+  objects:

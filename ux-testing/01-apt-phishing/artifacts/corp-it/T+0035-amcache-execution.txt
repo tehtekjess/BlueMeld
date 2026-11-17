@@ -1,0 +1,9 @@
+# source: Host analysis (Amcache.hve parsed with an Amcache parser, CSV)
+# how: AmcacheParser.exe -f C:\triage\WKS-CORP-14\Amcache.hve --csv .
+# finds: Raj (Corporate IT), board #1
+# when: T+0035
+# note: the "first_run_epoch" column is Unix seconds under a time key
+
+FullPath,Name,SHA1,first_run,first_run_epoch
+C:\Users\j.harbor\AppData\Local\Temp\svchost-helper.exe,svchost-helper.exe,06f3d75d0b61969780cfd50601bd06958c4c9e41,2026-06-15T08:41:22Z,1781944882
+C:\Windows\System32\cmd.exe,cmd.exe,0000000000000000000000000000000000000000,2026-06-15T08:41:19Z,1781944879

@@ -1,0 +1,15 @@
+# source: Kibana / Elastic (ECS, Discover)
+# how: KQL  source.ip:"172.22.10.14" and destination.port:443 and destination.domain:*vessel*
+# finds: Mina (Corporate IT), board #1
+# when: T+0022
+
+{
+  "@timestamp": "2026-06-15T08:43:12.100Z",
+  "source": { "ip": "172.22.10.14" },
+  "destination": { "ip": "203.0.113.50", "domain": "cdn.vessel-tracking.example", "port": 443 },
+  "network": { "protocol": "tls" },
+  "tls": { "client": { "ja3": "9e420aa60d9101fa1a916d30fe92781d" }, "server": { "ja3s": "dfae3f90c73832fefb1f9087fa50fbb2" } },
+  "user_agent": { "original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) VesselSync/4.2" },
+  "process": { "name": "svchost-helper.exe", "parent": { "name": "powershell.exe" } },
+  "host": { "name": "WKS-CORP-14" }
+}

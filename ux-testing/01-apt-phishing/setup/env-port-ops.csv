@@ -1,0 +1,8 @@
+hostname,ip,role,device_type,subnet,owner,criticality,runs_on
+DC-PORT-01,172.22.30.10,Port domain controller,domain controller,172.22.30.0/24,Port Ops,critical,
+FS-PORT-03,172.22.30.20,Port logistics file server,file server,172.22.30.0/24,Port Ops,high,
+WKS-PORT-02,172.22.30.12,Port operations workstation,workstation,172.22.30.0/24,a.bello,medium,
+JUMP-OT-01,172.22.40.5,OT jump host,host,172.22.40.0/24,OT Team,critical,
+HMI-BERTH-7,172.22.40.20,Berth 7 crane HMI,iot,172.22.40.0/24,OT Team,critical,
+PLC-CRANE-3,172.22.40.31,Ship-to-shore crane PLC,iot,172.22.40.0/24,OT Team,critical,
+SW-OT-CORE,172.22.40.1,OT core switch,switch,172.22.40.0/24,OT Team,high,

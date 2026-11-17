@@ -1,0 +1,1819 @@
+[
+  {
+    "attack_id": "T1001",
+    "gloss": "Disguising command traffic",
+    "is_subtechnique": false,
+    "name": "Data Obfuscation",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "command-and-control"
+    ]
+  },
+  {
+    "attack_id": "T1003",
+    "gloss": "Copying stored passwords and hashes from a computer",
+    "is_subtechnique": false,
+    "name": "OS Credential Dumping",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "credential-access"
+    ]
+  },
+  {
+    "attack_id": "T1003.001",
+    "gloss": "Copying passwords from Windows memory",
+    "is_subtechnique": true,
+    "name": "LSASS Memory",
+    "own_count": 0,
+    "parent_id": "T1003",
+    "sub_count": 0,
+    "tactics": [
+      "credential-access"
+    ]
+  },
+  {
+    "attack_id": "T1003.003",
+    "gloss": "Copying the domain password database",
+    "is_subtechnique": true,
+    "name": "NTDS",
+    "own_count": 0,
+    "parent_id": "T1003",
+    "sub_count": 0,
+    "tactics": [
+      "credential-access"
+    ]
+  },
+  {
+    "attack_id": "T1003.006",
+    "gloss": "Posing as a domain controller to pull password hashes",
+    "is_subtechnique": true,
+    "name": "DCSync",
+    "own_count": 0,
+    "parent_id": "T1003",
+    "sub_count": 0,
+    "tactics": [
+      "credential-access"
+    ]
+  },
+  {
+    "attack_id": "T1005",
+    "gloss": "Gathering files from the computer",
+    "is_subtechnique": false,
+    "name": "Data from Local System",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "collection"
+    ]
+  },
+  {
+    "attack_id": "T1008",
+    "gloss": "Keeping backup ways to reach the attacker's server",
+    "is_subtechnique": false,
+    "name": "Fallback Channels",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "command-and-control"
+    ]
+  },
+  {
+    "attack_id": "T1012",
+    "gloss": "Reading Windows registry settings",
+    "is_subtechnique": false,
+    "name": "Query Registry",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1016",
+    "gloss": "Checking the computer's network settings",
+    "is_subtechnique": false,
+    "name": "System Network Configuration Discovery",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1018",
+    "gloss": "Listing other computers on the network",
+    "is_subtechnique": false,
+    "name": "Remote System Discovery",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1020",
+    "gloss": "Sending stolen data out automatically",
+    "is_subtechnique": false,
+    "name": "Automated Exfiltration",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "exfiltration"
+    ]
+  },
+  {
+    "attack_id": "T1021",
+    "gloss": "Moving to another computer through remote-access services",
+    "is_subtechnique": false,
+    "name": "Remote Services",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 1,
+    "tactics": [
+      "lateral-movement"
+    ]
+  },
+  {
+    "attack_id": "T1021.001",
+    "gloss": "Moving to another computer with Remote Desktop",
+    "is_subtechnique": true,
+    "name": "Remote Desktop Protocol",
+    "own_count": 0,
+    "parent_id": "T1021",
+    "sub_count": 0,
+    "tactics": [
+      "lateral-movement"
+    ]
+  },
+  {
+    "attack_id": "T1021.002",
+    "gloss": "Moving to another computer through Windows file sharing",
+    "is_subtechnique": true,
+    "name": "SMB/Windows Admin Shares",
+    "own_count": 1,
+    "parent_id": "T1021",
+    "sub_count": 0,
+    "tactics": [
+      "lateral-movement"
+    ]
+  },
+  {
+    "attack_id": "T1021.004",
+    "gloss": "Moving to another computer with SSH",
+    "is_subtechnique": true,
+    "name": "SSH",
+    "own_count": 0,
+    "parent_id": "T1021",
+    "sub_count": 0,
+    "tactics": [
+      "lateral-movement"
+    ]
+  },
+  {
+    "attack_id": "T1021.006",
+    "gloss": "Moving to another computer with Windows remote management",
+    "is_subtechnique": true,
+    "name": "Windows Remote Management",
+    "own_count": 0,
+    "parent_id": "T1021",
+    "sub_count": 0,
+    "tactics": [
+      "lateral-movement"
+    ]
+  },
+  {
+    "attack_id": "T1027",
+    "gloss": "Disguising code or data so it is hard to inspect",
+    "is_subtechnique": false,
+    "name": "Obfuscated Files or Information",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1030",
+    "gloss": "Sending stolen data out in small pieces",
+    "is_subtechnique": false,
+    "name": "Data Transfer Size Limits",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "exfiltration"
+    ]
+  },
+  {
+    "attack_id": "T1033",
+    "gloss": "Checking who uses the computer",
+    "is_subtechnique": false,
+    "name": "System Owner/User Discovery",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1036",
+    "gloss": "Making malicious files look legitimate",
+    "is_subtechnique": false,
+    "name": "Masquerading",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1036.005",
+    "gloss": "Naming malware like a legitimate program",
+    "is_subtechnique": true,
+    "name": "Match Legitimate Name or Location",
+    "own_count": 0,
+    "parent_id": "T1036",
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1039",
+    "gloss": "Gathering files from shared drives",
+    "is_subtechnique": false,
+    "name": "Data from Network Shared Drive",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "collection"
+    ]
+  },
+  {
+    "attack_id": "T1041",
+    "gloss": "Sending stolen data out over the attacker's control channel",
+    "is_subtechnique": false,
+    "name": "Exfiltration Over C2 Channel",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "exfiltration"
+    ]
+  },
+  {
+    "attack_id": "T1046",
+    "gloss": "Scanning for services on the network",
+    "is_subtechnique": false,
+    "name": "Network Service Discovery",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1047",
+    "gloss": "Running commands through a Windows management feature",
+    "is_subtechnique": false,
+    "name": "Windows Management Instrumentation",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "execution"
+    ]
+  },
+  {
+    "attack_id": "T1048",
+    "gloss": "Sending stolen data out over another protocol",
+    "is_subtechnique": false,
+    "name": "Exfiltration Over Alternative Protocol",
+    "own_count": 1,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "exfiltration"
+    ]
+  },
+  {
+    "attack_id": "T1049",
+    "gloss": "Listing the computer's network connections",
+    "is_subtechnique": false,
+    "name": "System Network Connections Discovery",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1053",
+    "gloss": "Using scheduled tasks to run code",
+    "is_subtechnique": false,
+    "name": "Scheduled Task/Job",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 1,
+    "tactics": [
+      "execution",
+      "persistence",
+      "privilege-escalation"
+    ]
+  },
+  {
+    "attack_id": "T1053.005",
+    "gloss": "Using a Windows scheduled task to run code",
+    "is_subtechnique": true,
+    "name": "Scheduled Task",
+    "own_count": 1,
+    "parent_id": "T1053",
+    "sub_count": 0,
+    "tactics": [
+      "execution",
+      "persistence",
+      "privilege-escalation"
+    ]
+  },
+  {
+    "attack_id": "T1055",
+    "gloss": "Hiding code inside another running program",
+    "is_subtechnique": false,
+    "name": "Process Injection",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "privilege-escalation",
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1056",
+    "gloss": "Recording what a user types",
+    "is_subtechnique": false,
+    "name": "Input Capture",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "credential-access",
+      "collection"
+    ]
+  },
+  {
+    "attack_id": "T1056.001",
+    "gloss": "Recording keystrokes",
+    "is_subtechnique": true,
+    "name": "Keylogging",
+    "own_count": 0,
+    "parent_id": "T1056",
+    "sub_count": 0,
+    "tactics": [
+      "credential-access",
+      "collection"
+    ]
+  },
+  {
+    "attack_id": "T1057",
+    "gloss": "Listing running programs",
+    "is_subtechnique": false,
+    "name": "Process Discovery",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1059",
+    "gloss": "Running commands or scripts on a computer",
+    "is_subtechnique": false,
+    "name": "Command and Scripting Interpreter",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 1,
+    "tactics": [
+      "execution"
+    ]
+  },
+  {
+    "attack_id": "T1059.001",
+    "gloss": "Running hidden commands with Windows PowerShell",
+    "is_subtechnique": true,
+    "name": "PowerShell",
+    "own_count": 1,
+    "parent_id": "T1059",
+    "sub_count": 0,
+    "tactics": [
+      "execution"
+    ]
+  },
+  {
+    "attack_id": "T1059.003",
+    "gloss": "Running commands with the Windows command prompt",
+    "is_subtechnique": true,
+    "name": "Windows Command Shell",
+    "own_count": 0,
+    "parent_id": "T1059",
+    "sub_count": 0,
+    "tactics": [
+      "execution"
+    ]
+  },
+  {
+    "attack_id": "T1059.004",
+    "gloss": "Running commands with a Unix or Linux shell",
+    "is_subtechnique": true,
+    "name": "Unix Shell",
+    "own_count": 0,
+    "parent_id": "T1059",
+    "sub_count": 0,
+    "tactics": [
+      "execution"
+    ]
+  },
+  {
+    "attack_id": "T1059.005",
+    "gloss": "Running Visual Basic or macro code",
+    "is_subtechnique": true,
+    "name": "Visual Basic",
+    "own_count": 0,
+    "parent_id": "T1059",
+    "sub_count": 0,
+    "tactics": [
+      "execution"
+    ]
+  },
+  {
+    "attack_id": "T1059.006",
+    "gloss": "Running Python code",
+    "is_subtechnique": true,
+    "name": "Python",
+    "own_count": 0,
+    "parent_id": "T1059",
+    "sub_count": 0,
+    "tactics": [
+      "execution"
+    ]
+  },
+  {
+    "attack_id": "T1068",
+    "gloss": "Using a software flaw to gain higher permissions",
+    "is_subtechnique": false,
+    "name": "Exploitation for Privilege Escalation",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "privilege-escalation"
+    ]
+  },
+  {
+    "attack_id": "T1069",
+    "gloss": "Listing permission groups",
+    "is_subtechnique": false,
+    "name": "Permission Groups Discovery",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1069.002",
+    "gloss": "Listing network permission groups",
+    "is_subtechnique": true,
+    "name": "Domain Groups",
+    "own_count": 0,
+    "parent_id": "T1069",
+    "sub_count": 0,
+    "tactics": [
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1070",
+    "gloss": "Deleting traces of the intrusion",
+    "is_subtechnique": false,
+    "name": "Indicator Removal",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1070.001",
+    "gloss": "Erasing Windows logs",
+    "is_subtechnique": true,
+    "name": "Clear Windows Event Logs",
+    "own_count": 0,
+    "parent_id": "T1070",
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1070.004",
+    "gloss": "Deleting files to cover tracks",
+    "is_subtechnique": true,
+    "name": "File Deletion",
+    "own_count": 0,
+    "parent_id": "T1070",
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1071",
+    "gloss": "Talking to the attacker's server over normal web or network protocols",
+    "is_subtechnique": false,
+    "name": "Application Layer Protocol",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 1,
+    "tactics": [
+      "command-and-control"
+    ]
+  },
+  {
+    "attack_id": "T1071.001",
+    "gloss": "Talking to the attacker's server over web traffic",
+    "is_subtechnique": true,
+    "name": "Web Protocols",
+    "own_count": 1,
+    "parent_id": "T1071",
+    "sub_count": 0,
+    "tactics": [
+      "command-and-control"
+    ]
+  },
+  {
+    "attack_id": "T1071.004",
+    "gloss": "Talking to the attacker's server through DNS lookups",
+    "is_subtechnique": true,
+    "name": "DNS",
+    "own_count": 0,
+    "parent_id": "T1071",
+    "sub_count": 0,
+    "tactics": [
+      "command-and-control"
+    ]
+  },
+  {
+    "attack_id": "T1074",
+    "gloss": "Gathering stolen data in one place before sending it out",
+    "is_subtechnique": false,
+    "name": "Data Staged",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "collection"
+    ]
+  },
+  {
+    "attack_id": "T1078",
+    "gloss": "Using a real user's account",
+    "is_subtechnique": false,
+    "name": "Valid Accounts",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion",
+      "persistence",
+      "privilege-escalation",
+      "initial-access"
+    ]
+  },
+  {
+    "attack_id": "T1078.002",
+    "gloss": "Using a real company network account",
+    "is_subtechnique": true,
+    "name": "Domain Accounts",
+    "own_count": 0,
+    "parent_id": "T1078",
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion",
+      "persistence",
+      "privilege-escalation",
+      "initial-access"
+    ]
+  },
+  {
+    "attack_id": "T1082",
+    "gloss": "Collecting details about the computer",
+    "is_subtechnique": false,
+    "name": "System Information Discovery",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1083",
+    "gloss": "Browsing files and folders",
+    "is_subtechnique": false,
+    "name": "File and Directory Discovery",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1087",
+    "gloss": "Listing user accounts",
+    "is_subtechnique": false,
+    "name": "Account Discovery",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1087.002",
+    "gloss": "Listing network user accounts",
+    "is_subtechnique": true,
+    "name": "Domain Account",
+    "own_count": 0,
+    "parent_id": "T1087",
+    "sub_count": 0,
+    "tactics": [
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1090",
+    "gloss": "Relaying traffic through intermediate servers",
+    "is_subtechnique": false,
+    "name": "Proxy",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "command-and-control"
+    ]
+  },
+  {
+    "attack_id": "T1095",
+    "gloss": "Talking to the attacker's server over raw network protocols",
+    "is_subtechnique": false,
+    "name": "Non-Application Layer Protocol",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "command-and-control"
+    ]
+  },
+  {
+    "attack_id": "T1098",
+    "gloss": "Changing accounts to keep or extend access",
+    "is_subtechnique": false,
+    "name": "Account Manipulation",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "persistence",
+      "privilege-escalation"
+    ]
+  },
+  {
+    "attack_id": "T1102",
+    "gloss": "Using legitimate web services to relay commands",
+    "is_subtechnique": false,
+    "name": "Web Service",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "command-and-control"
+    ]
+  },
+  {
+    "attack_id": "T1105",
+    "gloss": "Downloading attack tools from outside",
+    "is_subtechnique": false,
+    "name": "Ingress Tool Transfer",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "command-and-control"
+    ]
+  },
+  {
+    "attack_id": "T1106",
+    "gloss": "Running code through low-level system functions",
+    "is_subtechnique": false,
+    "name": "Native API",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "execution"
+    ]
+  },
+  {
+    "attack_id": "T1110",
+    "gloss": "Guessing passwords",
+    "is_subtechnique": false,
+    "name": "Brute Force",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 1,
+    "tactics": [
+      "credential-access"
+    ]
+  },
+  {
+    "attack_id": "T1110.001",
+    "gloss": "Guessing one account's password over and over",
+    "is_subtechnique": true,
+    "name": "Password Guessing",
+    "own_count": 0,
+    "parent_id": "T1110",
+    "sub_count": 0,
+    "tactics": [
+      "credential-access"
+    ]
+  },
+  {
+    "attack_id": "T1110.003",
+    "gloss": "Trying a few common passwords against many accounts",
+    "is_subtechnique": true,
+    "name": "Password Spraying",
+    "own_count": 1,
+    "parent_id": "T1110",
+    "sub_count": 0,
+    "tactics": [
+      "credential-access"
+    ]
+  },
+  {
+    "attack_id": "T1112",
+    "gloss": "Changing Windows registry settings",
+    "is_subtechnique": false,
+    "name": "Modify Registry",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1113",
+    "gloss": "Taking screenshots",
+    "is_subtechnique": false,
+    "name": "Screen Capture",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "collection"
+    ]
+  },
+  {
+    "attack_id": "T1114",
+    "gloss": "Gathering email",
+    "is_subtechnique": false,
+    "name": "Email Collection",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "collection"
+    ]
+  },
+  {
+    "attack_id": "T1119",
+    "gloss": "Gathering data automatically",
+    "is_subtechnique": false,
+    "name": "Automated Collection",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "collection"
+    ]
+  },
+  {
+    "attack_id": "T1132",
+    "gloss": "Encoding command traffic",
+    "is_subtechnique": false,
+    "name": "Data Encoding",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "command-and-control"
+    ]
+  },
+  {
+    "attack_id": "T1133",
+    "gloss": "Getting in through VPN or other remote-access services",
+    "is_subtechnique": false,
+    "name": "External Remote Services",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "initial-access",
+      "persistence"
+    ]
+  },
+  {
+    "attack_id": "T1134",
+    "gloss": "Borrowing another account's security token",
+    "is_subtechnique": false,
+    "name": "Access Token Manipulation",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "privilege-escalation",
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1135",
+    "gloss": "Looking for shared folders",
+    "is_subtechnique": false,
+    "name": "Network Share Discovery",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1136",
+    "gloss": "Creating a new account to keep access",
+    "is_subtechnique": false,
+    "name": "Create Account",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "persistence"
+    ]
+  },
+  {
+    "attack_id": "T1136.001",
+    "gloss": "Creating a new local account to keep access",
+    "is_subtechnique": true,
+    "name": "Local Account",
+    "own_count": 0,
+    "parent_id": "T1136",
+    "sub_count": 0,
+    "tactics": [
+      "persistence"
+    ]
+  },
+  {
+    "attack_id": "T1136.002",
+    "gloss": "Creating a new network account to keep access",
+    "is_subtechnique": true,
+    "name": "Domain Account",
+    "own_count": 0,
+    "parent_id": "T1136",
+    "sub_count": 0,
+    "tactics": [
+      "persistence"
+    ]
+  },
+  {
+    "attack_id": "T1140",
+    "gloss": "Unpacking disguised code on the victim computer",
+    "is_subtechnique": false,
+    "name": "Deobfuscate/Decode Files or Information",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1189",
+    "gloss": "Infecting a computer when a user visits a website",
+    "is_subtechnique": false,
+    "name": "Drive-by Compromise",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "initial-access"
+    ]
+  },
+  {
+    "attack_id": "T1190",
+    "gloss": "Breaking in through a flaw in an internet-facing system",
+    "is_subtechnique": false,
+    "name": "Exploit Public-Facing Application",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "initial-access"
+    ]
+  },
+  {
+    "attack_id": "T1195",
+    "gloss": "Getting in through a supplier's software or hardware",
+    "is_subtechnique": false,
+    "name": "Supply Chain Compromise",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "initial-access"
+    ]
+  },
+  {
+    "attack_id": "T1199",
+    "gloss": "Getting in through a trusted partner's access",
+    "is_subtechnique": false,
+    "name": "Trusted Relationship",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "initial-access"
+    ]
+  },
+  {
+    "attack_id": "T1203",
+    "gloss": "Running code through a flaw in a desktop application",
+    "is_subtechnique": false,
+    "name": "Exploitation for Client Execution",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "execution"
+    ]
+  },
+  {
+    "attack_id": "T1204",
+    "gloss": "Getting a person to open or run something",
+    "is_subtechnique": false,
+    "name": "User Execution",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "execution"
+    ]
+  },
+  {
+    "attack_id": "T1204.001",
+    "gloss": "Getting a person to click a harmful link",
+    "is_subtechnique": true,
+    "name": "Malicious Link",
+    "own_count": 0,
+    "parent_id": "T1204",
+    "sub_count": 0,
+    "tactics": [
+      "execution"
+    ]
+  },
+  {
+    "attack_id": "T1204.002",
+    "gloss": "Getting a person to open a harmful file",
+    "is_subtechnique": true,
+    "name": "Malicious File",
+    "own_count": 0,
+    "parent_id": "T1204",
+    "sub_count": 0,
+    "tactics": [
+      "execution"
+    ]
+  },
+  {
+    "attack_id": "T1210",
+    "gloss": "Moving to another computer through a software flaw",
+    "is_subtechnique": false,
+    "name": "Exploitation of Remote Services",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "lateral-movement"
+    ]
+  },
+  {
+    "attack_id": "T1218",
+    "gloss": "Running code through trusted Windows programs",
+    "is_subtechnique": false,
+    "name": "System Binary Proxy Execution",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1218.005",
+    "gloss": "Running code through the Windows HTML application host",
+    "is_subtechnique": true,
+    "name": "Mshta",
+    "own_count": 0,
+    "parent_id": "T1218",
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1218.010",
+    "gloss": "Running code through the Windows component registration tool",
+    "is_subtechnique": true,
+    "name": "Regsvr32",
+    "own_count": 0,
+    "parent_id": "T1218",
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1218.011",
+    "gloss": "Running code through the Windows DLL loader",
+    "is_subtechnique": true,
+    "name": "Rundll32",
+    "own_count": 0,
+    "parent_id": "T1218",
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1219",
+    "gloss": "Controlling computers with remote-support software",
+    "is_subtechnique": false,
+    "name": "Remote Access Software",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "command-and-control"
+    ]
+  },
+  {
+    "attack_id": "T1482",
+    "gloss": "Mapping trust between network domains",
+    "is_subtechnique": false,
+    "name": "Domain Trust Discovery",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1485",
+    "gloss": "Destroying data",
+    "is_subtechnique": false,
+    "name": "Data Destruction",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "impact"
+    ]
+  },
+  {
+    "attack_id": "T1486",
+    "gloss": "Encrypting data to hold it for ransom",
+    "is_subtechnique": false,
+    "name": "Data Encrypted for Impact",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "impact"
+    ]
+  },
+  {
+    "attack_id": "T1489",
+    "gloss": "Stopping important services",
+    "is_subtechnique": false,
+    "name": "Service Stop",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "impact"
+    ]
+  },
+  {
+    "attack_id": "T1490",
+    "gloss": "Deleting backups and recovery options",
+    "is_subtechnique": false,
+    "name": "Inhibit System Recovery",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "impact"
+    ]
+  },
+  {
+    "attack_id": "T1491",
+    "gloss": "Changing visible content such as websites",
+    "is_subtechnique": false,
+    "name": "Defacement",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "impact"
+    ]
+  },
+  {
+    "attack_id": "T1497",
+    "gloss": "Avoiding analysis environments",
+    "is_subtechnique": false,
+    "name": "Virtualization/Sandbox Evasion",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion",
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1498",
+    "gloss": "Flooding the network to disrupt service",
+    "is_subtechnique": false,
+    "name": "Network Denial of Service",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "impact"
+    ]
+  },
+  {
+    "attack_id": "T1505",
+    "gloss": "Planting code inside server software",
+    "is_subtechnique": false,
+    "name": "Server Software Component",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "persistence"
+    ]
+  },
+  {
+    "attack_id": "T1505.003",
+    "gloss": "Planting a backdoor page on a web server",
+    "is_subtechnique": true,
+    "name": "Web Shell",
+    "own_count": 0,
+    "parent_id": "T1505",
+    "sub_count": 0,
+    "tactics": [
+      "persistence"
+    ]
+  },
+  {
+    "attack_id": "T1518",
+    "gloss": "Listing installed software",
+    "is_subtechnique": false,
+    "name": "Software Discovery",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "discovery"
+    ]
+  },
+  {
+    "attack_id": "T1531",
+    "gloss": "Locking legitimate users out of accounts",
+    "is_subtechnique": false,
+    "name": "Account Access Removal",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "impact"
+    ]
+  },
+  {
+    "attack_id": "T1534",
+    "gloss": "Phishing colleagues from a compromised account",
+    "is_subtechnique": false,
+    "name": "Internal Spearphishing",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "lateral-movement"
+    ]
+  },
+  {
+    "attack_id": "T1543",
+    "gloss": "Creating or changing system processes to keep running",
+    "is_subtechnique": false,
+    "name": "Create or Modify System Process",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "persistence",
+      "privilege-escalation"
+    ]
+  },
+  {
+    "attack_id": "T1543.003",
+    "gloss": "Installing a Windows service to keep running",
+    "is_subtechnique": true,
+    "name": "Windows Service",
+    "own_count": 0,
+    "parent_id": "T1543",
+    "sub_count": 0,
+    "tactics": [
+      "persistence",
+      "privilege-escalation"
+    ]
+  },
+  {
+    "attack_id": "T1546",
+    "gloss": "Making code run when a system event happens",
+    "is_subtechnique": false,
+    "name": "Event Triggered Execution",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "persistence",
+      "privilege-escalation"
+    ]
+  },
+  {
+    "attack_id": "T1546.003",
+    "gloss": "Making code run on a Windows management event",
+    "is_subtechnique": true,
+    "name": "Windows Management Instrumentation Event Subscription",
+    "own_count": 0,
+    "parent_id": "T1546",
+    "sub_count": 0,
+    "tactics": [
+      "persistence",
+      "privilege-escalation"
+    ]
+  },
+  {
+    "attack_id": "T1547",
+    "gloss": "Making code start automatically at boot or sign-in",
+    "is_subtechnique": false,
+    "name": "Boot or Logon Autostart Execution",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "persistence",
+      "privilege-escalation"
+    ]
+  },
+  {
+    "attack_id": "T1547.001",
+    "gloss": "Making code start at sign-in through the registry or startup folder",
+    "is_subtechnique": true,
+    "name": "Registry Run Keys / Startup Folder",
+    "own_count": 0,
+    "parent_id": "T1547",
+    "sub_count": 0,
+    "tactics": [
+      "persistence",
+      "privilege-escalation"
+    ]
+  },
+  {
+    "attack_id": "T1548",
+    "gloss": "Getting around permission prompts to gain higher rights",
+    "is_subtechnique": false,
+    "name": "Abuse Elevation Control Mechanism",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "privilege-escalation",
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1548.002",
+    "gloss": "Getting around the Windows permission prompt",
+    "is_subtechnique": true,
+    "name": "Bypass User Account Control",
+    "own_count": 0,
+    "parent_id": "T1548",
+    "sub_count": 0,
+    "tactics": [
+      "privilege-escalation",
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1550",
+    "gloss": "Signing in with stolen tokens or hashes instead of passwords",
+    "is_subtechnique": false,
+    "name": "Use Alternate Authentication Material",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion",
+      "lateral-movement"
+    ]
+  },
+  {
+    "attack_id": "T1550.002",
+    "gloss": "Signing in with a stolen password hash",
+    "is_subtechnique": true,
+    "name": "Pass the Hash",
+    "own_count": 0,
+    "parent_id": "T1550",
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion",
+      "lateral-movement"
+    ]
+  },
+  {
+    "attack_id": "T1550.003",
+    "gloss": "Signing in with a stolen sign-in ticket",
+    "is_subtechnique": true,
+    "name": "Pass the Ticket",
+    "own_count": 0,
+    "parent_id": "T1550",
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion",
+      "lateral-movement"
+    ]
+  },
+  {
+    "attack_id": "T1552",
+    "gloss": "Finding passwords left in files or settings",
+    "is_subtechnique": false,
+    "name": "Unsecured Credentials",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "credential-access"
+    ]
+  },
+  {
+    "attack_id": "T1552.001",
+    "gloss": "Finding passwords stored in files",
+    "is_subtechnique": true,
+    "name": "Credentials In Files",
+    "own_count": 0,
+    "parent_id": "T1552",
+    "sub_count": 0,
+    "tactics": [
+      "credential-access"
+    ]
+  },
+  {
+    "attack_id": "T1553",
+    "gloss": "Tricking the system into trusting malicious code",
+    "is_subtechnique": false,
+    "name": "Subvert Trust Controls",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1555",
+    "gloss": "Taking passwords saved in browsers or vaults",
+    "is_subtechnique": false,
+    "name": "Credentials from Password Stores",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "credential-access"
+    ]
+  },
+  {
+    "attack_id": "T1557",
+    "gloss": "Intercepting traffic between systems",
+    "is_subtechnique": false,
+    "name": "Adversary-in-the-Middle",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "credential-access",
+      "collection"
+    ]
+  },
+  {
+    "attack_id": "T1558",
+    "gloss": "Stealing or forging network sign-in tickets",
+    "is_subtechnique": false,
+    "name": "Steal or Forge Kerberos Tickets",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 1,
+    "tactics": [
+      "credential-access"
+    ]
+  },
+  {
+    "attack_id": "T1558.003",
+    "gloss": "Requesting service tickets to crack service passwords offline",
+    "is_subtechnique": true,
+    "name": "Kerberoasting",
+    "own_count": 1,
+    "parent_id": "T1558",
+    "sub_count": 0,
+    "tactics": [
+      "credential-access"
+    ]
+  },
+  {
+    "attack_id": "T1560",
+    "gloss": "Packing stolen data into archives",
+    "is_subtechnique": false,
+    "name": "Archive Collected Data",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 1,
+    "tactics": [
+      "collection"
+    ]
+  },
+  {
+    "attack_id": "T1560.001",
+    "gloss": "Packing stolen data with a compression tool",
+    "is_subtechnique": true,
+    "name": "Archive via Utility",
+    "own_count": 1,
+    "parent_id": "T1560",
+    "sub_count": 0,
+    "tactics": [
+      "collection"
+    ]
+  },
+  {
+    "attack_id": "T1562",
+    "gloss": "Weakening security tools",
+    "is_subtechnique": false,
+    "name": "Impair Defenses",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1562.001",
+    "gloss": "Turning off or changing security software",
+    "is_subtechnique": true,
+    "name": "Disable or Modify Tools",
+    "own_count": 0,
+    "parent_id": "T1562",
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1564",
+    "gloss": "Hiding files, accounts, or windows",
+    "is_subtechnique": false,
+    "name": "Hide Artifacts",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  },
+  {
+    "attack_id": "T1565",
+    "gloss": "Altering data to mislead or disrupt",
+    "is_subtechnique": false,
+    "name": "Data Manipulation",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "impact"
+    ]
+  },
+  {
+    "attack_id": "T1566",
+    "gloss": "Tricking a person with a deceptive message",
+    "is_subtechnique": false,
+    "name": "Phishing",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 1,
+    "tactics": [
+      "initial-access"
+    ]
+  },
+  {
+    "attack_id": "T1566.001",
+    "gloss": "Phishing with a malicious attachment",
+    "is_subtechnique": true,
+    "name": "Spearphishing Attachment",
+    "own_count": 1,
+    "parent_id": "T1566",
+    "sub_count": 0,
+    "tactics": [
+      "initial-access"
+    ]
+  },
+  {
+    "attack_id": "T1566.002",
+    "gloss": "Phishing with a malicious link",
+    "is_subtechnique": true,
+    "name": "Spearphishing Link",
+    "own_count": 0,
+    "parent_id": "T1566",
+    "sub_count": 0,
+    "tactics": [
+      "initial-access"
+    ]
+  },
+  {
+    "attack_id": "T1566.003",
+    "gloss": "Phishing through a social or chat service instead of email",
+    "is_subtechnique": true,
+    "name": "Spearphishing via Service",
+    "own_count": 0,
+    "parent_id": "T1566",
+    "sub_count": 0,
+    "tactics": [
+      "initial-access"
+    ]
+  },
+  {
+    "attack_id": "T1567",
+    "gloss": "Sending stolen data to a web service",
+    "is_subtechnique": false,
+    "name": "Exfiltration Over Web Service",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "exfiltration"
+    ]
+  },
+  {
+    "attack_id": "T1567.002",
+    "gloss": "Uploading stolen data to cloud storage",
+    "is_subtechnique": true,
+    "name": "Exfiltration to Cloud Storage",
+    "own_count": 0,
+    "parent_id": "T1567",
+    "sub_count": 0,
+    "tactics": [
+      "exfiltration"
+    ]
+  },
+  {
+    "attack_id": "T1568",
+    "gloss": "Changing server addresses to avoid blocking",
+    "is_subtechnique": false,
+    "name": "Dynamic Resolution",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "command-and-control"
+    ]
+  },
+  {
+    "attack_id": "T1569",
+    "gloss": "Running code through system services",
+    "is_subtechnique": false,
+    "name": "System Services",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "execution"
+    ]
+  },
+  {
+    "attack_id": "T1569.002",
+    "gloss": "Running code by creating or starting a Windows service",
+    "is_subtechnique": true,
+    "name": "Service Execution",
+    "own_count": 0,
+    "parent_id": "T1569",
+    "sub_count": 0,
+    "tactics": [
+      "execution"
+    ]
+  },
+  {
+    "attack_id": "T1570",
+    "gloss": "Copying tools between computers inside the network",
+    "is_subtechnique": false,
+    "name": "Lateral Tool Transfer",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "lateral-movement"
+    ]
+  },
+  {
+    "attack_id": "T1571",
+    "gloss": "Using unusual network ports",
+    "is_subtechnique": false,
+    "name": "Non-Standard Port",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "command-and-control"
+    ]
+  },
+  {
+    "attack_id": "T1572",
+    "gloss": "Hiding traffic inside another protocol",
+    "is_subtechnique": false,
+    "name": "Protocol Tunneling",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "command-and-control"
+    ]
+  },
+  {
+    "attack_id": "T1573",
+    "gloss": "Encrypting traffic with the attacker's server",
+    "is_subtechnique": false,
+    "name": "Encrypted Channel",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "command-and-control"
+    ]
+  },
+  {
+    "attack_id": "T1583",
+    "gloss": "Buying or renting servers and domains for the attack",
+    "is_subtechnique": false,
+    "name": "Acquire Infrastructure",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "resource-development"
+    ]
+  },
+  {
+    "attack_id": "T1583.001",
+    "gloss": "Registering look-alike or throwaway domain names",
+    "is_subtechnique": true,
+    "name": "Domains",
+    "own_count": 0,
+    "parent_id": "T1583",
+    "sub_count": 0,
+    "tactics": [
+      "resource-development"
+    ]
+  },
+  {
+    "attack_id": "T1587",
+    "gloss": "Building their own malware or tools",
+    "is_subtechnique": false,
+    "name": "Develop Capabilities",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "resource-development"
+    ]
+  },
+  {
+    "attack_id": "T1588",
+    "gloss": "Acquiring existing malware, tools, or exploits",
+    "is_subtechnique": false,
+    "name": "Obtain Capabilities",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "resource-development"
+    ]
+  },
+  {
+    "attack_id": "T1589",
+    "gloss": "Collecting names, emails, and credentials of staff",
+    "is_subtechnique": false,
+    "name": "Gather Victim Identity Information",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "reconnaissance"
+    ]
+  },
+  {
+    "attack_id": "T1592",
+    "gloss": "Collecting details about the organization's computers",
+    "is_subtechnique": false,
+    "name": "Gather Victim Host Information",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "reconnaissance"
+    ]
+  },
+  {
+    "attack_id": "T1595",
+    "gloss": "Probing the organization's systems from outside to find weak spots",
+    "is_subtechnique": false,
+    "name": "Active Scanning",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "reconnaissance"
+    ]
+  },
+  {
+    "attack_id": "T1608",
+    "gloss": "Placing tools on infrastructure ready for use",
+    "is_subtechnique": false,
+    "name": "Stage Capabilities",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "resource-development"
+    ]
+  },
+  {
+    "attack_id": "T1620",
+    "gloss": "Loading code straight into memory without a file",
+    "is_subtechnique": false,
+    "name": "Reflective Code Loading",
+    "own_count": 0,
+    "parent_id": null,
+    "sub_count": 0,
+    "tactics": [
+      "defense-evasion"
+    ]
+  }
+]

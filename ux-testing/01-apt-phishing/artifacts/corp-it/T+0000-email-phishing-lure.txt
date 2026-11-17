@@ -1,0 +1,42 @@
+# source: Email (.eml exported from the user's mailbox by the mail team)
+# how: j.harbor forwarded the suspicious message; headers and body exported as .eml
+# finds: Mina (Corporate IT), board #1, first thing in the hunt
+# when: message was delivered 2026-06-15 08:12 UTC; pasted at T+0000
+# note: links are defanged; the ISO attachment name and hash are in the mail-gateway log too
+
+Return-Path: <logistics-desk@maritime-logistics-portal.example>
+Received: from mx3.maritime-logistics-portal.example ([192.0.2.77])
+ by MAIL-GW-01.halcyon.test with ESMTPS id 4F2A9C1B7D
+ for <j.harbor@halcyon.test>; Mon, 15 Jun 2026 08:12:04 +0000
+Message-ID: <2f1c0b9a-77d2-4e61-9a1a-5c3e2b11a004@maritime-logistics-portal.example>
+Date: Mon, 15 Jun 2026 08:11:58 +0000
+From: "Port Authority Logistics Desk" <logistics-desk@maritime-logistics-portal.example>
+To: "Jana Harbor" <j.harbor@halcyon.test>
+Subject: Q2 berth manifest - signature required before 10:00
+X-Originating-IP: [192.0.2.77]
+Content-Type: multipart/mixed; boundary="=_b7f1"
+
+--=_b7f1
+Content-Type: text/plain; charset="utf-8"
+
+Jana,
+
+The revised Q2 berth manifest for Halcyon Maritime is attached as a secure
+ISO. Open Invoice_Q2_Manifest.iso and run Manifest.lnk to view the signed copy.
+If the attachment is blocked, download it here instead:
+
+  hxxps[://]maritime-logistics-portal[.]example/dl/Invoice_Q2_Manifest.iso
+
+Confirm receipt at hxxps[://]cdn[.]vessel-tracking[.]example/confirm?id=HLC-4420
+
+Regards,
+Logistics Desk
+
+--=_b7f1
+Content-Type: application/x-iso9660-image; name="Invoice_Q2_Manifest.iso"
+Content-Disposition: attachment; filename="Invoice_Q2_Manifest.iso"
+X-Attachment-SHA256: e3c8a000672b4977de8af1988fd83cb2b78d41bf40231dad737e52b042b67745
+Content-Transfer-Encoding: base64
+
+[base64 ISO payload removed for safety]
+--=_b7f1--

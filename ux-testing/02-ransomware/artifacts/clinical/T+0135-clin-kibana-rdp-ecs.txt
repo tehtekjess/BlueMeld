@@ -1,0 +1,23 @@
+# source: Kibana / Elastic — ECS document for the RDP sign-in that reached the EHR server
+# who ran it: Carmen Ortiz checks how the intruder got onto app-ehr01
+# when: T+0135
+# KQL: event.code:4624 and winlog.event_data.LogonType:10 and host.name:app-ehr01
+# note: the RDP (logon type 10) into app-ehr01 came from 10.72.20.30 (jump01) as RBH\dadmin at 03:52.
+#   jump01 is a Server-VLAN host the Clinical team does not own — flag it and tell the Fusion cell.
+
+{
+  "@timestamp": "2026-11-09T03:52:41.000Z",
+  "event": { "code": "4624", "action": "logged-in", "category": "authentication" },
+  "host": { "name": "app-ehr01.rbh.local", "ip": "10.72.10.20" },
+  "source": { "ip": "10.72.20.30" },
+  "user": { "name": "dadmin", "domain": "RBH" },
+  "winlog": {
+    "event_data": {
+      "LogonType": "10",
+      "TargetUserName": "dadmin",
+      "TargetDomainName": "RBH",
+      "IpAddress": "10.72.20.30",
+      "WorkstationName": "JUMP01"
+    }
+  }
+}

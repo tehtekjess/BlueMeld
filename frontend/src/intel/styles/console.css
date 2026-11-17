@@ -1,0 +1,332 @@
+/* Intel console, part 1 of 4 (imported in order by main.tsx): shared tables, the overview, filters, the board
+   reader, the replay overlay and a team's mind map (read-only). */
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table th.num,
+.table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-link {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.board-link:hover {
+  color: var(--accent);
+}
+
+/* overview */
+.intel-tile {
+  color: var(--text);
+  transition:
+    border-color 0.12s,
+    transform 0.12s;
+}
+
+.intel-tile:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+}
+
+.intel-tile.urgent {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: var(--danger-soft);
+}
+
+.intel-tile.urgent .n {
+  color: var(--danger);
+}
+
+.intel-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 14px;
+}
+
+.intel-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+
+.intel-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.urgent-row {
+  background: color-mix(in srgb, var(--danger-soft) 60%, transparent);
+}
+
+.urgent-icon {
+  color: var(--danger);
+  flex: 0 0 auto;
+}
+
+/* filters */
+.intel-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.intel-filters .seg {
+  flex-wrap: wrap;
+}
+
+.intel-search {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 360px;
+  display: flex;
+  align-items: center;
+}
+
+.intel-search svg {
+  position: absolute;
+  left: 9px;
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.intel-search .input {
+  padding-left: 28px;
+}
+
+/* board reader */
+.reader {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.reader-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 10px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.reader-title {
+  font-size: 1.12em;
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.reader-actions {
+  justify-content: flex-end;
+}
+
+.reader-callout {
+  margin: 10px 16px 0;
+}
+
+.reader-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2.3fr);
+}
+
+.reader-stream {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--border);
+}
+
+.reader-cards {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reader-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+}
+
+.reader-tabs {
+  padding: 4px 12px 0;
+}
+
+.reader-side-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.enrich {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--k-intel-soft) 45%, var(--surface));
+}
+
+.enrich-input {
+  min-height: 58px;
+  max-height: 220px;
+}
+
+.enrich-reply {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  min-width: 0;
+}
+
+.enrich-reply .ellipsis {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.gap-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gap-list > li {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* After the other lists' items (stylelint no-descending-specificity); its higher specificity wins either way. */
+.intel-list li:last-child {
+  border-bottom: 0;
+}
+
+.gap-list > li.blocking {
+  border-left: 3px solid var(--danger);
+}
+
+.gap-list > li.waived {
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-2);
+}
+
+@media (width <= 900px) {
+  .reader {
+    height: auto;
+  }
+
+  .reader-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .reader-stream {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .reader-cards {
+    max-height: 70vh;
+  }
+
+  .reader-side-body {
+    overflow: visible;
+  }
+}
+
+/* replay overlay */
+.intel-replay-overlay {
+  padding: 2.5vh 2vw;
+  align-items: stretch;
+}
+
+.intel-replay-box {
+  flex: 1 1 auto;
+  display: flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  min-height: 0;
+}
+
+.intel-replay-box > .rp,
+.intel-replay-box > .loading-page {
+  flex: 1 1 auto;
+}
+
+/* a team's mind map (read-only) */
+.mm-head {
+  align-items: flex-start;
+}
+
+.mm-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.mm-group-head {
+  flex-wrap: wrap;
+}
+
+.mm-theory {
+  padding: 10px 16px 0;
+}
+
+.mm-theory-text {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  color: var(--text-2);
+}
+
+.mm-group-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  padding: 10px 16px 14px;
+}
+
+.mm-board {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* lines up with the observable list's top margin (.plain-list) */
+.mm-none {
+  margin-top: 6px;
+}

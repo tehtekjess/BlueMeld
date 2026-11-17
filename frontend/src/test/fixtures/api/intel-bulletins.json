@@ -1,0 +1,47 @@
+[
+  {
+    "all_workspaces": true,
+    "body": "A macro-enabled invoice attachment led to PowerShell beaconing, movement to a finance file server, and exfiltration within three hours.",
+    "created_at": "2026-10-20T08:08:43.942820Z",
+    "created_by_kind": "user",
+    "created_by_name": "Ian Walsh",
+    "id": "bul_01M5C5P2N62ZJZWCV7J8BE0E38",
+    "indicators": [
+      {
+        "note": "C2",
+        "subtype": "ipv4",
+        "type": "ip",
+        "value": "203.0.113.44"
+      },
+      {
+        "note": "C2",
+        "subtype": "fqdn",
+        "type": "domain",
+        "value": "cdn-update-service.net"
+      },
+      {
+        "note": "exfiltration",
+        "subtype": "ipv4",
+        "type": "ip",
+        "value": "198.51.100.23"
+      }
+    ],
+    "name_source": false,
+    "published_at": "2026-10-20T08:08:43.953051Z",
+    "published_by_name": "Ian Walsh",
+    "scheduled_for": null,
+    "source_note": "",
+    "status": "published",
+    "target_class": "Finance departments",
+    "technique_ids": [
+      "T1566.001",
+      "T1059.001",
+      "T1071.001",
+      "T1560.001"
+    ],
+    "title": "Invoice-themed macro lure leading to finance data theft",
+    "tlp": "AMBER",
+    "what_to_look_for": "Office applications spawning PowerShell with encoded commands; HTTPS beaconing at a 60-second interval; 7-Zip archives with passwords created on file servers.",
+    "workspace_ids": []
+  }
+]

@@ -1,0 +1,90 @@
+[
+  {
+    "answer": {
+      "at": "2026-10-20T08:08:44.260571Z",
+      "by": {
+        "id": "usr_01M5C5P0Y7DFN00W249YZG01K6",
+        "name": "Ian Walsh"
+      },
+      "confidence": "high",
+      "text": "Yes. About 412 MB of the finance share was archived on FS-01 and sent to 198.51.100.23 on 21 September. Nothing larger has left since the block."
+    },
+    "closed_at": null,
+    "created_at": "2026-10-20T08:08:44.258242Z",
+    "created_by": {
+      "id": "usr_01M5C5P0ZYVWMWEAWW4M9ZHWA4",
+      "name": "Mara Okafor"
+    },
+    "id": "req_01M5C5P2Z2EXJE629TDG0Z34NJ",
+    "questions": {
+      "open": 0,
+      "total": 0
+    },
+    "status": "answered",
+    "text": "Is data leaving the network?",
+    "updated_at": "2026-10-20T08:08:44.260571Z",
+    "why": "Whether the finance director must notify the regulator within 72 hours."
+  },
+  {
+    "answer": null,
+    "closed_at": null,
+    "created_at": "2026-10-20T08:08:44.263018Z",
+    "created_by": {
+      "id": "usr_01M5C5P0ZYVWMWEAWW4M9ZHWA4",
+      "name": "Mara Okafor"
+    },
+    "id": "req_01M5C5P2Z7B0R932KMR5FEBZG1",
+    "questions": {
+      "open": 0,
+      "total": 0
+    },
+    "status": "open",
+    "text": "Is the actor still active?",
+    "updated_at": "2026-10-20T08:08:44.263021Z",
+    "why": "Whether to keep the finance network isolated over the weekend."
+  },
+  {
+    "answer": {
+      "at": "2026-10-20T08:08:44.266390Z",
+      "by": {
+        "id": "usr_01M5C5P0Y7DFN00W249YZG01K6",
+        "name": "Ian Walsh"
+      },
+      "confidence": "high",
+      "text": "A phishing email with a macro attachment (Invoice_4471.docm) opened on WKS-FIN-07."
+    },
+    "closed_at": null,
+    "created_at": "2026-10-20T08:08:44.265248Z",
+    "created_by": {
+      "id": "usr_01M5C5P0ZYVWMWEAWW4M9ZHWA4",
+      "name": "Mara Okafor"
+    },
+    "id": "req_01M5C5P2Z92V5BP8N6BS4PWXD2",
+    "questions": {
+      "open": 0,
+      "total": 0
+    },
+    "status": "answered",
+    "text": "How did they get in?",
+    "updated_at": "2026-10-20T08:08:44.266390Z",
+    "why": "Which control to fix first."
+  },
+  {
+    "answer": null,
+    "closed_at": null,
+    "created_at": "2026-10-20T08:08:44.267742Z",
+    "created_by": {
+      "id": "usr_01M5C5P0ZYVWMWEAWW4M9ZHWA4",
+      "name": "Mara Okafor"
+    },
+    "id": "req_01M5C5P2ZB4KY3G6YRKYTY8Z5K",
+    "questions": {
+      "open": 0,
+      "total": 0
+    },
+    "status": "open",
+    "text": "Which accounts and hosts are affected?",
+    "updated_at": "2026-10-20T08:08:44.267743Z",
+    "why": "Which passwords to reset and which machines to rebuild."
+  }
+]

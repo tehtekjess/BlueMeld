@@ -1,0 +1,164 @@
+/* Investigator bundle, part 3 of 5: the system panel (drawer, tabs, lists, identifiers, form). */
+
+/* ---- system panel ---- */
+.sys-drawer {
+  position: fixed;
+  top: 48px;
+  right: 0;
+  bottom: 0;
+  width: min(480px, 100vw);
+  z-index: var(--z-drawer);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  outline: none;
+  animation: sys-slide 0.14s ease-out;
+}
+
+@keyframes sys-slide {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sys-drawer {
+    animation: none;
+  }
+}
+
+@media (width <= 720px) {
+  .sys-drawer {
+    width: 100vw;
+    border-left: 0;
+  }
+}
+
+.sys-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sys-title {
+  font-size: 1.12em;
+  margin: 0;
+  min-width: 0;
+}
+
+.sys-drawer-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 14px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sys-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sys-tabs button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.9em;
+  padding: 6px 8px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  margin-bottom: -1px;
+}
+
+.sys-tabs button:hover {
+  color: var(--text);
+}
+
+.sys-tabs button.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.sys-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sys-list > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 2px;
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
+}
+
+.sys-list a {
+  color: var(--text);
+  min-width: 0;
+}
+
+.sys-list a:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.sys-idents {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sys-idents li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  min-width: 0;
+}
+
+/* The last row of a system list has no rule under it. (After the identifier rows, as the more
+   specific rule.) */
+.sys-list > li:last-child {
+  border-bottom: 0;
+}
+
+.sys-idents .obs-pill-type {
+  width: 84px;
+  flex: 0 0 auto;
+}
+
+.sys-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+  margin-top: 6px;
+}
+
+.sys-form-wide {
+  grid-column: 1 / -1;
+}
+
+@media (width <= 480px) {
+  .sys-form {
+    grid-template-columns: 1fr;
+  }
+}

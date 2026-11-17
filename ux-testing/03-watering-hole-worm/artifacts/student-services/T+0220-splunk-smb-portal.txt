@@ -1,0 +1,17 @@
+# source: Splunk (Windows Security, portal server)
+# query (SPL): index=wineventlog EventCode=5140 OR EventCode=4624 Logon_Type=3
+#              host="SRV-STU-APP-01" earliest=10/04/2026
+#              | table _time host EventCode Account_Name Source_Address Share_Name
+# who: Marco Diaz (Student Services, junior) — the worm reached the portal server; note it logs the
+#      server by its short NetBIOS name SRV-STU-APP-01
+# when: hunt T+0220. Events 4 Oct 2026.
+
+_time                host            EventCode  Account_Name        Source_Address  Share_Name
+2026-10-04 11:07:53  SRV-STU-APP-01  4624       CAMPUS\lab.student  10.88.31.23     -
+2026-10-04 11:07:53  SRV-STU-APP-01  5140       CAMPUS\lab.student  10.88.31.23     \\*\ADMIN$
+2026-10-04 11:08:40  SRV-STU-APP-01  7045       -                   -               -
+2026-10-04 11:22:30  SRV-STU-APP-01  4624       CAMPUS\lab.student  10.88.31.24     -
+
+# 10.88.31.23 = LAB-STU-03; the worm wrote to \\SRV-STU-APP-01\ADMIN$ and installed the service.
+# The logs name this machine SRV-STU-APP-01 (short); the environment knows it as its FQDN
+# srv-stu-app-01.campus.northgate.test — BlueMeld should suggest they are one machine.

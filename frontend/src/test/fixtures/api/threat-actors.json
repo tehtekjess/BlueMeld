@@ -1,0 +1,55 @@
+[
+  {
+    "aliases": [],
+    "attack_group_id": null,
+    "counts": {
+      "accepted": 0,
+      "pending": 1,
+      "reports": 2
+    },
+    "curation": "curated",
+    "description": "Activity not yet attributed to a known or tracked actor.",
+    "id": "ta_01M5C5P0KTWAEN0SHHMRGQNDEG",
+    "is_default": true,
+    "kind": "unknown",
+    "name": "Unknown actor",
+    "proposed_workspace_id": null,
+    "updated_at": "2026-10-20T08:08:41.851031Z"
+  },
+  {
+    "aliases": [
+      "Invoice-lure cluster"
+    ],
+    "attack_group_id": null,
+    "counts": {
+      "accepted": 4,
+      "pending": 1,
+      "reports": 6
+    },
+    "curation": "curated",
+    "description": "Invoice-themed macro lures against finance staff, followed by quick movement to file servers and data theft over HTTPS.",
+    "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+    "is_default": false,
+    "kind": "cluster",
+    "name": "INVOICE SPIDER",
+    "proposed_workspace_id": null,
+    "updated_at": "2026-10-20T08:08:42.700730Z"
+  },
+  {
+    "aliases": [],
+    "attack_group_id": null,
+    "counts": {
+      "accepted": 0,
+      "pending": 0,
+      "reports": 1
+    },
+    "curation": "proposed",
+    "description": "Proposed by Blue team 1: low-and-slow password spraying from 192.0.2.0/24.",
+    "id": "ta_01M5C5P2DXXS1Q9ETQSYR13VK8",
+    "is_default": false,
+    "kind": "cluster",
+    "name": "VPN sprayer (192.0.2.x)",
+    "proposed_workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9",
+    "updated_at": "2026-10-20T08:08:43.709074Z"
+  }
+]

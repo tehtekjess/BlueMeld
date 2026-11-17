@@ -1,0 +1,395 @@
+/* The investigation page (2 of 5): the quick-action bar, the side pane and its tabs' lists. */
+
+/* quick-action bar */
+.quickbar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  overflow-y: auto;
+}
+
+.qb {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.qb:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.qb:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.qb.qb-danger:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.qb.qb-primary {
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
+  color: var(--accent-text);
+}
+
+.qb.qb-primary:hover:not(:disabled) {
+  background: var(--accent-solid-hover);
+  border-color: var(--accent-solid-hover);
+  color: var(--accent-text);
+}
+
+.qb-label {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.78em;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s;
+  z-index: var(--z-board-quick-label);
+}
+
+.qb:hover .qb-label,
+.qb:focus-visible .qb-label {
+  opacity: 1;
+}
+
+.qb-key {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  font-family: var(--mono);
+  font-size: 0.6em;
+  color: var(--faint);
+}
+
+/* side pane */
+.side-pane {
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* Scrolls sideways when the pane is narrow. Not up and down: each tab's -1px bottom margin (its
+ * underline over the border) overflows by a pixel, and Windows then drew a vertical scroll bar. */
+.side-tabs {
+  flex: 0 0 auto;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--border);
+  overflow: auto hidden; /* sideways: auto; up and down: hidden */
+}
+
+.side-tabs .tabs {
+  border-bottom: 0;
+  flex-wrap: nowrap;
+}
+
+.side-tabs .tab {
+  white-space: nowrap;
+  padding: 8px;
+  font-size: 0.88em;
+}
+
+/* The ring goes inside the tab: the bar clips anything above or below it (overflow: auto hidden). */
+.side-tabs .tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.side-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.pane-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 24px;
+}
+
+.pane-body > .empty,
+.pane-body > ol,
+.pane-body > ul,
+.pane-body > .obs-group {
+  margin: 0 14px;
+}
+
+.pane-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-board-pane-toolbar);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.pane-toolbar .search-box {
+  min-width: 140px;
+}
+
+.rtext {
+  white-space: pre-wrap;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.autotext {
+  position: relative;
+}
+
+.autotext .textarea,
+.autotext .input {
+  border-color: transparent;
+  background: var(--surface-2);
+  line-height: 1.55;
+}
+
+.autotext .textarea:hover,
+.autotext .input:hover {
+  border-color: var(--border);
+}
+
+.autotext .textarea:focus,
+.autotext .input:focus {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.save-state {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  font-size: 0.72em;
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.save-state.failed {
+  color: var(--danger);
+}
+
+.autotext .input + .save-state {
+  bottom: 50%;
+  transform: translateY(50%);
+}
+
+.r-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.r-timeline > li {
+  border-left: 2px solid var(--border-strong);
+  padding-left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.r-timeline > li.picked {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.ev-check {
+  margin-top: 4px;
+}
+
+.event-sum.compact .event-desc {
+  font-size: 0.88em;
+  color: var(--text-2);
+}
+
+.input-sm {
+  height: 26px;
+  padding: 2px 7px;
+  font-size: 0.86em;
+}
+
+.mark-select {
+  width: 118px;
+  flex: 0 0 auto;
+}
+
+.select.warn,
+.mark-select.warn {
+  border-color: var(--warn);
+}
+
+.icon-x,
+.icon-btn {
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+  padding: 3px;
+  border-radius: 4px;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.icon-x:hover {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.icon-btn:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.r-evidence {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.r-evidence li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.r-evidence li.tombstoned {
+  color: var(--muted);
+}
+
+.r-thumb {
+  width: 44px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+button.ev-ref {
+  border: 0;
+  cursor: pointer;
+}
+
+.r-rems {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.93em;
+}
+
+.r-rems li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.hyp-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.93em;
+}
+
+.hyp-list li:not(.current) {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+
+.hyp-list li.current {
+  font-weight: 600;
+}
+
+/* No hypothesis yet: the prompt, then Set your hypothesis under it. */
+.hyp-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.hyp-empty .rsec-prompt {
+  margin: 0;
+}
+
+.ar-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ar-history {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.linklike {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.linklike:disabled {
+  color: var(--faint);
+  cursor: not-allowed;
+}
+
+.linklike:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.linklike.danger:not(:disabled) {
+  color: var(--danger);
+}

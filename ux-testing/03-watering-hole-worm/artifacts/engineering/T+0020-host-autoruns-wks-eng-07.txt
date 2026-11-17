@@ -1,0 +1,13 @@
+# source: Host analysis — Autoruns (autorunsc64.exe -c -nobanner), WKS-ENG-07
+# how: autorunsc64.exe -a * -c -h -nobanner on the live host
+# who: Dana Okafor (Engineering lead)
+# when: hunt T+0020. Persistence written 2 Oct 2026 14:12 UTC.
+
+Entry Location,Entry,Enabled,Category,Image Path,Launch String,SHA-256,Company
+HKLM\System\CurrentControlSet\Services,WinSvcTelemetry,enabled,Services,C:\ProgramData\WinSvc\winsvc-telemetry.exe,"C:\ProgramData\WinSvc\winsvc-telemetry.exe --service",1ec6e61d3bec71d15f69a8891f647342a580ac757e0cabf617ea638af6ad2222,(none)
+HKCU\Software\Microsoft\Windows\CurrentVersion\Run,WinSvcTelemetry,enabled,Logon,C:\ProgramData\WinSvc\winsvc-telemetry.exe,"C:\ProgramData\WinSvc\winsvc-telemetry.exe",1ec6e61d3bec71d15f69a8891f647342a580ac757e0cabf617ea638af6ad2222,(none)
+Task Scheduler\Microsoft\Windows\WinSvc,UpdateCheck,enabled,Task,C:\ProgramData\WinSvc\winsvc-telemetry.exe,"C:\ProgramData\WinSvc\winsvc-telemetry.exe --update",1ec6e61d3bec71d15f69a8891f647342a580ac757e0cabf617ea638af6ad2222,(none)
+
+# Registry keys of interest:
+#   HKCU\Software\Microsoft\Windows\CurrentVersion\Run\WinSvcTelemetry
+#   HKLM\System\CurrentControlSet\Services\WinSvcTelemetry

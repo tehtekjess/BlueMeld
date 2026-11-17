@@ -1,0 +1,233 @@
+/* Management: the COP, action targets, re-attribution notes, the scoreboard, late overrides, and narrow
+   screens. */
+
+/* ---- v2: COP ---- */
+.mg-cop-stage {
+  position: relative;
+  height: min(68vh, 720px);
+  min-height: 420px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.mg-cop-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.mg-cop-legend {
+  right: 56px;
+  max-width: calc(100% - 80px);
+  align-items: center;
+}
+
+.mg-legend-actor {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 6px;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mg-legend-actor:hover {
+  border-color: var(--border-strong);
+}
+
+.mg-legend-actor.on {
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.mg-legend-actor.off {
+  color: var(--muted);
+}
+
+/* The swatch is not text, so it can fade. */
+.mg-legend-actor.off i {
+  opacity: 0.5;
+}
+
+.mg-cop-detail {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 300px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+}
+
+.mg-releases {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mg-releases li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mg-releases li:last-child {
+  border-bottom: 0;
+}
+
+/* ---- v2: action targets ---- */
+.mg-ar-target-sys {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.mg-ar-sys {
+  font-size: 1.15em;
+  font-weight: 700;
+  padding: 3px 10px;
+}
+
+.mg-ar-ids {
+  overflow-wrap: anywhere;
+}
+
+/* a listbox (<select size>): the shared .select height would squash it to one row */
+.select.mg-obs-select {
+  height: auto;
+  padding: 4px;
+}
+
+.select.mg-obs-select option {
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+
+/* ---- re-attribution ---- */
+.mg-moved {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--warn);
+}
+
+/* ---- dashboard by team: the scoreboard ---- */
+.mg-score th.num,
+.mg-score td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-score tbody td {
+  vertical-align: middle;
+}
+
+.mg-score-note {
+  border-top: 1px solid var(--border);
+}
+
+/* ---- placed last: more specific than the list and table rules above ---- */
+.mg-table-wrap {
+  overflow-x: auto;
+}
+
+.mg-table-wrap .table td {
+  vertical-align: middle;
+}
+
+.mg-report .rview-evidence li {
+  flex-wrap: wrap;
+}
+
+/* ---- narrow screens: last of all the Management parts, so they override the base rules in every part above
+   at the same specificity ---- */
+@media (width <= 960px) {
+  .mg-actor-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mg-vgrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "side" "main";
+  }
+
+  .mg-vside {
+    position: static;
+  }
+
+  .mg-grid2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width <= 640px) {
+  .mg-page h1,
+  .mg-vhead h1 {
+    font-size: 1.45em;
+  }
+
+  .mg-leadpanel,
+  .mg-report {
+    padding: 16px;
+  }
+
+  .mg-lead {
+    font-size: 1.12em;
+  }
+
+  .mg-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .mg-row-side {
+    justify-content: space-between;
+    text-align: left;
+  }
+
+  .mg-ar {
+    padding: 14px;
+  }
+
+  .mg-ar-kv {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mg-ar-kv dt {
+    margin-top: 4px;
+  }
+
+  .rview-mgmt .tl-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .mg-actor-head,
+  .mg-block-head {
+    align-items: flex-start;
+  }
+
+  .mg-cop-stage {
+    height: 60vh;
+    min-height: 340px;
+  }
+
+  .mg-cop-detail {
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+}

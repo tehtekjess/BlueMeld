@@ -1,0 +1,13 @@
+# source: CrowdStrike Falcon (Detections)
+# how: detection on JUMP-OT-01's management broker, exfiltration
+# finds: Tomas (Port Operations lead), board #2
+# when: T+0060; fired 2026-06-15 13:30 UTC
+
+Detection ID: ldt:9f0e1d:40288
+Severity: Critical (95)  Tactic: Exfiltration  Technique: T1041 Exfiltration Over C2 Channel
+Host: JUMP-OT-01  (jump-ot-01.halcyon.test, 172.22.40.5)
+User: HALCYON\svc-replication
+Timestamp: 2026-06-15T13:30:18Z
+Detail: PUT https://updates.blue-anchor-cargo.example/ingest/HLC-4420  bytesOut=48122304
+Destination: 198.51.100.77:443  (updates.blue-anchor-cargo.example)
+Content: C:\PerfLogs\arch_portops.7z staged on FS-PORT-03, pulled to the jump host, uploaded

@@ -1,0 +1,337 @@
+/* The investigation page (4 of 5): the replay overlay, the TTP report and Peek drawers, the TTP form. */
+.replay-modal {
+  width: min(1500px, 96vw);
+  height: min(900px, 90vh);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+}
+
+.overlay.rp-host {
+  padding-top: 4vh;
+}
+
+/* drawers: the TTP report and Peek slide over the side pane; the board stays usable */
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-board-drawer);
+
+  /* wide enough for an editable report's header on one line; .peek-drawer.stacked sits beside it */
+  width: min(720px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  outline: none;
+  animation: drawer-in 0.14s ease-out;
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+.peek-drawer {
+  width: min(460px, 100vw);
+  z-index: var(--z-board-peek);
+}
+
+/* beside the TTP drawer; on a window too narrow for both, over its left edge rather than off screen */
+.peek-drawer.stacked {
+  right: min(720px, 100vw - 460px);
+}
+
+.drawer-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 10px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* The TTP drawer's header: the key's line keeps the menu and Close, and the rest wraps before them. */
+.ttp-head {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.ttp-head-main {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  /* a small button's height, so a line with none still centres on Close */
+  min-height: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ttp-head-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.drawer-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.drawer-title {
+  font-size: 1.05em;
+  margin: 0;
+}
+
+.ttp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tf-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tf-label {
+  font-size: 0.76em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+button.tf-label {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.tf-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.tf-field.missing {
+  border-color: color-mix(in srgb, var(--warn) 45%, var(--border));
+}
+
+.tf-field-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.92em;
+}
+
+.tf-field-head .ok,
+.tf-label .ok {
+  color: var(--ok);
+}
+
+.tf-field-head .warn,
+.tf-label .warn {
+  color: var(--warn);
+}
+
+.cand-row {
+  align-items: center;
+}
+
+.cand-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 220px;
+  padding: 2px 8px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--border));
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.82em;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.cand-chip:hover {
+  border-style: solid;
+}
+
+.intel-zone {
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--k-intel) 30%, var(--border));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--k-intel-soft) 60%, var(--surface));
+}
+
+.thread-card {
+  cursor: pointer;
+}
+
+.thread-card .bcard {
+  box-shadow: none;
+}
+
+/* the step-by-step TTP report: Steps | Full form in the header, the stepper, the step's title, Back and Next */
+.seg-sm button {
+  padding: 0.15rem 0.5rem;
+  font-size: 0.82em;
+}
+
+.ttp-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* One line: each step is its number (and open gaps) on a track; the current step shows its name, and
+ * another shows its name while hovered or focused. Too narrow, the line scrolls sideways. */
+.step-list {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0.1rem 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.step-item {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.step-item + .step-item {
+  flex: 1 1 auto;
+}
+
+.step-item + .step-item::before {
+  content: "";
+  flex: 1 1 auto;
+  min-width: 0.5rem;
+  height: 1px;
+  margin: 0 0.3rem;
+  background: var(--border-strong);
+}
+
+.step-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 0.82em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.step-btn:hover {
+  background: var(--surface-2);
+}
+
+.step-btn[aria-current="step"] {
+  padding-right: 0.55rem;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 650;
+}
+
+.step-btn .badge {
+  margin-left: 0.3rem;
+}
+
+.step-name {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width 0.2s ease,
+    opacity 0.2s ease,
+    margin 0.2s ease;
+}
+
+.step-btn[aria-current="step"] .step-name,
+.step-btn:hover .step-name,
+.step-btn:focus-visible .step-name {
+  max-width: 12rem;
+  margin-left: 0.35rem;
+  opacity: 1;
+}
+
+.step-btn:hover:not([aria-current="step"]),
+.step-btn:focus-visible:not([aria-current="step"]) {
+  padding-right: 0.55rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-name {
+    transition: none;
+  }
+}
+
+.step-n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  background: var(--surface-3);
+  font-size: 0.85em;
+  font-weight: 700;
+}
+
+.step-btn[aria-current="step"] .step-n {
+  background: var(--accent-solid);
+  color: var(--accent-text);
+}
+
+.step-title {
+  margin: 0;
+  font-size: 1.05em;
+}
+
+.step-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}

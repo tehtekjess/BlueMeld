@@ -1,0 +1,92 @@
+[
+  {
+    "action_type": {
+      "enabled": true,
+      "executor_group": "gold",
+      "id": "act_01M5C5P0KHEZNTRQV58VVCC66F",
+      "key": "lockout_user",
+      "label": "Lock out or disable a user account",
+      "needs_customer_approval": false,
+      "platform": "Active Directory",
+      "target_kind": "user"
+    },
+    "approved_scope": null,
+    "authority": null,
+    "containment_event_id": null,
+    "decided_at": null,
+    "decided_by_name": null,
+    "decision_note": null,
+    "endorsed_at": "2026-10-20T08:08:43.862638Z",
+    "endorsed_by_name": "Ivy Chen",
+    "evidence": [
+      {
+        "caption": "DC-01: RC4 service-ticket requests",
+        "card_id": "crd_01M5C5P2GDW5DZ7Z0G849K8TTV",
+        "created_at": "2026-10-20T08:08:43.795803Z",
+        "evidence_type": "log",
+        "filename": null,
+        "has_text": true,
+        "id": "ev_01M5C5P2GKVM20A1KP095J8NYK",
+        "investigation_id": "inv_01M5C5P2GBP7JFA3YCXMHP49F1",
+        "kind": "text",
+        "management_visible": false,
+        "mime": "text/plain; charset=utf-8",
+        "sha256": "7dcb722e8b908569a991357890155254976ffb9140e29a1e17dfa6a59d74b3c6",
+        "size": 232,
+        "text": "2026-09-22T11:02:10Z DC-01 EventID=4769 service=svc-backup ticket_encryption=0x17 client=10.4.2.13 user=CORP\\p.nguyen\n2026-09-22T11:02:11Z DC-01 EventID=4769 service=svc-sql ticket_encryption=0x17 client=10.4.2.13 user=CORP\\p.nguyen",
+        "tombstone_reason": null,
+        "tombstoned": false,
+        "tombstoned_at": null,
+        "uploaded_by": "usr_01M5C5P0RFBMG9BDASJ2HH5WQG",
+        "uploaded_by_name": null
+      }
+    ],
+    "evidence_ids": [
+      "ev_01M5C5P2GKVM20A1KP095J8NYK"
+    ],
+    "executed_at": null,
+    "executed_by_name": null,
+    "executor_group": "gold",
+    "history": [
+      {
+        "action": "raised",
+        "at": "2026-10-20T08:08:43.854727Z",
+        "by": "usr_01M5C5P0RFBMG9BDASJ2HH5WQG",
+        "by_kind": "user",
+        "by_name": "Lee Park",
+        "note": "Ticket for svc-backup requested with RC4; password may be cracked offline."
+      },
+      {
+        "action": "endorsed",
+        "at": "2026-10-20T08:08:43.862649Z",
+        "by": "usr_01M5C5P0WCXHVPWB7E3Y357H7R",
+        "by_kind": "user",
+        "by_name": "Ivy Chen",
+        "note": "Endorse; rotation is low-risk if backups are paused for an hour."
+      }
+    ],
+    "id": "ar_01M5C5P2JEZEYR1XD9JT8GX9BV",
+    "intel_note": "Endorse; rotation is low-risk if backups are paused for an hour.",
+    "investigation": {
+      "id": "inv_01M5C5P2GBP7JFA3YCXMHP49F1",
+      "number": 4,
+      "title": "Kerberoasting from WKS-FIN-03",
+      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+    },
+    "justification": "Ticket for svc-backup requested with RC4; password may be cracked offline.",
+    "outcome": null,
+    "raised_at": "2026-10-20T08:08:43.854099Z",
+    "raised_by": "usr_01M5C5P0RFBMG9BDASJ2HH5WQG",
+    "raised_by_name": "Lee Park",
+    "remediation_id": null,
+    "scope": "Disable and rotate",
+    "status": "endorsed",
+    "target": "svc-backup",
+    "target_observable_id": "obs_01M5C5P2GSAE83DTH0ZFRRJHYT",
+    "target_system": null,
+    "ttp_report_id": "ttp_01M5C5P2HGHEETZCMC8271J6HE",
+    "updated_at": "2026-10-20T08:08:43.862670Z",
+    "urgency": "routine",
+    "workspace_name": "Blue team 1"
+  }
+]

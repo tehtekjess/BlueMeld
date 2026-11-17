@@ -1,0 +1,15 @@
+# source: Kibana / Elastic (proxy index, ECS), PROXY-CORE-01
+# query (KQL): source.ip:"10.88.40.11" and url.domain:"cfg.winsvc-telemetry.example"
+# who: Lena Ford (Student Services lead) — the library kiosk calling the C2
+# when: hunt T+0235. Event 5 Oct 2026.
+
+{
+  "@timestamp": "2026-10-05T09:12:44.903Z",
+  "event": { "category": "web", "action": "http_request", "outcome": "allowed" },
+  "source": { "ip": "10.88.40.11", "domain": "KIOSK-STU-01" },
+  "destination": { "ip": "203.0.113.47", "port": 443 },
+  "url": { "full": "https://cfg.winsvc-telemetry.example/u/collect", "domain": "cfg.winsvc-telemetry.example", "path": "/u/collect" },
+  "http": { "request": { "method": "POST", "bytes": 512 }, "response": { "status_code": 200 } },
+  "user_agent": { "original": "WinHTTP/1.0 svc-telemetry/2.6" },
+  "tls": { "client": { "ja3": "e54d45f4a3b687d10ec10ade31d1e098" } }
+}

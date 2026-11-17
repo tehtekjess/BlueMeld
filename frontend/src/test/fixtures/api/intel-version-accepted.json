@@ -1,0 +1,388 @@
+{
+  "accepted_at": "2026-10-20T08:08:43.562004Z",
+  "accepted_by": "usr_01M5C5P0ZYVWMWEAWW4M9ZHWA4",
+  "accepted_by_name": "Mara Okafor",
+  "attack_id": "T1021.002",
+  "attribution_confidence": "unknown",
+  "change_note": "Initial report.",
+  "comments": [],
+  "counts": {
+    "events": 1,
+    "evidence": 1,
+    "iocs": 0,
+    "observables": 2,
+    "systems": 2
+  },
+  "created_at": "2026-10-20T08:08:43.551839Z",
+  "created_by": "usr_01M5C5P0Y7DFN00W249YZG01K6",
+  "created_by_name": "Ian Walsh",
+  "event_count": 1,
+  "first_seen": "2026-09-21T15:47:19Z",
+  "history": [
+    {
+      "accepted_at": "2026-10-20T08:08:43.562004Z",
+      "accepted_by": "usr_01M5C5P0ZYVWMWEAWW4M9ZHWA4",
+      "accepted_by_name": "Mara Okafor",
+      "attack_id": "T1021.002",
+      "attribution_confidence": "unknown",
+      "change_note": "Initial report.",
+      "counts": {
+        "events": 1,
+        "evidence": 1,
+        "iocs": 0,
+        "observables": 2,
+        "systems": 2
+      },
+      "created_at": "2026-10-20T08:08:43.551839Z",
+      "created_by": "usr_01M5C5P0Y7DFN00W249YZG01K6",
+      "created_by_name": "Ian Walsh",
+      "event_count": 1,
+      "first_seen": "2026-09-21T15:47:19Z",
+      "id": "ver_01M5C5P28ZYRZPEPZ6V4GYGT3T",
+      "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "key": "BLUE1-T4",
+      "last_seen": "2026-09-21T15:47:19Z",
+      "management_text": "With the employee's account the attacker reached the finance file server.",
+      "number": 1,
+      "reattributed_from": null,
+      "recall_reason": null,
+      "recalled_at": null,
+      "return_feedback": null,
+      "return_questions": [],
+      "returned_at": null,
+      "state": "accepted",
+      "systems": [
+        {
+          "band": "blue",
+          "label": "WKS-FIN-07",
+          "role": "source",
+          "system_id": "sys_01M5C5P18STXQ34DETWXHZQ65P"
+        },
+        {
+          "band": "blue",
+          "label": "FS-01",
+          "role": "target",
+          "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+        }
+      ],
+      "technique": {
+        "gloss": "Moving to another computer through Windows file sharing",
+        "id": "T1021.002",
+        "name": "SMB/Windows Admin Shares",
+        "tactics": [
+          "lateral-movement"
+        ]
+      },
+      "threat_actor": {
+        "curation": "curated",
+        "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+        "is_default": false,
+        "kind": "cluster",
+        "name": "INVOICE SPIDER"
+      },
+      "threat_actor_id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+      "title": "BLUE1-T4 SMB/Windows Admin Shares on FS-01",
+      "tlp": "AMBER",
+      "ttp_report_id": "ttp_01M5C5P20V758XF5P1FKKF4AXM",
+      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+    }
+  ],
+  "id": "ver_01M5C5P28ZYRZPEPZ6V4GYGT3T",
+  "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+  "is_current": true,
+  "key": "BLUE1-T4",
+  "last_seen": "2026-09-21T15:47:19Z",
+  "management_text": "With the employee's account the attacker reached the finance file server.",
+  "number": 1,
+  "reattributed_from": null,
+  "recall_reason": null,
+  "recalled_at": null,
+  "return_feedback": null,
+  "return_questions": [],
+  "returned_at": null,
+  "snapshot": {
+    "attack_id": "T1021.002",
+    "attribution_confidence": "unknown",
+    "attribution_rationale": "",
+    "behavior": "SMB logon to \\\\FS-01\\ADMIN$ as CORP\\j.moreno (logon type 3).",
+    "confidence": "high",
+    "counts": {
+      "events": 1,
+      "evidence": 1,
+      "iocs": 0,
+      "observables": 2,
+      "systems": 2
+    },
+    "events": [
+      {
+        "action_request_id": null,
+        "card_id": null,
+        "confidence": "high",
+        "created_at": "2026-10-20T08:08:42.906238Z",
+        "created_by": "usr_01M5C5P0PDXCB3H0PBC2MEP0BA",
+        "created_by_name": null,
+        "created_via": "seed",
+        "description_analyst": "SMB logon to \\\\FS-01\\ADMIN$ as CORP\\j.moreno (logon type 3).",
+        "description_management": "Using the employee's account, the attacker moved from the workstation to the finance file server.",
+        "evidence_ids": [
+          "ev_01M5C5P1G9YY0P5JTQNQSBN8Z1"
+        ],
+        "id": "evt_01M5C5P1MTT5SHYT8KRYYNQB0D",
+        "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+        "kind": "movement",
+        "observables": [],
+        "occurred_at": "2026-09-21T15:47:19Z",
+        "precision": "second",
+        "principal": {
+          "ioc": "unassessed",
+          "label": "DOMAIN\\user",
+          "observable_id": "obs_01M5C5P1H18ANTN3FNHSGBWDGA",
+          "subtype": "domain_account",
+          "type": "user",
+          "value": "CORP\\j.moreno"
+        },
+        "source": {
+          "band": "blue",
+          "kind": "host",
+          "label": "WKS-FIN-07",
+          "system_id": "sys_01M5C5P18STXQ34DETWXHZQ65P"
+        },
+        "source_system_id": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+        "target": {
+          "band": "blue",
+          "kind": "host",
+          "label": "FS-01",
+          "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+        },
+        "target_system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+        "updated_at": "2026-10-20T08:08:42.905983Z"
+      }
+    ],
+    "evidence": [
+      {
+        "caption": "FS-01 security log: network logon over SMB",
+        "card_id": "crd_01M5C5P1G4D8WER1282G6MM8AM",
+        "created_at": "2026-10-20T08:08:42.762026Z",
+        "evidence_type": "log",
+        "filename": null,
+        "id": "ev_01M5C5P1G9YY0P5JTQNQSBN8Z1",
+        "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+        "kind": "text",
+        "management_visible": false,
+        "mime": "text/plain; charset=utf-8",
+        "referenced_by": [],
+        "sha256": "fa8f857ff579712b52fed3a19fc59be951d46e6d944caa3d5f789f99063a42fa",
+        "size": 118,
+        "tombstoned": false,
+        "tombstoned_at": null,
+        "uploaded_by": "usr_01M5C5P0PDXCB3H0PBC2MEP0BA",
+        "uploaded_by_name": "Alice Hunter"
+      }
+    ],
+    "fields": [
+      {
+        "count": 1,
+        "key": "source",
+        "kind": "system",
+        "label": "From",
+        "requirement": "required",
+        "satisfied": true,
+        "values": [
+          {
+            "band": "blue",
+            "kind": "host",
+            "label": "WKS-FIN-07",
+            "role": "source",
+            "system_id": "sys_01M5C5P18STXQ34DETWXHZQ65P"
+          }
+        ]
+      },
+      {
+        "count": 1,
+        "key": "target",
+        "kind": "system",
+        "label": "To",
+        "requirement": "required",
+        "satisfied": true,
+        "values": [
+          {
+            "band": "blue",
+            "kind": "host",
+            "label": "FS-01",
+            "role": "target",
+            "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+          }
+        ]
+      },
+      {
+        "count": 1,
+        "key": "account",
+        "kind": "observable",
+        "label": "Account",
+        "requirement": "required",
+        "satisfied": true,
+        "values": [
+          {
+            "ioc": "unassessed",
+            "observable_id": "obs_01M5C5P1H18ANTN3FNHSGBWDGA",
+            "subtype": "domain_account",
+            "type": "user",
+            "value": "CORP\\j.moreno"
+          }
+        ]
+      },
+      {
+        "count": 1,
+        "key": "share",
+        "kind": "text",
+        "label": "Share (ADMIN$, C$, IPC$)",
+        "requirement": "recommended",
+        "satisfied": true,
+        "values": [
+          "ADMIN$"
+        ]
+      },
+      {
+        "count": 0,
+        "key": "affected",
+        "kind": "system",
+        "label": "Other affected systems",
+        "requirement": "recommended",
+        "satisfied": false,
+        "values": []
+      },
+      {
+        "count": 2,
+        "key": "support",
+        "kind": "support",
+        "label": "Supporting events or evidence",
+        "requirement": "required",
+        "satisfied": true,
+        "values": []
+      }
+    ],
+    "first_seen": "2026-09-21T15:47:19Z",
+    "id": "ttp_01M5C5P20V758XF5P1FKKF4AXM",
+    "intel_assessment": "",
+    "investigation": {
+      "id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "number": 1,
+      "title": "Finance workstation beaconing to cdn-update-service[.]net"
+    },
+    "investigations": [
+      {
+        "id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+        "number": 1,
+        "status": "open",
+        "title": "Finance workstation beaconing to cdn-update-service[.]net"
+      }
+    ],
+    "key": "BLUE1-T4",
+    "last_seen": "2026-09-21T15:47:19Z",
+    "management_text": "With the employee's account the attacker reached the finance file server.",
+    "number": 4,
+    "observables": [
+      {
+        "field_key": "",
+        "field_label": "Supporting observable",
+        "ioc": "unassessed",
+        "label": "Hostname",
+        "observable_id": "obs_01M5C5P17PT4A2CNYP6Y8G2KZ8",
+        "subtype": "hostname",
+        "type": "host",
+        "value": "FS-01"
+      },
+      {
+        "field_key": "account",
+        "field_label": "Account",
+        "ioc": "unassessed",
+        "label": "DOMAIN\\user",
+        "observable_id": "obs_01M5C5P1H18ANTN3FNHSGBWDGA",
+        "subtype": "domain_account",
+        "type": "user",
+        "value": "CORP\\j.moreno"
+      }
+    ],
+    "precision": "second",
+    "systems": [
+      {
+        "band": "blue",
+        "kind": "host",
+        "label": "WKS-FIN-07",
+        "role": "source",
+        "role_label": "From",
+        "system_id": "sys_01M5C5P18STXQ34DETWXHZQ65P"
+      },
+      {
+        "band": "blue",
+        "kind": "host",
+        "label": "FS-01",
+        "role": "target",
+        "role_label": "To",
+        "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+      }
+    ],
+    "tactic": "lateral-movement",
+    "technique": {
+      "gloss": "Moving to another computer through Windows file sharing",
+      "id": "T1021.002",
+      "name": "SMB/Windows Admin Shares",
+      "tactics": [
+        "lateral-movement"
+      ]
+    },
+    "template_values": {
+      "share": "ADMIN$"
+    },
+    "threat_actor": {
+      "curation": "curated",
+      "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+      "is_default": false,
+      "kind": "cluster",
+      "name": "INVOICE SPIDER"
+    },
+    "title": "SMB/Windows Admin Shares on FS-01",
+    "waived_gaps": [],
+    "workspace": {
+      "id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9",
+      "name": "Blue team 1"
+    }
+  },
+  "state": "accepted",
+  "systems": [
+    {
+      "band": "blue",
+      "label": "WKS-FIN-07",
+      "role": "source",
+      "system_id": "sys_01M5C5P18STXQ34DETWXHZQ65P"
+    },
+    {
+      "band": "blue",
+      "label": "FS-01",
+      "role": "target",
+      "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+    }
+  ],
+  "technique": {
+    "gloss": "Moving to another computer through Windows file sharing",
+    "id": "T1021.002",
+    "name": "SMB/Windows Admin Shares",
+    "tactics": [
+      "lateral-movement"
+    ]
+  },
+  "threat_actor": {
+    "curation": "curated",
+    "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+    "is_default": false,
+    "kind": "cluster",
+    "name": "INVOICE SPIDER"
+  },
+  "threat_actor_id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+  "title": "BLUE1-T4 SMB/Windows Admin Shares on FS-01",
+  "tlp": "AMBER",
+  "ttp_report_id": "ttp_01M5C5P20V758XF5P1FKKF4AXM",
+  "ttp_status": "accepted",
+  "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9",
+  "workspace_name": "Blue team 1"
+}

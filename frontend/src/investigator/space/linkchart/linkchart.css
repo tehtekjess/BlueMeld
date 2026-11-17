@@ -1,0 +1,225 @@
+/* The link chart (the mind map): what connects the boards, and what we think it means.
+   This part: the page layout, the toolbar, the canvas frame, its banners, zoom buttons and legend.
+   linkchart-chart.css styles the chart itself; linkchart-panel.css the side panel. */
+.lc {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.lc-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.lc-bar .search-box {
+  flex: 0 1 auto;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.lc-bar .search-box .input {
+  width: 240px;
+  max-width: 100%;
+}
+
+/* "3 of 12 matches", beside the search */
+.lc-found {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-asof {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.lc-asof input[type="range"] {
+  width: 170px;
+  accent-color: var(--accent);
+}
+
+.lc-asof output {
+  font-weight: 650;
+  color: var(--text);
+  min-width: 9ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-stage {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  min-height: 0;
+}
+
+.lc-canvas {
+  position: relative;
+  background: var(--bg);
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The canvas host and the notes over it (loading, an error, nothing yet) fill the canvas. */
+.lc-fill {
+  position: absolute;
+  inset: 0;
+}
+
+.lc-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.lc-svg:active {
+  cursor: grabbing;
+}
+
+.lc-zoom {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lc-zoom button {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.lc-banner {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  right: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.lc-banner > div {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.lc-banner > div.past {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+}
+
+.lc-banner button {
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  font-weight: 700;
+  padding: 0;
+  cursor: pointer;
+}
+
+.lc-legend {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  max-width: calc(100% - 24px);
+  padding: 6px 10px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.lc-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.lc-legend i {
+  display: inline-block;
+}
+
+.lc-lg-card {
+  width: 16px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.lc-lg-pill {
+  width: 18px;
+  height: 11px;
+  border-radius: 99px;
+  border: 2px solid var(--danger);
+  background: var(--surface);
+}
+
+.lc-lg-line {
+  width: 22px;
+  border-top: 1.5px solid var(--border-strong);
+}
+
+.lc-lg-line.sugg {
+  border-top: 2px dashed var(--accent);
+}
+
+.lc-lg-line.link {
+  border-top: 2px dashed var(--danger);
+}
+
+/* Two classes, so it wins over ".lc-legend i" (display: inline-block). */
+.lc-legend .lc-lg-q {
+  width: 15px;
+  height: 15px;
+  border-radius: 99px;
+  background: var(--warn);
+  color: var(--lc-badge-text);
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+  font-style: normal;
+}

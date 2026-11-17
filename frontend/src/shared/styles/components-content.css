@@ -1,0 +1,289 @@
+/* Shared components, part 4 of 4 (after components-shell.css): callouts, key-value lists, stats, narrow
+   screens, observable pills, team badges, the URGENT pill, and glossary terms with their tooltips. */
+
+.callout {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.callout-warn {
+  background: var(--warn-soft);
+  border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+}
+
+.callout-danger {
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+.callout-info {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.callout-ok {
+  background: var(--ok-soft);
+  border-color: color-mix(in srgb, var(--ok) 30%, transparent);
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+}
+
+.kv dt {
+  color: var(--muted);
+  font-size: 0.86em;
+}
+
+.kv dd {
+  margin: 0;
+}
+
+.stat {
+  padding: 14px 16px;
+}
+
+.stat .n {
+  font-size: 1.9em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat .l {
+  color: var(--muted);
+  font-size: 0.86em;
+}
+
+.grid-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+@media (width <= 720px) {
+  .page {
+    padding: 14px 16px 40px;
+  }
+
+  .topbar {
+    gap: 8px;
+  }
+
+  .brand .app-name {
+    display: none;
+  }
+}
+
+/* ---- v2: observables, IOC marks, Management role ---- */
+.badge-mgmt {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+mark.hl.manual {
+  box-shadow:
+    inset 0 -1.5px 0 var(--accent),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+mark.hl.ioc {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  box-shadow: inset 0 -1.5px 0 var(--danger);
+}
+
+mark.hl.ioc-candidate {
+  box-shadow: inset 0 -1.5px 0 var(--warn);
+}
+
+.chip.ioc {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+}
+
+.chip-ioc,
+.obs-pill-ioc {
+  font-family: var(--font);
+  font-size: 0.72em;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--danger);
+}
+
+.obs-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 0.82em;
+  color: var(--text-2);
+}
+
+.obs-pill.clickable {
+  cursor: pointer;
+}
+
+.obs-pill.clickable:hover {
+  border-color: var(--accent);
+}
+
+.obs-pill.ioc {
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  background: var(--danger-soft);
+}
+
+.obs-pill.ioc-candidate {
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+}
+
+.obs-pill-type {
+  font-size: 0.82em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+/* team badge: which team filed a report, in the team's colour (shared/teams.tsx) */
+.team-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font: 700 11px/1.55 var(--font);
+  color: var(--on-solid);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.team-badge.md {
+  font-size: 12.5px;
+  padding: 3px 11px;
+}
+
+.team-badge.plain {
+  background: var(--surface-2);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+}
+
+/* ---- the URGENT pill on an urgent action request or task while it is open (Intel, Management, Gold) ---- */
+.urgent-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--danger-solid);
+  color: var(--on-solid);
+  font-size: 0.78em;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  animation: urgent-throb 2.2s ease-in-out infinite;
+}
+
+@keyframes urgent-throb {
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--danger) 18%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .urgent-pill {
+    animation: none;
+  }
+}
+
+/* ---- a glossary term in running text (shared/ui/Term.tsx): a button that reads as the words around it ---- */
+.term {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+
+.term:hover {
+  color: var(--accent);
+}
+
+/* Its tooltip (shared/ui/useTermTip.tsx), in a portal over everything; the hook places it inside the
+   viewport (8 px from each edge, TIP_MARGIN_PX), so it is never wider than the viewport less both margins. */
+.term-tip {
+  position: fixed;
+  z-index: var(--z-popover);
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.86em;
+  line-height: 1.45;
+  text-align: left;
+}
+
+/* A control's own label and key, above the term it explains (a quick-bar button). */
+.term-tip-heading {
+  display: block;
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.term-tip-term {
+  display: block;
+  font-weight: 700;
+}
+
+.term-tip-short {
+  display: block;
+}
+
+.term-tip-long {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-2);
+}
+
+/* The glossary in the board's keyboard help (investigator/board/modals/Help.tsx): each term, its plain
+   meaning, then the longer explanation. */
+.glossary-title {
+  margin-top: 14px;
+}
+
+.glossary {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+}
+
+.glossary-entry dt {
+  font-weight: 700;
+}
+
+.glossary-entry dd {
+  margin: 2px 0 0;
+}

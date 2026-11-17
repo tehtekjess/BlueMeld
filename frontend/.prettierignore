@@ -1,0 +1,13 @@
+dist/
+coverage/
+e2e-report/
+e2e-results/
+tour-results/
+node_modules/
+# Recorded API responses are written by backend/scripts/api_samples.py; leave their layout alone.
+src/test/fixtures/
+# Copies of backend files that must stay byte-identical (tests/test_taxonomy.py).
+src/shared/observables/*.json
+# The template golden vectors, a copy of backend/tests/template_merge_vectors.json (tests/test_props_templates.py).
+src/intel/templates/template_merge_vectors.json
+package-lock.json

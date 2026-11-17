@@ -1,0 +1,12 @@
+# source: CrowdStrike Falcon (Event Search)
+# how: event_simpleName=NetworkConnectIP4 ComputerName=WKS-CORP-14 RemotePort=443
+# finds: Mina (Corporate IT), board #1
+# when: T+0012
+# note: the loader pulled its second stage (beacon.dll) down from the C2 - ingress tool transfer
+
+Timestamp: 2026-06-15T08:42:55Z  Host: WKS-CORP-14  User: HALCYON\j.harbor
+Image: C:\Users\j.harbor\AppData\Local\Temp\svchost-helper.exe
+RemoteAddress: 203.0.113.50  RemotePort: 443  Domain: cdn.vessel-tracking.example
+HTTP: GET https://cdn.vessel-tracking.example/stage/beacon.dll  (1180 bytes)
+Dropped file: C:\Users\j.harbor\AppData\Local\Temp\beacon.dll
+  SHA-256: c6c32132885c6e6141cd95e78e349915666554aa7c77b893d2b16faec3ef3900

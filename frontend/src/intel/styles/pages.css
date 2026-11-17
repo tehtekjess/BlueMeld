@@ -1,0 +1,376 @@
+/* Intel console, part 3 of 4: bulletins, libraries, pickers, the queue, the TTP review page, the version
+   check, versions, actors and overlaps. */
+
+/* bulletins */
+.bul-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bul-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  color: var(--text);
+}
+
+.bul-row:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+}
+
+.bul-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (width <= 1000px) {
+  .bul-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ws-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0 0 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.plain-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chip-x {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  cursor: pointer;
+  color: inherit;
+}
+
+.tech-picker {
+  position: relative;
+}
+
+.tech-results {
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.ioc-table td {
+  padding: 4px 6px;
+}
+
+.pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.pick-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.pick-row.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pick-row input {
+  margin-top: 3px;
+}
+
+/* libraries */
+.lib-head {
+  flex-wrap: wrap;
+}
+
+.lib-head .grow {
+  min-width: 200px;
+}
+
+.lib-table td {
+  padding: 5px 8px;
+  vertical-align: middle;
+}
+
+/* pickers */
+.export-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}
+
+.export-grid .btn {
+  justify-content: flex-start;
+}
+
+.up-menu {
+  top: auto;
+  bottom: calc(100% + 4px);
+  left: 0;
+  width: min(380px, 80vw);
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+/* ---- v2 additions ------------------------------------------------------------------------ */
+
+.page-wide {
+  max-width: 1600px;
+}
+
+.intel-tile.attention {
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+}
+
+.intel-tile.attention .n {
+  color: var(--warn);
+}
+
+.band-badge.band-red {
+  background: var(--band-red-soft);
+  color: var(--band-red-text);
+}
+
+.band-badge.band-grey {
+  background: var(--band-grey-soft);
+  color: var(--band-grey-text);
+}
+
+.band-badge.band-blue {
+  background: var(--band-blue-soft);
+  color: var(--band-blue-text);
+}
+
+/* queue */
+.queue-sub + .queue-sub {
+  border-top: 1px solid var(--border);
+}
+
+.queue-sub-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 0;
+}
+
+.ttp-table td {
+  vertical-align: top;
+}
+
+/* TTP review page: the report (left) and the Intel zone (right) */
+.reader-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  border-right: 1px solid var(--border);
+}
+
+.reader-main-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 18px 28px;
+}
+
+.reader-cards.static {
+  overflow: visible;
+  padding: 0;
+}
+
+.reader-hyp {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.reader-hyp .label,
+.intel-zone .label {
+  font-size: 0.74em;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.intel-zone .enrich {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+}
+
+.zone-obs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zone-obs li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.zone-obs li.candidate {
+  border-left: 3px solid var(--warn);
+}
+
+/* The enrich menu opens upwards, over the composer. */
+.enrich .menu {
+  /* stylelint-disable-next-line declaration-no-important -- the shared Menu sets an inline top, which only !important overrides */
+  top: auto !important;
+  bottom: calc(100% + 4px);
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.intel-events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.intel-events > li {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+@media (width <= 900px) {
+  .reader-main {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .reader-main-body {
+    overflow: visible;
+  }
+}
+
+/* versions */
+.vd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (width <= 1000px) {
+  .vd-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* actors */
+.actor-dot.big {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.actor-desc {
+  max-width: 900px;
+  margin: -6px 0 14px;
+  color: var(--text-2);
+}
+
+.actor-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.brief-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (width <= 1000px) {
+  .brief-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.actor-replay-inline {
+  height: min(70vh, 720px);
+  display: flex;
+  overflow: hidden;
+}
+
+.actor-replay-inline > *,
+.actor-replay-host {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.actor-replay-host .actor-replay,
+.actor-replay-inline .actor-replay {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.actor-replay .tabs {
+  padding: 0 12px;
+}
+
+.actor-replay > .rp {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* overlaps */
+.overlap.ioc {
+  border-left: 3px solid var(--danger);
+}
+
+.overlap-ws {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  padding: 10px 16px 14px;
+}

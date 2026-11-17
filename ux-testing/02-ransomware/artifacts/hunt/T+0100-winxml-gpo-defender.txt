@@ -1,0 +1,29 @@
+# source: Host analysis — Windows event XML + registry export showing Defender disabled by GPO
+# who ran it: Tomas Reyes checks why the endpoint sensor went quiet before encryption
+# when: T+0100
+# host: fs-backup01 (fs-backup01.rbh.local, 10.72.20.21)
+# note: a new GPO "RBH-Disable-AV" linked to OU=Servers turned Defender off across the Server VLAN at
+#   03:41, from RBH\dadmin on jump01. Technique T1562.001 Disable or Modify Tools.
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-GroupPolicy"/>
+    <EventID>5312</EventID>
+    <TimeCreated SystemTime="2026-11-09T03:41:08.900Z"/>
+    <Computer>fs-backup01.rbh.local</Computer>
+  </System>
+  <EventData>
+    <Data Name="PolicyName">RBH-Disable-AV</Data>
+    <Data Name="GPOGuid">{7E4F0D2B-9C11-4A3E-B6D5-10A2F7C33981}</Data>
+    <Data Name="LinkedOU">OU=Servers,DC=rbh,DC=local</Data>
+  </EventData>
+</Event>
+
+Windows Registry Editor Version 5.00
+
+[HKLM\SOFTWARE\Policies\Microsoft\Windows Defender]
+"DisableAntiSpyware"=dword:00000001
+
+[HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection]
+"DisableRealtimeMonitoring"=dword:00000001
+"DisableBehaviorMonitoring"=dword:00000001

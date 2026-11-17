@@ -1,0 +1,352 @@
+{
+  "accepted_at": null,
+  "attack_id": "T1048",
+  "attribution_by_role": "team",
+  "attribution_confidence": "unknown",
+  "attribution_rationale": "",
+  "behavior": "FS-01 sent 412 MB over 443/tcp to 198.51.100.23.",
+  "candidates": {},
+  "completeness": {
+    "percent": 100,
+    "recommended_met": 3,
+    "recommended_total": 5,
+    "required_met": 8,
+    "required_total": 8
+  },
+  "confidence": "high",
+  "created_at": "2026-10-20T08:08:43.333453Z",
+  "created_by": "usr_01M5C5P0PDXCB3H0PBC2MEP0BA",
+  "created_by_name": "Alice Hunter",
+  "current_version": null,
+  "current_version_id": null,
+  "editable": false,
+  "events": [
+    {
+      "action_request_id": null,
+      "card_id": null,
+      "confidence": "high",
+      "created_at": "2026-10-20T08:08:42.924073Z",
+      "created_by": "usr_01M5C5P0PDXCB3H0PBC2MEP0BA",
+      "created_by_name": null,
+      "created_via": "seed",
+      "description_analyst": "FS-01 sent 412 MB over 443/tcp to 198.51.100.23.",
+      "description_management": "About 400 MB of finance files were sent from the file server to an outside server.",
+      "evidence_ids": [
+        "ev_01M5C5P1GP8KHEW82DA431B1P0"
+      ],
+      "id": "evt_01M5C5P1NC83M5V0X9GR07HTS9",
+      "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "kind": "exfil",
+      "observables": [],
+      "occurred_at": "2026-09-21T16:22:29Z",
+      "precision": "second",
+      "principal": null,
+      "source": {
+        "band": "blue",
+        "kind": "host",
+        "label": "FS-01",
+        "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+      },
+      "source_system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+      "target": {
+        "band": "red",
+        "kind": "unknown",
+        "label": "198.51.100.23",
+        "system_id": "sys_01M5C5P1E93PNZ4CM2C75HVQY8"
+      },
+      "target_system_id": "sys_01M5C5P1E93PNZ4CM2C75HVQY8",
+      "updated_at": "2026-10-20T08:08:42.923800Z"
+    }
+  ],
+  "evidence": [
+    {
+      "caption": "Firewall: 412 MB out from FS-01",
+      "card_id": "crd_01M5C5P1GHEAFVAH2XC3N67QSB",
+      "created_at": "2026-10-20T08:08:42.775014Z",
+      "evidence_type": "log",
+      "filename": null,
+      "id": "ev_01M5C5P1GP8KHEW82DA431B1P0",
+      "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "kind": "text",
+      "management_visible": true,
+      "mime": "text/plain; charset=utf-8",
+      "referenced_by": [],
+      "sha256": "d3e3ce2e3adde3458d424760a64cbeacc9c1acacfa9310b3487e1e87905631a9",
+      "size": 104,
+      "tombstoned": false,
+      "tombstoned_at": null,
+      "uploaded_by": "usr_01M5C5P0PDXCB3H0PBC2MEP0BA",
+      "uploaded_by_name": "Alice Hunter"
+    }
+  ],
+  "fields": [
+    {
+      "count": 1,
+      "help": "Where the behavior came from.",
+      "key": "source",
+      "kind": "system",
+      "label": "Sending system",
+      "requirement": "required",
+      "role": "source",
+      "satisfied": true,
+      "values": [
+        {
+          "band": "blue",
+          "kind": "host",
+          "label": "FS-01",
+          "role": "source",
+          "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+        }
+      ]
+    },
+    {
+      "count": 1,
+      "help": "Where it landed.",
+      "key": "target",
+      "kind": "system",
+      "label": "Target system",
+      "requirement": "recommended",
+      "role": "target",
+      "satisfied": true,
+      "values": [
+        {
+          "band": "red",
+          "kind": "unknown",
+          "label": "198.51.100.23",
+          "role": "target",
+          "system_id": "sys_01M5C5P1E93PNZ4CM2C75HVQY8"
+        }
+      ]
+    },
+    {
+      "count": 1,
+      "ioc": true,
+      "key": "destination",
+      "kind": "observable",
+      "label": "Destination",
+      "requirement": "required",
+      "satisfied": true,
+      "types": [
+        "ip",
+        "domain"
+      ],
+      "values": [
+        {
+          "ioc": "yes",
+          "observable_id": "obs_01M5C5P1E8RFESKERWFSWPD639",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "198.51.100.23"
+        }
+      ]
+    },
+    {
+      "count": 1,
+      "key": "bytes",
+      "kind": "number",
+      "label": "Bytes out",
+      "requirement": "recommended",
+      "satisfied": true,
+      "values": [
+        431967232
+      ]
+    },
+    {
+      "count": 1,
+      "key": "protocol",
+      "kind": "text",
+      "label": "Protocol",
+      "requirement": "recommended",
+      "satisfied": true,
+      "values": [
+        "TLS over 443/tcp"
+      ]
+    },
+    {
+      "count": 0,
+      "key": "port",
+      "kind": "observable",
+      "label": "Port",
+      "requirement": "recommended",
+      "satisfied": false,
+      "types": [
+        "port"
+      ],
+      "values": []
+    },
+    {
+      "count": 0,
+      "help": "Systems the behavior touched beyond the source and target.",
+      "key": "affected",
+      "kind": "system",
+      "label": "Other affected systems",
+      "requirement": "recommended",
+      "role": "affected",
+      "satisfied": false,
+      "values": []
+    },
+    {
+      "count": 2,
+      "help": "At least one event or evidence item behind the claim.",
+      "key": "support",
+      "kind": "support",
+      "label": "Supporting events or evidence",
+      "min": 1,
+      "requirement": "required",
+      "satisfied": true
+    }
+  ],
+  "first_seen": "2026-09-21T16:22:29Z",
+  "gaps": [
+    {
+      "blocking": false,
+      "code": "field:port",
+      "id": null,
+      "source": "rubric",
+      "target_id": "port",
+      "target_type": "field",
+      "text": "Port is recommended for T1048.",
+      "waivable": true,
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "blocking": false,
+      "code": "field:affected",
+      "id": null,
+      "source": "rubric",
+      "target_id": "affected",
+      "target_type": "field",
+      "text": "Other affected systems is recommended for T1048.",
+      "waivable": true,
+      "waived": false,
+      "waiver_reason": null
+    }
+  ],
+  "held": false,
+  "id": "ttp_01M5C5P225XDZG48Y66A5XJHAW",
+  "intel_assessment": "",
+  "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+  "investigations": [
+    {
+      "id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "number": 1,
+      "status": "open",
+      "title": "Finance workstation beaconing to cdn-update-service[.]net"
+    }
+  ],
+  "key": "BLUE1-T6",
+  "last_seen": "2026-09-21T16:22:29Z",
+  "management_text": "About 400 MB of finance files left the company for an outside server.",
+  "number": 6,
+  "observables": [
+    {
+      "field_key": "destination",
+      "field_label": "Destination",
+      "ioc": "yes",
+      "label": "IPv4",
+      "observable_id": "obs_01M5C5P1E8RFESKERWFSWPD639",
+      "subtype": "ipv4",
+      "type": "ip",
+      "value": "198.51.100.23"
+    }
+  ],
+  "precision": "second",
+  "raw_status": "intel_review",
+  "returned_feedback": null,
+  "stage": {
+    "id": "stg_01M5C5P0K93ZKAJAX6Y708G8BW",
+    "key": "intel",
+    "kind": "internal",
+    "label": "Fusion cell"
+  },
+  "status": "intel_review",
+  "status_label": {
+    "code": "under_review",
+    "label": "Under review: Fusion cell",
+    "stage": "Fusion cell"
+  },
+  "stored_gaps": [
+    {
+      "blocking": false,
+      "code": "field:port",
+      "id": "gap_01M5C5P2B1YQG8PZ5W5RMDAZDN",
+      "open": true,
+      "source": "rubric",
+      "target_id": "port",
+      "target_type": "field",
+      "text": "Port is recommended for T1048.",
+      "waivable": true,
+      "waived": false,
+      "waived_by": null,
+      "waived_by_name": null,
+      "waiver_reason": null
+    },
+    {
+      "blocking": false,
+      "code": "field:affected",
+      "id": "gap_01M5C5P2B1VX7YD6VP7AH220YE",
+      "open": true,
+      "source": "rubric",
+      "target_id": "affected",
+      "target_type": "field",
+      "text": "Other affected systems is recommended for T1048.",
+      "waivable": true,
+      "waived": false,
+      "waived_by": null,
+      "waived_by_name": null,
+      "waiver_reason": null
+    }
+  ],
+  "submitted_at": "2026-10-20T08:08:43.618232Z",
+  "systems": [
+    {
+      "band": "blue",
+      "kind": "host",
+      "label": "FS-01",
+      "role": "source",
+      "role_label": "Sending system",
+      "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+    },
+    {
+      "band": "red",
+      "kind": "unknown",
+      "label": "198.51.100.23",
+      "role": "target",
+      "role_label": "Target system",
+      "system_id": "sys_01M5C5P1E93PNZ4CM2C75HVQY8"
+    }
+  ],
+  "tactic": "exfiltration",
+  "tactics": [
+    "exfiltration"
+  ],
+  "technique": {
+    "gloss": "Sending stolen data out over another protocol",
+    "id": "T1048",
+    "name": "Exfiltration Over Alternative Protocol",
+    "tactics": [
+      "exfiltration"
+    ]
+  },
+  "technique_name": "Exfiltration Over Alternative Protocol",
+  "template_values": {
+    "bytes": 431967232,
+    "protocol": "TLS over 443/tcp"
+  },
+  "threat_actor": {
+    "curation": "curated",
+    "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+    "is_default": false,
+    "kind": "cluster",
+    "name": "INVOICE SPIDER"
+  },
+  "threat_actor_id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+  "title": "Exfiltration Over Alternative Protocol on 198.51.100.23",
+  "tlp": null,
+  "under_review": true,
+  "updated_at": "2026-10-20T08:08:43.344663Z",
+  "version_draft": {},
+  "withdrawn_reason": null,
+  "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+}

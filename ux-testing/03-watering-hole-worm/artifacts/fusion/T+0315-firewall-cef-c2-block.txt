@@ -1,0 +1,11 @@
+# source: Perimeter firewall (CEF over syslog) — pfSense
+# how: the Fusion cell pulled the CEF events for the C2 block rule it asked Gold to add
+# who: Felix Crane (Fusion lead). A CIDR in the firewall rule, and the C2 endpoints.
+# when: hunt T+0315. Events 6 Oct 2026.
+
+CEF:0|pfSense|firewall|2.7|100|Outbound connection blocked|7|rt=2026-10-06T10:40:11Z act=block src=10.88.21.11 dst=203.0.113.47 dpt=443 proto=TCP rule=block_slatebloom_c2 msg=dst in 203.0.113.0/24
+CEF:0|pfSense|firewall|2.7|100|Outbound connection blocked|7|rt=2026-10-06T10:41:52Z act=block src=10.88.40.11 dst=203.0.113.47 dpt=443 proto=TCP rule=block_slatebloom_c2 msg=dst in 203.0.113.0/24
+CEF:0|pfSense|firewall|2.7|100|Outbound connection blocked|7|rt=2026-10-06T10:43:30Z act=block shost=LAB-STU-04 src=fd88:31::24 dst=2001:db8:f00d::47 dpt=443 proto=TCP rule=block_slatebloom_c2_v6
+
+# After Gold added the block, hosts still try to reach the C2: these are the blocked attempts.
+# The rule names the destination range 203.0.113.0/24 (a CIDR), not a single address.

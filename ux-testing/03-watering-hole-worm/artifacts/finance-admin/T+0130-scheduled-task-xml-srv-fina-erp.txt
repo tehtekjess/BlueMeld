@@ -1,0 +1,30 @@
+# source: Host analysis — exported scheduled task XML, SRV-FINA-ERP
+# how: schtasks /query /tn "\Microsoft\Windows\WinSvc\UpdateCheck" /xml
+# who: Priya Raman (Finance & Admin lead)
+# when: hunt T+0130. Task created 3 Oct 2026.
+
+<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Date>2026-10-03T10:02:44</Date>
+    <Author>CAMPUS\SYSTEM</Author>
+    <URI>\Microsoft\Windows\WinSvc\UpdateCheck</URI>
+  </RegistrationInfo>
+  <Triggers>
+    <TimeTrigger>
+      <Repetition><Interval>PT30M</Interval></Repetition>
+      <StartBoundary>2026-10-03T10:05:00</StartBoundary>
+      <Enabled>true</Enabled>
+    </TimeTrigger>
+    <LogonTrigger><Enabled>true</Enabled></LogonTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal>
+  </Principals>
+  <Actions Context="Author">
+    <Exec>
+      <Command>C:\ProgramData\WinSvc\winsvc-telemetry.exe</Command>
+      <Arguments>--update</Arguments>
+    </Exec>
+  </Actions>
+</Task>

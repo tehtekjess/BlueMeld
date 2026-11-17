@@ -1,0 +1,20 @@
+[
+  {
+    "investigation": {
+      "id": "inv_01M5C5P2BGT1MP7VN092Y83T7T",
+      "number": 2,
+      "status": "open",
+      "title": "Suspicious scheduled task on WKS-HR-02"
+    },
+    "linked": null,
+    "score": 3,
+    "shared_observables": [],
+    "shared_systems": [
+      {
+        "band": "grey",
+        "id": "sys_01M5C5P1KTCTQT72GMVB3GQA0D",
+        "label": "cdn-update-service.net"
+      }
+    ]
+  }
+]

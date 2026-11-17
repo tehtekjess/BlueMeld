@@ -1,0 +1,8 @@
+# source: Host analysis (Apache combined access log from the webmail reverse proxy)
+# how: grep j.harbor /var/log/apache2/webmail_access.log  (Apache/NCSA timestamps)
+# finds: Raj (Corporate IT), board #1
+# when: T+0045
+# note: confirms the user opened the confirmation link from the lure
+
+172.22.10.14 - j.harbor [15/Jun/2026:08:41:02 +0000] "GET /owa/attachment/Invoice_Q2_Manifest.iso HTTP/1.1" 200 1048576 "https://webmail.halcyon.test/owa/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+172.22.10.14 - j.harbor [15/Jun/2026:08:42:40 +0000] "GET /confirm?id=HLC-4420 HTTP/1.1" 302 0 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) VesselSync/4.2"

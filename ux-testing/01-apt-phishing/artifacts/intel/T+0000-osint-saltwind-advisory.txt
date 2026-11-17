@@ -1,0 +1,23 @@
+# source: Intel reference (open-source advisory the Intel cell already held; NOT pasted to a team board)
+# how: the Intel cell compares the hunt's indicators against a tracked actor profile
+# finds: Ivan / Lena (Intel cell) - the basis for re-attributing from "Unknown actor" to SALTWIND
+# when: used during Intel review (re-attribution, the actor brief, the bulletin)
+# note: fictional actor. These are the indicators the review-cell confirms and the brief carries.
+
+Actor: SALTWIND  (aka TG-4420, "Sea Lance")   Group: G9001 (fictional)
+Motivation: maritime logistics espionage; targets port operators and shipping agents.
+Tradecraft seen before:
+  - spearphish with an ISO -> LNK -> small downloader named like a Windows binary
+  - HTTPS beacon to CDN-styled domains, DNS TXT fallback
+  - Kerberoasting a replication/service account, then WMI into adjacent networks
+  - 7-Zip staging, single large HTTPS PUT to a "cargo/anchor" themed host
+Infrastructure tied to SALTWIND:
+  cdn.vessel-tracking.example            203.0.113.50 / 2001:db8:4f::50   (HTTPS C2)
+  sync.port-authority-updates.example    198.51.100.23                    (DNS TXT fallback)
+  updates.blue-anchor-cargo.example      198.51.100.77                    (exfil)
+  maritime-logistics-portal.example      192.0.2.77                       (phish sender / lure host)
+Tooling hashes:
+  svchost-helper.exe  SHA-256 a77ed3139149a9357b57fe20f9533789f82571d7b18eb87df52c231703025207
+  beacon.dll          SHA-256 c6c32132885c6e6141cd95e78e349915666554aa7c77b893d2b16faec3ef3900
+  TLS JA3             9e420aa60d9101fa1a916d30fe92781d
+Related CVE in this campaign: CVE-2026-31815 (loader local privilege escalation; fictional)

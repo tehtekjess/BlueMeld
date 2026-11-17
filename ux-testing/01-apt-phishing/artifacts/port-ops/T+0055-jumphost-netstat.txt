@@ -1,0 +1,9 @@
+# source: Host analysis (JUMP-OT-01, live response)
+# how: netstat -anop | grep ESTAB
+# finds: Aisha (Port Operations), board #2
+# when: T+0055
+
+tcp6  0  0 2001:db8:4f::5:51880    2001:db8:4f::50:443     ESTABLISHED 20604/python3
+tcp   0  0 172.22.40.5:51902       203.0.113.50:443        ESTABLISHED 20604/python3
+tcp   0  0 172.22.40.5:51990       198.51.100.77:443       TIME_WAIT   -
+tcp   0  0 172.22.40.5:22          172.22.30.20:44122      ESTABLISHED 20551/sshd

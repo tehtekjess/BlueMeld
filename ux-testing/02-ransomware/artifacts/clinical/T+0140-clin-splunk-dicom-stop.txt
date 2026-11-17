@@ -1,0 +1,12 @@
+# source: Splunk — stats table showing the DICOM service stopped before encryption
+# who ran it: Ben Adeyemi looks for why PACS went offline
+# when: T+0140
+# SPL: index=windows host=pacs01 EventCode=7036 OR EventCode=7040
+#        | stats count by _time, Service, Message | sort _time
+# note: the imaging service was stopped at 06:08 so its files could be encrypted; cite this under the
+#   encryption report (CLIN-T1, T1486) rather than as a separate report.
+
+_time                Service              Message
+2026-11-09 06:08:55  DICOM Store SCP      Service stopped (manual)
+2026-11-09 06:09:02  Veeam Backup         Service stopped (manual)
+2026-11-09 06:11:40  file-activity        D drive mass rename to .gridlok begins

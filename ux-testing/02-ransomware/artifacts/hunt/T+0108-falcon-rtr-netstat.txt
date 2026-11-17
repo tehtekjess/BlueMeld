@@ -1,0 +1,21 @@
+# source: CrowdStrike Falcon RTR — netstat and NIC details from the staging host
+# who ran it: Grace Liu runs `netstat` and `ipconfig /all` via Real Time Response
+# when: T+0108
+# host: fs-backup01 (fs-backup01.rbh.local, 10.72.20.21)
+# note: the NIC MAC 00-1B-44-11-3A-B7 normalizes to 00:1b:44:11:3a:b7. rclone holds sessions to the
+#   cloud-storage IP (198.51.100.50:443) and the C2 (203.0.113.45:8443); JA3 matches the exfil log.
+
+C:\> netstat -anob
+  Proto  Local Address           Foreign Address         State           PID
+  TCP    10.72.20.21:51044      198.51.100.50:443       ESTABLISHED     7720
+   [rclone.exe]
+  TCP    10.72.20.21:49920      203.0.113.45:8443       ESTABLISHED     7720
+   [rclone.exe]
+  TCP    10.72.20.21:3389       10.72.20.30:51200      ESTABLISHED     976
+   [svchost.exe]
+
+C:\> ipconfig /all
+   Host Name . . . . . . . . . . . . : fs-backup01
+   Physical Address. . . . . . . . . : 00-1B-44-11-3A-B7
+   IPv4 Address. . . . . . . . . . . : 10.72.20.21(Preferred)
+   TLS JA3 (rclone session) . . . . .: e7d705a3286e19ea42f587b344ee6865

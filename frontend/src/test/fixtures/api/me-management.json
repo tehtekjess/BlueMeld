@@ -1,0 +1,50 @@
+{
+  "apps": [
+    "management"
+  ],
+  "csrf_token": "3YA7YVThzWaR7clr5hET59nG-8QaY22q",
+  "executor_groups": [],
+  "observable_types": [],
+  "org": {
+    "allow_self_approval": false,
+    "archived_at": null,
+    "coach_mode": "training",
+    "coach_paused": false,
+    "id": "org_01M5C5P0K4XD4557WF5NS10QTM",
+    "intel_lead_approves_urgent": true,
+    "internal_domains": [],
+    "labels": {
+      "bulletin": "Advisory",
+      "bulletins": "Advisories",
+      "external_stage": "External stage",
+      "gold": "Gold cell",
+      "intel_cell": "Fusion cell",
+      "investigation": "Investigation",
+      "investigations": "Investigations",
+      "investigator": "Investigator",
+      "management": "Management",
+      "workspace": "Blue team",
+      "workspaces": "Blue teams"
+    },
+    "management_view": "reviewed",
+    "model_policy": "off",
+    "name": "BlueMeld Demo (exercise configuration)",
+    "slug": "demo"
+  },
+  "org_roles": [
+    "management"
+  ],
+  "pictures": {},
+  "roles": [
+    "management"
+  ],
+  "user": {
+    "email": "mara@demo.test",
+    "id": "usr_01M5C5P0ZYVWMWEAWW4M9ZHWA4",
+    "kind": "user",
+    "name": "Mara Okafor",
+    "show_advanced_tools": true,
+    "tlp_clearance": "AMBER"
+  },
+  "workspaces": []
+}

@@ -1,0 +1,365 @@
+{
+  "actor": {
+    "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+    "name": "INVOICE SPIDER"
+  },
+  "brief_version_id": null,
+  "enclaves": [
+    {
+      "keyframes": {
+        "cluster_window_s": 0,
+        "draft": false,
+        "first_contact_step": 1,
+        "generated_at": "2026-10-20T08:08:47.757404Z",
+        "nodes": [
+          {
+            "band": "grey",
+            "device_type": "",
+            "id": "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R",
+            "kind": "unknown",
+            "label": "198.51.100.7",
+            "role": "",
+            "runs_on_id": null,
+            "subnet": null,
+            "subnet_id": null,
+            "x": 0.48,
+            "y": 0.516
+          },
+          {
+            "band": "red",
+            "device_type": "",
+            "id": "sys_01M5C5P1E6NGC5YPE9AV0RPJZF",
+            "kind": "unknown",
+            "label": "203.0.113.44",
+            "role": "",
+            "runs_on_id": null,
+            "subnet": null,
+            "subnet_id": null,
+            "x": 0.15,
+            "y": 0.724
+          },
+          {
+            "band": "blue",
+            "device_type": "",
+            "id": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+            "kind": "host",
+            "label": "FS-01",
+            "role": "File server (finance share)",
+            "runs_on_id": null,
+            "subnet": "10.4.1.0/24",
+            "subnet_id": "sub_01M5C5P171JQ8QGBWHA2YB6KYJ",
+            "x": 0.9025,
+            "y": 0.724
+          },
+          {
+            "band": "blue",
+            "device_type": "",
+            "id": "sys_01M5C5P181C0D5TQZ15XS2GX6N",
+            "kind": "host",
+            "label": "MAIL-01",
+            "role": "Mail gateway",
+            "runs_on_id": null,
+            "subnet": "10.4.0.0/24",
+            "subnet_id": "sub_01M5C5P1726PS0KHBS1VV8X6CG",
+            "x": 0.745,
+            "y": 0.256
+          },
+          {
+            "band": "blue",
+            "device_type": "",
+            "id": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+            "kind": "host",
+            "label": "WKS-FIN-07",
+            "role": "Finance workstation (accounts payable)",
+            "runs_on_id": null,
+            "subnet": "10.4.2.0/24",
+            "subnet_id": "sub_01M5C5P171S8QP3J925Z5KYQ83",
+            "x": 0.925,
+            "y": 0.412
+          },
+          {
+            "band": "grey",
+            "device_type": "",
+            "id": "sys_01M5C5P1KTCTQT72GMVB3GQA0D",
+            "kind": "unknown",
+            "label": "cdn-update-service.net",
+            "role": "",
+            "runs_on_id": null,
+            "subnet": null,
+            "subnet_id": null,
+            "x": 0.48,
+            "y": 0.7933
+          }
+        ],
+        "scope": {
+          "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+          "kind": "threat_actor",
+          "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+        },
+        "static_edges": [],
+        "steps": [
+          {
+            "animations": [
+              {
+                "event": "ttp_01M5C5P1RC68ABJ2ZR8JE481Z0:ver_01M5C5P24AGXAFWTRMXPZMB3SZ",
+                "from": "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R",
+                "style": "first_contact",
+                "to": "sys_01M5C5P181C0D5TQZ15XS2GX6N",
+                "type": "edge"
+              }
+            ],
+            "camera": {
+              "fit": [
+                "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R",
+                "sys_01M5C5P181C0D5TQZ15XS2GX6N"
+              ]
+            },
+            "card": {
+              "actor": "INVOICE SPIDER",
+              "event_count": 1,
+              "evidence_thumbs": [],
+              "kind": "delivery",
+              "management_text": "A finance employee received an invoice-themed email with a macro-enabled attachment.",
+              "precision": "second",
+              "technique": {
+                "gloss": "Phishing with a malicious attachment",
+                "id": "T1566.001"
+              },
+              "threat_actor": "INVOICE SPIDER",
+              "time_unknown": false,
+              "title": "BLUE1-T1 Spearphishing Attachment: 198.51.100.7 \u2192 MAIL-01",
+              "ttp": {
+                "attack_id": "T1566.001",
+                "id": "ttp_01M5C5P1RC68ABJ2ZR8JE481Z0",
+                "key": "BLUE1-T1",
+                "version": 1
+              }
+            },
+            "elapsed_s": 0,
+            "events": [
+              "ttp_01M5C5P1RC68ABJ2ZR8JE481Z0:ver_01M5C5P24AGXAFWTRMXPZMB3SZ"
+            ],
+            "index": 1,
+            "node_states": {
+              "sys_01M5C5P181C0D5TQZ15XS2GX6N": "touched",
+              "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R": "touched"
+            },
+            "t": "2026-09-21T13:58:40Z"
+          },
+          {
+            "animations": [
+              {
+                "event": "ttp_01M5C5P1ZW6PWQRZPJ677AK6DH:ver_01M5C5P264MK7B12P87GCVG9XH",
+                "node": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+                "style": "execution",
+                "type": "pulse"
+              }
+            ],
+            "camera": {
+              "fit": [
+                "sys_01M5C5P18STXQ34DETWXHZQ65P",
+                "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R",
+                "sys_01M5C5P181C0D5TQZ15XS2GX6N"
+              ]
+            },
+            "card": {
+              "actor": "INVOICE SPIDER",
+              "event_count": 1,
+              "evidence_thumbs": [],
+              "kind": "execution",
+              "management_text": "Opening the attachment ran hidden PowerShell on the finance workstation.",
+              "precision": "second",
+              "technique": {
+                "gloss": "Running hidden commands with Windows PowerShell",
+                "id": "T1059.001"
+              },
+              "threat_actor": "INVOICE SPIDER",
+              "time_unknown": false,
+              "title": "BLUE1-T2 PowerShell on WKS-FIN-07",
+              "ttp": {
+                "attack_id": "T1059.001",
+                "id": "ttp_01M5C5P1ZW6PWQRZPJ677AK6DH",
+                "key": "BLUE1-T2",
+                "version": 1
+              }
+            },
+            "elapsed_s": 271,
+            "events": [
+              "ttp_01M5C5P1ZW6PWQRZPJ677AK6DH:ver_01M5C5P264MK7B12P87GCVG9XH"
+            ],
+            "index": 2,
+            "node_states": {
+              "sys_01M5C5P181C0D5TQZ15XS2GX6N": "touched",
+              "sys_01M5C5P18STXQ34DETWXHZQ65P": "compromised",
+              "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R": "touched"
+            },
+            "t": "2026-09-21T14:03:11Z"
+          },
+          {
+            "animations": [
+              {
+                "event": "ttp_01M5C5P20APFWNQSVKAY8DD61P:ver_01M5C5P27MWW8PT7ASXWMQDHHV",
+                "from": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+                "style": "outbound",
+                "to": "sys_01M5C5P1E6NGC5YPE9AV0RPJZF",
+                "type": "edge"
+              },
+              {
+                "event": "ttp_01M5C5P20APFWNQSVKAY8DD61P:ver_01M5C5P27MWW8PT7ASXWMQDHHV",
+                "node": "sys_01M5C5P1KTCTQT72GMVB3GQA0D",
+                "style": "affected",
+                "type": "pulse"
+              }
+            ],
+            "camera": {
+              "fit": [
+                "sys_01M5C5P18STXQ34DETWXHZQ65P",
+                "sys_01M5C5P1E6NGC5YPE9AV0RPJZF",
+                "sys_01M5C5P1KTCTQT72GMVB3GQA0D"
+              ]
+            },
+            "card": {
+              "actor": "INVOICE SPIDER",
+              "event_count": 1,
+              "evidence_thumbs": [],
+              "kind": "connection",
+              "management_text": "The workstation downloaded a second stage and checked in with the attacker's server every minute.",
+              "precision": "second",
+              "technique": {
+                "gloss": "Talking to the attacker's server over web traffic",
+                "id": "T1071.001"
+              },
+              "threat_actor": "INVOICE SPIDER",
+              "time_unknown": false,
+              "title": "BLUE1-T3 Web Protocols: WKS-FIN-07 \u2192 203.0.113.44",
+              "ttp": {
+                "attack_id": "T1071.001",
+                "id": "ttp_01M5C5P20APFWNQSVKAY8DD61P",
+                "key": "BLUE1-T3",
+                "version": 1
+              }
+            },
+            "elapsed_s": 1947,
+            "events": [
+              "ttp_01M5C5P20APFWNQSVKAY8DD61P:ver_01M5C5P27MWW8PT7ASXWMQDHHV"
+            ],
+            "index": 3,
+            "node_states": {
+              "sys_01M5C5P181C0D5TQZ15XS2GX6N": "touched",
+              "sys_01M5C5P18STXQ34DETWXHZQ65P": "compromised",
+              "sys_01M5C5P1E6NGC5YPE9AV0RPJZF": "touched",
+              "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R": "touched",
+              "sys_01M5C5P1KTCTQT72GMVB3GQA0D": "touched"
+            },
+            "t": "2026-09-21T14:31:07Z"
+          },
+          {
+            "animations": [
+              {
+                "event": "ttp_01M5C5P20V758XF5P1FKKF4AXM:ver_01M5C5P28ZYRZPEPZ6V4GYGT3T",
+                "from": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+                "style": "lateral",
+                "to": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+                "type": "edge"
+              }
+            ],
+            "camera": {
+              "fit": [
+                "sys_01M5C5P18STXQ34DETWXHZQ65P",
+                "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+                "sys_01M5C5P1E6NGC5YPE9AV0RPJZF",
+                "sys_01M5C5P1KTCTQT72GMVB3GQA0D"
+              ]
+            },
+            "card": {
+              "actor": "INVOICE SPIDER",
+              "event_count": 1,
+              "evidence_thumbs": [],
+              "kind": "movement",
+              "management_text": "With the employee's account the attacker reached the finance file server.",
+              "precision": "second",
+              "technique": {
+                "gloss": "Moving to another computer through Windows file sharing",
+                "id": "T1021.002"
+              },
+              "threat_actor": "INVOICE SPIDER",
+              "time_unknown": false,
+              "title": "BLUE1-T4 SMB/Windows Admin Shares: WKS-FIN-07 \u2192 FS-01",
+              "ttp": {
+                "attack_id": "T1021.002",
+                "id": "ttp_01M5C5P20V758XF5P1FKKF4AXM",
+                "key": "BLUE1-T4",
+                "version": 1
+              }
+            },
+            "elapsed_s": 6519,
+            "events": [
+              "ttp_01M5C5P20V758XF5P1FKKF4AXM:ver_01M5C5P28ZYRZPEPZ6V4GYGT3T"
+            ],
+            "index": 4,
+            "node_states": {
+              "sys_01M5C5P17NV0XKZ8HN7559JFEE": "compromised",
+              "sys_01M5C5P181C0D5TQZ15XS2GX6N": "touched",
+              "sys_01M5C5P18STXQ34DETWXHZQ65P": "compromised",
+              "sys_01M5C5P1E6NGC5YPE9AV0RPJZF": "touched",
+              "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R": "touched",
+              "sys_01M5C5P1KTCTQT72GMVB3GQA0D": "touched"
+            },
+            "t": "2026-09-21T15:47:19Z"
+          }
+        ],
+        "subnets": [
+          {
+            "band": "blue",
+            "cidr": "10.4.1.0/24",
+            "id": "sub_01M5C5P171JQ8QGBWHA2YB6KYJ",
+            "is_blue": true,
+            "name": "Servers"
+          },
+          {
+            "band": "blue",
+            "cidr": "10.4.2.0/24",
+            "id": "sub_01M5C5P171S8QP3J925Z5KYQ83",
+            "is_blue": true,
+            "name": "Finance workstations"
+          },
+          {
+            "band": "blue",
+            "cidr": "10.4.0.0/24",
+            "id": "sub_01M5C5P1726PS0KHBS1VV8X6CG",
+            "is_blue": true,
+            "name": "DMZ"
+          }
+        ],
+        "tlp": null,
+        "total_elapsed_s": 6519,
+        "trail_policy": "persist_faded",
+        "version_id": null,
+        "world": {
+          "bands": [
+            {
+              "band": "red",
+              "x0": 0,
+              "x1": 496
+            },
+            {
+              "band": "grey",
+              "x0": 496,
+              "x1": 1040
+            },
+            {
+              "band": "blue",
+              "x0": 1040,
+              "x1": 1600
+            }
+          ],
+          "height": 1000,
+          "width": 1600
+        }
+      },
+      "name": "Blue team 1",
+      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+    }
+  ],
+  "mode": "per_enclave"
+}

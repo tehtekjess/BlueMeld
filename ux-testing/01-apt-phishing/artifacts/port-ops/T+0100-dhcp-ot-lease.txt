@@ -1,0 +1,8 @@
+# source: Host analysis (OT DHCP server lease log)
+# how: grep DHCPACK /var/log/dhcpd.log  (ties the MAC to the jump host's address)
+# finds: Tomas (Port Operations lead), board #2
+# when: T+0100
+# note: the MAC names the system; it is not an event endpoint
+
+Jun 15 12:30:40 dhcpd: DHCPACK on 172.22.40.5 to 02:1c:aa:4f:9b:0a (JUMP-OT-01) via eth1
+Jun 15 09:14:02 dhcpd: DHCPACK on 172.22.40.20 to 02:1c:aa:4f:9b:21 (HMI-BERTH-7) via eth1

@@ -1,0 +1,16 @@
+{
+  // Code that runs in Node rather than the browser: the end-to-end suite and the tool configs.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "lib": ["ES2023"]
+  },
+  "include": [
+    "e2e",
+    "vite.config.ts",
+    "vite.replay.config.ts",
+    "vitest.config.ts",
+    "playwright.config.ts",
+    "playwright.tour.config.ts"
+  ]
+}

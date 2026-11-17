@@ -1,0 +1,52 @@
+[
+  {
+    "band": "blue",
+    "cidr": "10.4.3.0/24",
+    "cop_subnet_id": null,
+    "id": "sub_01M5C5P1714RW53W0ZBJBJHFVN",
+    "is_blue": true,
+    "name": "Staff workstations",
+    "notes": "",
+    "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+  },
+  {
+    "band": "blue",
+    "cidr": "10.4.1.0/24",
+    "cop_subnet_id": null,
+    "id": "sub_01M5C5P171JQ8QGBWHA2YB6KYJ",
+    "is_blue": true,
+    "name": "Servers",
+    "notes": "",
+    "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+  },
+  {
+    "band": "blue",
+    "cidr": "10.4.2.0/24",
+    "cop_subnet_id": null,
+    "id": "sub_01M5C5P171S8QP3J925Z5KYQ83",
+    "is_blue": true,
+    "name": "Finance workstations",
+    "notes": "",
+    "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+  },
+  {
+    "band": "blue",
+    "cidr": "10.4.0.0/24",
+    "cop_subnet_id": null,
+    "id": "sub_01M5C5P1726PS0KHBS1VV8X6CG",
+    "is_blue": true,
+    "name": "DMZ",
+    "notes": "",
+    "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+  },
+  {
+    "band": "blue",
+    "cidr": "10.4.254.0/24",
+    "cop_subnet_id": null,
+    "id": "sub_01M5C5P172SPQS17T43A61WWQT",
+    "is_blue": true,
+    "name": "Network core",
+    "notes": "",
+    "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+  }
+]

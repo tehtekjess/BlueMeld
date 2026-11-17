@@ -1,0 +1,13 @@
+# source: CrowdStrike Falcon — persistence detection summary IT Operations pulls for the Hunt team
+# who ran it: Ray Castillo (IT Operations), answering the Hunt team's "Ask IT Operations" question
+# when: T+0135 (Ray pastes this into the Ask-Gold thread; the Hunt team evidences it on their board)
+# host: jump01 (jump01.rbh.local, 10.72.20.30)
+# note: the Hunt team asked whether jump01 has persistence and where it beacons. Two scheduled tasks
+#   run as SYSTEM: one re-runs rclone to the exfil cloud remote, one beacons to the C2.
+
+Scheduled task persistence (Autoruns, T1053.005):
+  Task \Microsoft\Windows\RBH\sync    -> rclone.exe to the cloud storage remote
+      rclone.exe SHA-256 702cdfaae43d088358870673074403fc430aeecf9aa93c26254daba1150b5d71
+  Task \Microsoft\Windows\RBH\beacon  -> beacons to https://203.0.113.60:8443/rb/beacon every 15 min
+
+Recommend removing both tasks on containment.

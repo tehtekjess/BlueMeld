@@ -1,0 +1,18 @@
+# source: Splunk (pfSense firewall, internal)
+# query (SPL): index=firewall action=blocked dest_port=445 src=10.88.20.13
+#              | stats count by _time dest_ip | sort _time
+# who: Sam Breck (Finance & Admin, junior) — WKS-FINA-03 knocked on 445 across both Finance subnets
+# when: hunt T+0135. 3 Oct 2026. Network Service Discovery across the subnets.
+
+_time                dest_ip      count
+2026-10-03 09:38:40  10.88.20.11  1
+2026-10-03 09:38:40  10.88.20.12  1
+2026-10-03 09:38:41  10.88.20.14  1
+2026-10-03 09:38:41  10.88.20.15  1
+2026-10-03 09:38:42  10.88.21.10  1
+2026-10-03 09:38:42  10.88.21.11  1
+2026-10-03 09:38:43  10.88.21.12  1
+2026-10-03 09:38:43  10.88.21.20  1
+
+# WKS-FINA-03 (10.88.20.13) swept 445 across 10.88.20.0/24 and 10.88.21.0/24 before it moved.
+# Picked up as a sweep of the whole subnet range 10.88.20.0/23.

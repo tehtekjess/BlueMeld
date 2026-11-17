@@ -1,0 +1,13 @@
+# source: DHCP server log (DHCP-CORE-01), Library wifi scope 10.88.40.0/24
+# how: exported the Windows DHCP audit log for the Library wifi scope
+# who: Lena Ford (Student Services lead) — which machines, by MAC, are on the wifi and beaconing
+# when: hunt T+0215. Leases 5 Oct 2026.
+
+ID,Date,Time,Description,IP Address,Host Name,MAC Address
+10,10/05/2026,08:33:10,Assign,10.88.40.11,KIOSK-STU-01,00:1b:44:11:3a:b7
+10,10/05/2026,08:41:55,Assign,10.88.40.24,LAB-STU-04,00:1b:44:11:3a:c2
+10,10/05/2026,08:52:03,Assign,10.88.40.61,DESKTOP-7F2K9Q,001a.2b3c.4d5e
+11,10/05/2026,09:05:19,Renew,10.88.40.11,KIOSK-STU-01,00:1b:44:11:3a:b7
+
+# DESKTOP-7F2K9Q (00-1a-2b-3c-4d-5e, written here in Cisco dotted form) is not a campus asset
+# name; it joined the Library wifi and is one of the hosts beaconing to the C2.

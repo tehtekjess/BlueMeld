@@ -1,0 +1,10 @@
+# source: Host analysis (Zeek conn.log, TSV, from the OT sensor)
+# how: cat conn.log | zeek-cut ts id.orig_h id.resp_h id.resp_p proto service orig_bytes resp_bytes
+# finds: Tomas (Port Operations lead), board #2
+# when: T+0035
+# note: the ts column is Unix epoch seconds; the 48 MB upload is the staged archive leaving
+
+#fields ts	id.orig_h	id.resp_h	id.resp_p	proto	service	orig_bytes	resp_bytes
+1781947518.114	172.22.40.5	203.0.113.50	443	tcp	ssl	520	1410
+1781950218.552	172.22.40.5	198.51.100.77	443	tcp	ssl	48122304	812
+1781950402.771	172.22.40.5	172.22.30.10	53	udp	dns	88	204

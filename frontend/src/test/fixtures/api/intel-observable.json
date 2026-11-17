@@ -1,0 +1,24 @@
+{
+  "common": false,
+  "first_seen": "2026-10-20T08:08:42.811738Z",
+  "id": "obs_01M5C5P1HV7DNKWRZYNN18YYEE",
+  "investigations": [
+    {
+      "confirmed": true,
+      "id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "number": 1,
+      "status": "open",
+      "title": "Finance workstation beaconing to cdn-update-service[.]net"
+    }
+  ],
+  "ioc": "yes",
+  "ioc_by_role": "intel",
+  "ioc_note": "Confirmed by the Fusion cell",
+  "label": "URL",
+  "relations": [],
+  "subtype": "url",
+  "system": null,
+  "ttp_reports": [],
+  "type": "url",
+  "value": "http://cdn-update-service.net/update/stage2.bin"
+}

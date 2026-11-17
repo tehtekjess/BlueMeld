@@ -1,0 +1,8 @@
+hostname,ip,role,subnet,owner,criticality,runs_on,device_type,kind
+DC-CORE-01,10.88.1.10,Domain controller (campus.northgate.test),10.88.1.0/24,IT Services,critical,,Domain controller,host
+DC-CORE-02,10.88.1.11,Domain controller,10.88.1.0/24,IT Services,critical,,Domain controller,host
+NS-CORE-01,10.88.1.53,Campus DNS resolver,10.88.1.0/24,IT Services,high,,Server,host
+FS-CORE-01,10.88.1.20,Central SMB file server,10.88.1.0/24,IT Services,high,,File server,host
+DHCP-CORE-01,10.88.1.67,Campus DHCP server,10.88.1.0/24,IT Services,high,,Server,host
+PROXY-CORE-01,10.88.1.8,Web proxy and content filter,10.88.1.0/24,IT Services,high,,Proxy,host
+MAIL-CORE-01,10.88.1.25,Mail relay,10.88.1.0/24,IT Services,high,,Mail server,host

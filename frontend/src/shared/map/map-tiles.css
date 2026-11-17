@@ -1,0 +1,151 @@
+/* Network map: arranging and collapsing subnet tiles. A tile's label strip and border are handles to drag it by, its
+   collapse button shows on hover and focus, and a collapsed subnet draws as one summary node coloured by its worst
+   state. Part 6 of map.css. */
+
+/* Invisible handles: the label strip takes the whole strip, the border only its (wide) stroke. */
+.nm-tile-strip {
+  fill: transparent;
+  cursor: move;
+  outline: none;
+}
+
+.nm-tile-edge {
+  fill: none;
+  stroke: transparent;
+  pointer-events: stroke;
+  cursor: move;
+}
+
+.nm-tile-strip:focus-visible {
+  stroke: var(--focus);
+  stroke-width: 2;
+}
+
+.nm-tile-strip.dragging,
+.nm-tile-edge.dragging,
+.nm-summary.dragging {
+  cursor: grabbing;
+}
+
+.nm-tile-toggle {
+  cursor: pointer;
+  outline: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.nm-tile:hover .nm-tile-toggle,
+.nm-tile:focus-within .nm-tile-toggle {
+  opacity: 1;
+}
+
+.nm-tile-toggle rect {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.nm-tile-toggle path {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.nm-tile-toggle:hover rect,
+.nm-tile-toggle:focus-visible rect {
+  stroke: var(--focus);
+  stroke-width: 2;
+}
+
+/* A system inside a collapsed subnet: its subnet's summary stands for it. */
+.nm-node.nm-hidden {
+  display: none;
+}
+
+.nm-summary {
+  cursor: pointer;
+  outline: none;
+}
+
+.nm-summary-box {
+  fill: var(--surface);
+  stroke: var(--band-blue);
+  stroke-width: 2;
+  stroke-dasharray: 6 3;
+}
+
+.nm-summary.band-red .nm-summary-box {
+  stroke: var(--band-red);
+}
+
+.nm-summary.band-grey .nm-summary-box {
+  stroke: var(--band-grey);
+}
+
+/* The worst state colours the box, as a system's state colours its badge. */
+.nm-summary.state-touched .nm-summary-box {
+  fill: color-mix(in srgb, var(--st-touched) 16%, var(--surface));
+}
+
+.nm-summary.state-compromised .nm-summary-box {
+  fill: color-mix(in srgb, var(--st-compromised) 16%, var(--surface));
+  stroke: var(--st-compromised);
+}
+
+.nm-summary.state-contained .nm-summary-box {
+  fill: color-mix(in srgb, var(--st-contained) 14%, var(--surface));
+  stroke: var(--st-contained);
+}
+
+.nm-summary:hover .nm-summary-box,
+.nm-summary:focus-visible .nm-summary-box {
+  stroke-width: 3.2;
+}
+
+.nm-summary:focus-visible .nm-summary-box {
+  stroke: var(--focus);
+}
+
+.nm-summary-label {
+  font: 700 12px var(--font);
+  fill: var(--text);
+}
+
+.nm-summary-count {
+  font: 600 11px var(--font);
+  fill: var(--text-2);
+}
+
+.nm-summary-states {
+  font: 600 10.5px var(--font);
+  fill: var(--text-2);
+}
+
+.nm-summary-pill {
+  fill: var(--accent-solid);
+}
+
+.nm-summary-pill-text {
+  font: 700 9.5px var(--font);
+  fill: var(--on-solid);
+}
+
+.nm-has-hl .nm-summary:not(.hl) {
+  opacity: 0.42;
+}
+
+.nm-summary.hl .nm-summary-box {
+  stroke-width: 3.4;
+}
+
+/* The summary's shadow, like a badge's, only while labels show. */
+.nm-root:not(.nm-far) .nm-summary-box {
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--text) 16%, transparent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nm-tile-toggle {
+    transition: none;
+  }
+}

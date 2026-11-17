@@ -1,0 +1,13 @@
+email,display_name,password,roles,tlp_clearance,executor_groups
+dana.okafor@riverbend-health.test,Dana Okafor,Riverbend-Hunt-2026!,lead@hunt,AMBER,
+marcus.bell@riverbend-health.test,Marcus Bell,Riverbend-Hunt-2026!,investigator@hunt,AMBER,
+priya.raman@riverbend-health.test,Priya Raman,Riverbend-Hunt-2026!,investigator@hunt,AMBER,
+tomas.reyes@riverbend-health.test,Tomas Reyes,Riverbend-Hunt-2026!,investigator@hunt,AMBER,
+grace.liu@riverbend-health.test,Grace Liu,Riverbend-Hunt-2026!,investigator@hunt,AMBER,
+carmen.ortiz@riverbend-health.test,Carmen Ortiz,Riverbend-Clinic-2026!,lead@clinical,AMBER,
+ben.adeyemi@riverbend-health.test,Ben Adeyemi,Riverbend-Clinic-2026!,investigator@clinical,AMBER,
+owen.fischer@riverbend-health.test,Owen Fischer,Riverbend-Intel-2026!,intel,RED,
+leah.brandt@riverbend-health.test,Leah Brandt,Riverbend-Intel-2026!,intel_lead,RED,
+helen.marsh@riverbend-health.test,Helen Marsh,Riverbend-Command-2026!,management,AMBER+STRICT,
+ray.castillo@riverbend-health.test,Ray Castillo,Riverbend-ITOps-2026!,gold,AMBER,gold;netops
+nina.park@riverbend-health.test,Nina Park,Riverbend-NetOps-2026!,,AMBER,netops

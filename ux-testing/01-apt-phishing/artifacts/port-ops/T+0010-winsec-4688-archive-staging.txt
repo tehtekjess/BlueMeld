@@ -1,0 +1,20 @@
+# source: Host analysis (FS-PORT-03 Security log, event XML)
+# how: Get-WinEvent -FilterXPath "*[System[EventID=4688]]" | where CommandLine -match '7za'
+# finds: Aisha (Port Operations), board #1
+# when: T+0010
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-Security-Auditing" />
+    <EventID>4688</EventID>
+    <TimeCreated SystemTime="2026-06-15T11:50:31.118Z" />
+    <Computer>FS-PORT-03.halcyon.test</Computer>
+  </System>
+  <EventData>
+    <Data Name="NewProcessName">C:\PerfLogs\7za.exe</Data>
+    <Data Name="CommandLine">7za.exe a -p[redacted] C:\PerfLogs\arch_portops.7z \\FS-PORT-03\Logistics$\manifests\*</Data>
+    <Data Name="SubjectUserName">svc-replication</Data>
+    <Data Name="SubjectDomainName">HALCYON</Data>
+    <Data Name="ParentProcessName">C:\Windows\System32\cmd.exe</Data>
+  </EventData>
+</Event>

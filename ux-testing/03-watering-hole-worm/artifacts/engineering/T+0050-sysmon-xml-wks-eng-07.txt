@@ -1,0 +1,23 @@
+# source: Host analysis — Sysmon Event ID 1 (Process Create), WKS-ENG-07, exported as XML
+# how: Get-WinEvent -LogName "Microsoft-Windows-Sysmon/Operational" -FilterXPath "*[System[EventID=1]]" | ... OutXml
+# who: Dana Okafor (Engineering lead)
+# when: hunt T+0050. Event 2 Oct 2026 14:12 UTC.
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-Sysmon" Guid="{5770385f-c22a-43e0-bf4c-06f5698ffbd9}"/>
+    <EventID>1</EventID>
+    <TimeCreated SystemTime="2026-10-02T14:12:14.0312Z"/>
+    <Computer>WKS-ENG-07.campus.northgate.test</Computer>
+  </System>
+  <EventData>
+    <Data Name="UtcTime">2026-10-02 14:12:14.031</Data>
+    <Data Name="ProcessId">5120</Data>
+    <Data Name="Image">C:\ProgramData\WinSvc\winsvc-telemetry.exe</Data>
+    <Data Name="CommandLine">"C:\ProgramData\WinSvc\winsvc-telemetry.exe" --service</Data>
+    <Data Name="User">CAMPUS\theo.marsh</Data>
+    <Data Name="Hashes">SHA256=1EC6E61D3BEC71D15F69A8891F647342A580AC757E0CABF617EA638AF6AD2222,IMPHASH=7F6A46AB57362D20A588DC970AC73A53</Data>
+    <Data Name="ParentImage">C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe</Data>
+    <Data Name="ParentCommandLine">powershell.exe -w hidden -enc …</Data>
+  </EventData>
+</Event>

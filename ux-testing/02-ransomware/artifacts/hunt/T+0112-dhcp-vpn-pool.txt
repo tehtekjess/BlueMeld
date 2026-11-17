@@ -1,0 +1,10 @@
+# source: DHCP / VPN pool log — which client got the pool address the attacker used
+# who ran it: Tomas Reyes ties 10.72.40.52 to a client MAC and the VPN session
+# when: T+0112
+# host: rbh-vpn01 (10.72.5.10)
+# note: 10.72.40.52 (the attacker's pool IP, where the RDP started) maps to virtual-NIC MAC
+#   02:fe:9a:41:cc:18 and VPN session OVPN-6619 for RBH\svc-reporting from 192.0.2.77.
+
+Nov 09 02:14:39 rbh-vpn01 dhcpd: DHCPACK on 10.72.40.52 to 02:fe:9a:41:cc:18 (OpenVPN-tun) via tun0 lease 14400
+Nov 09 02:14:39 rbh-vpn01 vpnpool: assign 10.72.40.52 -> session OVPN-6619 user=RBH\svc-reporting src=192.0.2.77
+Nov 09 06:40:02 rbh-vpn01 dhcpd: DHCPACK on 10.72.40.9 to 02:fe:9a:41:aa:30 (OpenVPN-tun) via tun0 lease 14400

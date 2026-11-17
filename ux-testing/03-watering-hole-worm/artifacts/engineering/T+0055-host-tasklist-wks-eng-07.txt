@@ -1,0 +1,11 @@
+# source: Host analysis — tasklist /v, WKS-ENG-07
+# how: tasklist /v /fi "IMAGENAME eq winsvc-telemetry.exe"  (from the RTR session)
+# who: Theo Marsh (Engineering)
+# when: hunt T+0055.
+
+Image Name                     PID Session Name        Session#    Mem Usage  Status          User Name                        CPU Time
+========================= ======== ================ =========== ============ =============== ================================ ============
+winsvc-telemetry.exe          5120 Services                   0     12,480 K  Running         NT AUTHORITY\SYSTEM              0:00:41
+winsvc-telemetry.exe          6044 Console                    1      9,210 K  Running         CAMPUS\theo.marsh               0:00:12
+
+# Two copies run: one as SYSTEM (the service) and one as CAMPUS\theo.marsh (the run key at logon).

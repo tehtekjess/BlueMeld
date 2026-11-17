@@ -1,0 +1,105 @@
+"""Carrying out approved action requests: the executor group records the outcome. A success puts
+a containment event on the board, and on the map of every workspace that shares the system."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any
+
+from fastapi import HTTPException
+from sqlalchemy.orm import Session
+
+from ..boards.models import Confidence, EventKind, Investigation, Precision
+from ..boards.service import create_event
+from ..cop.propagation import propagate_containment
+from ..core.audit import audit
+from ..core.locks import lock_and_reload
+from ..core.principal import Principal
+from ..db import utcnow
+from ..environment import systems as sys_service
+from ..observables.constants import PRINCIPAL_TYPES
+from ..observables.models import Observable
+from ..realtime import publish
+from ..serialize import iso
+from . import trail
+from .models import ActionRequest, ActionStatus, ActionType
+
+
+def mark_executed(db: Session, p: Principal, ar: ActionRequest, outcome: str) -> None:
+    """The executor group carried out an approved request: a containment event goes on the board.
+
+    Raises:
+        HTTPException: 409 unless the request is approved; 403 when it is routed to a group `p`
+            is not in.
+    """
+    _record_outcome(db, p, ar, outcome=outcome, success=True)
+
+
+def mark_failed(db: Session, p: Principal, ar: ActionRequest, outcome: str) -> None:
+    """The executor group tried an approved request and it failed; `outcome` says what happened.
+
+    Raises:
+        HTTPException: 409 unless the request is approved; 403 when it is routed to a group `p`
+            is not in.
+    """
+    _record_outcome(db, p, ar, outcome=outcome, success=False)
+
+
+def _record_outcome(db: Session, p: Principal, ar: ActionRequest, *, outcome: str, success: bool) -> None:
+    lock_and_reload(db, ar)  # two outcomes recorded at once: the second finds the first
+    trail.require_status(ar, ActionStatus.APPROVED)
+    if not p.is_client and ar.executor_group not in p.executor_groups:
+        raise HTTPException(403, f"This task is routed to {ar.executor_group}")
+    inv, at = trail.load(db, ar)
+    ar.status = ActionStatus.EXECUTED if success else ActionStatus.FAILED
+    ar.executed_by = p.id
+    ar.executed_at = executed_at = utcnow()
+    ar.outcome = outcome
+    trail.record(ar, p, ar.status, outcome)
+    if success:
+        _contain(db, p, inv, ar, at=at, executed_at=executed_at)
+    done = "executed" if success else "FAILED"
+    note = f"\n\n{outcome}" if outcome else ""
+    trail.status_card(
+        db, p, ar, inv=inv, text=f"{trail.label(at)} on {ar.target}: {done} by {ar.executor_group}.{note}"
+    )
+    trail.announce(db, "action_request.executed", ar, inv=inv, at=at, success=success)
+    audit(
+        db,
+        p,
+        "action_request.executed" if success else "action_request.failed",
+        target_type="action_request",
+        target_id=ar.id,
+    )
+    publish(db, f"ws:{inv.workspace_id}", "map", investigation_id=inv.id)
+    trail.notify(db, ar, inv)
+
+
+def _contain(
+    db: Session, p: Principal, inv: Investigation, ar: ActionRequest, *, at: ActionType | None, executed_at: datetime
+) -> None:
+    """Put the containment event on the board (its principal when the target is an account or a
+    program), and carry it to the same system in other workspaces."""
+    sys_id = sys_service.canonical_id(db, ar.target_system_id)
+    o = db.get(Observable, ar.target_observable_id) if ar.target_observable_id else None
+    data: dict[str, Any] = {
+        "occurred_at": iso(executed_at),
+        "precision": Precision.SECOND,
+        "kind": EventKind.CONTAINMENT,
+        "target": {"system_id": sys_id} if sys_id else None,
+        "description_analyst": (
+            f"{trail.label(at)} executed on {ar.target} by {ar.executor_group}. {ar.outcome}".strip()
+        ),
+        "description_management": f"{trail.label(at, 'Containment')} carried out on {ar.target}.",
+        "evidence_ids": [],
+        "confidence": Confidence.HIGH,
+    }
+    if o and o.type in PRINCIPAL_TYPES:
+        data["principal"] = {"observable_id": o.id}
+    ev = create_event(db, p, inv, data, created_via="containment", allow_locked=True)
+    ev.action_request_id = ar.id
+    ar.containment_event_id = ev.id
+    if sys_id:
+        # In a shared-network organization, containment reaches every workspace whose system is
+        # the same COP machine. Separate enclaves never propagate.
+        propagate_containment(db, p, inv, ar, system_id=sys_id)

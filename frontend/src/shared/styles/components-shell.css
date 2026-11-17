@@ -1,0 +1,212 @@
+/* Shared components, part 3 of 4 (after components-surfaces.css): the app shell, avatars, spinners and
+   status pills. */
+
+/* ---- app shell ---- */
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.brand .app-name {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.topnav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.topnav a:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.topnav a.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.topnav .count {
+  font-size: 0.78em;
+  background: var(--danger-solid);
+  color: var(--on-solid);
+  border-radius: 999px;
+  padding: 0 6px;
+  line-height: 16px;
+  font-weight: 700;
+}
+
+/* Under the top bar while the incident is archived read-only (SPEC 2.20). */
+.archived-banner {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: var(--warn-soft);
+  border-bottom: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  font-weight: 600;
+}
+
+.main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 20px 20px 48px;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.page-head .titles {
+  flex: 1;
+  min-width: 200px;
+}
+
+.page-head .sub {
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  font-size: 0.72em;
+  font-weight: 700;
+  color: var(--on-solid);
+  flex: 0 0 auto;
+  box-shadow: 0 0 0 2px var(--surface);
+  overflow: hidden;
+}
+
+/* a profile picture fills the circle, in place of the initials */
+.avatar-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* the user menu's Profile picture dialog: the picture above its hint, buttons and any error */
+.picture-dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 999px;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  color: var(--muted);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--faint);
+}
+
+.status-open::before,
+.status-draft::before {
+  background: var(--accent);
+}
+
+.status-under-review::before {
+  background: var(--k-intel);
+}
+
+.status-returned::before {
+  background: var(--warn);
+}
+
+.status-accepted::before {
+  background: var(--ok);
+}
+
+.status-closed::before,
+.status-merged::before {
+  background: var(--faint);
+}

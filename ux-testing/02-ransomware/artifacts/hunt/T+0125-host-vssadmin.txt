@@ -1,0 +1,17 @@
+# source: CrowdStrike Falcon / Sysmon — detection summary for shadow-copy deletion
+# who ran it: Tomas Reyes reviews the recovery-inhibition detection on the backup server
+# when: T+0125
+# host: fs-backup01 (fs-backup01.rbh.local, 10.72.20.21)
+# note: shadow copies and the backup catalog were destroyed before encryption, so the servers
+#   cannot self-restore. This is what the T1490 report needs.
+
+Detection:  Inhibit System Recovery - shadow copy deletion
+Severity:   High (85)
+Tactic / Technique:  Impact / Inhibit System Recovery (T1490)
+Host:       FS-BACKUP01  (10.72.20.21)
+User:       RBH\dadmin
+Time:       2026-11-09T05:41:12Z
+Process:    vssadmin.exe
+Parent:     cmd.exe
+CommandLine: vssadmin.exe Delete Shadows /All
+Summary:    Volume shadow copies removed and the backup catalog cleared.

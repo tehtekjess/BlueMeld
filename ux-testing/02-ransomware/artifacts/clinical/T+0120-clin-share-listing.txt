@@ -1,0 +1,16 @@
+# source: Host analysis — directory listing of the PACS image store
+# who ran it: Ben Adeyemi (new clinical hunter) checks the imaging share after the advisory
+# when: T+0120
+# host: pacs-store01 (10.72.10.31)
+# note: every .dcm image is now .dcm.gridlok and RESTORE-GRIDLOK.txt sits beside them — the same note
+#   the Hunt team found on \\fs-files01 (the Fusion cell's advisory carried it).
+
+C:\>dir \\pacs-store01\images\2026\11
+
+ Directory of \\pacs-store01\images\2026\11
+
+2026-11-09  06:11        18,442,110 CT_00417.dcm.gridlok
+2026-11-09  06:11        18,440,882 CT_00418.dcm.gridlok
+2026-11-09  06:12        92,118,004 MR_00031.dcm.gridlok
+2026-11-09  06:12               812 RESTORE-GRIDLOK.txt
+               3 File(s)    128,882 bytes encrypted

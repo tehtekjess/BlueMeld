@@ -1,0 +1,9 @@
+# source: Splunk — the one success from the spraying source, as the Events view prints it
+# who ran it: Priya Raman narrows to action=success from the spray source
+# when: T+0025
+# SPL: index=vpn sourcetype=openvpn src_ip=192.0.2.77 action=success
+# note: the sprayed account RBH\svc-reporting (UPN svc-reporting@rbh.local) signs in at 02:14 in the
+#   middle of the night from the spray source, no MFA, and sends 1.1 GB out.
+
+11/09/2026 02:14:38  action=success user="RBH\svc-reporting" src_ip=192.0.2.77 vpn_pool_ip=10.72.40.52 gateway=rbh-vpn01 duration=4h12m bytes_in=48213904 bytes_out=1104922331 mfa=none
+11/09/2026 02:16:05  action=success user="svc-reporting@rbh.local" src_ip=192.0.2.77 vpn_pool_ip=10.72.40.52 gateway=rbh-vpn01 session=OVPN-6619

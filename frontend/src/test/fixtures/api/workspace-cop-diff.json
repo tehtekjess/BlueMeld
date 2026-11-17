@@ -1,0 +1,341 @@
+{
+  "counts": {
+    "changed": 0,
+    "new": 0,
+    "same": 15
+  },
+  "release": {
+    "counts": {
+      "subnets": 5,
+      "systems": 15,
+      "ttp_lines": 0
+    },
+    "id": "copr_01M5C5P2RDRT6TP6JADPB31PFP",
+    "layers": [
+      "baseline"
+    ],
+    "management_only": false,
+    "note": "The initial blue-space map, released at the start of the exercise.",
+    "number": 1,
+    "published_at": "2026-10-20T08:08:44.046004Z",
+    "title": "COP v0: the exercise network",
+    "tlp": "AMBER"
+  },
+  "systems": [
+    {
+      "band": "blue",
+      "changes": [],
+      "cop_system_id": "csys_01M5C5P2QJFJ0PRTENGFGZC6KC",
+      "identifiers": [
+        {
+          "type": "host",
+          "value": "CORE-SW-01"
+        },
+        {
+          "type": "ip",
+          "value": "10.4.254.10"
+        }
+      ],
+      "label": "CORE-SW-01",
+      "layer": "baseline",
+      "status": "same",
+      "subnet": "10.4.254.0/24",
+      "system_id": "sys_01M5C5P1A1JPFMY969QYTNSVCE",
+      "zone": ""
+    },
+    {
+      "band": "blue",
+      "changes": [],
+      "cop_system_id": "csys_01M5C5P2PAZBR016SY7NHY8D10",
+      "identifiers": [
+        {
+          "type": "host",
+          "value": "DC-01"
+        },
+        {
+          "type": "ip",
+          "value": "10.4.1.5"
+        }
+      ],
+      "label": "DC-01",
+      "layer": "baseline",
+      "status": "same",
+      "subnet": "10.4.1.0/24",
+      "system_id": "sys_01M5C5P173YGXD50MHPNSM11Z8",
+      "zone": ""
+    },
+    {
+      "band": "blue",
+      "changes": [],
+      "cop_system_id": "csys_01M5C5P2QDVME5Y5K2YQ1B35SG",
+      "identifiers": [
+        {
+          "type": "host",
+          "value": "EDGE-RTR-01"
+        },
+        {
+          "type": "ip",
+          "value": "10.4.254.1"
+        }
+      ],
+      "label": "EDGE-RTR-01",
+      "layer": "baseline",
+      "status": "same",
+      "subnet": "10.4.254.0/24",
+      "system_id": "sys_01M5C5P19PQ24N4G5C41CB66Z6",
+      "zone": ""
+    },
+    {
+      "band": "blue",
+      "changes": [],
+      "cop_system_id": "csys_01M5C5P2PHKH4NSDJWCXJTJF15",
+      "identifiers": [
+        {
+          "type": "host",
+          "value": "ESX-01"
+        },
+        {
+          "type": "ip",
+          "value": "10.4.0.30"
+        }
+      ],
+      "label": "ESX-01",
+      "layer": "baseline",
+      "status": "same",
+      "subnet": "10.4.0.0/24",
+      "system_id": "sys_01M5C5P17V9DQVM24783509HVQ",
+      "zone": ""
+    },
+    {
+      "band": "blue",
+      "changes": [],
+      "cop_system_id": "csys_01M5C5P2PF4CGAGQZXXGEMF91Z",
+      "identifiers": [
+        {
+          "type": "host",
+          "value": "FS-01"
+        },
+        {
+          "type": "ip",
+          "value": "10.4.1.10"
+        }
+      ],
+      "label": "FS-01",
+      "layer": "baseline",
+      "status": "same",
+      "subnet": "10.4.1.0/24",
+      "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+      "zone": ""
+    },
+    {
+      "band": "blue",
+      "changes": [],
+      "cop_system_id": "csys_01M5C5P2QFXGHGQTFVWD2SW81T",
+      "identifiers": [
+        {
+          "type": "host",
+          "value": "FW-01"
+        },
+        {
+          "type": "ip",
+          "value": "10.4.254.2"
+        }
+      ],
+      "label": "FW-01",
+      "layer": "baseline",
+      "status": "same",
+      "subnet": "10.4.254.0/24",
+      "system_id": "sys_01M5C5P19W23ZKSHC1VMZWWQE1",
+      "zone": ""
+    },
+    {
+      "band": "blue",
+      "changes": [],
+      "cop_system_id": "csys_01M5C5P2PM3D26RJGRFBKC9VSS",
+      "identifiers": [
+        {
+          "type": "host",
+          "value": "MAIL-01"
+        },
+        {
+          "type": "ip",
+          "value": "10.4.0.25"
+        }
+      ],
+      "label": "MAIL-01",
+      "layer": "baseline",
+      "status": "same",
+      "subnet": "10.4.0.0/24",
+      "system_id": "sys_01M5C5P181C0D5TQZ15XS2GX6N",
+      "zone": ""
+    },
+    {
+      "band": "blue",
+      "changes": [],
+      "cop_system_id": "csys_01M5C5P2QAGEQ8WWTW1RD6K0RR",
+      "identifiers": [
+        {
+          "type": "host",
+          "value": "VPN-GW"
+        },
+        {
+          "type": "ip",
+          "value": "10.4.0.5"
+        }
+      ],
+      "label": "VPN-GW",
+      "layer": "baseline",
+      "status": "same",
+      "subnet": "10.4.0.0/24",
+      "system_id": "sys_01M5C5P19G8M7FJFC1KAC4G99E",
+      "zone": ""
+    },
+    {
+      "band": "blue",
+      "changes": [],
+      "cop_system_id": "csys_01M5C5P2QMBCPTRGTJR79N78QY",
+      "identifiers": [
+        {
+          "type": "host",
+          "value": "WAP-FIN-01"
+        },
+        {
+          "type": "ip",
+          "value": "10.4.2.250"
+        }
+      ],
+      "label": "WAP-FIN-01",
+      "layer": "baseline",
+      "status": "same",
+      "subnet": "10.4.2.0/24",
+      "system_id": "sys_01M5C5P1A7VQFFP9PZEEZCGE1B",
+      "zone": ""
+    },
+    {
+      "band": "blue",
+      "changes": [],
+      "cop_system_id": "csys_01M5C5P2PRZ2TAQNF2308G4FW7",
+      "identifiers": [
+        {
+          "type": "host",
+          "value": "WEB-01"
+        },
+        {
+          "type": "ip",
+          "value": "10.4.0.20"
+        }
+      ],
+      "label": "WEB-01",
+      "layer": "baseline",
+      "status": "same",
+      "subnet": "10.4.0.0/24",
+      "system_id": "sys_01M5C5P188MGJ9R0KZDJJBZ1W8",
+      "zone": ""
+    },
+    {
+      "band": "blue",
+      "changes": [],
+      "cop_system_id": "csys_01M5C5P2PVGWYZJFTSNJMCX3E8",
+      "identifiers": [
+        {
+          "type": "host",
+          "value": "WEB-02"
+        },
+        {
+          "type": "ip",
+          "value": "10.4.0.21"
+        }
+      ],
+      "label": "WEB-02",
+      "layer": "baseline",
+      "status": "same",
+      "subnet": "10.4.0.0/24",
+      "system_id": "sys_01M5C5P18HN7S2FSAR54NQ482C",
+      "zone": ""
+    },
+    {
+      "band": "blue",
+      "changes": [],
+      "cop_system_id": "csys_01M5C5P2Q1AMB2V8RBBRDKB3QD",
+      "identifiers": [
+        {
+          "type": "host",
+          "value": "WKS-FIN-03"
+        },
+        {
+          "type": "ip",
+          "value": "10.4.2.13"
+        }
+      ],
+      "label": "WKS-FIN-03",
+      "layer": "baseline",
+      "status": "same",
+      "subnet": "10.4.2.0/24",
+      "system_id": "sys_01M5C5P18Z4M20C084DJSC1E9F",
+      "zone": ""
+    },
+    {
+      "band": "blue",
+      "changes": [],
+      "cop_system_id": "csys_01M5C5P2PYF2XN85NE5KZD1AGN",
+      "identifiers": [
+        {
+          "type": "host",
+          "value": "WKS-FIN-07"
+        },
+        {
+          "type": "ip",
+          "value": "10.4.2.17"
+        }
+      ],
+      "label": "WKS-FIN-07",
+      "layer": "baseline",
+      "status": "same",
+      "subnet": "10.4.2.0/24",
+      "system_id": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+      "zone": ""
+    },
+    {
+      "band": "blue",
+      "changes": [],
+      "cop_system_id": "csys_01M5C5P2Q4TA67B7GVHPY0M8Q1",
+      "identifiers": [
+        {
+          "type": "host",
+          "value": "WKS-HR-02"
+        },
+        {
+          "type": "ip",
+          "value": "10.4.3.22"
+        }
+      ],
+      "label": "WKS-HR-02",
+      "layer": "baseline",
+      "status": "same",
+      "subnet": "10.4.3.0/24",
+      "system_id": "sys_01M5C5P195692N78RVMD07DZH3",
+      "zone": ""
+    },
+    {
+      "band": "blue",
+      "changes": [],
+      "cop_system_id": "csys_01M5C5P2Q7NKB5NEQ6VAAA0MDV",
+      "identifiers": [
+        {
+          "type": "host",
+          "value": "WKS-OPS-11"
+        },
+        {
+          "type": "ip",
+          "value": "10.4.3.41"
+        }
+      ],
+      "label": "WKS-OPS-11",
+      "layer": "baseline",
+      "status": "same",
+      "subnet": "10.4.3.0/24",
+      "system_id": "sys_01M5C5P19BE9DWGHVPGDBA7EHC",
+      "zone": ""
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# source: Kibana / Elastic (Discover table rows), NAS-FINA-01
+# query (KQL): host.name:"NAS-FINA-01" and (event.code:"5140" or event.code:"4688")
+# who: Sam Breck (Finance & Admin, junior) — the worm writing to the backup store
+# when: hunt T+0145. Rows 3 Oct 2026 (Discover grid, selected columns).
+
+@timestamp                host.name    event.code  source.ip    winlog.event_data.ShareName  process.name
+2026-10-03T09:52:08.110Z  NAS-FINA-01  5140        10.88.20.13  \\*\C$                       -
+2026-10-03T09:52:44.900Z  NAS-FINA-01  4688        -            -                            winsvc-telemetry.exe
+2026-10-03T10:21:03.400Z  NAS-FINA-01  4688        -            -                            winsvc-telemetry.exe
+
+# WKS-FINA-03 (10.88.20.13) wrote to \\NAS-FINA-01\C$, then winsvc-telemetry.exe ran on the NAS.

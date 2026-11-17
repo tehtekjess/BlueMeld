@@ -1,0 +1,194 @@
+[
+  {
+    "attack_id": "T1560.001",
+    "attribution_confidence": "unknown",
+    "current_version_number": 1,
+    "first_seen": "2026-09-21T16:05:02Z",
+    "held": false,
+    "id": "ttp_01M5C5P216QQ33S0K2Z0H8C28G",
+    "investigation": {
+      "id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "number": 1,
+      "title": "Finance workstation beaconing to cdn-update-service[.]net"
+    },
+    "key": "BLUE1-T5",
+    "number": 5,
+    "stage": {
+      "id": "stg_01M5C5P0K9B6ST012R5K2E9JSA",
+      "key": "management",
+      "kind": "internal",
+      "label": "Management"
+    },
+    "status": "with_management",
+    "status_label": {
+      "code": "under_review",
+      "label": "Under review: Management",
+      "stage": "Management"
+    },
+    "submitted_at": "2026-10-20T08:08:43.571577Z",
+    "technique": {
+      "gloss": "Packing stolen data with a compression tool",
+      "id": "T1560.001",
+      "name": "Archive via Utility",
+      "tactics": [
+        "collection"
+      ]
+    },
+    "threat_actor": {
+      "curation": "curated",
+      "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+      "is_default": false,
+      "name": "INVOICE SPIDER"
+    },
+    "title": "Archive via Utility on FS-01",
+    "tlp": "AMBER",
+    "updated_at": "2026-10-20T08:08:43.330292Z",
+    "waived_gaps": 0,
+    "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9",
+    "workspace_name": "Blue team 1"
+  },
+  {
+    "attack_id": "T1048",
+    "attribution_confidence": "unknown",
+    "current_version_number": null,
+    "first_seen": "2026-09-21T16:22:29Z",
+    "held": false,
+    "id": "ttp_01M5C5P225XDZG48Y66A5XJHAW",
+    "investigation": {
+      "id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "number": 1,
+      "title": "Finance workstation beaconing to cdn-update-service[.]net"
+    },
+    "key": "BLUE1-T6",
+    "number": 6,
+    "stage": {
+      "id": "stg_01M5C5P0K93ZKAJAX6Y708G8BW",
+      "key": "intel",
+      "kind": "internal",
+      "label": "Fusion cell"
+    },
+    "status": "intel_review",
+    "status_label": {
+      "code": "under_review",
+      "label": "Under review: Fusion cell",
+      "stage": "Fusion cell"
+    },
+    "submitted_at": "2026-10-20T08:08:43.618232Z",
+    "technique": {
+      "gloss": "Sending stolen data out over another protocol",
+      "id": "T1048",
+      "name": "Exfiltration Over Alternative Protocol",
+      "tactics": [
+        "exfiltration"
+      ]
+    },
+    "threat_actor": {
+      "curation": "curated",
+      "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+      "is_default": false,
+      "name": "INVOICE SPIDER"
+    },
+    "title": "Exfiltration Over Alternative Protocol on 198.51.100.23",
+    "tlp": null,
+    "updated_at": "2026-10-20T08:08:43.344663Z",
+    "waived_gaps": 0,
+    "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9",
+    "workspace_name": "Blue team 1"
+  },
+  {
+    "attack_id": "T1110.003",
+    "attribution_confidence": "unknown",
+    "current_version_number": null,
+    "first_seen": "2026-09-22T02:10:00Z",
+    "held": false,
+    "id": "ttp_01M5C5P2FJTKCC9KGK8V656AK5",
+    "investigation": {
+      "id": "inv_01M5C5P2DYRF1M5X76R6G772PF",
+      "number": 3,
+      "title": "Password spraying against the VPN gateway"
+    },
+    "key": "BLUE1-T8",
+    "number": 8,
+    "stage": {
+      "id": "stg_01M5C5P0K93ZKAJAX6Y708G8BW",
+      "key": "intel",
+      "kind": "internal",
+      "label": "Fusion cell"
+    },
+    "status": "submitted",
+    "status_label": {
+      "code": "under_review",
+      "label": "Under review: Fusion cell",
+      "stage": "Fusion cell"
+    },
+    "submitted_at": "2026-10-20T08:08:43.780743Z",
+    "technique": {
+      "gloss": "Trying a few common passwords against many accounts",
+      "id": "T1110.003",
+      "name": "Password Spraying",
+      "tactics": [
+        "credential-access"
+      ]
+    },
+    "threat_actor": {
+      "curation": "proposed",
+      "id": "ta_01M5C5P2DXXS1Q9ETQSYR13VK8",
+      "is_default": false,
+      "name": "VPN sprayer (192.0.2.x)"
+    },
+    "title": "Password Spraying on VPN-GW",
+    "tlp": null,
+    "updated_at": "2026-10-20T08:08:43.772137Z",
+    "waived_gaps": 0,
+    "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9",
+    "workspace_name": "Blue team 1"
+  },
+  {
+    "attack_id": "T1558.003",
+    "attribution_confidence": "unknown",
+    "current_version_number": 1,
+    "first_seen": "2026-09-22T11:02:10Z",
+    "held": false,
+    "id": "ttp_01M5C5P2HGHEETZCMC8271J6HE",
+    "investigation": {
+      "id": "inv_01M5C5P2GBP7JFA3YCXMHP49F1",
+      "number": 4,
+      "title": "Kerberoasting from WKS-FIN-03"
+    },
+    "key": "BLUE1-T9",
+    "number": 9,
+    "stage": {
+      "id": "stg_01M5C5P0K9B6ST012R5K2E9JSA",
+      "key": "management",
+      "kind": "internal",
+      "label": "Management"
+    },
+    "status": "with_management",
+    "status_label": {
+      "code": "under_review",
+      "label": "Under review: Management",
+      "stage": "Management"
+    },
+    "submitted_at": "2026-10-20T08:08:43.875139Z",
+    "technique": {
+      "gloss": "Requesting service tickets to crack service passwords offline",
+      "id": "T1558.003",
+      "name": "Kerberoasting",
+      "tactics": [
+        "credential-access"
+      ]
+    },
+    "threat_actor": {
+      "curation": "curated",
+      "id": "ta_01M5C5P0KTWAEN0SHHMRGQNDEG",
+      "is_default": true,
+      "name": "Unknown actor"
+    },
+    "title": "Kerberoasting on DC-01",
+    "tlp": "RED",
+    "updated_at": "2026-10-20T08:08:43.851331Z",
+    "waived_gaps": 0,
+    "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9",
+    "workspace_name": "Blue team 1"
+  }
+]

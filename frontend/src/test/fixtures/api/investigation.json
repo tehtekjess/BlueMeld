@@ -1,0 +1,114 @@
+{
+  "adjacent_count": 1,
+  "archived": false,
+  "coach": {
+    "enabled": false,
+    "mode": "training",
+    "paused": false
+  },
+  "hypothesis": {
+    "attack_id": null,
+    "created_at": "2026-10-20T08:08:42.843471Z",
+    "id": "hyp_01M5C5P1JVAG8662EKCACQD28H",
+    "tactic": null,
+    "text": "Targeted intrusion: phishing to finance, then data theft from the finance share"
+  },
+  "investigation": {
+    "assessment": "Targeted data theft against finance: a tailored invoice lure, quick discovery of admin groups, a direct move to the finance share, and a password-protected archive.",
+    "assessment_confidence": "high",
+    "bulletin_id": null,
+    "closed_at": null,
+    "id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+    "last_activity_at": "2026-10-20T08:08:43.630904Z",
+    "legal_hold": false,
+    "management_summary": "A finance employee opened a malicious email attachment on 21 September. Over the next two and a half hours the attacker used that employee's account to reach the finance file server and copy about 400 MB of finance files out of the company. The outside servers are now blocked and the workstation is isolated.",
+    "merged_into_id": null,
+    "number": 1,
+    "opened_at": "2026-10-20T08:08:42.704128Z",
+    "opened_by": "usr_01M5C5P0PDXCB3H0PBC2MEP0BA",
+    "origin": "observation",
+    "origin_detail": "alert",
+    "raw_status": "open",
+    "status": {
+      "code": "open",
+      "label": "Open",
+      "stage": null
+    },
+    "summary": "On 21 September a phishing attachment opened on WKS-FIN-07 ran encoded PowerShell that beaconed to 203.0.113.44. Using j.moreno's account the actor moved to FS-01, archived the finance share, and sent 412 MB to 198.51.100.23.",
+    "title": "Finance workstation beaconing to cdn-update-service[.]net",
+    "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+  },
+  "labels": {
+    "bulletin": "Advisory",
+    "bulletins": "Advisories",
+    "external_stage": "External stage",
+    "gold": "Gold cell",
+    "intel_cell": "Fusion cell",
+    "investigation": "Investigation",
+    "investigations": "Investigations",
+    "investigator": "Investigator",
+    "management": "Management",
+    "workspace": "Blue team",
+    "workspaces": "Blue teams"
+  },
+  "legal_hold_placed": null,
+  "links": [],
+  "members": [
+    {
+      "name": "Alice Hunter",
+      "user_id": "usr_01M5C5P0PDXCB3H0PBC2MEP0BA"
+    },
+    {
+      "name": "Lee Park",
+      "user_id": "usr_01M5C5P0RFBMG9BDASJ2HH5WQG"
+    }
+  ],
+  "open_assistance_requests": 0,
+  "opened_by_name": "Alice Hunter",
+  "pending_action_requests": 0,
+  "permissions": {
+    "can_close": true,
+    "can_edit": true,
+    "can_legal_hold": true,
+    "can_link": true,
+    "can_mark_management_visible": false,
+    "can_merge": true,
+    "can_post": true,
+    "can_raise_action": true,
+    "can_reopen": false,
+    "can_report_ttp": true,
+    "can_tombstone": true,
+    "gold": false,
+    "intel": false,
+    "intel_lead": false,
+    "lead": true,
+    "team": true
+  },
+  "settings": {
+    "ioc_mode": "fusion_confirms",
+    "network_model": "separate_enclaves",
+    "next_steps": true
+  },
+  "ttp_counts": {
+    "accepted": 4,
+    "draft": 0,
+    "returned": 0,
+    "techniques": [
+      "T1566.001",
+      "T1059.001",
+      "T1071.001",
+      "T1021.002",
+      "T1560.001",
+      "T1048"
+    ],
+    "total": 6,
+    "under_review": 2
+  },
+  "workspace": {
+    "coach_mode": null,
+    "code": "BLUE1",
+    "id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9",
+    "name": "Blue team 1",
+    "slug": "blue-1"
+  }
+}

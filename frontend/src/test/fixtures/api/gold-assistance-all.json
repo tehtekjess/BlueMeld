@@ -1,0 +1,20 @@
+[
+  {
+    "card_id": "crd_01M5C5P2DMVEA4B6V8J466DZAH",
+    "created_at": "2026-10-20T08:08:43.705408Z",
+    "id": "asr_01M5C5P2DS3TQXWXRE5KTCW87Y",
+    "investigation": {
+      "id": "inv_01M5C5P2BGT1MP7VN092Y83T7T",
+      "number": 2,
+      "title": "Suspicious scheduled task on WKS-HR-02",
+      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+    },
+    "platform": "CrowdStrike",
+    "question": "How do I pull the full process tree for upd.exe from Falcon for the last 24 hours?",
+    "requested_by_name": "Alice Hunter",
+    "resolved_at": null,
+    "resolved_by_name": null,
+    "status": "open",
+    "workspace_name": "Blue team 1"
+  }
+]

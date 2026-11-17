@@ -1,0 +1,15 @@
+# source: Host analysis — prefetch parser (PECmd) CSV, WKS-ENG-07
+# how: imaged the C:\Windows\Prefetch of WKS-ENG-07 and ran PECmd -q --csv
+# who: Dana Okafor (Engineering lead), advanced host analysis
+# when: hunt T+0015. Executions on 2 Oct 2026.
+
+SourceFilename,ExecutableName,RunCount,LastRun,FilesLoaded
+WINSVC-TELEMETRY.EXE-3F2A1C9D.pf,WINSVC-TELEMETRY.EXE,6,2026-10-02 14:12:16,"C:\PROGRAMDATA\WINSVC\WINSVC-TELEMETRY.EXE; C:\WINDOWS\SYSTEM32\WS2_32.DLL; C:\WINDOWS\SYSTEM32\WININET.DLL"
+POWERSHELL.EXE-59B21F04.pf,POWERSHELL.EXE,2,2026-10-02 14:12:09,"C:\WINDOWS\SYSTEM32\WINDOWSPOWERSHELL\V1.0\POWERSHELL.EXE"
+CHECK-UPDATE.PS1 (no pf; script),,,,
+SC.EXE-9A0C3311.pf,SC.EXE,1,2026-10-02 14:12:40,"C:\WINDOWS\SYSTEM32\SC.EXE"
+SCHTASKS.EXE-7711D2E8.pf,SCHTASKS.EXE,1,2026-10-02 14:12:45,"C:\WINDOWS\SYSTEM32\SCHTASKS.EXE"
+
+# Note: winsvc-telemetry.exe ran 6 times from C:\ProgramData\WinSvc; sc.exe and schtasks.exe
+# ran right after it (service + scheduled task created). SHA-256 of the binary (from Falcon):
+# SHA-256: 1ec6e61d3bec71d15f69a8891f647342a580ac757e0cabf617ea638af6ad2222

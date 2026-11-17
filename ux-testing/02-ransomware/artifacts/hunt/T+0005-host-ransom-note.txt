@@ -1,0 +1,23 @@
+# source: Host analysis — a help-desk ticket attached the note found on every clinical share
+# who ran it: Marcus Bell opens the text file left in \fs-files01\clinical and on desktops
+# when: T+0005, first thing; the SOC is paged that clinical staff cannot open patient records
+# file: RESTORE-GRIDLOK.txt (SHA-256: 92a8afd48e6c3d70ef77f855480080416231a4e1fcdabe9ebc1a6756c08d4930)
+
+=== GridLok ===
+
+Your network has been encrypted by GridLok.
+Every file on your servers and shares now ends in .gridlok and cannot be opened
+without our private key.
+
+We copied 240 GB of your data before encrypting it, including patient records and
+billing. If you do not pay, we publish it.
+
+Do NOT reboot. Do NOT run antivirus. Do NOT call the authorities.
+
+To get your files back and stop the leak, contact us within 72 hours:
+  email:  fenwick.recovery@vaultmail.example
+  portal: hxxp://gridlok7yhv3xq[.]onion/riverbend
+
+Your ID: RBH-4417-GL
+
+- The GridLok team

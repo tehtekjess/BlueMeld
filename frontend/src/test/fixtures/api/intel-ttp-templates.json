@@ -1,0 +1,1397 @@
+[
+  {
+    "attack_id": null,
+    "fields": [
+      {
+        "help": "Where the behavior came from.",
+        "key": "source",
+        "kind": "system",
+        "label": "Source system",
+        "required_group": "endpoint",
+        "requirement": "required",
+        "role": "source"
+      },
+      {
+        "help": "Where it landed.",
+        "key": "target",
+        "kind": "system",
+        "label": "Target system",
+        "required_group": "endpoint",
+        "requirement": "required",
+        "role": "target"
+      },
+      {
+        "help": "Systems the behavior touched beyond the source and target.",
+        "key": "affected",
+        "kind": "system",
+        "label": "Other affected systems",
+        "requirement": "recommended",
+        "role": "affected"
+      },
+      {
+        "help": "At least one event or evidence item behind the claim.",
+        "key": "support",
+        "kind": "support",
+        "label": "Supporting events or evidence",
+        "min": 1,
+        "requirement": "required"
+      }
+    ],
+    "name": "Base template",
+    "updated_at": "2026-10-20T08:08:41.856835Z"
+  },
+  {
+    "attack_id": "T1003.001",
+    "fields": [
+      {
+        "key": "target",
+        "label": "Host dumped",
+        "required_group": null,
+        "requirement": "required"
+      },
+      {
+        "key": "source",
+        "required_group": null,
+        "requirement": "recommended"
+      },
+      {
+        "ioc": true,
+        "key": "tool",
+        "kind": "observable",
+        "label": "Tool",
+        "requirement": "recommended",
+        "types": [
+          "process",
+          "file"
+        ]
+      },
+      {
+        "key": "dump_file",
+        "kind": "observable",
+        "label": "Dump file",
+        "requirement": "recommended",
+        "types": [
+          "file"
+        ]
+      },
+      {
+        "key": "account",
+        "kind": "observable",
+        "label": "Account",
+        "requirement": "recommended",
+        "types": [
+          "user"
+        ]
+      }
+    ],
+    "name": "LSASS Memory",
+    "updated_at": "2026-10-20T08:08:41.856854Z"
+  },
+  {
+    "attack_id": "T1018",
+    "fields": [
+      {
+        "key": "command",
+        "kind": "observable",
+        "label": "Command",
+        "requirement": "recommended",
+        "types": [
+          "command"
+        ]
+      },
+      {
+        "key": "tool",
+        "kind": "observable",
+        "label": "Tool",
+        "requirement": "recommended",
+        "types": [
+          "process"
+        ]
+      }
+    ],
+    "name": "Remote System Discovery",
+    "updated_at": "2026-10-20T08:08:41.856858Z"
+  },
+  {
+    "attack_id": "T1021.001",
+    "fields": [
+      {
+        "key": "source",
+        "label": "From",
+        "required_group": null,
+        "requirement": "required"
+      },
+      {
+        "key": "target",
+        "label": "To",
+        "required_group": null,
+        "requirement": "required"
+      },
+      {
+        "key": "account",
+        "kind": "observable",
+        "label": "Account",
+        "requirement": "required",
+        "types": [
+          "user"
+        ]
+      }
+    ],
+    "name": "Remote Desktop Protocol",
+    "updated_at": "2026-10-20T08:08:41.856850Z"
+  },
+  {
+    "attack_id": "T1021.002",
+    "fields": [
+      {
+        "key": "source",
+        "label": "From",
+        "required_group": null,
+        "requirement": "required"
+      },
+      {
+        "key": "target",
+        "label": "To",
+        "required_group": null,
+        "requirement": "required"
+      },
+      {
+        "key": "account",
+        "kind": "observable",
+        "label": "Account",
+        "requirement": "required",
+        "types": [
+          "user"
+        ]
+      },
+      {
+        "key": "share",
+        "kind": "text",
+        "label": "Share (ADMIN$, C$, IPC$)",
+        "requirement": "recommended"
+      }
+    ],
+    "name": "SMB/Windows Admin Shares",
+    "updated_at": "2026-10-20T08:08:41.856851Z"
+  },
+  {
+    "attack_id": "T1021.006",
+    "fields": [
+      {
+        "key": "source",
+        "label": "From",
+        "required_group": null,
+        "requirement": "required"
+      },
+      {
+        "key": "target",
+        "label": "To",
+        "required_group": null,
+        "requirement": "required"
+      },
+      {
+        "key": "account",
+        "kind": "observable",
+        "label": "Account",
+        "requirement": "required",
+        "types": [
+          "user"
+        ]
+      }
+    ],
+    "name": "Windows Remote Management",
+    "updated_at": "2026-10-20T08:08:41.856852Z"
+  },
+  {
+    "attack_id": "T1041",
+    "fields": [
+      {
+        "ioc": true,
+        "key": "c2",
+        "kind": "observable",
+        "label": "C2 channel endpoint",
+        "requirement": "required",
+        "types": [
+          "ip",
+          "domain"
+        ]
+      },
+      {
+        "key": "bytes",
+        "kind": "number",
+        "label": "Bytes out",
+        "requirement": "recommended"
+      }
+    ],
+    "name": "Exfiltration Over C2 Channel",
+    "updated_at": "2026-10-20T08:08:41.856861Z"
+  },
+  {
+    "attack_id": "T1048",
+    "fields": [
+      {
+        "key": "source",
+        "label": "Sending system",
+        "required_group": null,
+        "requirement": "required"
+      },
+      {
+        "key": "target",
+        "required_group": null,
+        "requirement": "recommended"
+      },
+      {
+        "ioc": true,
+        "key": "destination",
+        "kind": "observable",
+        "label": "Destination",
+        "requirement": "required",
+        "types": [
+          "ip",
+          "domain"
+        ]
+      },
+      {
+        "key": "bytes",
+        "kind": "number",
+        "label": "Bytes out",
+        "requirement": "recommended"
+      },
+      {
+        "key": "protocol",
+        "kind": "text",
+        "label": "Protocol",
+        "requirement": "recommended"
+      },
+      {
+        "key": "port",
+        "kind": "observable",
+        "label": "Port",
+        "requirement": "recommended",
+        "types": [
+          "port"
+        ]
+      }
+    ],
+    "name": "Exfiltration Over Alternative Protocol",
+    "updated_at": "2026-10-20T08:08:41.856860Z"
+  },
+  {
+    "attack_id": "T1053.005",
+    "fields": [
+      {
+        "key": "target",
+        "label": "Host",
+        "required_group": null,
+        "requirement": "required"
+      },
+      {
+        "key": "source",
+        "required_group": null,
+        "requirement": "recommended"
+      },
+      {
+        "key": "task_name",
+        "kind": "text",
+        "label": "Task name",
+        "requirement": "required"
+      },
+      {
+        "key": "command",
+        "kind": "observable",
+        "label": "Task action",
+        "requirement": "recommended",
+        "types": [
+          "command",
+          "file",
+          "process"
+        ]
+      },
+      {
+        "key": "account",
+        "kind": "observable",
+        "label": "Runs as",
+        "requirement": "recommended",
+        "types": [
+          "user"
+        ]
+      }
+    ],
+    "name": "Scheduled Task",
+    "updated_at": "2026-10-20T08:08:41.856856Z"
+  },
+  {
+    "attack_id": "T1059.001",
+    "fields": [
+      {
+        "key": "command",
+        "kind": "observable",
+        "label": "PowerShell command line",
+        "requirement": "required",
+        "types": [
+          "command"
+        ]
+      },
+      {
+        "context": [
+          "parentimage",
+          "parent_image",
+          "parent",
+          "parentprocessname"
+        ],
+        "key": "parent_process",
+        "kind": "observable",
+        "label": "Parent process",
+        "requirement": "recommended",
+        "types": [
+          "process"
+        ]
+      },
+      {
+        "context": [
+          "user",
+          "account",
+          "subjectusername",
+          "targetusername"
+        ],
+        "key": "account",
+        "kind": "observable",
+        "label": "Account",
+        "requirement": "recommended",
+        "types": [
+          "user"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "script_hash",
+        "kind": "observable",
+        "label": "Script or payload hash",
+        "requirement": "recommended",
+        "types": [
+          "hash"
+        ]
+      },
+      {
+        "key": "target",
+        "label": "Host it ran on"
+      }
+    ],
+    "name": "PowerShell",
+    "updated_at": "2026-10-20T08:08:41.856843Z"
+  },
+  {
+    "attack_id": "T1059.003",
+    "fields": [
+      {
+        "key": "command",
+        "kind": "observable",
+        "label": "Command line",
+        "requirement": "required",
+        "types": [
+          "command"
+        ]
+      },
+      {
+        "context": [
+          "parentimage",
+          "parent_image",
+          "parent",
+          "parentprocessname"
+        ],
+        "key": "parent_process",
+        "kind": "observable",
+        "label": "Parent process",
+        "requirement": "recommended",
+        "types": [
+          "process"
+        ]
+      },
+      {
+        "context": [
+          "user",
+          "account",
+          "subjectusername",
+          "targetusername"
+        ],
+        "key": "account",
+        "kind": "observable",
+        "label": "Account",
+        "requirement": "recommended",
+        "types": [
+          "user"
+        ]
+      },
+      {
+        "key": "target",
+        "label": "Host it ran on"
+      }
+    ],
+    "name": "Windows Command Shell",
+    "updated_at": "2026-10-20T08:08:41.856844Z"
+  },
+  {
+    "attack_id": "T1071.001",
+    "fields": [
+      {
+        "ioc": true,
+        "key": "c2_domain",
+        "kind": "observable",
+        "label": "C2 domain",
+        "required_group": "c2",
+        "requirement": "required",
+        "types": [
+          "domain"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "c2_ip",
+        "kind": "observable",
+        "label": "C2 address",
+        "required_group": "c2",
+        "requirement": "required",
+        "types": [
+          "ip"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "tls_fingerprint",
+        "kind": "observable",
+        "label": "JA3 / JA4",
+        "requirement": "recommended",
+        "subtypes": [
+          "ja3",
+          "ja4",
+          "ja3s"
+        ],
+        "types": [
+          "hash"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "user_agent",
+        "kind": "observable",
+        "label": "User agent",
+        "requirement": "recommended",
+        "types": [
+          "user_agent"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "uri",
+        "kind": "observable",
+        "label": "C2 URL",
+        "requirement": "recommended",
+        "types": [
+          "url"
+        ]
+      },
+      {
+        "key": "beacon_interval",
+        "kind": "number",
+        "label": "Beacon interval (seconds)",
+        "requirement": "recommended"
+      }
+    ],
+    "name": "Web Protocols",
+    "updated_at": "2026-10-20T08:08:41.856847Z"
+  },
+  {
+    "attack_id": "T1071.004",
+    "fields": [
+      {
+        "ioc": true,
+        "key": "c2_domain",
+        "kind": "observable",
+        "label": "C2 domain",
+        "requirement": "required",
+        "types": [
+          "domain"
+        ]
+      },
+      {
+        "key": "resolver",
+        "kind": "observable",
+        "label": "Resolver used",
+        "requirement": "recommended",
+        "types": [
+          "ip"
+        ]
+      },
+      {
+        "key": "query_pattern",
+        "kind": "text",
+        "label": "Query pattern",
+        "requirement": "recommended"
+      }
+    ],
+    "name": "DNS",
+    "updated_at": "2026-10-20T08:08:41.856848Z"
+  },
+  {
+    "attack_id": "T1078",
+    "fields": [
+      {
+        "key": "account",
+        "kind": "observable",
+        "label": "Account",
+        "requirement": "required",
+        "types": [
+          "user"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "source_ip",
+        "kind": "observable",
+        "label": "Signed in from",
+        "requirement": "recommended",
+        "types": [
+          "ip"
+        ]
+      },
+      {
+        "key": "logon_type",
+        "kind": "text",
+        "label": "Logon type",
+        "requirement": "recommended"
+      }
+    ],
+    "name": "Valid Accounts",
+    "updated_at": "2026-10-20T08:08:41.856852Z"
+  },
+  {
+    "attack_id": "T1082",
+    "fields": [
+      {
+        "key": "command",
+        "kind": "observable",
+        "label": "Command",
+        "requirement": "recommended",
+        "types": [
+          "command"
+        ]
+      }
+    ],
+    "name": "System Information Discovery",
+    "updated_at": "2026-10-20T08:08:41.856859Z"
+  },
+  {
+    "attack_id": "T1087.002",
+    "fields": [
+      {
+        "key": "command",
+        "kind": "observable",
+        "label": "Command",
+        "requirement": "recommended",
+        "types": [
+          "command"
+        ]
+      },
+      {
+        "key": "account",
+        "kind": "observable",
+        "label": "Run by",
+        "requirement": "recommended",
+        "types": [
+          "user"
+        ]
+      }
+    ],
+    "name": "Domain Account",
+    "updated_at": "2026-10-20T08:08:41.856858Z"
+  },
+  {
+    "attack_id": "T1090",
+    "fields": [
+      {
+        "ioc": true,
+        "key": "proxy",
+        "kind": "observable",
+        "label": "Proxy",
+        "requirement": "required",
+        "types": [
+          "ip",
+          "domain"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "next_hop",
+        "kind": "observable",
+        "label": "Next hop",
+        "requirement": "recommended",
+        "types": [
+          "ip",
+          "domain"
+        ]
+      }
+    ],
+    "name": "Proxy",
+    "updated_at": "2026-10-20T08:08:41.856849Z"
+  },
+  {
+    "attack_id": "T1105",
+    "fields": [
+      {
+        "ioc": true,
+        "key": "download_url",
+        "kind": "observable",
+        "label": "Download URL",
+        "required_group": "tool",
+        "requirement": "required",
+        "types": [
+          "url"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "file_hash",
+        "kind": "observable",
+        "label": "Tool hash",
+        "required_group": "tool",
+        "requirement": "required",
+        "types": [
+          "hash"
+        ]
+      },
+      {
+        "key": "file_name",
+        "kind": "observable",
+        "label": "Tool file name",
+        "requirement": "recommended",
+        "types": [
+          "file",
+          "process"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "c2",
+        "kind": "observable",
+        "label": "Serving host",
+        "multiple": true,
+        "requirement": "recommended",
+        "types": [
+          "domain",
+          "ip"
+        ]
+      }
+    ],
+    "name": "Ingress Tool Transfer",
+    "updated_at": "2026-10-20T08:08:41.856847Z"
+  },
+  {
+    "attack_id": "T1110.001",
+    "fields": [
+      {
+        "key": "accounts",
+        "kind": "observable",
+        "label": "Targeted account(s)",
+        "multiple": true,
+        "requirement": "required",
+        "types": [
+          "user"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "source_ip",
+        "kind": "observable",
+        "label": "Source address",
+        "requirement": "required",
+        "types": [
+          "ip"
+        ]
+      },
+      {
+        "key": "attempts",
+        "kind": "number",
+        "label": "Attempts",
+        "requirement": "recommended"
+      }
+    ],
+    "name": "Password Guessing",
+    "updated_at": "2026-10-20T08:08:41.856853Z"
+  },
+  {
+    "attack_id": "T1110.003",
+    "fields": [
+      {
+        "ioc": true,
+        "key": "source_ip",
+        "kind": "observable",
+        "label": "Source address",
+        "requirement": "required",
+        "types": [
+          "ip"
+        ]
+      },
+      {
+        "key": "accounts",
+        "kind": "observable",
+        "label": "Accounts that succeeded",
+        "multiple": true,
+        "requirement": "recommended",
+        "types": [
+          "user"
+        ]
+      },
+      {
+        "key": "accounts_targeted",
+        "kind": "number",
+        "label": "Accounts targeted",
+        "requirement": "recommended"
+      },
+      {
+        "key": "attempts",
+        "kind": "number",
+        "label": "Attempts",
+        "requirement": "recommended"
+      }
+    ],
+    "name": "Password Spraying",
+    "updated_at": "2026-10-20T08:08:41.856854Z"
+  },
+  {
+    "attack_id": "T1133",
+    "fields": [
+      {
+        "key": "target",
+        "label": "Remote service gateway",
+        "required_group": null,
+        "requirement": "required"
+      },
+      {
+        "key": "source",
+        "required_group": null,
+        "requirement": "recommended"
+      },
+      {
+        "key": "service",
+        "kind": "enum",
+        "label": "Remote service",
+        "options": [
+          "VPN",
+          "RDP gateway",
+          "Citrix",
+          "SSH",
+          "Other"
+        ],
+        "requirement": "required"
+      },
+      {
+        "key": "account",
+        "kind": "observable",
+        "label": "Account used",
+        "requirement": "required",
+        "types": [
+          "user"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "source_ip",
+        "kind": "observable",
+        "label": "Connecting from",
+        "requirement": "recommended",
+        "types": [
+          "ip"
+        ]
+      }
+    ],
+    "name": "External Remote Services",
+    "updated_at": "2026-10-20T08:08:41.856846Z"
+  },
+  {
+    "attack_id": "T1190",
+    "fields": [
+      {
+        "key": "target",
+        "label": "Exploited server",
+        "required_group": null,
+        "requirement": "required"
+      },
+      {
+        "key": "source",
+        "required_group": null,
+        "requirement": "recommended"
+      },
+      {
+        "ioc": true,
+        "key": "source_ip",
+        "kind": "observable",
+        "label": "Exploit source",
+        "requirement": "recommended",
+        "types": [
+          "ip"
+        ]
+      },
+      {
+        "key": "cve",
+        "kind": "observable",
+        "label": "Vulnerability",
+        "requirement": "recommended",
+        "types": [
+          "cve"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "exploit_url",
+        "kind": "observable",
+        "label": "Exploit request URL",
+        "requirement": "recommended",
+        "types": [
+          "url"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "user_agent",
+        "kind": "observable",
+        "label": "User agent",
+        "requirement": "recommended",
+        "types": [
+          "user_agent"
+        ]
+      }
+    ],
+    "name": "Exploit Public-Facing Application",
+    "updated_at": "2026-10-20T08:08:41.856846Z"
+  },
+  {
+    "attack_id": "T1204.002",
+    "fields": [
+      {
+        "ioc": true,
+        "key": "file_name",
+        "kind": "observable",
+        "label": "File opened",
+        "required_group": "file",
+        "requirement": "required",
+        "types": [
+          "file",
+          "process"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "file_hash",
+        "kind": "observable",
+        "label": "File hash",
+        "required_group": "file",
+        "requirement": "required",
+        "subtypes": [
+          "md5",
+          "sha1",
+          "sha256"
+        ],
+        "types": [
+          "hash"
+        ]
+      },
+      {
+        "key": "account",
+        "kind": "observable",
+        "label": "Who opened it",
+        "requirement": "recommended",
+        "types": [
+          "user"
+        ]
+      },
+      {
+        "key": "target",
+        "label": "Where it was opened"
+      }
+    ],
+    "name": "Malicious File",
+    "updated_at": "2026-10-20T08:08:41.856845Z"
+  },
+  {
+    "attack_id": "T1486",
+    "fields": [
+      {
+        "key": "affected",
+        "label": "Encrypted systems",
+        "requirement": "required"
+      },
+      {
+        "key": "ransom_note",
+        "kind": "observable",
+        "label": "Ransom note",
+        "requirement": "recommended",
+        "types": [
+          "file"
+        ]
+      },
+      {
+        "key": "extension",
+        "kind": "text",
+        "label": "Encrypted file extension",
+        "requirement": "recommended"
+      },
+      {
+        "ioc": true,
+        "key": "binary_hash",
+        "kind": "observable",
+        "label": "Encryptor hash",
+        "requirement": "recommended",
+        "types": [
+          "hash"
+        ]
+      }
+    ],
+    "name": "Data Encrypted for Impact",
+    "updated_at": "2026-10-20T08:08:41.856862Z"
+  },
+  {
+    "attack_id": "T1543.003",
+    "fields": [
+      {
+        "key": "target",
+        "label": "Host",
+        "required_group": null,
+        "requirement": "required"
+      },
+      {
+        "key": "source",
+        "required_group": null,
+        "requirement": "recommended"
+      },
+      {
+        "key": "service_name",
+        "kind": "text",
+        "label": "Service name",
+        "requirement": "required"
+      },
+      {
+        "ioc": true,
+        "key": "binary_path",
+        "kind": "observable",
+        "label": "Service binary",
+        "requirement": "recommended",
+        "types": [
+          "file",
+          "process"
+        ]
+      }
+    ],
+    "name": "Windows Service",
+    "updated_at": "2026-10-20T08:08:41.856856Z"
+  },
+  {
+    "attack_id": "T1547.001",
+    "fields": [
+      {
+        "key": "target",
+        "label": "Host",
+        "required_group": null,
+        "requirement": "required"
+      },
+      {
+        "key": "source",
+        "required_group": null,
+        "requirement": "recommended"
+      },
+      {
+        "ioc": true,
+        "key": "registry_key",
+        "kind": "observable",
+        "label": "Run key",
+        "requirement": "required",
+        "types": [
+          "registry"
+        ]
+      },
+      {
+        "key": "value_data",
+        "kind": "observable",
+        "label": "What it launches",
+        "requirement": "recommended",
+        "types": [
+          "command",
+          "file",
+          "process"
+        ]
+      }
+    ],
+    "name": "Registry Run Keys / Startup Folder",
+    "updated_at": "2026-10-20T08:08:41.856857Z"
+  },
+  {
+    "attack_id": "T1558.003",
+    "fields": [
+      {
+        "key": "source",
+        "label": "Requesting host",
+        "required_group": null,
+        "requirement": "required"
+      },
+      {
+        "key": "target",
+        "label": "Domain controller",
+        "required_group": null,
+        "requirement": "required"
+      },
+      {
+        "key": "service_accounts",
+        "kind": "observable",
+        "label": "Service accounts requested",
+        "multiple": true,
+        "requirement": "required",
+        "types": [
+          "user"
+        ]
+      },
+      {
+        "key": "encryption",
+        "kind": "enum",
+        "label": "Ticket encryption",
+        "options": [
+          "RC4 (0x17)",
+          "AES"
+        ],
+        "requirement": "recommended"
+      }
+    ],
+    "name": "Kerberoasting",
+    "updated_at": "2026-10-20T08:08:41.856855Z"
+  },
+  {
+    "attack_id": "T1560.001",
+    "fields": [
+      {
+        "key": "target",
+        "label": "Where the archive was made",
+        "required_group": null,
+        "requirement": "required"
+      },
+      {
+        "key": "source",
+        "required_group": null,
+        "requirement": "recommended"
+      },
+      {
+        "key": "tool",
+        "kind": "observable",
+        "label": "Archiver",
+        "requirement": "required",
+        "types": [
+          "process",
+          "file"
+        ]
+      },
+      {
+        "key": "archive",
+        "kind": "observable",
+        "label": "Archive file",
+        "requirement": "required",
+        "types": [
+          "file"
+        ]
+      },
+      {
+        "key": "source_path",
+        "kind": "observable",
+        "label": "What was archived",
+        "requirement": "recommended",
+        "subtypes": [
+          "path"
+        ],
+        "types": [
+          "file"
+        ]
+      },
+      {
+        "key": "password_protected",
+        "kind": "enum",
+        "label": "Password protected",
+        "options": [
+          "Yes",
+          "No",
+          "Unknown"
+        ],
+        "requirement": "recommended"
+      }
+    ],
+    "name": "Archive via Utility",
+    "updated_at": "2026-10-20T08:08:41.856860Z"
+  },
+  {
+    "attack_id": "T1566",
+    "fields": [
+      {
+        "context": [
+          "from",
+          "sender",
+          "mail from",
+          "return-path",
+          "reply-to"
+        ],
+        "ioc": true,
+        "key": "sender",
+        "kind": "observable",
+        "label": "Sender address",
+        "requirement": "required",
+        "types": [
+          "email"
+        ]
+      },
+      {
+        "context": [
+          "to",
+          "rcpt",
+          "rcpt to",
+          "cc",
+          "recipient"
+        ],
+        "ioc": false,
+        "key": "recipients",
+        "kind": "observable",
+        "label": "Recipient(s)",
+        "multiple": true,
+        "requirement": "required",
+        "types": [
+          "email",
+          "user"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "subject",
+        "kind": "observable",
+        "label": "Subject",
+        "requirement": "recommended",
+        "types": [
+          "email_subject"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "sending_ip",
+        "kind": "observable",
+        "label": "Sending server",
+        "requirement": "recommended",
+        "types": [
+          "ip"
+        ]
+      },
+      {
+        "key": "target",
+        "label": "Recipient's mailbox or workstation"
+      },
+      {
+        "key": "message",
+        "kind": "evidence",
+        "label": "The message or mail gateway log",
+        "min": 1,
+        "requirement": "recommended",
+        "types": [
+          "email",
+          "log"
+        ]
+      }
+    ],
+    "name": "Phishing",
+    "updated_at": "2026-10-20T08:08:41.856840Z"
+  },
+  {
+    "attack_id": "T1566.001",
+    "fields": [
+      {
+        "ioc": true,
+        "key": "attachment_name",
+        "kind": "observable",
+        "label": "Attachment file name",
+        "required_group": "attachment",
+        "requirement": "required",
+        "subtypes": [
+          "filename"
+        ],
+        "types": [
+          "file"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "attachment_hash",
+        "kind": "observable",
+        "label": "Attachment hash",
+        "required_group": "attachment",
+        "requirement": "required",
+        "subtypes": [
+          "md5",
+          "sha1",
+          "sha256"
+        ],
+        "types": [
+          "hash"
+        ]
+      }
+    ],
+    "name": "Spearphishing Attachment",
+    "updated_at": "2026-10-20T08:08:41.856841Z"
+  },
+  {
+    "attack_id": "T1566.002",
+    "fields": [
+      {
+        "ioc": true,
+        "key": "link",
+        "kind": "observable",
+        "label": "Spearphishing link",
+        "requirement": "required",
+        "types": [
+          "url"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "link_domain",
+        "kind": "observable",
+        "label": "Link domain",
+        "requirement": "recommended",
+        "types": [
+          "domain"
+        ]
+      }
+    ],
+    "name": "Spearphishing Link",
+    "updated_at": "2026-10-20T08:08:41.856842Z"
+  },
+  {
+    "attack_id": "T1566.003",
+    "fields": [
+      {
+        "key": "service",
+        "kind": "enum",
+        "label": "Service used",
+        "options": [
+          "LinkedIn",
+          "WhatsApp",
+          "Microsoft Teams",
+          "Slack",
+          "Signal",
+          "Other"
+        ],
+        "requirement": "required"
+      },
+      {
+        "ioc": true,
+        "key": "sender",
+        "kind": "observable",
+        "label": "Sender account on the service",
+        "requirement": "required",
+        "types": [
+          "user",
+          "email"
+        ]
+      },
+      {
+        "key": "subject",
+        "remove": true
+      },
+      {
+        "key": "sending_ip",
+        "remove": true
+      }
+    ],
+    "name": "Spearphishing via Service",
+    "updated_at": "2026-10-20T08:08:41.856842Z"
+  },
+  {
+    "attack_id": "T1567.002",
+    "fields": [
+      {
+        "key": "service",
+        "kind": "enum",
+        "label": "Cloud storage service",
+        "options": [
+          "MEGA",
+          "Dropbox",
+          "Google Drive",
+          "OneDrive",
+          "Box",
+          "Other"
+        ],
+        "requirement": "required"
+      },
+      {
+        "ioc": true,
+        "key": "destination_domain",
+        "kind": "observable",
+        "label": "Destination domain",
+        "requirement": "recommended",
+        "types": [
+          "domain"
+        ]
+      },
+      {
+        "key": "tool",
+        "kind": "observable",
+        "label": "Upload tool",
+        "requirement": "recommended",
+        "types": [
+          "process"
+        ]
+      },
+      {
+        "key": "bytes",
+        "kind": "number",
+        "label": "Bytes out",
+        "requirement": "recommended"
+      }
+    ],
+    "name": "Exfiltration to Cloud Storage",
+    "updated_at": "2026-10-20T08:08:41.856862Z"
+  },
+  {
+    "attack_id": "T1573",
+    "fields": [
+      {
+        "ioc": true,
+        "key": "c2",
+        "kind": "observable",
+        "label": "C2 endpoint",
+        "multiple": true,
+        "requirement": "required",
+        "types": [
+          "domain",
+          "ip"
+        ]
+      },
+      {
+        "ioc": true,
+        "key": "tls_fingerprint",
+        "kind": "observable",
+        "label": "JA3 / JA4 / JA3S",
+        "requirement": "recommended",
+        "subtypes": [
+          "ja3",
+          "ja4",
+          "ja3s",
+          "jarm"
+        ],
+        "types": [
+          "hash"
+        ]
+      },
+      {
+        "key": "port",
+        "kind": "observable",
+        "label": "Port",
+        "requirement": "recommended",
+        "types": [
+          "port"
+        ]
+      }
+    ],
+    "name": "Encrypted Channel",
+    "updated_at": "2026-10-20T08:08:41.856849Z"
+  }
+]

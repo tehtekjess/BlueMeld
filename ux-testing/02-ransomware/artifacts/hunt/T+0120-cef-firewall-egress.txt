@@ -1,0 +1,14 @@
+# source: Firewall (pfSense) — CEF egress events and the rule that should have stopped them
+# who ran it: Tomas Reyes checks what the perimeter allowed out of the Server VLAN
+# when: T+0120
+# host: perimeter firewall (rbh-fw01)
+# note: the egress rule allows 443 from the whole Server VLAN to anywhere, which is why 296 GB left
+#   to 198.51.100.50 unnoticed. The spray source 192.0.2.77 is in 192.0.2.0/24 — consider blocking
+#   the whole range. The firewall rule line is included below so the hunter sees the CIDR.
+
+CEF:0|Netgate|pfSense|2.7.2|fw-allow|Outbound session allowed|3|rt=2026-11-09T04:31:05Z src=10.72.20.21 dst=198.51.100.50 spt=51044 dpt=443 proto=TCP act=allow cs1Label=rule cs1=allow-server-https app=ssl out=258442090112
+CEF:0|Netgate|pfSense|2.7.2|fw-allow|Outbound session allowed|3|rt=2026-11-09T05:26:30Z src=10.72.20.21 dst=203.0.113.45 spt=49920 dpt=8443 proto=TCP act=allow cs1Label=rule cs1=allow-server-https app=ssl
+CEF:0|Netgate|pfSense|2.7.2|fw-block|Inbound blocked|4|rt=2026-11-09T02:12:50Z src=192.0.2.77 dst=10.72.5.10 dpt=1194 proto=UDP act=block cs1Label=rule cs1=default-deny
+
+Matching rule (pfSense config):
+  pass  in  on LAN  from 10.72.20.0/24 to any port 443  # allow-server-https

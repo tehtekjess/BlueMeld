@@ -1,0 +1,130 @@
+{
+  "cluster_window_s": 0,
+  "draft": false,
+  "first_contact_step": null,
+  "generated_at": "2026-10-20T08:08:43.556328Z",
+  "nodes": [
+    {
+      "band": "blue",
+      "device_type": "",
+      "id": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+      "kind": "host",
+      "label": "FS-01",
+      "role": "File server (finance share)",
+      "runs_on_id": null,
+      "subnet": "10.4.1.0/24",
+      "subnet_id": "sub_01M5C5P171JQ8QGBWHA2YB6KYJ",
+      "x": 0.9025,
+      "y": 0.724
+    },
+    {
+      "band": "blue",
+      "device_type": "",
+      "id": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+      "kind": "host",
+      "label": "WKS-FIN-07",
+      "role": "Finance workstation (accounts payable)",
+      "runs_on_id": null,
+      "subnet": "10.4.2.0/24",
+      "subnet_id": "sub_01M5C5P171S8QP3J925Z5KYQ83",
+      "x": 0.925,
+      "y": 0.412
+    }
+  ],
+  "scope": {
+    "id": "ttp_01M5C5P20V758XF5P1FKKF4AXM",
+    "kind": "ttp_report"
+  },
+  "static_edges": [],
+  "steps": [
+    {
+      "animations": [
+        {
+          "event": "evt_01M5C5P1MTT5SHYT8KRYYNQB0D",
+          "from": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+          "style": "lateral",
+          "to": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+          "type": "edge"
+        }
+      ],
+      "camera": {
+        "fit": [
+          "sys_01M5C5P18STXQ34DETWXHZQ65P",
+          "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+        ]
+      },
+      "card": {
+        "actor": "CORP\\j.moreno",
+        "event_count": 1,
+        "evidence_thumbs": [],
+        "kind": "movement",
+        "management_text": "Using the employee's account, the attacker moved from the workstation to the finance file server.",
+        "precision": "second",
+        "technique": {
+          "gloss": "Moving to another computer through Windows file sharing",
+          "id": "T1021.002"
+        },
+        "threat_actor": "INVOICE SPIDER",
+        "time_unknown": false,
+        "title": "Lateral movement: WKS-FIN-07 \u2192 FS-01",
+        "ttp": {
+          "attack_id": "T1021.002",
+          "id": "ttp_01M5C5P20V758XF5P1FKKF4AXM",
+          "key": "BLUE1-T4",
+          "version": 1
+        }
+      },
+      "elapsed_s": 0,
+      "events": [
+        "evt_01M5C5P1MTT5SHYT8KRYYNQB0D"
+      ],
+      "index": 1,
+      "node_states": {
+        "sys_01M5C5P17NV0XKZ8HN7559JFEE": "compromised",
+        "sys_01M5C5P18STXQ34DETWXHZQ65P": "touched"
+      },
+      "t": "2026-09-21T15:47:19Z"
+    }
+  ],
+  "subnets": [
+    {
+      "band": "blue",
+      "cidr": "10.4.1.0/24",
+      "id": "sub_01M5C5P171JQ8QGBWHA2YB6KYJ",
+      "is_blue": true,
+      "name": "Servers"
+    },
+    {
+      "band": "blue",
+      "cidr": "10.4.2.0/24",
+      "id": "sub_01M5C5P171S8QP3J925Z5KYQ83",
+      "is_blue": true,
+      "name": "Finance workstations"
+    }
+  ],
+  "tlp": "AMBER",
+  "total_elapsed_s": 0,
+  "trail_policy": "persist_faded",
+  "version_id": "ver_01M5C5P28ZYRZPEPZ6V4GYGT3T",
+  "world": {
+    "bands": [
+      {
+        "band": "red",
+        "x0": 0,
+        "x1": 496
+      },
+      {
+        "band": "grey",
+        "x0": 496,
+        "x1": 1040
+      },
+      {
+        "band": "blue",
+        "x0": 1040,
+        "x1": 1600
+      }
+    ],
+    "height": 1000,
+    "width": 1600
+  }
+}

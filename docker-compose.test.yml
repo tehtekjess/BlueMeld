@@ -1,0 +1,44 @@
+# A throwaway PostgreSQL 16 for running the backend test suite on PostgreSQL (DEV.md, "Testing").
+# The `python-postgres` step in check.toml starts and removes it; by hand, from the repository root:
+#
+#   docker compose -f docker-compose.test.yml up -d --wait
+#   cd backend
+#   BLUEMELD_TEST_DATABASE_URL=postgresql+psycopg://bluemeld:bluemeld@127.0.0.1:54329/bluemeld \
+#     .venv/Scripts/python -m pytest -q
+#   cd .. && docker compose -f docker-compose.test.yml down -v
+#
+# The data lives in memory (tmpfs), so `down` throws it away, and durability is switched off for
+# speed. Never put real data in it.
+
+name: bluemeld-test
+
+services:
+  postgres:
+    image: postgres:16-alpine # the image docker-compose.yml deploys, so collation behaves as in production
+    environment:
+      POSTGRES_USER: bluemeld
+      POSTGRES_PASSWORD: bluemeld
+      POSTGRES_DB: bluemeld
+    # A superuser, as in docker-compose.yml: the tests create databases, and the baseline migration
+    # creates the pg_trgm extension.
+    command:
+      - postgres
+      - -c
+      - fsync=off
+      - -c
+      - synchronous_commit=off
+      - -c
+      - full_page_writes=off
+      - -c
+      - max_connections=200
+    ports:
+      - "127.0.0.1:${BLUEMELD_TEST_PG_PORT:-54329}:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: while the image initializes the cluster, its temporary server listens on the
+      # socket only, so a socket check could pass too early.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U bluemeld -d bluemeld"]
+      interval: 1s
+      timeout: 3s
+      retries: 60

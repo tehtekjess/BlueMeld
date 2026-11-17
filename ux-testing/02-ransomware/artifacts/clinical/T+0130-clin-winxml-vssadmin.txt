@@ -1,0 +1,21 @@
+# source: Host analysis — Sysmon process-create XML (detection) for shadow-copy deletion on the EHR database
+# who ran it: Ben Adeyemi pulls Get-WinEvent XML on the database server
+# when: T+0130
+# host: ehr-db01 (ehr-db01.rbh.local, 10.72.10.21)
+# note: shadow copies on ehr-db01 were deleted just before the EHR store was encrypted. Technique
+#   T1490 Inhibit System Recovery. The parent is cmd.exe; the exact session is not needed.
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-Sysmon"/>
+    <EventID>1</EventID>
+    <TimeCreated SystemTime="2026-11-09T05:47:03.110Z"/>
+    <Computer>ehr-db01.rbh.local</Computer>
+  </System>
+  <EventData>
+    <Data Name="Image">C:\Windows\System32\vssadmin.exe</Data>
+    <Data Name="CommandLine">vssadmin.exe Delete Shadows /All</Data>
+    <Data Name="User">RBH\dadmin</Data>
+    <Data Name="ParentImage">C:\Windows\System32\cmd.exe</Data>
+  </EventData>
+</Event>

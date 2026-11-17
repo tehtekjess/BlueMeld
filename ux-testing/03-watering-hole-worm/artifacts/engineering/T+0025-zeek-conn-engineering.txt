@@ -1,0 +1,14 @@
+# source: Zeek conn.log (Engineering span sensor), TSV
+# how: cat conn.log | zeek-cut -d ts id.orig_h id.orig_p id.resp_h id.resp_p proto service duration orig_bytes resp_bytes
+#      (left as the raw TSV with the epoch ts under the time key, as Zeek writes it)
+# who: Theo Marsh (Engineering). Beacon from WKS-ENG-07, IPv4 and IPv6.
+# when: hunt T+0025. Flows from 2 Oct 2026.
+
+#separator \x09
+#fields	ts	id.orig_h	id.orig_p	id.resp_h	id.resp_p	proto	service	duration	orig_bytes	resp_bytes
+1790950811	10.88.10.17	51022	203.0.113.47	443	tcp	ssl	0.412	612	544
+1790950841	10.88.10.17	51044	203.0.113.47	443	tcp	ssl	0.388	604	540
+1790951140	10.88.10.17	51071	203.0.113.47	443	tcp	ssl	0.401	612	544
+1790951455	fd88:10::17	51090	2001:db8:f00d::47	443	tcp	ssl	0.422	640	556
+1790953402	10.88.10.17	52003	10.88.11.10	445	tcp	-	1.204	8820	3312
+1790953455	10.88.10.17	52014	10.88.11.21	445	tcp	-	0.907	7640	2990

@@ -1,0 +1,281 @@
+/* Management: version pivots and comments, the live investigation, actors and briefs. */
+
+/* ---- v2: version page, comments, live investigation ---- */
+
+/* Link lists: version pivots, the live investigation's reports, version and brief history. Their hover and
+   current states follow all three lists' base rules, so specificity only rises through the file. */
+.mg-pivots {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+}
+
+.mg-pivots a {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+}
+
+.mg-pivots a > svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--accent);
+}
+
+.mg-pivots a > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mg-live-reports {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+}
+
+.mg-live-reports li > a,
+.mg-live-reports li > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+}
+
+.mg-history {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+}
+
+.mg-history li a {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+}
+
+.mg-pivots a:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.mg-live-reports li > a:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.mg-history li a:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.mg-history li.current a {
+  background: var(--accent-soft);
+}
+
+.mg-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mg-comments .bcard {
+  min-width: 0;
+}
+
+.mg-comment-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mg-about {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 200px;
+}
+
+.mg-obs-select {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+.mg-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mg-stream .bcard {
+  min-width: 0;
+}
+
+.mg-timeline,
+.mg-evlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mg-timeline li {
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.mg-timeline li.working {
+  border-style: dashed;
+  background: var(--surface-2);
+}
+
+.mg-evlist li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.mg-evlist li.tombstoned {
+  color: var(--muted);
+}
+
+.mg-evlist .grow {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- v2: actors and briefs ---- */
+.mg-actor-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+
+.mg-actor-title .actor-dot {
+  width: 14px;
+  height: 14px;
+}
+
+.mg-actor-title.md {
+  font-weight: 700;
+  font-size: 1.12em;
+  gap: 8px;
+}
+
+.mg-actor-title.md .actor-dot {
+  width: 11px;
+  height: 11px;
+}
+
+.mg-actor-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+}
+
+.mg-actor-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.mg-actor-card:hover {
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  border-color: var(--border-strong);
+}
+
+/* An actor with no reports yet: recessed with colour, not faded, so its text keeps its contrast. */
+.mg-actor-card.quiet {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.mg-clamp {
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mg-actor-card.quiet .mg-clamp {
+  color: var(--muted);
+}
+
+.mg-brief-text {
+  font-size: 1.12em;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mg-leadpanel > .btn {
+  align-self: flex-start;
+}
+
+.mg-replay-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.mg-replay-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.mg-replay > .actor-replay {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mg-replay > .actor-replay > .tabs {
+  padding: 0 12px;
+  background: var(--surface);
+}
+
+.mg-replay > .actor-replay > .rp {
+  flex: 1;
+  min-height: 0;
+}
+
+.mg-replay > .empty,
+.mg-replay > .loading-page {
+  flex: 1;
+}

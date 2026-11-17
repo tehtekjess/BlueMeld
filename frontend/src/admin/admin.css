@@ -1,0 +1,359 @@
+/* Admin bundle: settings forms, editable tables, secret-once display. */
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+/* Panels stacked down a page. */
+.admin-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-form .form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+/* A group of related fields in a settings form, named by its legend (the coach's allowance, its models). */
+.admin-subform {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+
+.admin-subform legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-weight: 650;
+}
+
+.admin-subform > p {
+  margin: 0;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-wrap .table td,
+.table-wrap .table th {
+  white-space: nowrap;
+}
+
+.table-wrap .table td.wrap {
+  white-space: normal;
+  min-width: 220px;
+}
+
+/* an action type that is no longer offered (Enabled unticked) */
+.catalog-retired {
+  background: var(--surface-2);
+}
+
+.catalog-retired .input,
+.catalog-retired .select {
+  color: var(--muted);
+}
+
+.table td.cell-input {
+  padding: 5px 6px;
+}
+
+.table td.cell-input .input,
+.table td.cell-input .select {
+  height: 28px;
+  min-width: 110px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.toggle-row:last-child {
+  border-bottom: 0;
+}
+
+.toggle-row:has(> input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.toggle-row input[type="checkbox"] {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+}
+
+.toggle-row .t-label {
+  font-weight: 600;
+}
+
+.toggle-row .t-hint {
+  font-size: 0.86em;
+  color: var(--muted);
+}
+
+.check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 6px 12px;
+}
+
+.check-grid label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.92em;
+  cursor: pointer;
+}
+
+.check-grid input,
+.check input {
+  accent-color: var(--accent);
+}
+
+.label-table {
+  display: grid;
+  grid-template-columns: minmax(120px, max-content) 1fr;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.label-table .concept {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  color: var(--text-2);
+}
+
+.secret-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 0.88em;
+  word-break: break-all;
+}
+
+.secret-box code {
+  flex: 1;
+  min-width: 0;
+}
+
+.stage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.stage .stage-n {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.stage.external .stage-n {
+  background: var(--k-intel-soft);
+  color: var(--k-intel);
+}
+
+.stage .stage-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.stage .stage-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* the error list above the stages, when there is one */
+.callout + .stage-list {
+  margin-top: 12px;
+}
+
+.stage-arrow {
+  display: flex;
+  justify-content: center;
+  color: var(--faint);
+  margin: -4px 0;
+}
+
+.role-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ws-role {
+  display: grid;
+  grid-template-columns: 1fr 160px;
+  gap: 8px;
+  align-items: center;
+}
+
+.delivery-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.delivery-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  background: var(--faint);
+}
+
+.delivery-dots span.delivered {
+  background: var(--ok);
+}
+
+.delivery-dots span.failed {
+  background: var(--danger);
+}
+
+.delivery-dots span.pending {
+  background: var(--warn);
+}
+
+.detail-json {
+  font-family: var(--mono);
+  font-size: 0.8em;
+  color: var(--text-2);
+  max-width: 460px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+  margin-bottom: 12px;
+}
+
+.filters .field {
+  min-width: 160px;
+}
+
+.file-pick input[type="file"] {
+  font-size: 0.9em;
+  max-width: 100%;
+}
+
+.panel + .panel {
+  margin-top: 16px;
+}
+
+@media (width <= 720px) {
+  .stage {
+    grid-template-columns: 28px 1fr;
+  }
+
+  .stage .stage-actions {
+    grid-column: 1 / -1;
+    flex-flow: row wrap;
+  }
+
+  .ws-role {
+    grid-template-columns: 1fr 130px;
+  }
+}
+
+/* radio choices with a plain-language explanation (org settings) */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: var(--border-strong);
+}
+
+.choice:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface));
+}
+
+.choice input[type="radio"] {
+  margin-top: 3px;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.choice > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.choice .t-label {
+  font-weight: 600;
+}
+
+.choice .t-hint {
+  font-size: 0.86em;
+  color: var(--muted);
+  line-height: 1.45;
+}

@@ -1,0 +1,23 @@
+# Repository tooling (the check pipeline). Lint and type settings come from
+# backend/pyproject.toml (check.toml passes --rcfile / --config-file). Black and isort find this
+# file first for anything under scripts/, so their settings are repeated here;
+# tests/test_style_config.py fails if they drift from backend/pyproject.toml.
+
+[tool.black]
+line-length = 120
+target-version = ["py311"]
+
+[tool.isort]
+profile = "black"
+line_length = 120
+known_first_party = ["pipeline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["--strict-markers", "--strict-config", "-p", "no:cacheprovider"]
+xfail_strict = true
+markers = [
+  "unit: one function or class in isolation",
+  "functional: the command line end to end, with real processes",
+]

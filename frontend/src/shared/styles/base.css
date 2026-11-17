@@ -1,0 +1,249 @@
+/* BlueMeld design tokens: light and dark themes; the Management bundle scales type up through --scale.
+   The resets, typography and layout utilities follow in base-elements.css. */
+:root {
+  --font: ui-sans-serif, -apple-system, "Segoe UI", inter, roboto, "Helvetica Neue", arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", menlo, consolas, monospace;
+  --scale: 1;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-lg: 12px;
+  --bg: #f5f6f8;
+  --surface: #fff;
+  --surface-2: #f0f2f5;
+  --surface-3: #e8ebef;
+  --border: #dfe3e8;
+  --border-strong: #c9ced6;
+  --text: #121821;
+  --text-2: #3f4957;
+  --muted: #616a79;
+  --faint: #646a74;
+  --accent: #2458d8;
+  --accent-strong: #1b45b0;
+  --accent-soft: #e7eeff;
+  --accent-text: #fff;
+
+  /* A solid accent or danger fill under white text (primary and danger buttons, count badges, the
+     error toast): darker than --accent and --danger in the dark theme, so the text keeps 4.5:1. */
+  --accent-solid: #2458d8;
+  --accent-solid-hover: #1b45b0;
+  --danger-solid: #c62828;
+  --focus: #6d93f5;
+  --ok: #157e3c;
+  --ok-soft: #e3f5e8;
+  --warn: #b35309;
+  --warn-soft: #fdf1dc;
+  --danger: #c62828;
+  --danger-soft: #fde8e8;
+  --info: #0e7490;
+  --info-soft: #e0f4f8;
+  --band-red: #e0484d;
+  --band-red-soft: #fcebeb;
+  --band-grey: #7b8594;
+  --band-grey-soft: #eef0f3;
+  --band-blue: #2f6fe4;
+  --band-blue-soft: #e8f0fd;
+
+  /* Text in a band's colour (pills, badges, labels): darker than the band colour, for 4.5:1 on the
+     band's soft tint and on the surfaces. */
+  --band-red-text: #c13e42;
+  --band-grey-text: #666e7b;
+  --band-blue-text: #2c68d6;
+  --st-untouched: #b3bbc6;
+  --st-touched: #eaa42a;
+  --st-compromised: #e0484d;
+  --st-contained: #13a39a;
+
+  /* Containment as text (event kinds), on its soft tint. */
+  --st-contained-text: #0e7770;
+  --st-contained-soft: #d9f0ef;
+  --k-intel: #6d3fd6;
+  --k-intel-soft: #f1ebfd;
+  --k-gold: #a15c07;
+  --k-gold-soft: #fdf3e1;
+  --k-coach: #0f766e;
+  --k-coach-soft: #e3f6f3;
+  --k-system: #5b6573;
+  --k-system-soft: #f0f2f5;
+
+  /* The dimmed page behind a dialog, in both themes. */
+  --backdrop: rgb(10 14 20 / 45%);
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 6%);
+  --shadow: 0 1px 3px rgb(16 24 40 / 8%), 0 4px 12px rgb(16 24 40 / 6%);
+  --shadow-lg: 0 12px 40px rgb(16 24 40 / 18%);
+
+  color-scheme: light;
+
+  /* Stacking on the investigation board, lowest first: a side tab's sticky toolbar, the quick
+     bar's labels, a picker's result list, the TTP drawer, the Peek drawer beside it (over it on
+     narrow screens), the floating "Tag" pill, and the tag menu. Not themed. */
+  --z-board-pane-toolbar: 2;
+  --z-board-quick-label: 10;
+  --z-board-picker: 70;
+  --z-board-drawer: 90;
+  --z-board-peek: 91;
+  --z-board-peek-stacked: 92;
+  --z-board-tag-pill: 110;
+  --z-board-tag-menu: 120;
+
+  /* The link chart: campaign outlines (cycled in order), groups with no campaign, the question badge's
+     text, and the replay bar over the chart. The same in both themes, except the badge text, which is
+     dark in the dark theme, where the badge's --warn and --ok fills are light. */
+  --lc-campaign-1: #7c5cd6;
+  --lc-campaign-2: #0f8a7a;
+  --lc-campaign-3: #c2410c;
+  --lc-campaign-4: #2458d8;
+  --lc-campaign-5: #be185d;
+  --lc-campaign-6: #4d7c0f;
+  --lc-group-unnamed: #7b8594;
+  --lc-badge-text: #fff;
+  --lc-node-shadow: 0 1px 2px rgb(16 24 40 / 12%);
+  --z-lc-replay: 20;
+
+  /* Stacking inside a map or a replay player, lowest first: the replay slider and its ticks above
+     it, the device key over the map, the note that the map is cut short, and the node tooltip. */
+  --z-replay-slider: 1;
+  --z-replay-ticks: 2;
+  --z-map-key: 2;
+  --z-map-notice: 3;
+  --z-map-tip: 5;
+
+  /* The system panel: a drawer over the page, under full-screen views (--z-fullscreen). */
+  --z-drawer: 80;
+
+  /* Stacking: a note laid over a map canvas inside its panel (the empty COP). Not themed. */
+  --z-canvas-overlay: 1;
+
+  /* Text and icons drawn on a solid colour fill: danger buttons, count badges, avatars, team badges.
+     This and the brand and TLP colours below are the same in both themes. */
+  --on-solid: #fff;
+
+  /* The spark on the BlueMeld logo (shared/Logo.tsx). */
+  --brand-spark: #f59e0b;
+
+  /* TLP 2.0 label colours, on the black .tlp pill in both themes. */
+  --tlp-clear: #fff;
+  --tlp-green: #3f0;
+  --tlp-amber: #ffc000;
+  --tlp-red: #ff2b2b;
+
+  /* The TLP pill's background: black in both themes, as TLP 2.0 specifies. */
+  --tlp-pill: #000;
+
+  /* Stacking layers, lowest first. */
+  --z-sticky: 1;
+  --z-menu: 60;
+  --z-fullscreen: 90;
+  --z-overlay: 100;
+  --z-toast: 200;
+  --z-popover: 1000;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1116;
+    --surface: #151a21;
+    --surface-2: #1b212a;
+    --surface-3: #232a34;
+    --border: #2a323d;
+    --border-strong: #38414e;
+    --text: #e8ecf1;
+    --text-2: #c2c9d3;
+    --muted: #8e98a6;
+    --faint: #8c95a3;
+    --accent: #5b8cff;
+    --accent-strong: #7aa2ff;
+    --accent-soft: #1b2744;
+    --accent-solid: #3d6de3;
+    --accent-solid-hover: #3366e0;
+    --focus: #7aa2ff;
+    --ok: #4ade80;
+    --ok-soft: #12291a;
+    --warn: #f5b04b;
+    --warn-soft: #2e2311;
+    --danger: #f87171;
+    --danger-soft: #2f1616;
+    --danger-solid: #d63a3a;
+    --info: #22d3ee;
+    --info-soft: #0f2930;
+    --band-red: #f06a6e;
+    --band-red-soft: #2a1618;
+    --band-grey: #8d97a5;
+    --band-grey-soft: #1a1f26;
+    --band-blue: #5b8cff;
+    --band-blue-soft: #15203a;
+    --band-red-text: #f06a6e;
+    --band-grey-text: #8d97a5;
+    --band-blue-text: #5b8cff;
+    --st-untouched: #566172;
+    --st-contained-text: #22c3b4;
+    --st-contained-soft: #153034;
+    --lc-badge-text: #0e1116;
+    --k-intel: #a78bfa;
+    --k-intel-soft: #221a38;
+    --k-gold: #f0b35a;
+    --k-gold-soft: #2c2111;
+    --k-coach: #2dd4bf;
+    --k-coach-soft: #0f2a27;
+    --k-system: #9aa4b2;
+    --k-system-soft: #1b212a;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+    --shadow: 0 2px 8px rgb(0 0 0 / 45%);
+    --shadow-lg: 0 16px 48px rgb(0 0 0 / 60%);
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0e1116;
+  --surface: #151a21;
+  --surface-2: #1b212a;
+  --surface-3: #232a34;
+  --border: #2a323d;
+  --border-strong: #38414e;
+  --text: #e8ecf1;
+  --text-2: #c2c9d3;
+  --muted: #8e98a6;
+  --faint: #8c95a3;
+  --accent: #5b8cff;
+  --accent-strong: #7aa2ff;
+  --accent-soft: #1b2744;
+  --accent-solid: #3d6de3;
+  --accent-solid-hover: #3366e0;
+  --focus: #7aa2ff;
+  --ok: #4ade80;
+  --ok-soft: #12291a;
+  --warn: #f5b04b;
+  --warn-soft: #2e2311;
+  --danger: #f87171;
+  --danger-soft: #2f1616;
+  --danger-solid: #d63a3a;
+  --info: #22d3ee;
+  --info-soft: #0f2930;
+  --band-red: #f06a6e;
+  --band-red-soft: #2a1618;
+  --band-grey: #8d97a5;
+  --band-grey-soft: #1a1f26;
+  --band-blue: #5b8cff;
+  --band-blue-soft: #15203a;
+  --band-red-text: #f06a6e;
+  --band-grey-text: #8d97a5;
+  --band-blue-text: #5b8cff;
+  --st-untouched: #566172;
+  --st-contained-text: #22c3b4;
+  --st-contained-soft: #153034;
+  --lc-badge-text: #0e1116;
+  --k-intel: #a78bfa;
+  --k-intel-soft: #221a38;
+  --k-gold: #f0b35a;
+  --k-gold-soft: #2c2111;
+  --k-coach: #2dd4bf;
+  --k-coach-soft: #0f2a27;
+  --k-system: #9aa4b2;
+  --k-system-soft: #1b212a;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow: 0 2px 8px rgb(0 0 0 / 45%);
+  --shadow-lg: 0 16px 48px rgb(0 0 0 / 60%);
+
+  color-scheme: dark;
+}

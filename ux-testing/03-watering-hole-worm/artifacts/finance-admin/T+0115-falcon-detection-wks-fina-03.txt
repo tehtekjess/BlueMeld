@@ -1,0 +1,22 @@
+# source: CrowdStrike Falcon (Detections)
+# query: Host "WKS-FINA-03", last 7 days
+# who: Sam Breck (Finance & Admin, junior)
+# when: hunt T+0115. Detection 3 Oct 2026.
+
+Detection: Remote service creation over SMB; probable worm propagation
+  Severity:        High
+  Tactic / Tech:   Lateral Movement / SMB-Windows Admin Shares (T1021.002); Lateral Tool Transfer (T1570)
+  Host:            WKS-FINA-03  (10.88.20.13)
+  User:            CAMPUS\h.vasquez
+  Detect time:     2026-10-03T09:41:30Z
+  Note:            Exploit attempt against SMB on SRV-FINA-SQL flagged as CVE-2026-48815 (fictional)
+
+Process tree:
+  services.exe
+    └─ winsvc-telemetry.exe   C:\ProgramData\WinSvc\winsvc-telemetry.exe   --service
+         SHA-256: 1ec6e61d3bec71d15f69a8891f647342a580ac757e0cabf617ea638af6ad2222
+        └─ cmd.exe   Summary: copied winsvc-telemetry.exe to an admin share on SRV-FINA-SQL
+        └─ sc.exe    Summary: created remote service WinSvcTelemetry on SRV-FINA-SQL
+
+Network:
+  WKS-FINA-03 -> 203.0.113.47:443   cfg.winsvc-telemetry.example   JA3 e54d45f4a3b687d10ec10ade31d1e098

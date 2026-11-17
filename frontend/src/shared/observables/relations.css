@@ -1,0 +1,119 @@
+/* A value's links to other values (RelationList) and the dialog that records one (LinkValueDialog).
+   Their own classes, so they look the same on the board, the mind map and the Intel cell's pages. */
+
+.rel-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.rel-list li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rel-list .mono {
+  overflow-wrap: anywhere;
+}
+
+/* why someone made the link, after it */
+.rel-note {
+  color: var(--muted);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.rel-pick,
+.rel-remove {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.rel-pick {
+  color: var(--accent);
+}
+
+.rel-pick:hover {
+  text-decoration: underline;
+}
+
+.rel-remove {
+  color: var(--faint);
+  padding: 2px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-self: center;
+}
+
+.rel-remove:disabled {
+  cursor: not-allowed;
+}
+
+.rel-remove:hover:not(:disabled) {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* the search box's flex basis would be a height in the field's column: an empty band above it
+   (two classes, to win over .search-box wherever the stylesheets load) */
+.search-box.rel-search {
+  flex: none;
+  max-width: none;
+}
+
+.rel-results {
+  display: flex;
+  flex-direction: column;
+  max-height: 260px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.rel-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.rel-result:hover {
+  background: var(--surface-2);
+}
+
+.rel-result[aria-pressed="true"] {
+  background: var(--accent-soft);
+}
+
+.rel-type {
+  flex: 0 0 auto;
+  font-size: 0.74em;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-2);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+.rel-preview {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}

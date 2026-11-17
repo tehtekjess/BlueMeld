@@ -1,0 +1,14 @@
+# source: CrowdStrike Falcon — detection summaries for discovery tooling
+# who ran it: Grace Liu pivots on the host to see what ran before Mimikatz
+# when: T+0055
+# host: adm-ws07 (ADM-WS07, 10.72.30.40)
+# note: AdFind and nltest were used for domain discovery (accounts, subnets, trusts, the DCs). The
+#   exact query options are not needed; cite these as supporting events under the valid-account report.
+
+timestamp             host      user              process     tactic / technique                     severity
+2026-11-09T02:34:11Z  ADM-WS07  RBH\svc-reporting adfind.exe  Discovery / Account Discovery (T1087)  Medium
+2026-11-09T02:41:19Z  ADM-WS07  RBH\svc-reporting nltest.exe  Discovery / Domain Trust Discovery     Medium
+2026-11-09T02:48:30Z  ADM-WS07  RBH\svc-reporting net.exe     Discovery / Permission Groups          Low
+
+# adfind.exe SHA-256 54609f140ccc770cee18a8098cfae3005c91afc526680dedd7d18e5f81012e8f; nltest.exe is
+# the signed Windows binary (living off the land), not an IOC on its own.

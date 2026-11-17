@@ -1,0 +1,157 @@
+/* Investigator bundle, part 2 of 5: environment, bulletins and ATT&CK pages, the workspace frame
+   with the COP notice, and small controls. */
+
+/* environment */
+.env-panel {
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.badge.band-red {
+  background: var(--band-red-soft);
+  color: var(--band-red-text);
+}
+
+.badge.band-grey {
+  background: var(--band-grey-soft);
+  color: var(--band-grey-text);
+}
+
+.badge.band-blue {
+  background: var(--band-blue-soft);
+  color: var(--band-blue-text);
+}
+
+/* bulletins */
+.bulletin h2 {
+  font-size: 1.12em;
+}
+
+.bulletin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+/* ATT&CK matrix */
+.matrix {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(170px, 1fr);
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.matrix-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.matrix-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  font-size: 0.86em;
+  position: sticky;
+  top: 0;
+}
+
+.matrix-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.84em;
+  position: relative;
+}
+
+.matrix-cell:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.matrix-cell.sub {
+  margin-left: 10px;
+  font-size: 0.8em;
+}
+
+.matrix-cell.used {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: var(--accent-soft);
+}
+
+.matrix-cell .badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+/* ---- workspace frame and COP notice ---- */
+.ws-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.ws-outlet {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+
+.cop-notice {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px;
+  background: var(--k-intel-soft);
+  color: var(--text);
+  border-bottom: 1px solid color-mix(in srgb, var(--k-intel) 30%, var(--border));
+  font-size: 0.92em;
+}
+
+.cop-notice > svg {
+  color: var(--k-intel);
+  flex: 0 0 auto;
+}
+
+/* small controls (the board defines them too) */
+.icon-x {
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+  padding: 3px;
+  border-radius: 4px;
+  display: inline-flex;
+}
+
+.icon-x:hover {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.input-sm {
+  height: 26px;
+  padding: 2px 7px;
+  font-size: 0.86em;
+}

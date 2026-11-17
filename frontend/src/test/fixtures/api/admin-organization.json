@@ -1,0 +1,194 @@
+{
+  "allow_restricted_html_export": false,
+  "allow_self_approval": false,
+  "archived_at": null,
+  "archived_by_name": null,
+  "attack_import_max_mb": 100,
+  "attack_version": "bundled",
+  "close_out_marking": "RED",
+  "coach_mode": "training",
+  "coach_mode_locked": true,
+  "coach_paused": false,
+  "id": "org_01M5C5P0K4XD4557WF5NS10QTM",
+  "intel_lead_approves_urgent": true,
+  "internal_domains_max": 50,
+  "labels": {
+    "bulletin": "Advisory",
+    "bulletins": "Advisories",
+    "external_stage": "External stage",
+    "gold": "Gold cell",
+    "intel_cell": "Fusion cell",
+    "investigation": "Investigation",
+    "investigations": "Investigations",
+    "investigator": "Investigator",
+    "management": "Management",
+    "workspace": "Blue team",
+    "workspaces": "Blue teams"
+  },
+  "labels_override": {
+    "bulletin": "Advisory",
+    "bulletins": "Advisories",
+    "gold": "Gold cell",
+    "intel_cell": "Fusion cell",
+    "workspace": "Blue team",
+    "workspaces": "Blue teams"
+  },
+  "legal_hold": false,
+  "local_accounts": true,
+  "model_policy": "off",
+  "name": "BlueMeld Demo (exercise configuration)",
+  "next_steps_strip": true,
+  "oidc_configured": false,
+  "options": {
+    "coach_allowance": {
+      "max_per_day": 10000,
+      "max_per_hour": 1000,
+      "per_day": 50,
+      "per_hour": 10
+    },
+    "coach_modes": [
+      "training",
+      "guided",
+      "operational"
+    ],
+    "ioc_modes": [
+      "fusion_confirms",
+      "review_cell"
+    ],
+    "management_views": [
+      "reviewed",
+      "live"
+    ],
+    "model_policies": [
+      "cloud",
+      "local",
+      "off"
+    ],
+    "model_tasks": [
+      {
+        "default": "claude-haiku-5-5",
+        "label": "Coach, training mode",
+        "task": "coach_training"
+      },
+      {
+        "default": "claude-haiku-5-5",
+        "label": "Coach, guided mode",
+        "task": "coach_guided"
+      },
+      {
+        "default": "claude-sonnet-5-5",
+        "label": "Coach, operational mode",
+        "task": "coach_operational"
+      },
+      {
+        "default": "claude-sonnet-5-5",
+        "label": "Plain-language rewrite",
+        "task": "rewrite"
+      },
+      {
+        "default": "claude-sonnet-5",
+        "label": "Network diagram reading",
+        "task": "map_agent"
+      },
+      {
+        "default": "claude-sonnet-5",
+        "label": "Campaign theory draft",
+        "task": "campaign_draft"
+      }
+    ],
+    "models": [
+      {
+        "id": "claude-haiku-5-5",
+        "label": "Claude Haiku 5.5"
+      },
+      {
+        "id": "claude-sonnet-5-5",
+        "label": "Claude Sonnet 5.5"
+      },
+      {
+        "id": "claude-opus-5-5",
+        "label": "Claude Opus 5.5"
+      },
+      {
+        "id": "claude-haiku-4-5",
+        "label": "Claude Haiku 4.5"
+      },
+      {
+        "id": "claude-sonnet-5",
+        "label": "Claude Sonnet 5"
+      }
+    ],
+    "network_models": [
+      "separate_enclaves",
+      "shared_network"
+    ],
+    "password_min_chars": 12,
+    "roles": {
+      "org": [
+        "intel",
+        "intel_lead",
+        "management",
+        "gold",
+        "admin"
+      ],
+      "workspace": [
+        "investigator",
+        "lead"
+      ]
+    },
+    "scopes": [
+      "reports:read",
+      "events:read",
+      "observables:read",
+      "systems:read",
+      "reports:review",
+      "links:write",
+      "bulletins:draft",
+      "actions:approve",
+      "actions:execute",
+      "investigations:create",
+      "feed:read"
+    ],
+    "tlp": [
+      "CLEAR",
+      "GREEN",
+      "AMBER",
+      "AMBER+STRICT",
+      "RED"
+    ],
+    "webhook_events": [
+      "investigation.created",
+      "investigation.closed",
+      "investigation.reopened",
+      "investigation.merged",
+      "ttp_report.created",
+      "ttp_report.submitted",
+      "ttp_report.returned",
+      "ttp_report.stage_changed",
+      "ttp_report.withdrawn",
+      "ttp_report.reattributed",
+      "version.created",
+      "version.accepted",
+      "version.returned",
+      "version.recalled",
+      "bulletin.published",
+      "actor_brief.published",
+      "cop.released",
+      "action_request.raised",
+      "action_request.endorsed",
+      "action_request.approved",
+      "action_request.executed",
+      "action_request.returned",
+      "action_request.declined",
+      "action_request.denied",
+      "assistance_request.opened"
+    ]
+  },
+  "pii_redaction": false,
+  "retention_days": null,
+  "settings": {
+    "ioc_mode": "fusion_confirms",
+    "network_model": "separate_enclaves"
+  },
+  "slug": "demo"
+}

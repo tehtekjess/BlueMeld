@@ -1,0 +1,217 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]  # 77: the license as an SPDX expression (PEP 639)
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bluemeld"
+version = "0.1.0"
+description = "BlueMeld: investigation and reporting service (board, Intel cell, Management, Gold)"
+# PolyForm Shield 1.0.0 with BlueMeld's additional permission for paid services: LICENSE.md at the repository root
+license = "LicenseRef-PolyForm-Shield-1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "sqlalchemy>=2.0.30",
+  "pydantic>=2.7",
+  "pydantic-settings>=2.3",
+  "python-multipart>=0.0.9",
+  "httpx>=0.27",
+  "argon2-cffi>=23.1",
+  "pyjwt[crypto]>=2.8",
+  "anthropic>=1.0",
+  "fpdf2>=2.7.9",
+  # profile pictures are read with it (core/pictures.py); fpdf2 needs it too
+  "pillow>=12",
+  "python-docx>=1.1",
+  "alembic>=1.13",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2"]
+s3 = ["boto3>=1.34"]
+dev = [
+  "pytest>=8",
+  "pytest-timeout>=2.3",
+  "pytest-cov>=6",
+  "pytest-xdist>=3.6",
+  "black>=24",
+  "isort>=5.13",
+  "pylint>=3.3",
+  "mypy>=1.13",
+  "radon>=6",
+  "xenon>=0.9",
+  "hypothesis>=6.100",
+  "schemathesis>=3.30",
+  "bandit>=1.7",
+  "pip-audit>=2.7",
+]
+
+[project.scripts]
+bluemeld = "bluemeld.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["bluemeld*"]
+
+[tool.setuptools.package-data]
+bluemeld = ["seed/*.json", "observables/*.json", "core/*.txt", "migrations/*.py", "migrations/*.ini", "migrations/*.mako", "migrations/versions/*.py", "static/**/*"]
+
+# ---- Tests ------------------------------------------------------------------------------------
+# Kinds of test (docs/style/testing.md). tests/unit/ and tests/regression/ mark their tests
+# automatically (conftest.py); every other test is functional unless it says otherwise.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+timeout = 120
+addopts = ["--strict-markers", "--strict-config"]
+xfail_strict = true
+filterwarnings = ["ignore::DeprecationWarning"]
+markers = [
+  "unit: one function or class in isolation; no database, no app, no network",
+  "functional: behaviour through the API with a real database (the default)",
+  "regression: pins a fixed defect so it cannot return; names the defect",
+  "slow: takes more than a few seconds",
+]
+
+[tool.coverage.run]
+source = ["bluemeld"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true
+exclude_also = [
+  "if TYPE_CHECKING:",
+  "if __name__ == .__main__.:",
+  "raise NotImplementedError",
+  "@overload",
+]
+
+# ---- Formatting (PEP 8 layout) ---------------------------------------------------------------
+# One line length everywhere: 120, a team decision (PEP 8 suggests at most 99). scripts/pyproject.toml
+# repeats [tool.black] and [tool.isort] for the repository tooling; a test keeps them equal.
+[tool.black]
+line-length = 120
+target-version = ["py311"]
+
+[tool.isort]
+profile = "black"
+line_length = 120
+known_first_party = ["bluemeld"]
+known_local_folder = [
+  "conftest", "helpers", "api_samples", "tenancy_walk", "agents_testkit", "small_org",
+  "authz_matrix", "authz_requests", "authz_walk", "lifecycle", "fuzz_kit", "query_counts", "upgrade",
+  "map_layout_kit", "picture_kit",
+]
+
+# ---- Typing (PEP 484, strict) ------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool", "possibly-undefined"]
+plugins = ["pydantic.mypy"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[[tool.mypy.overrides]]
+# check.toml type-checks tests with --allow-untyped-defs (test functions and fixtures need not
+# be annotated); shared test helpers must still be.
+module = ["conftest", "helpers", "api_samples"]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+
+[[tool.mypy.overrides]]
+# Libraries without type information.
+module = ["docx.*", "fpdf.*", "boto3.*", "botocore.*"]
+ignore_missing_imports = true
+
+# ---- Linting (pylint) ---------------------------------------------------------------------------
+[tool.pylint.main]
+py-version = "3.11"
+jobs = 0
+load-plugins = [
+  "pylint.extensions.mccabe",
+  "pylint.extensions.docparams",
+  "pylint.extensions.docstyle",
+  "pylint.extensions.magic_value",
+  "pylint.extensions.typing",
+  "pylint.extensions.no_self_use",
+  "pylint.extensions.overlapping_exceptions",
+  "pylint.extensions.private_import",
+  "pylint.extensions.confusing_elif",
+  "pylint.extensions.check_elif",
+  "pylint.extensions.bad_builtin",
+  "pylint.extensions.empty_comment",
+  "pylint.extensions.eq_without_hash",
+  "pylint.extensions.redefined_variable_type",
+  "pylint.extensions.set_membership",
+  "pylint.extensions.dict_init_mutate",
+  "pylint.extensions.for_any_all",
+]
+ignore-paths = ["bluemeld/migrations/versions/.*"]
+
+[tool.pylint.imports]
+# The tests' local modules, so pylint orders imports as isort does (known_local_folder above).
+known-first-party = [
+  "bluemeld", "conftest", "helpers", "api_samples", "tenancy_walk", "agents_testkit", "small_org",
+  "authz_matrix", "authz_requests", "authz_walk", "lifecycle", "fuzz_kit", "query_counts", "upgrade",
+  "map_layout_kit", "picture_kit",
+]
+
+[tool.pylint.format]
+max-line-length = 120
+max-module-lines = 500
+
+[tool.pylint.design]
+# Size and complexity limits (docs/style/README.md, "Size limits").
+max-args = 6
+max-positional-arguments = 4
+max-locals = 15
+max-returns = 6
+max-branches = 12
+max-statements = 40
+max-attributes = 10
+max-bool-expr = 4
+max-parents = 7
+max-public-methods = 20
+max-complexity = 10
+
+[tool.pylint.refactoring]
+max-nested-blocks = 4
+
+[tool.pylint.basic]
+# `db` is always the request's Session and `p` the request's Principal (docs/style/python.md).
+good-names = ["i", "j", "k", "e", "_", "db", "p", "id", "ok"]
+no-docstring-rgx = "^_"
+docstring-min-length = 10
+
+[tool.pylint.parameter_documentation]
+accept-no-param-doc = true
+accept-no-raise-doc = true
+accept-no-return-doc = true
+accept-no-yields-doc = true
+default-docstring-type = "google"
+
+[tool.pylint.magic-value]
+valid-magic-values = [0, 1, -1, "", "__main__"]
+
+[tool.pylint."messages control"]
+disable = [
+  # Pydantic models, dataclasses and SQLAlchemy models legitimately have no public methods.
+  "too-few-public-methods",
+  # pylint misreads sqlalchemy.func (func.count() "is not callable"); mypy --strict checks calls.
+  "not-callable",
+]
+
+[tool.bandit]
+# Security lint of the shipped code: `bandit -c pyproject.toml -r bluemeld scripts` (check.toml:
+# python-security). The tests are not scanned, so their asserts and fixed passwords need no skip.
+# No test is skipped: each false positive is marked on its own line with `# nosec Bxxx  # reason`,
+# so a new finding of the same kind still fails. Asserts (B101) narrow types only
+# (docs/style/python.md); one that validates input would be a real finding.
+skips = []

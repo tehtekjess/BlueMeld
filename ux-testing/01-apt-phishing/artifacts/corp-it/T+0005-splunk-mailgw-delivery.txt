@@ -1,0 +1,8 @@
+# source: Splunk (email gateway index)
+# how: index=mail sourcetype=mailgw recipient="j.harbor@halcyon.test" earliest=06/15/2026:08:00:00
+# finds: Mina (Corporate IT), board #1
+# when: T+0005
+
+_time                     action    sender                                        recipient                 subject                                             attachment                     sha256
+2026-06-15T08:12:04Z      ACCEPT    logistics-desk@maritime-logistics-portal.example  j.harbor@halcyon.test   Q2 berth manifest - signature required before 10:00  Invoice_Q2_Manifest.iso        e3c8a000672b4977de8af1988fd83cb2b78d41bf40231dad737e52b042b67745
+2026-06-15T08:12:04Z      ALLOW     logistics-desk@maritime-logistics-portal.example  j.harbor@halcyon.test   relay 192.0.2.77 spf=none dkim=none dmarc=fail        -                              -

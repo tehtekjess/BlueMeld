@@ -1,0 +1,16 @@
+# source: CrowdStrike Falcon (Real Time Response)
+# how: RTR on WKS-CORP-14 -> netstat -anob
+# finds: Mina (Corporate IT), board #1
+# when: T+0015
+
+2026-06-15T08:43:12Z  netstat -anob  (WKS-CORP-14)
+
+  Proto  Local Address           Foreign Address          State        PID   Image
+  TCP    172.22.10.14:51022      203.0.113.50:443         ESTABLISHED  6632  svchost-helper.exe
+  TCP    172.22.10.14:51044      [2001:db8:4f::50]:443    ESTABLISHED  6632  svchost-helper.exe
+  TCP    172.22.10.14:51051      172.22.20.60:3128        ESTABLISHED  6632  svchost-helper.exe
+  TCP    172.22.10.14:139        172.22.20.10:445         ESTABLISHED  4     System
+
+  DNS cache:
+    cdn.vessel-tracking.example  ->  203.0.113.50
+    cdn.vessel-tracking.example  ->  2001:db8:4f::50

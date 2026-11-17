@@ -1,0 +1,25 @@
+# source: Kibana / Elastic (Discover, ECS documents)
+# how: KQL  host.name:"WKS-CORP-14" and event.category:"dns" and dns.question.name:*port-authority*
+# finds: Mina (Corporate IT), board #1
+# when: T+0025
+# note: when the HTTPS C2 went quiet the loader fell back to DNS TXT to a second domain
+
+{
+  "@timestamp": "2026-06-15T09:05:41.220Z",
+  "host": { "name": "WKS-CORP-14", "ip": "172.22.10.14" },
+  "user": { "name": "j.harbor", "domain": "HALCYON" },
+  "source": { "ip": "172.22.10.14" },
+  "destination": { "ip": "198.51.100.23", "port": 53 },
+  "dns": { "question": { "name": "sync.port-authority-updates.example", "type": "TXT" },
+           "resolved_ip": "198.51.100.23" },
+  "network": { "protocol": "dns", "transport": "udp" },
+  "process": { "name": "svchost-helper.exe", "pid": 6632 }
+}
+{
+  "@timestamp": "2026-06-15T09:06:51.004Z",
+  "host": { "name": "WKS-CORP-14", "ip": "172.22.10.14" },
+  "user": { "name": "j.harbor", "domain": "HALCYON" },
+  "destination": { "ip": "198.51.100.23", "port": 53 },
+  "dns": { "question": { "name": "sync.port-authority-updates.example", "type": "TXT" } },
+  "network": { "protocol": "dns", "transport": "udp" }
+}

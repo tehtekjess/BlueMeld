@@ -1,0 +1,216 @@
+/* Play mode player: the transport bar, presentation mode and narrow screens. Part 2 of replay.css. */
+
+/* transport bar */
+.rp-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  flex-wrap: wrap;
+}
+
+.rp-transport,
+.rp-opts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rp-btn {
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  font-size: 0.86em;
+  font-weight: 600;
+}
+
+.rp-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.rp-btn.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.rp-play {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: var(--accent-solid);
+  color: var(--on-solid);
+}
+
+.rp-play:hover {
+  background: var(--accent-solid-hover);
+  color: var(--on-solid);
+}
+
+.rp-fc {
+  border-color: color-mix(in srgb, var(--band-red) 40%, transparent);
+  color: var(--band-red-text);
+}
+
+.rp-clock {
+  min-width: 170px;
+  line-height: 1.25;
+}
+
+.rp-stepno {
+  font-size: 0.8em;
+  color: var(--muted);
+}
+
+.rp-time {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-elapsed {
+  margin-left: 8px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* The slider sits in the top half and the ticks in a strip below it, so the slider no longer
+   covers them; each tick has a wider transparent hit area than the mark it draws. */
+.rp-slider {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 180px;
+  height: 36px;
+}
+
+.rp-slider input[type="range"] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2px;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  background: transparent;
+  z-index: var(--z-replay-slider);
+}
+
+.rp-ticks {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 21px;
+  height: 14px;
+  z-index: var(--z-replay-ticks);
+}
+
+.rp-tick {
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: 14px;
+  margin-left: -5px;
+  cursor: pointer;
+}
+
+.rp-tick::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 2px;
+  height: 8px;
+  background: var(--border-strong);
+  border-radius: 1px;
+}
+
+.rp-tick.done::before {
+  background: var(--accent);
+}
+
+.rp-tick.first::before {
+  background: var(--band-red);
+  height: 12px;
+  width: 3px;
+  left: 3.5px;
+}
+
+.rp-select {
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0 6px;
+  color: var(--text);
+}
+
+/* presentation mode */
+.rp-present,
+.rp-large {
+  --rp-card-w: 420px;
+}
+
+.rp-present {
+  font-size: 18px;
+  background: var(--bg);
+}
+
+.rp-present .rp-card-title {
+  font-size: 1.45em;
+}
+
+.rp-present .rp-card-text {
+  font-size: 1.18em;
+}
+
+.rp-present .rp-opts .rp-select,
+.rp-present .nm-zoom {
+  display: none;
+}
+
+.rp-large {
+  font-size: 16px;
+}
+
+@media (width <= 860px) {
+  .rp {
+    --rp-card-w: 100%;
+  }
+
+  .rp-stage {
+    flex-direction: column;
+  }
+
+  .rp-map {
+    min-height: 300px;
+  }
+
+  .rp-card {
+    flex: 0 0 auto;
+    width: 100%;
+    max-height: 40%;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .rp .nm-zoom {
+    right: 12px;
+  }
+
+  .rp-opts span {
+    display: none;
+  }
+}

@@ -1,0 +1,101 @@
+/* choosing an observable's type (shared/observables/TypeMenu) */
+.typed-chip {
+  display: inline-flex;
+}
+
+.typed-chip .obs-pill.clickable {
+  cursor: pointer;
+}
+
+.typed-chip .obs-pill.clickable:hover .obs-pill-type {
+  text-decoration: underline dotted;
+}
+
+.tmn {
+  position: fixed;
+  z-index: var(--z-popover);
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tmn.up {
+  transform: translateY(-100%);
+}
+
+.tmn-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 2px;
+  font-size: 12.5px;
+}
+
+.tmn-find {
+  height: 30px;
+}
+
+.tmn-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.tmn-section {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 8px 8px 3px;
+}
+
+.tmn-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tmn-row.active {
+  background: var(--accent-soft);
+}
+
+.tmn-empty {
+  padding: 8px;
+}
+
+.tmn-finder {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.tmn-new {
+  color: var(--accent);
+}
+
+.tmn-new b {
+  color: var(--text);
+}
+
+.tmn-hint {
+  padding: 2px 4px 0;
+}

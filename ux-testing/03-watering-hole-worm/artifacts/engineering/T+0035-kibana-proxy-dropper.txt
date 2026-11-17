@@ -1,0 +1,21 @@
+# source: Kibana / Elastic (proxy index, ECS), PROXY-CORE-01
+# query (KQL): source.ip:"10.88.10.17" and url.domain:"dl.winsvc-telemetry.example"
+# who: Theo Marsh (Engineering). The dropper fetch, as the ECS document.
+# when: hunt T+0035. Event from 2 Oct 2026.
+
+{
+  "@timestamp": "2026-10-02T14:12:14.071Z",
+  "event": { "category": "web", "action": "http_request", "outcome": "allowed" },
+  "source": { "ip": "10.88.10.17", "domain": "WKS-ENG-07" },
+  "destination": { "ip": "203.0.113.88", "port": 443 },
+  "url": {
+    "full": "https://dl.winsvc-telemetry.example/pkg/winsvc-telemetry.exe",
+    "domain": "dl.winsvc-telemetry.example",
+    "path": "/pkg/winsvc-telemetry.exe"
+  },
+  "http": { "request": { "method": "GET" }, "response": { "status_code": 200, "bytes": 286720 } },
+  "user_agent": { "original": "WinHTTP/1.0 svc-telemetry/2.6" },
+  "tls": { "client": { "ja3": "e54d45f4a3b687d10ec10ade31d1e098" }, "server": { "ja3s": "5c753d30f6b55044cf7a1dbc63b0619c" } },
+  "user": { "name": "CAMPUS\\theo.marsh" },
+  "file": { "hash": { "sha256": "1ec6e61d3bec71d15f69a8891f647342a580ac757e0cabf617ea638af6ad2222" } }
+}

@@ -1,0 +1,19 @@
+[
+  {
+    "reasons": [
+      "cdn-update-service.net and 203.0.113.44 appear together as host and destination"
+    ],
+    "systems": [
+      {
+        "band": "red",
+        "id": "sys_01M5C5P1E6NGC5YPE9AV0RPJZF",
+        "label": "203.0.113.44"
+      },
+      {
+        "band": "grey",
+        "id": "sys_01M5C5P1KTCTQT72GMVB3GQA0D",
+        "label": "cdn-update-service.net"
+      }
+    ]
+  }
+]

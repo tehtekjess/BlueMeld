@@ -1,0 +1,19 @@
+# source: Host analysis — Volatility 3 on a memory image of SRV-FINA-SQL
+# how: vol.py -f srv-fina-sql.raw windows.netscan ; windows.malfind ; windows.pslist
+# who: Priya Raman (Finance & Admin lead), advanced memory analysis
+# when: hunt T+0140. Image taken 3 Oct 2026 before reboot.
+
+== windows.netscan ==
+Offset      Proto  LocalAddr          ForeignAddr       State        PID   Owner
+0x9e81a2c0  TCPv4  10.88.21.11:52914  203.0.113.47:443  ESTABLISHED  3884  winsvc-telemetry.exe
+0x9e81b110  TCPv4  10.88.21.11:0      0.0.0.0:0         LISTENING    1476  sqlservr.exe
+
+== windows.pslist ==
+PID   PPID  ImageFileName         CreateTime
+3884  680   winsvc-telemetry.exe  2026-10-03 09:41:27 UTC
+680   4     services.exe          2026-10-03 06:00:11 UTC
+
+== windows.malfind ==
+Process: winsvc-telemetry.exe  PID: 3884
+  Protection: PAGE_EXECUTE_READWRITE  (injected region, MZ header present)
+  Note: no on-disk match for the RWX region; config string "cfg.winsvc-telemetry.example" in the page.

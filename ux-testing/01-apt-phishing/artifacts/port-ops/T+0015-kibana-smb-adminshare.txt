@@ -1,0 +1,15 @@
+# source: Kibana / Elastic (ECS, Discover)
+# how: KQL  destination.ip:"172.22.30.20" and network.protocol:"smb"
+# finds: Aisha (Port Operations), board #1
+# when: T+0015
+# note: the admin share access that carried the WMI payload
+
+{
+  "@timestamp": "2026-06-15T11:20:05.400Z",
+  "source": { "ip": "172.22.10.14" },
+  "destination": { "ip": "172.22.30.20", "port": 445 },
+  "network": { "protocol": "smb", "transport": "tcp" },
+  "file": { "path": "\\\\FS-PORT-03\\ADMIN$\\__1781946005.tmp" },
+  "user": { "name": "svc-replication", "domain": "HALCYON" },
+  "host": { "name": "FS-PORT-03" }
+}

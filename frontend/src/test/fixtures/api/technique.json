@@ -1,0 +1,38 @@
+{
+  "attack_id": "T1566.001",
+  "description": "Adversaries may send spearphishing emails with a malicious attachment in an attempt to gain access to victim systems. The attachment relies on user execution to run.",
+  "detection": "",
+  "gloss": "Phishing with a malicious attachment",
+  "is_subtechnique": true,
+  "name": "Spearphishing Attachment",
+  "own_investigations": [
+    {
+      "id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "number": 1,
+      "status": "open",
+      "title": "Finance workstation beaconing to cdn-update-service[.]net"
+    }
+  ],
+  "own_ttp_reports": [
+    {
+      "attack_id": "T1566.001",
+      "current_version_id": "ver_01M5C5P24AGXAFWTRMXPZMB3SZ",
+      "first_seen": "2026-09-21T13:58:40Z",
+      "id": "ttp_01M5C5P1RC68ABJ2ZR8JE481Z0",
+      "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "key": "BLUE1-T1",
+      "number": 1,
+      "status": "accepted",
+      "technique_name": "Spearphishing Attachment",
+      "threat_actor_id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+      "title": "Spearphishing Attachment on MAIL-01",
+      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+    }
+  ],
+  "parent_id": "T1566",
+  "subtechniques": [],
+  "tactics": [
+    "initial-access"
+  ],
+  "url": "https://attack.mitre.org/techniques/T1566/001/"
+}

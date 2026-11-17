@@ -1,0 +1,1228 @@
+{
+ "comment": "Per-technique reporting defaults. Templates resolve base -> parent technique -> sub-technique, merging each field onto the inherited one by key (a null value drops that attribute; {\"key\": k, \"remove\": true} drops the field). Field kinds: observable (types, subtypes, multiple, ioc hint), system (role source|target|affected), evidence (min, types), event (min), support (events or evidence, min), text, enum (options), number. requirement is required or recommended; fields sharing a required_group are one-of. Core fields every report has (technique, tactic, actor, first seen, behavior, confidence) are checked in code.",
+ "base": [
+  {
+   "key": "source",
+   "label": "Source system",
+   "kind": "system",
+   "role": "source",
+   "requirement": "required",
+   "required_group": "endpoint",
+   "help": "Where the behavior came from."
+  },
+  {
+   "key": "target",
+   "label": "Target system",
+   "kind": "system",
+   "role": "target",
+   "requirement": "required",
+   "required_group": "endpoint",
+   "help": "Where it landed."
+  },
+  {
+   "key": "affected",
+   "label": "Other affected systems",
+   "kind": "system",
+   "role": "affected",
+   "requirement": "recommended",
+   "help": "Systems the behavior touched beyond the source and target."
+  },
+  {
+   "key": "support",
+   "label": "Supporting events or evidence",
+   "kind": "support",
+   "min": 1,
+   "requirement": "required",
+   "help": "At least one event or evidence item behind the claim."
+  }
+ ],
+ "T1566": [
+  {
+   "key": "sender",
+   "label": "Sender address",
+   "kind": "observable",
+   "types": [
+    "email"
+   ],
+   "requirement": "required",
+   "ioc": true,
+   "context": [
+    "from",
+    "sender",
+    "mail from",
+    "return-path",
+    "reply-to"
+   ]
+  },
+  {
+   "key": "recipients",
+   "label": "Recipient(s)",
+   "kind": "observable",
+   "types": [
+    "email",
+    "user"
+   ],
+   "multiple": true,
+   "requirement": "required",
+   "ioc": false,
+   "context": [
+    "to",
+    "rcpt",
+    "rcpt to",
+    "cc",
+    "recipient"
+   ]
+  },
+  {
+   "key": "subject",
+   "label": "Subject",
+   "kind": "observable",
+   "types": [
+    "email_subject"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  },
+  {
+   "key": "sending_ip",
+   "label": "Sending server",
+   "kind": "observable",
+   "types": [
+    "ip"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  },
+  {
+   "key": "target",
+   "label": "Recipient's mailbox or workstation"
+  },
+  {
+   "key": "message",
+   "label": "The message or mail gateway log",
+   "kind": "evidence",
+   "types": [
+    "email",
+    "log"
+   ],
+   "min": 1,
+   "requirement": "recommended"
+  }
+ ],
+ "T1566.001": [
+  {
+   "key": "attachment_name",
+   "label": "Attachment file name",
+   "kind": "observable",
+   "types": [
+    "file"
+   ],
+   "subtypes": [
+    "filename"
+   ],
+   "requirement": "required",
+   "required_group": "attachment",
+   "ioc": true
+  },
+  {
+   "key": "attachment_hash",
+   "label": "Attachment hash",
+   "kind": "observable",
+   "types": [
+    "hash"
+   ],
+   "subtypes": [
+    "md5",
+    "sha1",
+    "sha256"
+   ],
+   "requirement": "required",
+   "required_group": "attachment",
+   "ioc": true
+  }
+ ],
+ "T1566.002": [
+  {
+   "key": "link",
+   "label": "Spearphishing link",
+   "kind": "observable",
+   "types": [
+    "url"
+   ],
+   "requirement": "required",
+   "ioc": true
+  },
+  {
+   "key": "link_domain",
+   "label": "Link domain",
+   "kind": "observable",
+   "types": [
+    "domain"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  }
+ ],
+ "T1566.003": [
+  {
+   "key": "service",
+   "label": "Service used",
+   "kind": "enum",
+   "options": [
+    "LinkedIn",
+    "WhatsApp",
+    "Microsoft Teams",
+    "Slack",
+    "Signal",
+    "Other"
+   ],
+   "requirement": "required"
+  },
+  {
+   "key": "sender",
+   "label": "Sender account on the service",
+   "kind": "observable",
+   "types": [
+    "user",
+    "email"
+   ],
+   "requirement": "required",
+   "ioc": true
+  },
+  {
+   "key": "subject",
+   "remove": true
+  },
+  {
+   "key": "sending_ip",
+   "remove": true
+  }
+ ],
+ "T1059.001": [
+  {
+   "key": "command",
+   "label": "PowerShell command line",
+   "kind": "observable",
+   "types": [
+    "command"
+   ],
+   "requirement": "required"
+  },
+  {
+   "key": "parent_process",
+   "label": "Parent process",
+   "kind": "observable",
+   "types": [
+    "process"
+   ],
+   "requirement": "recommended",
+   "context": [
+    "parentimage",
+    "parent_image",
+    "parent",
+    "parentprocessname"
+   ]
+  },
+  {
+   "key": "account",
+   "label": "Account",
+   "kind": "observable",
+   "types": [
+    "user"
+   ],
+   "requirement": "recommended",
+   "context": [
+    "user",
+    "account",
+    "subjectusername",
+    "targetusername"
+   ]
+  },
+  {
+   "key": "script_hash",
+   "label": "Script or payload hash",
+   "kind": "observable",
+   "types": [
+    "hash"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  },
+  {
+   "key": "target",
+   "label": "Host it ran on"
+  }
+ ],
+ "T1059.003": [
+  {
+   "key": "command",
+   "label": "Command line",
+   "kind": "observable",
+   "types": [
+    "command"
+   ],
+   "requirement": "required"
+  },
+  {
+   "key": "parent_process",
+   "label": "Parent process",
+   "kind": "observable",
+   "types": [
+    "process"
+   ],
+   "requirement": "recommended",
+   "context": [
+    "parentimage",
+    "parent_image",
+    "parent",
+    "parentprocessname"
+   ]
+  },
+  {
+   "key": "account",
+   "label": "Account",
+   "kind": "observable",
+   "types": [
+    "user"
+   ],
+   "requirement": "recommended",
+   "context": [
+    "user",
+    "account",
+    "subjectusername",
+    "targetusername"
+   ]
+  },
+  {
+   "key": "target",
+   "label": "Host it ran on"
+  }
+ ],
+ "T1204.002": [
+  {
+   "key": "file_name",
+   "label": "File opened",
+   "kind": "observable",
+   "types": [
+    "file",
+    "process"
+   ],
+   "requirement": "required",
+   "required_group": "file",
+   "ioc": true
+  },
+  {
+   "key": "file_hash",
+   "label": "File hash",
+   "kind": "observable",
+   "types": [
+    "hash"
+   ],
+   "subtypes": [
+    "md5",
+    "sha1",
+    "sha256"
+   ],
+   "requirement": "required",
+   "required_group": "file",
+   "ioc": true
+  },
+  {
+   "key": "account",
+   "label": "Who opened it",
+   "kind": "observable",
+   "types": [
+    "user"
+   ],
+   "requirement": "recommended"
+  },
+  {
+   "key": "target",
+   "label": "Where it was opened"
+  }
+ ],
+ "T1190": [
+  {
+   "key": "target",
+   "required_group": null,
+   "requirement": "required",
+   "label": "Exploited server"
+  },
+  {
+   "key": "source",
+   "required_group": null,
+   "requirement": "recommended"
+  },
+  {
+   "key": "source_ip",
+   "label": "Exploit source",
+   "kind": "observable",
+   "types": [
+    "ip"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  },
+  {
+   "key": "cve",
+   "label": "Vulnerability",
+   "kind": "observable",
+   "types": [
+    "cve"
+   ],
+   "requirement": "recommended"
+  },
+  {
+   "key": "exploit_url",
+   "label": "Exploit request URL",
+   "kind": "observable",
+   "types": [
+    "url"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  },
+  {
+   "key": "user_agent",
+   "label": "User agent",
+   "kind": "observable",
+   "types": [
+    "user_agent"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  }
+ ],
+ "T1133": [
+  {
+   "key": "target",
+   "required_group": null,
+   "requirement": "required",
+   "label": "Remote service gateway"
+  },
+  {
+   "key": "source",
+   "required_group": null,
+   "requirement": "recommended"
+  },
+  {
+   "key": "service",
+   "label": "Remote service",
+   "kind": "enum",
+   "options": [
+    "VPN",
+    "RDP gateway",
+    "Citrix",
+    "SSH",
+    "Other"
+   ],
+   "requirement": "required"
+  },
+  {
+   "key": "account",
+   "label": "Account used",
+   "kind": "observable",
+   "types": [
+    "user"
+   ],
+   "requirement": "required"
+  },
+  {
+   "key": "source_ip",
+   "label": "Connecting from",
+   "kind": "observable",
+   "types": [
+    "ip"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  }
+ ],
+ "T1105": [
+  {
+   "key": "download_url",
+   "label": "Download URL",
+   "kind": "observable",
+   "types": [
+    "url"
+   ],
+   "requirement": "required",
+   "required_group": "tool",
+   "ioc": true
+  },
+  {
+   "key": "file_hash",
+   "label": "Tool hash",
+   "kind": "observable",
+   "types": [
+    "hash"
+   ],
+   "requirement": "required",
+   "required_group": "tool",
+   "ioc": true
+  },
+  {
+   "key": "file_name",
+   "label": "Tool file name",
+   "kind": "observable",
+   "types": [
+    "file",
+    "process"
+   ],
+   "requirement": "recommended"
+  },
+  {
+   "key": "c2",
+   "label": "Serving host",
+   "kind": "observable",
+   "types": [
+    "domain",
+    "ip"
+   ],
+   "multiple": true,
+   "requirement": "recommended",
+   "ioc": true
+  }
+ ],
+ "T1071.001": [
+  {
+   "key": "c2_domain",
+   "label": "C2 domain",
+   "kind": "observable",
+   "types": [
+    "domain"
+   ],
+   "requirement": "required",
+   "required_group": "c2",
+   "ioc": true
+  },
+  {
+   "key": "c2_ip",
+   "label": "C2 address",
+   "kind": "observable",
+   "types": [
+    "ip"
+   ],
+   "requirement": "required",
+   "required_group": "c2",
+   "ioc": true
+  },
+  {
+   "key": "tls_fingerprint",
+   "label": "JA3 / JA4",
+   "kind": "observable",
+   "types": [
+    "hash"
+   ],
+   "subtypes": [
+    "ja3",
+    "ja4",
+    "ja3s"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  },
+  {
+   "key": "user_agent",
+   "label": "User agent",
+   "kind": "observable",
+   "types": [
+    "user_agent"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  },
+  {
+   "key": "uri",
+   "label": "C2 URL",
+   "kind": "observable",
+   "types": [
+    "url"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  },
+  {
+   "key": "beacon_interval",
+   "label": "Beacon interval (seconds)",
+   "kind": "number",
+   "requirement": "recommended"
+  }
+ ],
+ "T1071.004": [
+  {
+   "key": "c2_domain",
+   "label": "C2 domain",
+   "kind": "observable",
+   "types": [
+    "domain"
+   ],
+   "requirement": "required",
+   "ioc": true
+  },
+  {
+   "key": "resolver",
+   "label": "Resolver used",
+   "kind": "observable",
+   "types": [
+    "ip"
+   ],
+   "requirement": "recommended"
+  },
+  {
+   "key": "query_pattern",
+   "label": "Query pattern",
+   "kind": "text",
+   "requirement": "recommended"
+  }
+ ],
+ "T1573": [
+  {
+   "key": "c2",
+   "label": "C2 endpoint",
+   "kind": "observable",
+   "types": [
+    "domain",
+    "ip"
+   ],
+   "multiple": true,
+   "requirement": "required",
+   "ioc": true
+  },
+  {
+   "key": "tls_fingerprint",
+   "label": "JA3 / JA4 / JA3S",
+   "kind": "observable",
+   "types": [
+    "hash"
+   ],
+   "subtypes": [
+    "ja3",
+    "ja4",
+    "ja3s",
+    "jarm"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  },
+  {
+   "key": "port",
+   "label": "Port",
+   "kind": "observable",
+   "types": [
+    "port"
+   ],
+   "requirement": "recommended"
+  }
+ ],
+ "T1090": [
+  {
+   "key": "proxy",
+   "label": "Proxy",
+   "kind": "observable",
+   "types": [
+    "ip",
+    "domain"
+   ],
+   "requirement": "required",
+   "ioc": true
+  },
+  {
+   "key": "next_hop",
+   "label": "Next hop",
+   "kind": "observable",
+   "types": [
+    "ip",
+    "domain"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  }
+ ],
+ "T1021.001": [
+  {
+   "key": "source",
+   "label": "From",
+   "required_group": null,
+   "requirement": "required"
+  },
+  {
+   "key": "target",
+   "label": "To",
+   "required_group": null,
+   "requirement": "required"
+  },
+  {
+   "key": "account",
+   "label": "Account",
+   "kind": "observable",
+   "types": [
+    "user"
+   ],
+   "requirement": "required"
+  }
+ ],
+ "T1021.002": [
+  {
+   "key": "source",
+   "label": "From",
+   "required_group": null,
+   "requirement": "required"
+  },
+  {
+   "key": "target",
+   "label": "To",
+   "required_group": null,
+   "requirement": "required"
+  },
+  {
+   "key": "account",
+   "label": "Account",
+   "kind": "observable",
+   "types": [
+    "user"
+   ],
+   "requirement": "required"
+  },
+  {
+   "key": "share",
+   "label": "Share (ADMIN$, C$, IPC$)",
+   "kind": "text",
+   "requirement": "recommended"
+  }
+ ],
+ "T1021.006": [
+  {
+   "key": "source",
+   "label": "From",
+   "required_group": null,
+   "requirement": "required"
+  },
+  {
+   "key": "target",
+   "label": "To",
+   "required_group": null,
+   "requirement": "required"
+  },
+  {
+   "key": "account",
+   "label": "Account",
+   "kind": "observable",
+   "types": [
+    "user"
+   ],
+   "requirement": "required"
+  }
+ ],
+ "T1078": [
+  {
+   "key": "account",
+   "label": "Account",
+   "kind": "observable",
+   "types": [
+    "user"
+   ],
+   "requirement": "required"
+  },
+  {
+   "key": "source_ip",
+   "label": "Signed in from",
+   "kind": "observable",
+   "types": [
+    "ip"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  },
+  {
+   "key": "logon_type",
+   "label": "Logon type",
+   "kind": "text",
+   "requirement": "recommended"
+  }
+ ],
+ "T1110.001": [
+  {
+   "key": "accounts",
+   "label": "Targeted account(s)",
+   "kind": "observable",
+   "types": [
+    "user"
+   ],
+   "multiple": true,
+   "requirement": "required"
+  },
+  {
+   "key": "source_ip",
+   "label": "Source address",
+   "kind": "observable",
+   "types": [
+    "ip"
+   ],
+   "requirement": "required",
+   "ioc": true
+  },
+  {
+   "key": "attempts",
+   "label": "Attempts",
+   "kind": "number",
+   "requirement": "recommended"
+  }
+ ],
+ "T1110.003": [
+  {
+   "key": "source_ip",
+   "label": "Source address",
+   "kind": "observable",
+   "types": [
+    "ip"
+   ],
+   "requirement": "required",
+   "ioc": true
+  },
+  {
+   "key": "accounts",
+   "label": "Accounts that succeeded",
+   "kind": "observable",
+   "types": [
+    "user"
+   ],
+   "multiple": true,
+   "requirement": "recommended"
+  },
+  {
+   "key": "accounts_targeted",
+   "label": "Accounts targeted",
+   "kind": "number",
+   "requirement": "recommended"
+  },
+  {
+   "key": "attempts",
+   "label": "Attempts",
+   "kind": "number",
+   "requirement": "recommended"
+  }
+ ],
+ "T1003.001": [
+  {
+   "key": "target",
+   "required_group": null,
+   "requirement": "required",
+   "label": "Host dumped"
+  },
+  {
+   "key": "source",
+   "required_group": null,
+   "requirement": "recommended"
+  },
+  {
+   "key": "tool",
+   "label": "Tool",
+   "kind": "observable",
+   "types": [
+    "process",
+    "file"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  },
+  {
+   "key": "dump_file",
+   "label": "Dump file",
+   "kind": "observable",
+   "types": [
+    "file"
+   ],
+   "requirement": "recommended"
+  },
+  {
+   "key": "account",
+   "label": "Account",
+   "kind": "observable",
+   "types": [
+    "user"
+   ],
+   "requirement": "recommended"
+  }
+ ],
+ "T1558.003": [
+  {
+   "key": "source",
+   "label": "Requesting host",
+   "required_group": null,
+   "requirement": "required"
+  },
+  {
+   "key": "target",
+   "label": "Domain controller",
+   "required_group": null,
+   "requirement": "required"
+  },
+  {
+   "key": "service_accounts",
+   "label": "Service accounts requested",
+   "kind": "observable",
+   "types": [
+    "user"
+   ],
+   "multiple": true,
+   "requirement": "required"
+  },
+  {
+   "key": "encryption",
+   "label": "Ticket encryption",
+   "kind": "enum",
+   "options": [
+    "RC4 (0x17)",
+    "AES"
+   ],
+   "requirement": "recommended"
+  }
+ ],
+ "T1053.005": [
+  {
+   "key": "target",
+   "required_group": null,
+   "requirement": "required",
+   "label": "Host"
+  },
+  {
+   "key": "source",
+   "required_group": null,
+   "requirement": "recommended"
+  },
+  {
+   "key": "task_name",
+   "label": "Task name",
+   "kind": "text",
+   "requirement": "required"
+  },
+  {
+   "key": "command",
+   "label": "Task action",
+   "kind": "observable",
+   "types": [
+    "command",
+    "file",
+    "process"
+   ],
+   "requirement": "recommended"
+  },
+  {
+   "key": "account",
+   "label": "Runs as",
+   "kind": "observable",
+   "types": [
+    "user"
+   ],
+   "requirement": "recommended"
+  }
+ ],
+ "T1543.003": [
+  {
+   "key": "target",
+   "required_group": null,
+   "requirement": "required",
+   "label": "Host"
+  },
+  {
+   "key": "source",
+   "required_group": null,
+   "requirement": "recommended"
+  },
+  {
+   "key": "service_name",
+   "label": "Service name",
+   "kind": "text",
+   "requirement": "required"
+  },
+  {
+   "key": "binary_path",
+   "label": "Service binary",
+   "kind": "observable",
+   "types": [
+    "file",
+    "process"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  }
+ ],
+ "T1547.001": [
+  {
+   "key": "target",
+   "required_group": null,
+   "requirement": "required",
+   "label": "Host"
+  },
+  {
+   "key": "source",
+   "required_group": null,
+   "requirement": "recommended"
+  },
+  {
+   "key": "registry_key",
+   "label": "Run key",
+   "kind": "observable",
+   "types": [
+    "registry"
+   ],
+   "requirement": "required",
+   "ioc": true
+  },
+  {
+   "key": "value_data",
+   "label": "What it launches",
+   "kind": "observable",
+   "types": [
+    "command",
+    "file",
+    "process"
+   ],
+   "requirement": "recommended"
+  }
+ ],
+ "T1087.002": [
+  {
+   "key": "command",
+   "label": "Command",
+   "kind": "observable",
+   "types": [
+    "command"
+   ],
+   "requirement": "recommended"
+  },
+  {
+   "key": "account",
+   "label": "Run by",
+   "kind": "observable",
+   "types": [
+    "user"
+   ],
+   "requirement": "recommended"
+  }
+ ],
+ "T1018": [
+  {
+   "key": "command",
+   "label": "Command",
+   "kind": "observable",
+   "types": [
+    "command"
+   ],
+   "requirement": "recommended"
+  },
+  {
+   "key": "tool",
+   "label": "Tool",
+   "kind": "observable",
+   "types": [
+    "process"
+   ],
+   "requirement": "recommended"
+  }
+ ],
+ "T1082": [
+  {
+   "key": "command",
+   "label": "Command",
+   "kind": "observable",
+   "types": [
+    "command"
+   ],
+   "requirement": "recommended"
+  }
+ ],
+ "T1560.001": [
+  {
+   "key": "target",
+   "required_group": null,
+   "requirement": "required",
+   "label": "Where the archive was made"
+  },
+  {
+   "key": "source",
+   "required_group": null,
+   "requirement": "recommended"
+  },
+  {
+   "key": "tool",
+   "label": "Archiver",
+   "kind": "observable",
+   "types": [
+    "process",
+    "file"
+   ],
+   "requirement": "required"
+  },
+  {
+   "key": "archive",
+   "label": "Archive file",
+   "kind": "observable",
+   "types": [
+    "file"
+   ],
+   "requirement": "required"
+  },
+  {
+   "key": "source_path",
+   "label": "What was archived",
+   "kind": "observable",
+   "types": [
+    "file"
+   ],
+   "subtypes": [
+    "path"
+   ],
+   "requirement": "recommended"
+  },
+  {
+   "key": "password_protected",
+   "label": "Password protected",
+   "kind": "enum",
+   "options": [
+    "Yes",
+    "No",
+    "Unknown"
+   ],
+   "requirement": "recommended"
+  }
+ ],
+ "T1048": [
+  {
+   "key": "source",
+   "required_group": null,
+   "requirement": "required",
+   "label": "Sending system"
+  },
+  {
+   "key": "target",
+   "required_group": null,
+   "requirement": "recommended"
+  },
+  {
+   "key": "destination",
+   "label": "Destination",
+   "kind": "observable",
+   "types": [
+    "ip",
+    "domain"
+   ],
+   "requirement": "required",
+   "ioc": true
+  },
+  {
+   "key": "bytes",
+   "label": "Bytes out",
+   "kind": "number",
+   "requirement": "recommended"
+  },
+  {
+   "key": "protocol",
+   "label": "Protocol",
+   "kind": "text",
+   "requirement": "recommended"
+  },
+  {
+   "key": "port",
+   "label": "Port",
+   "kind": "observable",
+   "types": [
+    "port"
+   ],
+   "requirement": "recommended"
+  }
+ ],
+ "T1041": [
+  {
+   "key": "c2",
+   "label": "C2 channel endpoint",
+   "kind": "observable",
+   "types": [
+    "ip",
+    "domain"
+   ],
+   "requirement": "required",
+   "ioc": true
+  },
+  {
+   "key": "bytes",
+   "label": "Bytes out",
+   "kind": "number",
+   "requirement": "recommended"
+  }
+ ],
+ "T1567.002": [
+  {
+   "key": "service",
+   "label": "Cloud storage service",
+   "kind": "enum",
+   "options": [
+    "MEGA",
+    "Dropbox",
+    "Google Drive",
+    "OneDrive",
+    "Box",
+    "Other"
+   ],
+   "requirement": "required"
+  },
+  {
+   "key": "destination_domain",
+   "label": "Destination domain",
+   "kind": "observable",
+   "types": [
+    "domain"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  },
+  {
+   "key": "tool",
+   "label": "Upload tool",
+   "kind": "observable",
+   "types": [
+    "process"
+   ],
+   "requirement": "recommended"
+  },
+  {
+   "key": "bytes",
+   "label": "Bytes out",
+   "kind": "number",
+   "requirement": "recommended"
+  }
+ ],
+ "T1486": [
+  {
+   "key": "affected",
+   "label": "Encrypted systems",
+   "requirement": "required"
+  },
+  {
+   "key": "ransom_note",
+   "label": "Ransom note",
+   "kind": "observable",
+   "types": [
+    "file"
+   ],
+   "requirement": "recommended"
+  },
+  {
+   "key": "extension",
+   "label": "Encrypted file extension",
+   "kind": "text",
+   "requirement": "recommended"
+  },
+  {
+   "key": "binary_hash",
+   "label": "Encryptor hash",
+   "kind": "observable",
+   "types": [
+    "hash"
+   ],
+   "requirement": "recommended",
+   "ioc": true
+  }
+ ]
+}

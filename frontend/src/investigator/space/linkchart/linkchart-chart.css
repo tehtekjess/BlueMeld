@@ -1,0 +1,353 @@
+/* The link chart's SVG: group outlines and labels, lines, nodes, tags and question badges (linkchart.css). */
+
+/* --lc-group-color is set on each outline by drawGroups.ts: the group's campaign or actor colour. */
+.lc-hull {
+  stroke: var(--lc-group-color);
+  fill: color-mix(in srgb, var(--lc-group-color) 7%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.lc-hull.unnamed {
+  stroke-dasharray: 3 4;
+}
+
+.lc-newtag rect {
+  fill: var(--accent);
+}
+
+.lc-newtag text {
+  font: 800 9px var(--font);
+  fill: var(--accent-text);
+  letter-spacing: 0.06em;
+}
+
+.lc-pin {
+  fill: var(--muted);
+}
+
+.lc-qb {
+  cursor: pointer;
+}
+
+.lc-qb circle {
+  fill: var(--warn);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.lc-qb.done circle {
+  fill: var(--ok);
+}
+
+.lc-qb text {
+  font: 800 10px var(--font);
+  fill: var(--lc-badge-text);
+  pointer-events: none;
+}
+
+.lc-glabel {
+  cursor: pointer;
+  outline: none;
+}
+
+.lc-glabel rect {
+  fill: var(--surface);
+  stroke-width: 1.5;
+}
+
+.lc-glabel.sel rect {
+  stroke-width: 3;
+}
+
+.lc-glabel text.name {
+  font: 700 12.5px var(--font);
+  fill: var(--text);
+}
+
+.lc-glabel text.meta {
+  font: 600 11px var(--font);
+  fill: var(--muted);
+}
+
+.lc-edge {
+  stroke: var(--border-strong);
+  stroke-width: 1.6;
+}
+
+.lc-edge.rel {
+  stroke-dasharray: 2 4;
+}
+
+.lc-edge.link {
+  stroke: var(--danger);
+  stroke-dasharray: 7 5;
+  stroke-width: 2;
+}
+
+.lc-edge.sugg {
+  stroke: var(--accent);
+  stroke-dasharray: 6 5;
+  stroke-width: 2;
+  cursor: pointer;
+}
+
+.lc-edge.new {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+}
+
+.lc-elabel {
+  font: 600 10.5px var(--font);
+  fill: var(--muted);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.lc-elabel.sugg {
+  fill: var(--accent);
+}
+
+.lc-elabel.link {
+  fill: var(--danger);
+}
+
+.lc-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.lc-node .box {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.4;
+}
+
+.lc-node .stripe {
+  fill: var(--accent);
+}
+
+.lc-node.closed .stripe {
+  fill: var(--faint);
+}
+
+.lc-node .n {
+  font: 700 11.5px var(--mono);
+  fill: var(--text);
+}
+
+.lc-node .st {
+  font: 600 10.5px var(--font);
+  fill: var(--muted);
+}
+
+.lc-node .ti {
+  font: 700 12.5px var(--font);
+  fill: var(--text);
+}
+
+.lc-node .th {
+  font: italic 500 11.5px var(--font);
+  fill: var(--text-2);
+}
+
+.lc-node .conf rect {
+  stroke: none;
+}
+
+.lc-node .conf text {
+  font: 700 9.5px var(--font);
+  letter-spacing: 0.04em;
+}
+
+.conf.high rect {
+  fill: var(--ok-soft);
+}
+
+.conf.high text {
+  fill: var(--ok);
+}
+
+.conf.medium rect {
+  fill: var(--warn-soft);
+}
+
+.conf.medium text {
+  fill: var(--warn);
+}
+
+.conf.low rect {
+  fill: var(--surface-3);
+}
+
+.conf.low text {
+  fill: var(--muted);
+}
+
+.lc-node.observable .box {
+  stroke-width: 2;
+}
+
+.lc-node.ioc-yes .box {
+  stroke: var(--danger);
+}
+
+.lc-node.ioc-candidate .box {
+  stroke: var(--warn);
+}
+
+.lc-node .ty {
+  font: 800 9px var(--font);
+  letter-spacing: 0.08em;
+  fill: var(--muted);
+}
+
+.lc-node .v {
+  font: 600 11.5px var(--mono);
+  fill: var(--text);
+}
+
+.lc-node.group .box {
+  stroke-width: 2.5;
+}
+
+.lc-node.group .stack {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 1.2;
+}
+
+.lc-node .gn {
+  font: 750 13px var(--font);
+  fill: var(--text);
+}
+
+.lc-node .gm {
+  font: 600 11px var(--font);
+  fill: var(--muted);
+}
+
+.lc-node.sel .box {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.lc-node:focus-visible .box {
+  stroke: var(--focus);
+  stroke-width: 3;
+}
+
+/* The closed variants have more classes, so they follow the other ".box" rules (specificity order). */
+.lc-node.group.closed .box {
+  stroke-dasharray: 5 4;
+}
+
+.lc-node.board.closed .box {
+  fill: var(--surface-2);
+}
+
+/* After every other ".box" rule: only the box shadow depends on the zoom. */
+.lc-svg:not(.far) .lc-node .box {
+  filter: drop-shadow(var(--lc-node-shadow));
+}
+
+.lc-svg .dim {
+  opacity: 0.25;
+}
+
+.lc-svg.far .lc-elabel,
+.lc-svg.far .lc-node .th,
+.lc-svg.far .lc-newtag {
+  display: none;
+}
+
+/* How many search matches a collapsed group holds (highlight.ts) */
+.lc-node .found {
+  font: 750 11px var(--font);
+  fill: var(--accent);
+}
+
+/* The shelf of boards that connect to nothing yet (drawShelf.ts): a quiet frame under the groups */
+.lc-shelf .frame {
+  fill: color-mix(in srgb, var(--muted) 5%, transparent);
+  stroke: var(--border-strong);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 5;
+}
+
+.lc-shelf text.name {
+  font: 700 13px var(--font);
+  fill: var(--text-2);
+}
+
+.lc-shelf text.meta {
+  font: 600 11px var(--font);
+  fill: var(--muted);
+}
+
+/* The overview (overview.ts): zoomed far out, nodes lose their text and each group is named at screen size.
+   Hidden, not taken out of the layout: text is measured when it is drawn (a pill's width, a label's box),
+   and hidden text measures nothing. Hidden things take no clicks and no keyboard focus either. */
+.lc-svg.overview .lc-node text,
+.lc-svg.overview .lc-node .conf,
+.lc-svg.overview .lc-glabel,
+.lc-svg.overview .lc-qb,
+.lc-svg.overview .lc-shelf text {
+  visibility: hidden;
+}
+
+.lc-overview:not(.on),
+.lc-olabel.hidden {
+  visibility: hidden;
+}
+
+.lc-olabel {
+  cursor: pointer;
+  outline: none;
+}
+
+.lc-olabel.shelf {
+  cursor: default;
+}
+
+.lc-olabel .chip {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  filter: drop-shadow(var(--lc-node-shadow));
+}
+
+.lc-olabel.sel .chip {
+  stroke-width: 3;
+}
+
+.lc-olabel:focus-visible .chip {
+  stroke: var(--focus);
+  stroke-width: 3;
+}
+
+.lc-olabel text.name {
+  font: 700 12.5px var(--font);
+  fill: var(--text);
+}
+
+.lc-olabel text.meta {
+  font: 600 11px var(--font);
+  fill: var(--muted);
+}
+
+.lc-olabel.minor .chip {
+  filter: none;
+}
+
+.lc-olabel.minor text.name {
+  font-weight: 600;
+  fill: var(--text-2);
+}
+
+.lc-olabel.dim {
+  opacity: 0.35;
+}

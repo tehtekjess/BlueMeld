@@ -1,0 +1,15 @@
+# source: Host analysis (Volatility 3 against a memory image of WKS-CORP-14)
+# how: vol.py -f WKS-CORP-14.mem windows.malfind ; windows.netscan
+# finds: Dana (Corporate IT lead), board #3
+# when: T+0100
+
+windows.malfind
+PID    Process              Start VPN           Protection       Notes
+6632   svchost-helper.exe   0x1f0000            PAGE_EXECUTE_READWRITE   MZ header, injected
+6632   svchost-helper.exe   0x2a0000            PAGE_EXECUTE_READWRITE   shellcode
+
+windows.netscan
+Offset     Proto  LocalAddr            ForeignAddr          State        PID    Owner
+0x9e81a0   TCPv4  172.22.10.14:51022   203.0.113.50:443     ESTABLISHED  6632   svchost-helper.exe
+0x9e8260   TCPv6  2001:db8:4f::50:443  2001:db8:4f::50:443  ESTABLISHED  6632   svchost-helper.exe
+Loaded module: beacon.dll  SHA-256: c6c32132885c6e6141cd95e78e349915666554aa7c77b893d2b16faec3ef3900

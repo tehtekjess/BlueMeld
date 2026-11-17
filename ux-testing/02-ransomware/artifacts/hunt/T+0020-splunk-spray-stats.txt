@@ -1,0 +1,13 @@
+# source: Splunk — stats table of failed VPN auth by source address overnight
+# who ran it: Priya Raman, hunting the VPN gateway for the way in
+# when: T+0020
+# SPL: index=vpn sourcetype=openvpn action=failure earliest="11/09/2026:00:00:00"
+#        | stats count AS failures, dc(user) AS accounts_tried, min(_time) AS first, max(_time) AS last by src_ip
+#        | sort - failures
+# note: a spray from 192.0.2.77 (96 accounts, 418 failures, 40 minutes). 10.72.30.41 is hr-ws03, a
+#   user fat-fingering a password in the morning (noise); 198.51.100.23 is six scattered failures.
+
+src_ip          failures  accounts_tried  first                last
+192.0.2.77           418              96   2026-11-09 01:30:44  2026-11-09 02:09:58
+198.51.100.23          6               6   2026-11-09 03:11:02  2026-11-09 03:14:40
+10.72.30.41           3               1   2026-11-09 07:48:10  2026-11-09 07:49:55

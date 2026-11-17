@@ -1,0 +1,11 @@
+# source: Host analysis — Autoruns (autorunsc64.exe -c -nobanner), KIOSK-STU-01
+# how: autorunsc64.exe -a lt -c -h -nobanner  (logon + scheduled task entries)
+# who: Lena Ford (Student Services lead)
+# when: hunt T+0240. Persistence 5 Oct 2026.
+
+Entry Location,Entry,Enabled,Category,Image Path,Launch String,SHA-256
+HKLM\System\CurrentControlSet\Services,WinSvcTelemetry,enabled,Services,C:\ProgramData\WinSvc\winsvc-telemetry.exe,"winsvc-telemetry.exe --service",1ec6e61d3bec71d15f69a8891f647342a580ac757e0cabf617ea638af6ad2222
+Task Scheduler\Microsoft\Windows\WinSvc,UpdateCheck,enabled,Task,C:\ProgramData\WinSvc\winsvc-telemetry.exe,"winsvc-telemetry.exe --update",1ec6e61d3bec71d15f69a8891f647342a580ac757e0cabf617ea638af6ad2222
+
+# Same WinSvcTelemetry service and \Microsoft\Windows\WinSvc\UpdateCheck task as Engineering
+# and Finance & Admin — one worm, same persistence, across all three departments.

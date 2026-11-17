@@ -1,0 +1,176 @@
+[
+  {
+    "active": true,
+    "display_name": "Admin",
+    "email": "admin@demo.test",
+    "executor_groups": [],
+    "has_password": true,
+    "id": "usr_01M5C5P16W32CQM2KD94GAXDCE",
+    "last_login_at": "2026-10-20T08:08:44.670476Z",
+    "roles": [
+      {
+        "role": "admin",
+        "workspace_id": null
+      }
+    ],
+    "sso": false,
+    "tlp_clearance": "RED"
+  },
+  {
+    "active": true,
+    "display_name": "Alice Hunter",
+    "email": "alice@demo.test",
+    "executor_groups": [],
+    "has_password": true,
+    "id": "usr_01M5C5P0PDXCB3H0PBC2MEP0BA",
+    "last_login_at": null,
+    "roles": [
+      {
+        "role": "investigator",
+        "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+      }
+    ],
+    "sso": false,
+    "tlp_clearance": "AMBER"
+  },
+  {
+    "active": true,
+    "display_name": "Bob Reyes",
+    "email": "bob@demo.test",
+    "executor_groups": [],
+    "has_password": true,
+    "id": "usr_01M5C5P0TKJADPES8JYA8T195V",
+    "last_login_at": null,
+    "roles": [
+      {
+        "role": "lead",
+        "workspace_id": "ws_01M5C5P0MD9ZF6TABWB7SB2YVV"
+      }
+    ],
+    "sso": false,
+    "tlp_clearance": "AMBER"
+  },
+  {
+    "active": true,
+    "display_name": "Casey Stone",
+    "email": "casey@demo.test",
+    "executor_groups": [],
+    "has_password": true,
+    "id": "usr_01M5C5P11QMTJ3C2SPZHMP5EAC",
+    "last_login_at": null,
+    "roles": [
+      {
+        "role": "management",
+        "workspace_id": null
+      }
+    ],
+    "sso": false,
+    "tlp_clearance": "RED"
+  },
+  {
+    "active": true,
+    "display_name": "Gus Adams",
+    "email": "gus@demo.test",
+    "executor_groups": [
+      "gold"
+    ],
+    "has_password": true,
+    "id": "usr_01M5C5P13EZDGV65CZA8CCEGQ1",
+    "last_login_at": "2026-10-20T08:08:44.607854Z",
+    "roles": [
+      {
+        "role": "gold",
+        "workspace_id": null
+      }
+    ],
+    "sso": false,
+    "tlp_clearance": "AMBER"
+  },
+  {
+    "active": true,
+    "display_name": "Ian Walsh",
+    "email": "ian@demo.test",
+    "executor_groups": [],
+    "has_password": true,
+    "id": "usr_01M5C5P0Y7DFN00W249YZG01K6",
+    "last_login_at": "2026-10-20T08:08:44.481296Z",
+    "roles": [
+      {
+        "role": "intel_lead",
+        "workspace_id": null
+      }
+    ],
+    "sso": false,
+    "tlp_clearance": "RED"
+  },
+  {
+    "active": true,
+    "display_name": "Ivy Chen",
+    "email": "ivy@demo.test",
+    "executor_groups": [],
+    "has_password": true,
+    "id": "usr_01M5C5P0WCXHVPWB7E3Y357H7R",
+    "last_login_at": null,
+    "roles": [
+      {
+        "role": "intel",
+        "workspace_id": null
+      }
+    ],
+    "sso": false,
+    "tlp_clearance": "RED"
+  },
+  {
+    "active": true,
+    "display_name": "Lee Park",
+    "email": "lee@demo.test",
+    "executor_groups": [],
+    "has_password": true,
+    "id": "usr_01M5C5P0RFBMG9BDASJ2HH5WQG",
+    "last_login_at": "2026-10-20T08:08:44.404785Z",
+    "roles": [
+      {
+        "role": "lead",
+        "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+      }
+    ],
+    "sso": false,
+    "tlp_clearance": "AMBER"
+  },
+  {
+    "active": true,
+    "display_name": "Mara Okafor",
+    "email": "mara@demo.test",
+    "executor_groups": [],
+    "has_password": true,
+    "id": "usr_01M5C5P0ZYVWMWEAWW4M9ZHWA4",
+    "last_login_at": "2026-10-20T08:08:44.544171Z",
+    "roles": [
+      {
+        "role": "management",
+        "workspace_id": null
+      }
+    ],
+    "sso": false,
+    "tlp_clearance": "AMBER"
+  },
+  {
+    "active": true,
+    "display_name": "Nora Diaz",
+    "email": "nora@demo.test",
+    "executor_groups": [
+      "netops"
+    ],
+    "has_password": true,
+    "id": "usr_01M5C5P1527V3VTC26J5WF5GT2",
+    "last_login_at": null,
+    "roles": [
+      {
+        "role": "gold",
+        "workspace_id": null
+      }
+    ],
+    "sso": false,
+    "tlp_clearance": "AMBER"
+  }
+]

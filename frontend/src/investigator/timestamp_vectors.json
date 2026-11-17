@@ -1,0 +1,137 @@
+{
+  "comment": "Golden vectors for timestamps in pasted text. `backend` is whether backend/bluemeld/boards/timestamps.py (extract_times) finds a time in `text`; `frontend` is whether frontend/src/investigator/data.ts (hasTimestamp) does. The frontend's answer is a hint only (it offers Make events on a card, and makes a timestamped paste an excerpt card), so the two may differ, and each difference is a case here: hasTimestamp skips a bare date, and does not check that the date exists. backend/tests/test_timestamp_vectors.py checks the backend, and that frontend/src/investigator/timestamp_vectors.json is a byte-identical copy; data.test.tsx checks the frontend. When either side changes on purpose, update its column here and copy the file.",
+  "cases": [
+    {
+      "kind": "an ISO timestamp",
+      "text": "2026-09-25T08:41:12Z beacon to 203.0.113.44",
+      "backend": true,
+      "frontend": true
+    },
+    {
+      "kind": "an ISO date and time with a space",
+      "text": "seen 2026-09-25 08:41",
+      "backend": true,
+      "frontend": true
+    },
+    {
+      "kind": "a date alone",
+      "text": "seen on 2026-09-25",
+      "backend": true,
+      "frontend": false
+    },
+    {
+      "kind": "an ISO date with slashes",
+      "text": "seen 2026/09/25 08:41",
+      "backend": true,
+      "frontend": true
+    },
+    {
+      "kind": "an ISO timestamp with a lower-case t",
+      "text": "2026-09-25t08:41:12z beacon",
+      "backend": true,
+      "frontend": true
+    },
+    {
+      "kind": "a date that does not exist",
+      "text": "2026-02-30T10:00:00Z beacon",
+      "backend": false,
+      "frontend": true
+    },
+    {
+      "kind": "a syslog line",
+      "text": "Sep 25 08:41:12 dc01 sshd[311]: Accepted password",
+      "backend": true,
+      "frontend": true
+    },
+    {
+      "kind": "a syslog line with a one-digit day",
+      "text": "Sep  5 08:41:12 dc01 sshd[311]: Accepted",
+      "backend": true,
+      "frontend": true
+    },
+    {
+      "kind": "a syslog time without seconds",
+      "text": "Sep 25 08:41 dc01",
+      "backend": false,
+      "frontend": false
+    },
+    {
+      "kind": "a mail header date",
+      "text": "Date: Thu, 25 Sep 2026 08:41:12 +0000",
+      "backend": true,
+      "frontend": true
+    },
+    {
+      "kind": "a long month name",
+      "text": "25 Sept 2026 08:41",
+      "backend": false,
+      "frontend": false
+    },
+    {
+      "kind": "a time alone",
+      "text": "at 08:41:12 the host rebooted",
+      "backend": false,
+      "frontend": false
+    },
+    {
+      "kind": "an Apache access log time",
+      "text": "10.4.2.17 - - [01/Oct/2026:10:00:00 +0000] \"GET /\"",
+      "backend": true,
+      "frontend": true
+    },
+    {
+      "kind": "a month-first date with its year",
+      "text": "Oct 01 2026 10:00:00 logon",
+      "backend": true,
+      "frontend": true
+    },
+    {
+      "kind": "a month-first date with a comma and a zone",
+      "text": "Oct 1, 2026 10:00 UTC logon",
+      "backend": true,
+      "frontend": true
+    },
+    {
+      "kind": "epoch seconds with a two-digit fraction",
+      "text": "{\"ts\": 1790848800.25, \"uid\": \"C1\"}",
+      "backend": true,
+      "frontend": true
+    },
+    {
+      "kind": "epoch seconds with a six-digit fraction",
+      "text": "{\"ts\": 1790848800.250000, \"uid\": \"C1\"}",
+      "backend": true,
+      "frontend": true
+    },
+    {
+      "kind": "epoch milliseconds under @timestamp",
+      "text": "{\"@timestamp\": 1790848800000}",
+      "backend": true,
+      "frontend": true
+    },
+    {
+      "kind": "a bare ten-digit number",
+      "text": "bytes_out=1790848800",
+      "backend": false,
+      "frontend": false
+    },
+    {
+      "kind": "a number under a key ending in time",
+      "text": "event_time=1790848800",
+      "backend": false,
+      "frontend": false
+    },
+    {
+      "kind": "a day-first numeric date",
+      "text": "01/10/2026 10:00:00 logon",
+      "backend": false,
+      "frontend": false
+    },
+    {
+      "kind": "nothing",
+      "text": "",
+      "backend": false,
+      "frontend": false
+    }
+  ]
+}

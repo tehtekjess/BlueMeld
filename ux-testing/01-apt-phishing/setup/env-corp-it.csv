@@ -1,0 +1,9 @@
+hostname,ip,role,device_type,subnet,owner,criticality,runs_on
+WKS-CORP-14,172.22.10.14,Finance workstation,workstation,172.22.10.0/24,j.harbor,high,
+WKS-CORP-09,172.22.10.9,Finance workstation,workstation,172.22.10.0/24,s.okonkwo,medium,
+DC01,172.22.20.10,Primary domain controller,domain controller,172.22.20.0/24,IT Infrastructure,critical,
+MAIL-GW-01,172.22.20.25,Email gateway,mail server,172.22.20.0/24,IT Infrastructure,high,ESX-CORP-01
+FILE-CORP-02,172.22.20.30,Corporate file server,file server,172.22.20.0/24,IT Infrastructure,high,
+RESOLVER-01,172.22.20.53,Internal DNS resolver,server,172.22.20.0/24,IT Infrastructure,high,
+ESX-CORP-01,172.22.20.5,Virtualization host,hypervisor,172.22.20.0/24,IT Infrastructure,critical,
+PROXY-01,172.22.20.60,Forward web proxy,proxy,172.22.20.0/24,IT Infrastructure,high,

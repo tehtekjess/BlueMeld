@@ -1,0 +1,14 @@
+# source: Host analysis — registry export (.reg), LAB-STU-03
+# how: reg export "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" run.reg
+# who: Marco Diaz (Student Services, junior)
+# when: hunt T+0210. Written 4 Oct 2026.
+
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run]
+"OneDrive"="\"C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe\" /background"
+"WinSvcTelemetry"="C:\\ProgramData\\WinSvc\\winsvc-telemetry.exe"
+
+[HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\WinSvcTelemetry]
+"ImagePath"="C:\\ProgramData\\WinSvc\\winsvc-telemetry.exe --service"
+"Start"=dword:00000002

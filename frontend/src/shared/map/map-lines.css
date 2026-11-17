@@ -1,0 +1,129 @@
+/* Network map: host frames, computed lines (TTP reports, actor TTPs, events) and selection. Part 4 of
+   map.css. */
+
+.nm-hostframe {
+  fill: color-mix(in srgb, var(--surface) 70%, transparent);
+  stroke: color-mix(in srgb, var(--band-blue) 45%, transparent);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 3;
+}
+
+.nm-hostframe-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: var(--band-blue);
+  letter-spacing: 0.02em;
+}
+
+.nm-node.guest .nm-shape {
+  stroke-dasharray: 4 2.5;
+}
+
+/* Faded by their stroke, never with opacity, like the stored edges (map-canvas.css). */
+.nm-line {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-opacity: 0.85;
+  cursor: pointer;
+}
+
+.nm-line:hover {
+  stroke-width: 3.6;
+  stroke-opacity: 1;
+}
+
+.nm-line.draft {
+  stroke-dasharray: 7 5;
+  stroke-opacity: 0.7;
+}
+
+.nm-line.layer-events {
+  stroke: color-mix(in srgb, var(--muted) 55%, transparent);
+  stroke-opacity: 0.7;
+  cursor: default;
+}
+
+.nm-line.layer-actor-ttps {
+  stroke-width: 2.8;
+}
+
+.nm-line-ring {
+  fill: none;
+  stroke-width: 2.2;
+  cursor: pointer;
+}
+
+.nm-line-ring.draft {
+  stroke-dasharray: 4 3;
+}
+
+.nm-line-affected {
+  fill: none;
+  stroke-width: 1.4;
+  stroke-dasharray: 2 3;
+  stroke-opacity: 0.8;
+  pointer-events: none;
+}
+
+/* The arrowhead takes the colour of the line it ends, as faint as most lines (the stroke opacity does not reach a
+   marker). */
+.nm-arrowhead.line {
+  /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- the line's own colour, not a literal */
+  fill: context-stroke;
+  fill-opacity: 0.85;
+}
+
+/* Selection wins over the band, state, hover and highlight strokes by coming after them. */
+.nm-node.sel .nm-shape {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-dasharray: none;
+}
+
+/* The badge's shadow, dropped when zoomed far out. It sets only the filter; it sits after the other
+   badge rules because it is the most specific. */
+.nm-root:not(.nm-far) .nm-node .nm-shape {
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--text) 16%, transparent));
+}
+
+.nm-node.sel .nm-label {
+  fill: var(--accent);
+  font-weight: 800;
+}
+
+/* Zoomed far out, labels hide (map-canvas.css) except on highlighted nodes that are drawn. */
+.nm-far .nm-node.hl:not(.nm-culled) .nm-label {
+  display: block;
+}
+
+.nm-tip-ids {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.nm-runson {
+  fill: none;
+  stroke: color-mix(in srgb, var(--band-blue) 55%, transparent);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 4;
+}
+
+/* Drawing less off screen and while the camera moves (canvasView.ts). A system well off screen keeps its (empty) group,
+   so Tab and screen readers still reach it. */
+.nm-culled > * {
+  display: none;
+}
+
+/* While the map moves, and a moment after, nothing on it reacts to the pointer and lines are drawn solid: hit-testing
+   thousands of systems under a still pointer, and dashing lines that run far off screen, cost more per frame than
+   drawing them (Firefox most of all). The dashes come back when it stops. */
+.nm-moving .nm-viewport,
+.nm-moving .nm-viewport * {
+  pointer-events: none;
+}
+
+.nm-moving .nm-viewport .nm-static,
+.nm-moving .nm-viewport .nm-edge,
+.nm-moving .nm-viewport .nm-line {
+  stroke-dasharray: none;
+}

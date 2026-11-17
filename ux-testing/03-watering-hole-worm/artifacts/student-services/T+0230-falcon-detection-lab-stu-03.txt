@@ -1,0 +1,21 @@
+# source: CrowdStrike Falcon (Detections)
+# query: Host "LAB-STU-03", last 7 days
+# who: Marco Diaz (Student Services, junior)
+# when: hunt T+0230. Detection 4 Oct 2026.
+
+Detection: Executable launched from removable media
+  Severity:        High
+  Tactic / Tech:   Initial Access / Replication Through Removable Media (T1091); Execution: Malicious File (T1204.002)
+  Host:            LAB-STU-03  (10.88.31.23)
+  User:            CAMPUS\lab.student
+  Detect time:     2026-10-04T10:41:21Z
+
+Process tree:
+  explorer.exe
+    └─ E:\winsvc-telemetry.exe   (launched from "E:\Lab Handout.lnk")
+         SHA-256: 1ec6e61d3bec71d15f69a8891f647342a580ac757e0cabf617ea638af6ad2222
+        └─ winsvc-telemetry.exe  C:\ProgramData\WinSvc\winsvc-telemetry.exe  --service
+
+Removable media:
+  Volume: USB\VID_0781&PID_5583  E:\  "STUDENT"
+  Lnk SHA-256: 5811dfe3dcf472fef8a0fe01c52641a397ffc1b5210c19f1a25954a0f8656fae

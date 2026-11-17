@@ -1,0 +1,16 @@
+hostname,ip,role,device_type,subnet,owner,criticality,runs_on
+rbh-vpn01,10.72.5.10,Remote access VPN gateway,vpn,10.72.5.0/24,Network Services,high,
+dc01,10.72.20.10,Primary domain controller,domain_controller,10.72.20.0/24,IT Infrastructure,critical,
+dc02,10.72.20.11,Secondary domain controller,domain_controller,10.72.20.0/24,IT Infrastructure,critical,
+fs-files01,10.72.20.20,Departmental file server,file_server,10.72.20.0/24,IT Infrastructure,high,
+fs-backup01,10.72.20.21,Backup and shadow-copy server,server,10.72.20.0/24,IT Infrastructure,critical,
+jump01,10.72.20.30,Admin jump host,server,10.72.20.0/24,IT Infrastructure,high,
+esx-clin01,10.72.20.40,Clinical virtualization host,hypervisor,10.72.20.0/24,IT Infrastructure,critical,
+dns-res01,10.72.20.5,Internal DNS resolver,server,10.72.20.0/24,IT Infrastructure,medium,
+wsus01,10.72.20.6,Windows update server,server,10.72.20.0/24,IT Infrastructure,low,
+app-ehr01,10.72.10.20,EHR application server,application,10.72.10.0/24,Clinical Systems,critical,esx-clin01
+pacs01,10.72.10.30,PACS imaging server,server,10.72.10.0/24,Clinical Systems,critical,esx-clin01
+clin-ws14,10.72.10.60,Clinical workstation,workstation,10.72.10.0/24,Clinical Systems,medium,
+adm-ws07,10.72.30.40,Staff workstation,workstation,10.72.30.0/24,Corporate IT,medium,
+adm-ws22,10.72.30.55,Staff workstation,workstation,10.72.30.0/24,Corporate IT,medium,
+hr-ws03,10.72.30.41,HR workstation,workstation,10.72.30.0/24,Corporate IT,low,

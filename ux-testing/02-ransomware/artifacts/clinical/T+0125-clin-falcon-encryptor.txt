@@ -1,0 +1,17 @@
+# source: CrowdStrike Falcon — detection summary for the encryptor on the EHR application server
+# who ran it: Carmen Ortiz (clinical lead) opens the detection on app-ehr01
+# when: T+0125
+# host: app-ehr01 (app-ehr01.rbh.local, 10.72.10.20)
+# note: the same encryptor the Hunt team saw on fs-files01, pushed to app-ehr01 with PsExec from jump01.
+
+Detection:  Ransomware Behavior - Mass File Encryption
+Severity:   Critical (98)
+Tactic / Technique:  Impact / Data Encrypted for Impact (T1486)
+Host:       APP-EHR01  (10.72.10.20)
+User:       RBH\dadmin
+Time:       2026-11-09T06:05:18Z
+Process:    m.exe  (C:\ProgramData\rbh\m.exe)
+Parent:     psexesvc.exe
+SHA256:     aec4afef1f22c48c0053fdb5c916f7822b2171a4ba21306567e939b8ef33099c
+CommandLine: m.exe -ext .gridlok -note RESTORE-GRIDLOK.txt
+Summary:    EHR store and DICOM volume encrypted to *.gridlok; RESTORE-GRIDLOK.txt dropped.

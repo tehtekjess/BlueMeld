@@ -1,0 +1,319 @@
+/* Intel console, part 4 of 4: the COP workbench, the TTP template editor, COP diagram uploads and
+   re-attribution. */
+
+/* COP workbench */
+.cop-model {
+  margin-bottom: 12px;
+}
+
+.cop-map-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.cop-canvas {
+  position: relative;
+  height: min(72vh, 760px);
+  min-height: 380px;
+  overflow: hidden;
+}
+
+.cop-canvas-host {
+  position: absolute;
+  inset: 0;
+}
+
+.cop-canvas-tools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 4px;
+}
+
+.cop-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-canvas-overlay);
+  pointer-events: none;
+}
+
+.cop-side {
+  max-height: min(72vh, 760px);
+  overflow-y: auto;
+}
+
+.cop-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0 12px;
+}
+
+.cop-csv-help td {
+  padding: 4px 8px;
+}
+
+@media (width <= 1000px) {
+  .cop-map-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cop-side {
+    max-height: none;
+  }
+}
+
+/* TTP template editor */
+.tpl-grid {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.tpl-list {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 140px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tpl-list .panel-head {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tpl-list .intel-search {
+  max-width: none;
+}
+
+.tpl-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+}
+
+.tpl-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font: inherit;
+}
+
+.tpl-item:hover {
+  background: var(--surface-2);
+}
+
+.tpl-item.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tpl-item.base {
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  margin-bottom: 4px;
+}
+
+.tpl-title {
+  margin: 0 0 2px;
+  font-size: 1.15em;
+}
+
+.tpl-chain {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.tpl-chain .on {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.tpl-field.removed {
+  border-style: dashed;
+  color: var(--text-2);
+}
+
+.tpl-field.removed .warn {
+  color: var(--warn);
+}
+
+.tpl-field-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  flex-wrap: wrap;
+}
+
+.tpl-field.open .tpl-field-head {
+  border-bottom: 1px solid var(--border);
+}
+
+.tpl-key {
+  width: 150px;
+  flex: 0 0 auto;
+}
+
+.tpl-attrs {
+  display: flex;
+  flex-direction: column;
+}
+
+.tpl-attr {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) 120px;
+  gap: 10px;
+  align-items: start;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tpl-attr:last-child {
+  border-bottom: 0;
+}
+
+.tpl-attr-label {
+  font-size: 0.88em;
+  font-weight: 600;
+  padding-top: 6px;
+}
+
+.tpl-attr-control {
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.tpl-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tpl-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85em;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tpl-check.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+@media (width <= 900px) {
+  .tpl-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tpl-list {
+    position: static;
+    max-height: 300px;
+  }
+
+  .tpl-attr {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+.reader-body-ttp {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+}
+
+/* COP diagram uploads */
+.cop-uploads {
+  margin-bottom: 12px;
+}
+
+.cop-upload .danger-text {
+  color: var(--danger);
+}
+
+.cop-proposal td {
+  padding: 4px 6px;
+  vertical-align: top;
+}
+
+.cop-proposal .input,
+.cop-proposal .select {
+  min-width: 90px;
+}
+
+.cop-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.cop-links li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ---- re-attribution ---- */
+.reattr-plan {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reattr-plan li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.reattr-plan li.tone-warn {
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+  background: var(--warn-soft);
+}
+
+.reattr-plan li.tone-skip {
+  color: var(--muted);
+}
+
+.moved-note {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 0.86em;
+  color: var(--warn);
+}
+
+.row-picked td {
+  background: var(--accent-soft);
+}

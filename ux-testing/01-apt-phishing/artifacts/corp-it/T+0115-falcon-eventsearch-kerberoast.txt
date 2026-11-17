@@ -1,0 +1,13 @@
+# source: CrowdStrike Falcon (Event Search)
+# how: event_simpleName=ProcessRollup2 ComputerName=WKS-CORP-14 CommandLine=*kerberoast*
+# finds: Raj (Corporate IT), board #3
+# when: T+0115
+# note: the loader requested a service ticket for the replication account (Kerberoasting);
+#       detection-level summary, command line truncated by the sensor
+
+Timestamp: 2026-06-15T10:40:01Z  Host: WKS-CORP-14  User: HALCYON\j.harbor
+Severity: High (75)  Tactic: Credential Access  Technique: T1558.003 Kerberoasting
+Image: C:\Users\j.harbor\AppData\Local\Temp\svchost-helper.exe
+SHA256: a77ed3139149a9357b57fe20f9533789f82571d7b18eb87df52c231703025207
+CommandLine: svchost-helper.exe kerberoast [arguments truncated]
+Service ticket requested for: HALCYON\svc-replication  (RC4, encryption type 0x17)

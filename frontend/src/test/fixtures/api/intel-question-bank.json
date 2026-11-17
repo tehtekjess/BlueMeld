@@ -1,0 +1,226 @@
+[
+  {
+    "enabled": true,
+    "id": 24,
+    "question": "What launched it, and what did it launch next?",
+    "tags": [],
+    "trigger_kind": "behavior: execution-like"
+  },
+  {
+    "enabled": true,
+    "id": 25,
+    "question": "How much data moved, where to, and over what protocol? Is that volume normal for this host?",
+    "tags": [],
+    "trigger_kind": "behavior: exfil-like"
+  },
+  {
+    "enabled": true,
+    "id": 23,
+    "question": "What was the source, destination, protocol, and account? Was an admin share or remote service involved?",
+    "tags": [],
+    "trigger_kind": "behavior: lateral-like"
+  },
+  {
+    "enabled": true,
+    "id": 22,
+    "question": "Would this survive a reboot? What triggers it, and who created it?",
+    "tags": [],
+    "trigger_kind": "behavior: persistence-like"
+  },
+  {
+    "enabled": true,
+    "id": 6,
+    "question": "How old is the domain, and what has it resolved to?",
+    "tags": [],
+    "trigger_kind": "domain"
+  },
+  {
+    "enabled": true,
+    "id": 7,
+    "question": "Was the domain typed by a user, fetched by a process, or resolved by something else?",
+    "tags": [],
+    "trigger_kind": "domain"
+  },
+  {
+    "enabled": true,
+    "id": 19,
+    "question": "Who else received a message from this sender, and did anyone open the attachment or click?",
+    "tags": [],
+    "trigger_kind": "email"
+  },
+  {
+    "enabled": true,
+    "id": 8,
+    "question": "What is the parent process of the file that ran, and under which account?",
+    "tags": [],
+    "trigger_kind": "hash"
+  },
+  {
+    "enabled": true,
+    "id": 9,
+    "question": "Is the file signed? Where on disk is it, and when was it written?",
+    "tags": [],
+    "trigger_kind": "hash"
+  },
+  {
+    "enabled": true,
+    "id": 10,
+    "question": "Does the same hash appear on any other host?",
+    "tags": [],
+    "trigger_kind": "hash"
+  },
+  {
+    "enabled": true,
+    "id": 15,
+    "question": "What else happened on this host in the 30 minutes either side of your first event?",
+    "tags": [],
+    "trigger_kind": "host"
+  },
+  {
+    "enabled": true,
+    "id": 16,
+    "question": "Do any of your team's other investigations touch this host?",
+    "tags": [],
+    "trigger_kind": "host"
+  },
+  {
+    "enabled": true,
+    "id": 17,
+    "question": "What does your Environment page say this host is for, and does that fit what you are seeing?",
+    "tags": [],
+    "trigger_kind": "host"
+  },
+  {
+    "enabled": true,
+    "id": 20,
+    "question": "What evidence changed your mind, and does the new read still explain the earlier evidence?",
+    "tags": [],
+    "trigger_kind": "hypothesis-change"
+  },
+  {
+    "enabled": true,
+    "id": 1,
+    "question": "Could this IP be associated with a domain? How would you check?",
+    "tags": [],
+    "trigger_kind": "ip (external)"
+  },
+  {
+    "enabled": true,
+    "id": 2,
+    "question": "Which process on the host initiated the connection, and is that expected for the host's role?",
+    "tags": [],
+    "trigger_kind": "ip (external)"
+  },
+  {
+    "enabled": true,
+    "id": 3,
+    "question": "When did the host first talk to this IP, and how often since? Is there a regular interval?",
+    "tags": [],
+    "trigger_kind": "ip (external)"
+  },
+  {
+    "enabled": true,
+    "id": 4,
+    "question": "Are other hosts talking to the same IP?",
+    "tags": [],
+    "trigger_kind": "ip (external)"
+  },
+  {
+    "enabled": true,
+    "id": 5,
+    "question": "What is this host's role, and should the source host be talking to it at all?",
+    "tags": [],
+    "trigger_kind": "ip (internal)"
+  },
+  {
+    "enabled": true,
+    "id": 11,
+    "question": "What is the full parent chain, and does the command line tell you anything?",
+    "tags": [],
+    "trigger_kind": "process"
+  },
+  {
+    "enabled": true,
+    "id": 12,
+    "question": "Did this process make network connections or write files?",
+    "tags": [],
+    "trigger_kind": "process"
+  },
+  {
+    "enabled": true,
+    "id": 21,
+    "question": "What exactly would this action stop, and what else depends on the thing you would block or disable?",
+    "tags": [],
+    "trigger_kind": "remediation"
+  },
+  {
+    "enabled": true,
+    "id": 31,
+    "question": "Which timeline entries have no evidence behind them yet?",
+    "tags": [],
+    "trigger_kind": "report"
+  },
+  {
+    "enabled": true,
+    "id": 32,
+    "question": "Is every host and account in your narrative also in your affected-assets list?",
+    "tags": [],
+    "trigger_kind": "report"
+  },
+  {
+    "enabled": true,
+    "id": 26,
+    "question": "What does this behavior let the adversary do next?",
+    "tags": [],
+    "trigger_kind": "ttp-discovery"
+  },
+  {
+    "enabled": true,
+    "id": 27,
+    "question": "Which phase of an intrusion does that serve: getting in, running code, staying, moving, taking?",
+    "tags": [],
+    "trigger_kind": "ttp-discovery"
+  },
+  {
+    "enabled": true,
+    "id": 28,
+    "question": "Open that phase in the ATT&CK reference. Which entry's description matches the mechanics you observed?",
+    "tags": [],
+    "trigger_kind": "ttp-discovery"
+  },
+  {
+    "enabled": true,
+    "id": 29,
+    "question": "What does the technique you picked require, and which of your evidence shows each part?",
+    "tags": [],
+    "trigger_kind": "ttp-verify"
+  },
+  {
+    "enabled": true,
+    "id": 30,
+    "question": "Is there a sub-technique that fits more precisely?",
+    "tags": [],
+    "trigger_kind": "ttp-verify"
+  },
+  {
+    "enabled": true,
+    "id": 18,
+    "question": "What did the host fetch from this URL, and what happened on the host right after?",
+    "tags": [],
+    "trigger_kind": "url"
+  },
+  {
+    "enabled": true,
+    "id": 13,
+    "question": "What logon type and source host were used, and is that normal for this account?",
+    "tags": [],
+    "trigger_kind": "user"
+  },
+  {
+    "enabled": true,
+    "id": 14,
+    "question": "Did the account's privileges change, or did it authenticate anywhere unusual around the same time?",
+    "tags": [],
+    "trigger_kind": "user"
+  }
+]

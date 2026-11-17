@@ -1,0 +1,13 @@
+# source: Apache access log — tri-county-herald.example (shared by the site owner)
+# how: the owner's other_vhosts_access.log (vhost_combined), lines showing the admin upload that
+#      planted the script
+# who: Ingrid Vale (Fusion analyst) — how the inject got onto the site
+# when: hunt T+0310. Log entries 2 Oct 2026 (Apache/NCSA timestamps).
+
+tri-county-herald.example:443 203.0.113.88 - - [02/Oct/2026:02:58:03 +0000] "POST /wp-login.php HTTP/1.1" 200 4120 "-" "WinHTTP/1.0 svc-telemetry/2.6"
+tri-county-herald.example:443 203.0.113.88 - admin [02/Oct/2026:02:58:44 +0000] "POST /wp-admin/async-upload.php HTTP/1.1" 200 612 "https://tri-county-herald.example/wp-admin/" "WinHTTP/1.0 svc-telemetry/2.6"
+tri-county-herald.example:443 203.0.113.88 - admin [02/Oct/2026:02:59:01 +0000] "GET /wp-content/uploads/stats.js HTTP/1.1" 200 9044 "-" "WinHTTP/1.0 svc-telemetry/2.6"
+tri-county-herald.example:443 203.0.113.88 - admin [02/Oct/2026:03:00:12 +0000] "POST /wp-admin/edit.php HTTP/1.1" 302 0 "https://tri-county-herald.example/wp-admin/" "WinHTTP/1.0 svc-telemetry/2.6"
+
+# The operator at 203.0.113.88 logged in as 'admin', uploaded stats.js to /wp-content/uploads,
+# then confirmed it served. Same user agent as the campus dropper: WinHTTP/1.0 svc-telemetry/2.6.

@@ -1,0 +1,249 @@
+"""The investigator's pages run as many SQL statements however many rows their lists show.
+
+Each test adds rows of every kind a page shows and checks each of its lists with
+`query_counts.assert_same_queries`: as many statements for one row of each kind as for seven. The
+Intel, Management, Gold and Admin pages are in `test_query_counts_portals.py`; TTP report rows,
+action requests and assistance are in `regression/test_query_counts.py`."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from bluemeld.environment.models import System
+
+from conftest import UserClient
+from helpers import URGENT_BLOCK_REQUEST, new_board
+from query_counts import assert_same_queries, get
+
+HUB_HOST = "WKS-HUB-01"
+
+
+def _log_line(lee: UserClient, inv: str, n: int) -> None:
+    """A proxy log line on the board, made evidence, with its host and address as observables
+    and a connection event, plus a remediation, a hypothesis and a note."""
+    host, ip, at = f"WKS-QC-{n:02d}", f"198.51.100.{20 + n}", f"2026-09-21T1{n}:00:00Z"
+    card = lee.ok(
+        "post",
+        f"/v1/investigations/{inv}/cards",
+        json={"body": f"{at} proxy src={host} dst={ip} method=POST", "kind": "excerpt"},
+    )
+    ev = lee.ok("post", f"/v1/cards/{card['id']}/promote-evidence", json={"caption": f"proxy log {n}"})
+    for kind, value in (("host", host), ("ip", ip)):
+        lee.ok(
+            "post",
+            f"/v1/investigations/{inv}/observables",
+            json={"type": kind, "value": value, "evidence_ids": [ev["id"]]},
+        )
+    lee.ok(
+        "post",
+        f"/v1/investigations/{inv}/events",
+        json={
+            "occurred_at": at,
+            "kind": "connection",
+            "source": {"type": "host", "value": host},
+            "target": {"type": "ip", "value": ip},
+            "description_analyst": f"{host} reached {ip}",
+            "evidence_ids": [ev["id"]],
+        },
+    )
+    lee.ok("post", f"/v1/investigations/{inv}/remediations", json={"text": f"Reimage {host}"})
+    lee.ok("post", f"/v1/investigations/{inv}/hypotheses", json={"text": f"{host} is a foothold"})
+    lee.ok("post", f"/v1/investigations/{inv}/cards", json={"body": f"Checked {host}", "kind": "note"})
+
+
+def test_a_boards_tabs_run_the_same_queries_for_more_rows(demo, client_for):
+    lee, ivy = client_for("lee"), client_for("ivy")
+    ws = demo["ws"]["blue-1"].id
+    inv = new_board(lee, ws)["id"]
+    url = f"/v1/investigations/{inv}"
+    reads = {tab: get(lee, url + tab) for tab in ("", "/cards", "/events", "/evidence", "/observables")}
+    reads |= {tab: get(lee, url + tab) for tab in ("/remediations", "/hypotheses", "/adjacent", "/action-requests")}
+    reads |= {"/replay": get(lee, f"{url}/replay"), "Intel's cards": get(ivy, f"{url}/cards")}
+    reads["Intel's events"] = get(ivy, f"{url}/events")
+
+    def add(n: int) -> None:
+        _log_line(lee, inv, n)
+        other = new_board(lee, ws, title=f"Related {n}", host=f"WKS-QC-{n:02d}", complete=False)
+        lee.ok("post", f"{url}/links", json={"to_id": other["id"], "relation": "related"})
+        lee.ok("post", f"{url}/action-requests", json=URGENT_BLOCK_REQUEST)
+
+    assert_same_queries(reads, add)
+
+
+def test_a_cards_history_runs_the_same_queries_for_more_editing_sessions(demo, client_for):
+    lee = client_for("lee")
+    inv = new_board(lee, demo["ws"]["blue-1"].id, complete=False)["id"]
+    card = lee.ok("post", f"/v1/investigations/{inv}/cards", json={"body": "Beacon"})["id"]
+    lee.ok("delete", f"/v1/cards/{card}/lock")
+    reads = {"/revisions": get(lee, f"/v1/cards/{card}/revisions")}
+
+    def add(n: int) -> None:
+        lee.ok("post", f"/v1/cards/{card}/lock")
+        lee.ok("patch", f"/v1/cards/{card}", json={"body": f"Beacon, edit {n}"})
+        lee.ok("delete", f"/v1/cards/{card}/lock")
+
+    assert_same_queries(reads, add)
+
+
+def test_a_workspaces_lists_run_the_same_queries_for_more_boards(demo, client_for):
+    lee, ian = client_for("lee"), client_for("ian")
+    ws = demo["ws"]["blue-1"].id
+    url = f"/v1/workspaces/{ws}"
+    reads = {page: get(lee, url + page) for page in ("/investigations", "/observables", "/observables/index")}
+    reads |= {page: get(lee, url + page) for page in ("/systems", "/map", "/questions", "/bulletins")}
+
+    def add(n: int) -> None:
+        b = new_board(lee, ws, title=f"Board {n}", host=f"WKS-WS-{n:02d}", ip=f"203.0.113.{10 + n}")
+        question = {"anchor_kind": "investigation", "anchor_id": b["id"], "text": f"Who owns WKS-WS-{n:02d}?"}
+        lee.ok("post", f"{url}/questions", json=question)
+        bulletin = ian.ok("post", "/v1/intel/bulletins", json={"title": f"Advisory {n}", "workspace_ids": [ws]})
+        ian.ok("post", f"/v1/intel/bulletins/{bulletin['id']}/publish")
+
+    assert_same_queries(reads, add)
+
+
+@pytest.mark.regression
+def test_the_link_chart_runs_the_same_queries_for_more_reports(demo, client_for):
+    """Regression: each TTP report on the chart read its technique with a query of its own."""
+    lee = client_for("lee")
+    ws = demo["ws"]["blue-1"].id
+
+    def add(n: int) -> None:
+        new_board(lee, ws, title=f"Charted {n}", host=f"WKS-CH-{n:02d}", ip=f"203.0.113.{40 + n}")
+
+    assert_same_queries({"chart": get(lee, f"/v1/workspaces/{ws}/chart")}, add)
+
+
+def _system_id(db: Session, ws: str, label: str) -> str:
+    db.expire_all()
+    found = db.scalar(select(System.id).where(System.workspace_id == ws, System.label == label))
+    assert found is not None, label
+    return found
+
+
+def _hub_event(n: int) -> dict[str, Any]:
+    return {
+        "occurred_at": f"2026-09-22T0{n}:00:00Z",
+        "kind": "connection",
+        "source": {"type": "host", "value": HUB_HOST},
+        "target": {"type": "ip", "value": f"192.0.2.{210 + n}"},
+        "description_analyst": "beacon",
+    }
+
+
+def test_the_environment_pages_run_the_same_queries_for_more_rows(demo, db, client_for):
+    lee = client_for("lee")
+    ws = demo["ws"]["blue-1"].id
+    url = f"/v1/workspaces/{ws}"
+    hub_board = new_board(lee, ws, title="Hub", host=HUB_HOST, ip="192.0.2.200")["id"]
+    hub = _system_id(db, ws, HUB_HOST)
+    reads = {kind: get(lee, f"{url}/environment/{kind}") for kind in ("subnets", "services", "trusts", "baselines")}
+    reads |= {"environment": get(lee, f"{url}/environment"), "merges": get(lee, f"{url}/systems/merge-suggestions")}
+    reads["system events"] = get(lee, f"/v1/systems/{hub}/events")
+
+    def add(n: int) -> None:
+        short = lee.ok("post", f"{url}/systems", json={"label": f"SRV-QC-{n}"})
+        lee.ok("post", f"/v1/systems/{short['id']}/identifiers", json={"type": "host", "value": f"srv-qc-{n}"})
+        fqdn = f"srv-qc-{n}.corp.example"
+        long = lee.ok("post", f"{url}/systems", json={"label": fqdn})
+        lee.ok("post", f"/v1/systems/{long['id']}/identifiers", json={"type": "host", "value": fqdn})
+        lee.ok("post", f"{url}/environment/subnets", json={"cidr": f"10.8{n}.0.0/24", "name": f"Lab {n}"})
+        lee.ok(
+            "post", f"{url}/environment/services", json={"name": f"web {n}", "system_id": short["id"], "port": "443"}
+        )
+        trust = {"from_system_id": short["id"], "to_system_id": hub, "label": "admin share"}
+        lee.ok("post", f"{url}/environment/trusts", json=trust)
+        lee.ok("post", f"{url}/environment/baselines", json={"system_id": short["id"], "text": f"Quiet at night {n}"})
+        lee.ok("post", f"/v1/investigations/{hub_board}/events", json=_hub_event(n))
+
+    assert_same_queries(reads, add)
+
+
+def _report_on_hub(lee: UserClient, ws: str, n: int) -> Any:
+    b = new_board(lee, ws, title=f"On the hub {n}", host=HUB_HOST, ip=f"192.0.2.{220 + n}")
+    systems = {"systems": [{"type": "host", "value": HUB_HOST, "role": "source"}]}
+    lee.ok("put", f"/v1/ttp-reports/{b['ttp']['id']}/systems", json=systems)
+    return b
+
+
+@pytest.mark.regression
+def test_the_system_panel_runs_the_same_queries_for_more_reports(demo, db, client_for):
+    """Regression: each TTP report naming the system read its team and technique with queries of its own."""
+    lee = client_for("lee")
+    ws = demo["ws"]["blue-1"].id
+    _report_on_hub(lee, ws, 9)
+    hub = _system_id(db, ws, HUB_HOST)
+
+    assert_same_queries({"system": get(lee, f"/v1/systems/{hub}")}, lambda n: _report_on_hub(lee, ws, n))
+
+
+@pytest.mark.regression
+def test_a_peek_at_another_board_runs_the_same_queries_for_more_reports(demo, client_for):
+    """Regression: each of the other board's TTP reports read its systems, team and technique with
+    queries of its own."""
+    lee = client_for("lee")
+    ws = demo["ws"]["blue-1"].id
+    here = _report_on_hub(lee, ws, 8)["id"]
+    there = _report_on_hub(lee, ws, 9)
+    techniques = ("T1059.001", "T1105", "T1021.002")
+
+    def add(n: int) -> None:
+        body = {"attack_id": techniques[n % len(techniques)], "event_ids": [there["event"]["id"]]}
+        ttp = lee.ok("post", f"/v1/investigations/{there['id']}/ttp-reports", json=body)
+        systems = {"systems": [{"type": "host", "value": HUB_HOST, "role": "target"}]}
+        lee.ok("put", f"/v1/ttp-reports/{ttp['id']}/systems", json=systems)
+
+    peek = get(lee, f"/v1/investigations/{here}/adjacent/{there['id']}/peek")
+    assert_same_queries({"peek": peek}, add)
+
+
+@pytest.mark.regression
+def test_an_observables_panel_runs_the_same_queries_for_more_reports(demo, client_for):
+    """Regression: each TTP report filing the value read its team and technique with queries of its own."""
+    lee = client_for("lee")
+    ws = demo["ws"]["blue-1"].id
+    first = new_board(lee, ws, title="Shared address 0", host="WKS-OB-00", ip="192.0.2.250")
+    ip = next(o for o in lee.ok("get", f"/v1/investigations/{first['id']}/observables") if o["value"] == "192.0.2.250")
+
+    def add(n: int) -> None:
+        new_board(lee, ws, title=f"Shared address {n + 1}", host=f"WKS-OB-{n + 1:02d}", ip="192.0.2.250")
+
+    assert_same_queries({"observable": get(lee, f"/v1/observables/{ip['observable_id']}")}, add)
+
+
+def test_the_cop_import_runs_the_same_queries_for_more_releases(demo, client_for):
+    lee, ivy, ian = client_for("lee"), client_for("ivy"), client_for("ian")
+    ws = demo["ws"]["blue-1"].id
+    latest: dict[str, str] = {}
+
+    def add(n: int) -> None:
+        ivy.ok("post", "/v1/cop/systems", json={"label": f"COP-QC-{n}"})
+        release = {"title": f"Baseline {n}", "layers": ["baseline"], "workspace_ids": [ws]}
+        latest["id"] = ian.ok("post", "/v1/intel/cop/releases", json=release)["id"]
+
+    reads = {
+        "releases": get(lee, f"/v1/workspaces/{ws}/cop/releases"),
+        "diff": lambda: lee.ok("get", f"/v1/workspaces/{ws}/cop/releases/{latest['id']}/diff"),
+    }
+    assert_same_queries(reads, add)
+
+
+def test_a_workspaces_questions_run_the_same_queries_for_more_questions(demo, client_for):
+    lee, ian = client_for("lee"), client_for("ian")
+    ws = demo["ws"]["blue-1"].id
+    url = f"/v1/workspaces/{ws}"
+    reads = {"questions": get(lee, f"{url}/questions"), "returned": get(lee, f"{url}/questions/returned")}
+
+    def add(n: int) -> None:
+        b = new_board(lee, ws, title=f"Returned {n}", host=f"WKS-RT-{n:02d}", ip=f"203.0.113.{60 + n}")
+        lee.ok("post", f"/v1/ttp-reports/{b['ttp']['id']}/submit")
+        back = {"feedback": "Two things first.", "questions": [f"Which process on WKS-RT-{n:02d}?", "Is it new?"]}
+        ian.ok("post", f"/v1/intel/ttp-reports/{b['ttp']['id']}/return", json=back)
+        question = {"anchor_kind": "investigation", "anchor_id": b["id"], "text": f"Who saw WKS-RT-{n:02d} first?"}
+        lee.ok("post", f"{url}/questions", json=question)
+
+    assert_same_queries(reads, add)

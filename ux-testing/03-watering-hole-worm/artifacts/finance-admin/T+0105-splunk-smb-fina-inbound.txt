@@ -1,0 +1,18 @@
+# source: Splunk (Windows Security)
+# query (SPL): index=wineventlog (EventCode=4624 Logon_Type=3) OR EventCode=5140
+#              host IN (WKS-FINA-03, SRV-FINA-SQL, NAS-FINA-01) earliest=10/03/2026
+#              | table _time host EventCode Account_Name Source_Address Share_Name
+# who: Sam Breck (Finance & Admin, junior) — "something reached us from the core file server"
+# when: hunt T+0105. Events 3 Oct 2026.
+
+_time                host          EventCode  Account_Name      Source_Address  Share_Name
+2026-10-03 09:15:02  WKS-FINA-03   4624       CAMPUS\h.vasquez  10.88.1.20      -
+2026-10-03 09:15:02  WKS-FINA-03   5140       CAMPUS\h.vasquez  10.88.1.20      \\*\ADMIN$
+2026-10-03 09:41:18  SRV-FINA-SQL  4624       CAMPUS\h.vasquez  10.88.20.13     -
+2026-10-03 09:41:19  SRV-FINA-SQL  5140       CAMPUS\h.vasquez  10.88.20.13     \\*\C$
+2026-10-03 09:52:07  NAS-FINA-01   4624       CAMPUS\h.vasquez  10.88.20.13     -
+2026-10-03 09:52:08  NAS-FINA-01   5140       CAMPUS\h.vasquez  10.88.20.13     \\*\C$
+
+# FS-CORE-01 (10.88.1.20, in the COP) reached WKS-FINA-03 (10.88.20.13) over SMB; then
+# WKS-FINA-03 wrote to the admin shares of SRV-FINA-SQL and NAS-FINA-01. Inbound SMB to those
+# servers from a workstation is off-baseline.

@@ -1,0 +1,199 @@
+/* Board pieces shared by every bundle (3 of 3): TTP report keys, technique labels, actor badges,
+   completeness meters and report fields. Follows board-reports.css. */
+
+/* ---- v2: TTP reports ---- */
+.ttp-key {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 0.78em;
+  font-weight: 700;
+  background: var(--surface-3);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.ttp-key.clickable {
+  cursor: pointer;
+}
+
+.ttp-key.clickable:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.technique-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.actor-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.86em;
+  font-weight: 600;
+  max-width: 100%;
+}
+
+.actor-badge.sm {
+  height: 20px;
+  font-size: 0.78em;
+  padding: 0 6px;
+}
+
+.actor-badge.clickable {
+  cursor: pointer;
+}
+
+.actor-badge.clickable:hover {
+  border-color: var(--accent);
+}
+
+.actor-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.actor-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actor-conf {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.completeness {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.completeness-bar {
+  display: inline-block;
+  width: 90px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.completeness.compact .completeness-bar {
+  width: 48px;
+}
+
+.completeness-fill {
+  display: block;
+  height: 100%;
+  background: var(--danger);
+}
+
+.completeness.tone-warn .completeness-fill {
+  background: var(--warn);
+}
+
+.completeness.tone-ok .completeness-fill {
+  background: var(--ok);
+}
+
+.ttpview-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.ttpview-mgmt {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 0.92em;
+}
+
+.ttp-fields {
+  display: grid;
+  grid-template-columns: minmax(120px, max-content) 1fr;
+  gap: 6px 14px;
+  margin: 0;
+}
+
+.ttp-fields dt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-2);
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
+.ttp-fields dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.ttp-fields .ok {
+  color: var(--ok);
+}
+
+.ttp-fields .warn {
+  color: var(--warn);
+}
+
+.ttp-roles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ttp-role {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ttp-role .label {
+  min-width: 64px;
+}
+
+.linklike {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.linklike:hover {
+  text-decoration: underline;
+}
+
+@media (width <= 560px) {
+  .ttp-fields {
+    grid-template-columns: 1fr;
+  }
+}

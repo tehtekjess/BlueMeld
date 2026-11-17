@@ -1,0 +1,26 @@
+# source: CrowdStrike Falcon (Detections)
+# query: Host "WKS-ENG-07", last 7 days, severity >= High
+# who: Theo Marsh (Engineering)
+# when: hunt T+0010. Detection fired 2 Oct 2026 14:12 UTC.
+
+Detection: Suspicious PowerShell downloaded and ran a signed-looking service binary
+  Severity:        High
+  Tactic / Tech:   Execution / Command and Scripting Interpreter: PowerShell (T1059.001)
+  Host:            WKS-ENG-07  (10.88.10.17)
+  User:            CAMPUS\theo.marsh
+  Detect time:     2026-10-02T14:12:11Z
+
+Process tree:
+  explorer.exe
+    └─ chrome.exe  "--type=renderer"
+        └─ powershell.exe  -w hidden -enc <encoded command>
+             Summary: hidden PowerShell fetched and ran check-update.ps1 from https://dl.winsvc-telemetry.example/pkg/check-update.ps1
+             SHA-256: 2b3c190980dce04030aea1e477abb512a53d2595cbcc212c84b9bdfa82abea4e
+            └─ winsvc-telemetry.exe   C:\ProgramData\WinSvc\winsvc-telemetry.exe
+                 SHA-256:   1ec6e61d3bec71d15f69a8891f647342a580ac757e0cabf617ea638af6ad2222
+                 MD5:       c2f40ad624225a41a498f77af633245a
+                 ImpHash:   7f6a46ab57362d20a588dc970ac73a53
+                 Parent:    powershell.exe
+
+Network (from the same detection):
+  WKS-ENG-07 -> 203.0.113.47:443   cfg.winsvc-telemetry.example   JA3 e54d45f4a3b687d10ec10ade31d1e098

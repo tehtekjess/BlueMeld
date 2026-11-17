@@ -1,0 +1,171 @@
+/* what Management needs to know about the incident (shared/requirements) */
+.req-page .panel + .panel,
+.req-summary {
+  margin-bottom: 16px;
+}
+
+.req-page .panel + .panel {
+  margin-top: 16px;
+}
+
+.req-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.req-row {
+  border-top: 1px solid var(--border);
+  padding: 12px 14px;
+}
+
+.req-row:first-child {
+  border-top: 0;
+}
+
+.req-main {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.req-n {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.85em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.req-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.req-top {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.req-text,
+.req-asked {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.req-answer {
+  border-left: 3px solid var(--border-strong);
+  padding-left: 10px;
+  overflow-wrap: anywhere;
+}
+
+.req-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+}
+
+.req-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+  flex: none;
+  max-width: 45%;
+}
+
+.req-actions .btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.req-history {
+  margin: 10px 0 0 36px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.req-history h4 {
+  margin: 0 0 6px;
+  font-size: 0.85em;
+}
+
+.req-history h4 + * {
+  margin-bottom: 10px;
+}
+
+.req-answers,
+.req-filed {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.req-starters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.req-list-compact .req-row {
+  padding: 10px 14px;
+}
+
+/* the team's list, above its boards */
+.req-team {
+  margin-bottom: 12px;
+}
+
+.req-team-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+
+.req-team-list {
+  margin: 0;
+  padding: 0 14px 10px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (width <= 640px) {
+  .req-main {
+    flex-wrap: wrap;
+  }
+
+  .req-actions {
+    max-width: none;
+    justify-content: flex-start;
+  }
+
+  .req-history {
+    margin-left: 0;
+  }
+}

@@ -1,0 +1,9 @@
+# source: Splunk (Windows index)
+# how: index=wineventlog host=FS-PORT-03 (EventCode=4648 OR EventCode=4688 process=wmiprvse.exe)
+# finds: Aisha (Port Operations), board #1
+# when: T+0000
+# note: the stolen HALCYON\svc-replication account arrives over WMI from a corporate host
+
+_time=2026-06-15T11:20:08Z EventCode=4648 host=FS-PORT-03 Account_Name=svc-replication Target_Server=FS-PORT-03.halcyon.test Source_Network_Address=172.22.10.14 Logon_Process=Kerberos
+_time=2026-06-15T11:20:09Z EventCode=4688 host=FS-PORT-03 New_Process_Name=C:\Windows\System32\wbem\WmiPrvSE.exe Creator_Process_Name=C:\Windows\System32\svchost.exe Account_Name=svc-replication
+_time=2026-06-15T11:20:11Z EventCode=4688 host=FS-PORT-03 New_Process_Name=C:\Windows\System32\cmd.exe Creator_Process_Name=C:\Windows\System32\wbem\WmiPrvSE.exe CommandLine="cmd.exe /c whoami & net group \"Domain Admins\" /domain"

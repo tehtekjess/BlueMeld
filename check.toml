@@ -1,0 +1,542 @@
+# The local pipeline: every static check and test, in the order CI runs them.
+#
+#   python scripts/check.py --list     what is here
+#   python scripts/check.py            the default profile
+#   python scripts/check.py quick      the fast local loop
+#
+# Each [[step]] runs its `cmd` (one command, or a list of them) in `cwd`, and passes when every
+# command exits with a code in `ok_codes` (default [0]). Placeholders such as {python} are tools
+# from [settings.tools]. Other keys:
+#   fix       what --fix runs instead (formatters, auto-fixes)
+#   cleanup   commands that always run afterwards
+#   paths     globs (from the repository root) that --changed matches against
+#   needs     steps that must pass first; they are added to the run automatically
+#   required  false makes failures warnings; enabled = false leaves the step out unless named
+#   keep_going  true runs every command even after one fails (the step still fails)
+#   timeout   seconds (default: settings.default_timeout); env: extra environment variables
+#
+# The standards these checks enforce are in docs/style/.
+
+[settings]
+stages = ["setup", "format", "lint", "types", "complexity", "unit", "functional", "regression", "coverage", "build", "e2e", "audit"]
+default_profile = "full"
+log_dir = ".check/logs"
+report = ".check/report.json"
+jobs = 1
+fail_fast = false
+tail_lines = 30
+default_timeout = 1800
+plain_output = true   # NO_COLOR for every step, so logs hold no colour codes
+
+# Environment for every step (a step's own env wins). Python's UTF-8 mode makes the Python tools
+# read source files and write output as UTF-8 on Windows too; without it, isort skips any file
+# with a non-ASCII character (with only a warning), and consoles fail on non-ASCII output.
+env = { PYTHONIOENCODING = "utf-8", PYTHONUTF8 = "1" }
+
+[settings.tools]
+python = ["backend/.venv/Scripts/python.exe", "backend/.venv/bin/python"]
+npx = ["npx"]
+npm = ["npm"]
+docker = ["docker"]
+
+# ---- profiles ---------------------------------------------------------------------------------
+# A profile lists profiles, stages or steps; "*" is every enabled step.
+
+[profiles.full]
+description = "every enabled step: what CI runs"
+steps = ["*"]
+
+[profiles.ci]
+description = "the full pipeline, stopping at the first failing stage"
+steps = ["*"]
+fail_fast = true
+
+[profiles.quick]
+description = "format, lint, types and unit tests (a few minutes at most)"
+steps = ["format", "lint", "types", "unit"]
+jobs = 4
+
+[profiles.static]
+description = "formatting, linting, typing and complexity: no tests"
+steps = ["format", "lint", "types", "complexity"]
+jobs = 4
+
+[profiles.tests]
+description = "every kind of test, with coverage"
+steps = ["unit", "functional", "regression", "coverage", "e2e"]
+
+[profiles.python]
+description = "every backend and tooling check"
+steps = ["python-format", "python-imports", "python-lint", "python-lint-tests", "python-types", "python-complexity", "python-unit", "python-functional", "python-regression", "python-coverage", "python-security", "tooling"]
+
+[profiles.web]
+description = "every frontend check"
+steps = ["web-format", "web-lint", "css-lint", "web-types", "web-complexity", "web-unit", "web-component", "web-regression", "web-coverage", "web-build", "web-e2e"]
+
+[profiles.tooling]
+description = "the check pipeline's own code and tests"
+steps = ["tooling-format", "tooling-lint", "tooling-types", "tooling-tests"]
+
+[profiles.security]
+description = "dependency audits (need network access) and the backend's security lint"
+steps = ["web-audit", "python-audit", "python-security"]
+
+[profiles.merge]
+description = "before merging a feature into dev: the full pipeline, plus each release check whose files the branch changed since dev (DEV.md, Checks and the local pipeline)"
+steps = ["full"]
+when_changed = ["python-slow", "python-postgres", "python-upgrade", "python-upgrade-sqlite", "smoke-postgres", "python-s3", "deploy-drill", "incident-drill", "load-postgres", "web-e2e-browsers"]
+changed_since = "dev"
+
+[profiles.release]
+description = "the full pipeline, plus the slow backend tests; on PostgreSQL (needs Docker) the backend suite, the suite on upgraded data and the smoke test; S3 storage on MinIO; the deployment drill; the incident drill (the operator's guide run end to end); the load test; and the browser suite in Firefox and WebKit"
+steps = ["full", "python-slow", "python-postgres", "python-upgrade", "python-upgrade-sqlite", "smoke-postgres", "python-s3", "deploy-drill", "incident-drill", "load-postgres", "web-e2e-browsers"]
+
+# ---- setup ------------------------------------------------------------------------------------
+
+[[step]]
+name = "python-coverage-erase"
+stage = "setup"
+description = "Forget coverage data from earlier runs"
+cwd = "backend"
+cmd = ["{python}", "-m", "coverage", "erase"]
+paths = ["backend/**"]
+
+# ---- format -----------------------------------------------------------------------------------
+
+[[step]]
+name = "python-format"
+stage = "format"
+description = "Black: PEP 8 layout of backend code"
+cwd = "backend"
+cmd = ["{python}", "-m", "black", "--check", "bluemeld", "tests", "scripts"]
+fix = ["{python}", "-m", "black", "--quiet", "bluemeld", "tests", "scripts"]
+paths = ["backend/*.py", "backend/**/*.py", "backend/pyproject.toml"]
+
+[[step]]
+name = "python-imports"
+stage = "format"
+description = "isort: import order of backend code"
+cwd = "backend"
+cmd = ["{python}", "-m", "isort", "--check-only", "--quiet", "bluemeld", "tests", "scripts"]
+fix = ["{python}", "-m", "isort", "--quiet", "bluemeld", "tests", "scripts"]
+paths = ["backend/**/*.py", "backend/pyproject.toml"]
+
+[[step]]
+name = "tooling-format"
+keep_going = true
+stage = "format"
+description = "Black and isort on the check pipeline"
+cwd = "scripts"
+cmd = [
+  ["{python}", "-m", "black", "--check", "."],
+  ["{python}", "-m", "isort", "--check-only", "--quiet", "."],
+]
+fix = [["{python}", "-m", "isort", "--quiet", "."], ["{python}", "-m", "black", "--quiet", "."]]
+paths = ["scripts/**"]
+
+[[step]]
+name = "web-format"
+stage = "format"
+description = "Prettier: layout of TypeScript, CSS, HTML and JSON"
+cwd = "frontend"
+cmd = ["{npx}", "prettier", "--check", "--log-level", "warn", "."]
+fix = ["{npx}", "prettier", "--write", "--log-level", "warn", "."]
+paths = ["frontend/**"]
+
+# ---- lint -------------------------------------------------------------------------------------
+
+[[step]]
+name = "python-lint"
+stage = "lint"
+description = "pylint: PEP 8 naming, docstrings, design limits and magic values"
+cwd = "backend"
+cmd = ["{python}", "-m", "pylint", "--score=n", "--output-format=text", "bluemeld", "scripts"]
+paths = ["backend/bluemeld/**", "backend/scripts/**", "backend/pyproject.toml"]
+
+[[step]]
+name = "python-lint-tests"
+stage = "lint"
+description = "pylint on the backend tests, with pytest's idioms allowed"
+cwd = "backend"
+cmd = ["{python}", "-m", "pylint", "--score=n", "--output-format=text", "--disable=missing-function-docstring,redefined-outer-name,unused-argument,magic-value-comparison,too-many-positional-arguments", "tests"]
+paths = ["backend/tests/**", "backend/pyproject.toml"]
+
+[[step]]
+name = "python-security"
+stage = "lint"
+description = "bandit: security lint of the backend and its scripts ([tool.bandit] in backend/pyproject.toml)"
+cwd = "backend"
+cmd = ["{python}", "-m", "bandit", "-c", "pyproject.toml", "-r", "bluemeld", "scripts", "-q"]
+paths = ["backend/bluemeld/**", "backend/scripts/**", "backend/pyproject.toml"]
+
+[[step]]
+name = "tooling-lint"
+keep_going = true
+stage = "lint"
+description = "pylint on the check pipeline"
+cwd = "scripts"
+env = { PYTHONPATH = "{root}/scripts" }
+cmd = [
+  ["{python}", "-m", "pylint", "--score=n", "--output-format=text", "--rcfile=../backend/pyproject.toml", "pipeline", "check.py"],
+  ["{python}", "-m", "pylint", "--score=n", "--output-format=text", "--rcfile=../backend/pyproject.toml", "--disable=missing-function-docstring,redefined-outer-name,unused-argument,magic-value-comparison,too-many-positional-arguments", "tests"],
+]
+paths = ["scripts/**"]
+
+[[step]]
+name = "web-lint"
+stage = "lint"
+description = "ESLint: strict type-aware rules for TypeScript and React"
+cwd = "frontend"
+cmd = ["{npx}", "eslint", "--max-warnings=0", "."]
+fix = ["{npx}", "eslint", "--fix", "--max-warnings=0", "."]
+paths = ["frontend/**"]
+
+[[step]]
+name = "css-lint"
+stage = "lint"
+description = "Stylelint: CSS rules and design tokens"
+cwd = "frontend"
+cmd = ["{npx}", "stylelint", "src/**/*.css"]
+fix = ["{npx}", "stylelint", "--fix", "src/**/*.css"]
+paths = ["frontend/src/**/*.css", "frontend/.stylelintrc.json"]
+
+# ---- types ------------------------------------------------------------------------------------
+
+[[step]]
+name = "python-types"
+keep_going = true
+stage = "types"
+description = "mypy --strict (PEP 484) on backend code and tests"
+cwd = "backend"
+# Test functions and fixtures need not be annotated (docs/style/python.md); helpers still must.
+cmd = [
+  ["{python}", "-m", "mypy", "bluemeld", "scripts"],
+  ["{python}", "-m", "mypy", "--allow-untyped-defs", "--allow-incomplete-defs", "tests"],
+]
+paths = ["backend/**/*.py", "backend/pyproject.toml"]
+
+[[step]]
+name = "tooling-types"
+stage = "types"
+description = "mypy --strict on the check pipeline"
+cwd = "scripts"
+cmd = ["{python}", "-m", "mypy", "--config-file=../backend/pyproject.toml", "pipeline", "check.py", "tests"]
+paths = ["scripts/**"]
+
+[[step]]
+name = "web-types"
+keep_going = true
+stage = "types"
+description = "tsc with the strict settings: the app (tsconfig.json) and the Node code (tsconfig.node.json)"
+cwd = "frontend"
+cmd = [["{npx}", "tsc", "-p", "tsconfig.json"], ["{npx}", "tsc", "-p", "tsconfig.node.json"]]
+paths = ["frontend/**/*.ts", "frontend/**/*.tsx", "frontend/tsconfig*.json"]
+
+# ---- complexity -------------------------------------------------------------------------------
+
+[[step]]
+name = "python-complexity"
+stage = "complexity"
+description = "xenon: no block above rank B (cyclomatic complexity 10), modules and average rank A"
+cwd = "backend"
+cmd = ["{python}", "-m", "xenon", "--max-absolute", "B", "--max-modules", "A", "--max-average", "A", "bluemeld", "scripts", "../scripts/pipeline"]
+paths = ["backend/**/*.py", "scripts/**/*.py"]
+
+[[step]]
+name = "web-complexity"
+stage = "complexity"
+description = "ESLint size and complexity rules only (eslint.complexity.js)"
+cwd = "frontend"
+cmd = ["{npx}", "eslint", "--config", "eslint.complexity.config.js", "--max-warnings=0", "."]
+paths = ["frontend/**/*.ts", "frontend/**/*.tsx", "frontend/eslint.complexity*.js"]
+
+# ---- unit -------------------------------------------------------------------------------------
+# Each kind of backend test collects its own coverage data; python-coverage combines them and
+# applies the floor, so a single kind is never held to the floor on its own (--cov-fail-under=0).
+
+[[step]]
+name = "tooling-tests"
+stage = "unit"
+description = "the check pipeline's own tests"
+cwd = "scripts"
+cmd = ["{python}", "-m", "pytest", "-q"]
+paths = ["scripts/**", "check.toml"]
+
+# The backend's pytest steps run on up to 8 workers (fewer on a smaller machine); each worker
+# needs about half a gigabyte with coverage (DEV.md, "Testing").
+[[step]]
+name = "python-unit"
+stage = "unit"
+description = "pytest -m unit, with coverage"
+cwd = "backend"
+cmd = ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-n", "auto", "--maxprocesses=8", "-m", "unit and not slow", "--cov", "--cov-report=", "--cov-fail-under=0"]
+env = { COVERAGE_FILE = ".coverage.unit" }
+paths = ["backend/**"]
+
+[[step]]
+name = "web-unit"
+stage = "unit"
+description = "vitest: unit tests (src/**/*.test.ts)"
+cwd = "frontend"
+cmd = ["{npx}", "vitest", "run", "--project", "unit"]
+paths = ["frontend/**"]
+
+# ---- functional -------------------------------------------------------------------------------
+
+[[step]]
+name = "python-functional"
+stage = "functional"
+description = "pytest -m functional: behaviour through the API, with coverage"
+cwd = "backend"
+cmd = ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-n", "auto", "--maxprocesses=8", "-m", "functional and not slow", "--cov", "--cov-report=", "--cov-fail-under=0"]
+env = { COVERAGE_FILE = ".coverage.functional" }
+paths = ["backend/**"]
+
+[[step]]
+name = "web-component"
+stage = "functional"
+description = "vitest: component tests (src/**/*.test.tsx) against a mocked API"
+cwd = "frontend"
+cmd = ["{npx}", "vitest", "run", "--project", "component"]
+paths = ["frontend/**"]
+
+[[step]]
+name = "python-slow"
+stage = "functional"
+description = "the backend tests marked slow: the full authorization matrix walk, the deep lifecycle and fuzzing runs"
+enabled = false
+cwd = "backend"
+# Kept out of the everyday pipeline (the unit, functional and regression steps leave them out) and
+# run in the release profile.
+cmd = ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-n", "auto", "--maxprocesses=8", "-m", "slow"]
+timeout = 5400
+paths = ["backend/**"]
+
+[[step]]
+name = "python-postgres"
+stage = "functional"
+description = "the whole backend suite on PostgreSQL 16 (needs Docker; docker-compose.test.yml)"
+enabled = false
+cwd = "backend"
+# Starts a throwaway server on port 54329; conftest.py makes this run's databases there.
+cmd = [
+  ["{docker}", "compose", "-f", "../docker-compose.test.yml", "up", "-d", "--wait"],
+  ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-n", "auto", "--maxprocesses=8"],
+]
+cleanup = ["{docker}", "compose", "-f", "../docker-compose.test.yml", "down", "-v"]
+env = { BLUEMELD_TEST_DATABASE_URL = "postgresql+psycopg://bluemeld:bluemeld@127.0.0.1:54329/bluemeld" }
+timeout = 3600
+paths = ["backend/bluemeld/migrations/*", "backend/bluemeld/models.py", "backend/bluemeld/*/models.py", "backend/bluemeld/db.py", "backend/bluemeld/schema.py", "backend/bluemeld/core/scoping.py", "backend/bluemeld/*/views.py", "backend/bluemeld/*/listing.py", "backend/tests/conftest.py", "docker-compose.test.yml"]
+
+[[step]]
+name = "python-upgrade"
+stage = "functional"
+description = "the backend suite on PostgreSQL 16 against demo data the base design (master) wrote, migrated to the head (needs Docker)"
+enabled = false
+cwd = "backend"
+# The demo template is seeded by the backend at BLUEMELD_TEST_DEMO_FROM and then migrated by this
+# code (tests/upgrade.py); the run stops at once if the upgraded schema differs from the models.
+# Move the revision forward to the last release once there is one.
+cmd = [
+  ["{docker}", "compose", "-f", "../docker-compose.test.yml", "up", "-d", "--wait"],
+  ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-n", "auto", "--maxprocesses=8", "-m", "not slow"],
+]
+cleanup = ["{docker}", "compose", "-f", "../docker-compose.test.yml", "down", "-v"]
+env = { BLUEMELD_TEST_DATABASE_URL = "postgresql+psycopg://bluemeld:bluemeld@127.0.0.1:54329/bluemeld", BLUEMELD_TEST_DEMO_FROM = "master" }
+timeout = 3600
+paths = ["backend/bluemeld/migrations/*", "backend/bluemeld/models.py", "backend/bluemeld/*/models.py", "backend/bluemeld/schema.py", "backend/bluemeld/seed/*", "backend/tests/upgrade.py", "backend/tests/conftest.py", "docker-compose.test.yml"]
+
+[[step]]
+name = "python-upgrade-sqlite"
+stage = "functional"
+description = "the migration and tenancy tests on SQLite against demo data the base design (master) wrote, migrated to the head"
+enabled = false
+cwd = "backend"
+# SQLite is the development database. Its batch migrations copy tables, which PostgreSQL never
+# does, so a migration that loses rows through a cascade only shows here (tests/upgrade.py stops
+# the run when any table lost rows). Move the revision forward with python-upgrade's.
+cmd = ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-n", "2", "tests/test_migrations.py", "tests/test_tenancy.py"]
+env = { BLUEMELD_TEST_DEMO_FROM = "master" }
+timeout = 1800
+paths = ["backend/bluemeld/migrations/*", "backend/bluemeld/models.py", "backend/bluemeld/*/models.py", "backend/bluemeld/schema.py", "backend/bluemeld/seed/*", "backend/tests/upgrade.py", "backend/tests/conftest.py"]
+
+[[step]]
+name = "python-s3"
+stage = "functional"
+description = "S3 evidence storage against MinIO with object lock (needs Docker; docker-compose.s3.yml)"
+enabled = false
+cwd = "backend"
+# Starts MinIO on 127.0.0.1:59000 with a lock-enabled bucket; tests/test_storage_s3.py skips its
+# store tests unless BLUEMELD_TEST_S3_ENDPOINT is set.
+cmd = [
+  ["{docker}", "compose", "-f", "../docker-compose.s3.yml", "up", "-d", "--wait"],
+  ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/test_storage_s3.py"],
+]
+cleanup = ["{docker}", "compose", "-f", "../docker-compose.s3.yml", "down", "-v"]
+env = { BLUEMELD_TEST_S3_ENDPOINT = "http://127.0.0.1:59000" }
+timeout = 900
+paths = ["backend/bluemeld/storage.py", "backend/bluemeld/boards/**", "backend/tests/test_storage_s3.py", "docker-compose.s3.yml"]
+
+# ---- regression -------------------------------------------------------------------------------
+
+[[step]]
+name = "python-regression"
+stage = "regression"
+description = "pytest -m regression: fixed defects stay fixed, with coverage"
+cwd = "backend"
+cmd = ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-n", "auto", "--maxprocesses=8", "-m", "regression and not slow", "--cov", "--cov-report=", "--cov-fail-under=0"]
+env = { COVERAGE_FILE = ".coverage.regression" }
+paths = ["backend/**"]
+
+[[step]]
+name = "web-regression"
+stage = "regression"
+description = "vitest: tests named for a fixed defect (-t regression)"
+cwd = "frontend"
+cmd = ["{npx}", "vitest", "run", "-t", "regression"]
+paths = ["frontend/**"]
+
+# ---- coverage ---------------------------------------------------------------------------------
+
+[[step]]
+name = "python-coverage"
+stage = "coverage"
+description = "combined backend coverage against fail_under (backend/pyproject.toml)"
+cwd = "backend"
+cmd = [
+  ["{python}", "-m", "coverage", "combine", "--keep", "--quiet"],
+  ["{python}", "-m", "coverage", "report"],
+]
+needs = ["python-coverage-erase", "python-unit", "python-functional", "python-regression"]
+paths = ["backend/**"]
+
+[[step]]
+name = "web-coverage"
+stage = "coverage"
+description = "frontend coverage against the thresholds in vitest.config.ts"
+cwd = "frontend"
+cmd = ["{npx}", "vitest", "run", "--coverage"]
+paths = ["frontend/**"]
+
+# ---- build and end to end ---------------------------------------------------------------------
+
+[[step]]
+name = "web-build"
+stage = "build"
+description = "the production build (type check, bundles, replay player)"
+cwd = "frontend"
+cmd = ["{npm}", "run", "build"]
+paths = ["frontend/**"]
+
+[[step]]
+name = "web-e2e"
+stage = "e2e"
+description = "Playwright in Chromium: the real app, its journeys and an accessibility crawl (frontend/e2e)"
+cwd = "frontend"
+cmd = ["{npx}", "playwright", "test", "--reporter=line", "--project=chromium"]
+needs = ["web-build"]
+timeout = 1200
+paths = ["frontend/**", "backend/bluemeld/**"]
+
+[[step]]
+name = "web-e2e-browsers"
+stage = "e2e"
+description = "the same Playwright suite in Firefox and WebKit (Safari's engine); in the release profile"
+enabled = false
+cwd = "frontend"
+cmd = ["{npx}", "playwright", "test", "--reporter=line", "--project=firefox", "--project=webkit"]
+needs = ["web-build"]
+timeout = 3600
+paths = ["frontend/src/*.css", "frontend/src/shared/live*", "frontend/src/shared/replay/*", "frontend/src/shared/map/*", "frontend/e2e/*", "frontend/playwright.config.ts", "frontend/package.json", "frontend/package-lock.json"]
+
+[[step]]
+name = "web-e2e-live"
+stage = "e2e"
+description = "Playwright, e2e/live.spec.ts alone in all three engines: eight tabs share one live-update stream over plain HTTP; run it by name"
+enabled = false
+# Not in the release profile: web-e2e (Chromium) and web-e2e-browsers (Firefox, WebKit) already run
+# this spec there. DEV.md, "Browser end-to-end".
+cwd = "frontend"
+cmd = ["{npx}", "playwright", "test", "--reporter=line", "e2e/live.spec.ts"]
+needs = ["web-build"]
+timeout = 1800
+paths = ["frontend/src/shared/live*.ts", "frontend/e2e/live.spec.ts"]
+
+[[step]]
+name = "smoke-postgres"
+stage = "e2e"
+description = "backend/scripts/smoke.py against the PostgreSQL stack (needs Docker)"
+enabled = false
+# Its own project and port, so it never rebuilds or removes a stack started by hand with
+# `-p bluemeld-smoke` (DEV.md). It starts from nothing: smoke.py changes the demo data.
+cmd = [
+  ["{docker}", "compose", "-p", "bluemeld-smoke-check", "down", "-v"],
+  ["{docker}", "compose", "-p", "bluemeld-smoke-check", "up", "-d", "--build", "--wait"],
+  ["{python}", "backend/scripts/smoke.py", "http://127.0.0.1:8011"],
+]
+cleanup = ["{docker}", "compose", "-p", "bluemeld-smoke-check", "down", "-v"]
+env = { BLUEMELD_PORT = "8011", BLUEMELD_SEED_DEMO = "true" }
+timeout = 1800
+paths = ["Dockerfile", ".dockerignore", "docker-compose.yml", "docker-compose.test.yml", "backend/pyproject.toml", "backend/scripts/smoke.py", "backend/bluemeld/config.py", "backend/bluemeld/main.py", "backend/bluemeld/app.py", "backend/bluemeld/migrations/*", "frontend/package.json", "frontend/package-lock.json", "frontend/vite.config.ts"]
+
+[[step]]
+name = "deploy-drill"
+stage = "e2e"
+description = "backend/scripts/deploy_drill.py: the Compose deployment survives app and database restarts, a backup restores onto a fresh stack, and evidence works on S3 with object lock (needs Docker)"
+enabled = false
+# Its own project (bluemeld-drill) and port (8012). The drill starts from nothing and removes its
+# stack itself; the cleanup is for a run cut short. DEV.md, "Deployment drill".
+cmd = ["{python}", "backend/scripts/deploy_drill.py"]
+cleanup = ["{docker}", "compose", "-p", "bluemeld-drill", "-f", "docker-compose.yml", "-f", "docker-compose.s3.yml", "down", "-v", "--remove-orphans"]
+timeout = 3600
+paths = ["Dockerfile", ".dockerignore", "docker-compose*.yml", ".env.example", "backend/scripts/deploy_drill.py", "backend/scripts/drill_kit.py", "backend/bluemeld/config.py", "backend/bluemeld/main.py", "backend/bluemeld/cli.py", "backend/bluemeld/storage.py", "backend/bluemeld/migrations/*"]
+
+[[step]]
+name = "incident-drill"
+stage = "e2e"
+description = "backend/scripts/incident_drill.py: the operator's guide run end to end on a fresh stack: both stand-up routes, archive, close-out, handover, restorable dump, purge, and the customer's copy restored (needs Docker)"
+enabled = false
+# Its own project (bluemeld-incident) and port (8014). The drill starts from nothing and removes its
+# stack itself; the cleanup is for a run cut short. DEV.md, "Incident drill".
+cmd = ["{python}", "backend/scripts/incident_drill.py"]
+cleanup = ["{docker}", "compose", "-p", "bluemeld-incident", "down", "-v", "--remove-orphans"]
+timeout = 3600
+paths = ["Dockerfile", ".dockerignore", "docker-compose.yml", ".env.example", "docs/user-guide.md", "scripts/handover_dump.sh", "backend/scripts/incident_drill.py", "backend/scripts/incident_steps.py", "backend/scripts/drill_kit.py", "backend/scripts/deploy_drill.py", "backend/bluemeld/incident/*", "backend/bluemeld/admin/csv_imports.py", "backend/bluemeld/admin/routes/kit.py", "backend/bluemeld/admin/routes/users.py", "backend/bluemeld/admin/routes/workspaces.py", "backend/bluemeld/core/principal.py", "backend/bluemeld/core/router_auth.py", "backend/bluemeld/seed/defaults.py", "backend/bluemeld/storage.py", "backend/bluemeld/cli.py", "backend/bluemeld/migrations/*"]
+
+[[step]]
+name = "load-postgres"
+stage = "e2e"
+description = "backend/scripts/load_test.py: fifty people at once on the PostgreSQL stack, each with a live-update stream, on load_data.py's data, for 3 minutes: no 5xx, read p95 < 1 s, write p95 < 2 s, live-update delivery p95 < 2 s, no stream dropped, memory flat (needs Docker)"
+enabled = false
+# Its own project (bluemeld-load) and port (8013). It starts from nothing: load_data.py fills the
+# stack through the API (about 8 minutes), then the test runs. DEV.md, "Load test".
+cmd = [
+  ["{docker}", "compose", "-p", "bluemeld-load", "down", "-v"],
+  ["{docker}", "compose", "-p", "bluemeld-load", "up", "-d", "--build", "--wait"],
+  ["{python}", "backend/scripts/load_data.py", "http://127.0.0.1:8013"],
+  ["{python}", "backend/scripts/load_test.py", "http://127.0.0.1:8013", "--minutes", "3", "--project", "bluemeld-load"],
+]
+cleanup = ["{docker}", "compose", "-p", "bluemeld-load", "down", "-v"]
+env = { BLUEMELD_PORT = "8013", BLUEMELD_SEED_DEMO = "true" }
+timeout = 3600
+
+# ---- audit ------------------------------------------------------------------------------------
+paths = ["backend/scripts/load_test.py", "backend/scripts/load_data.py", "backend/bluemeld/realtime.py", "backend/bluemeld/db.py", "backend/bluemeld/core/scoping.py", "backend/bluemeld/*/views.py", "backend/bluemeld/*/listing.py", "docker-compose.yml"]
+
+[[step]]
+name = "web-audit"
+stage = "audit"
+description = "npm audit: known vulnerabilities (high and up) in the frontend dependencies that ship (needs network)"
+cwd = "frontend"
+# --omit=dev: the build's own dependencies. The dev tools have advisories with no fix yet (DEV.md).
+cmd = ["{npm}", "audit", "--omit=dev", "--audit-level=high"]
+paths = ["frontend/package.json", "frontend/package-lock.json"]
+
+[[step]]
+name = "python-audit"
+stage = "audit"
+description = "pip-audit: known vulnerabilities in the backend's installed packages (needs network)"
+cwd = "backend"
+# The editable bluemeld package is our own code, not a PyPI release: leave it out.
+cmd = ["{python}", "-m", "pip_audit", "--skip-editable", "--progress-spinner", "off"]
+paths = ["backend/pyproject.toml"]

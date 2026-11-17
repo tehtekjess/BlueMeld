@@ -1,0 +1,30 @@
+{
+  "comment": "Golden vectors for a TTP report's core items: each core gap's code and the report field it points at, as backend/bluemeld/ttp/form.py CORE_ITEMS and CORE_GAP_PREFIX give them. backend/tests/test_core_item_vectors.py checks them against CORE_ITEMS, and that frontend/src/investigator/board/ttp/core_item_vectors.json is a byte-identical copy; steps.test.ts checks that the step-by-step report gives each one a step. When CORE_ITEMS changes, update this file and copy it.",
+  "prefix": "core_",
+  "items": [
+    {
+      "code": "core_technique",
+      "field": "attack_id"
+    },
+    {
+      "code": "core_tactic",
+      "field": "tactic"
+    },
+    {
+      "code": "core_actor",
+      "field": "threat_actor_id"
+    },
+    {
+      "code": "core_first_seen",
+      "field": "first_seen"
+    },
+    {
+      "code": "core_behavior",
+      "field": "behavior"
+    },
+    {
+      "code": "core_confidence",
+      "field": "confidence"
+    }
+  ]
+}

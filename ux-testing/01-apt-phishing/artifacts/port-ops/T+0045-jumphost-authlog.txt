@@ -1,0 +1,8 @@
+# source: Host analysis (JUMP-OT-01 /var/log/auth.log, syslog lines - 2026 is the current year)
+# how: grep -E "Accepted|session opened" /var/log/auth.log
+# finds: Aisha (Port Operations), board #2
+# when: T+0045
+
+Jun 15 12:31:40 jump-ot-01 sshd[20551]: Accepted password for svc-replication from 172.22.30.20 port 44122 ssh2
+Jun 15 12:31:40 jump-ot-01 sshd[20551]: pam_unix(sshd:session): session opened for user svc-replication by (uid=0)
+Jun 15 12:33:02 jump-ot-01 sudo:  svc-replication : TTY=pts/0 ; PWD=/tmp/.sync ; USER=root ; COMMAND=/usr/bin/python3 relay.py

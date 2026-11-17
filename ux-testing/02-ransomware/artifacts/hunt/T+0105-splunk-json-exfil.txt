@@ -1,0 +1,9 @@
+# source: Splunk — JSON log events (sourcetype=rclone:log) with epoch timestamps under the time key
+# who ran it: Priya Raman renders the rclone upload log as JSON to time-line the exfil
+# when: T+0105
+# SPL: index=endpoint sourcetype=rclone:log host=fs-backup01 | table _raw
+# note: _time is epoch seconds (1794198665 = 2026-11-09T04:31:05Z). The nested keys carry the
+#   destination (198.51.100.50 / vaultstream-sync.example), the TLS JA3, the bytes and the account.
+
+{"_time": 1794198665, "host": "fs-backup01", "process": {"name": "rclone.exe"}, "event": {"action": "upload"}, "destination": {"ip": "198.51.100.50", "domain": "vaultstream-sync.example"}, "network": {"bytes": 258442090112}, "user": {"name": "RBH\\svc-reporting"}}
+{"_time": 1794198701, "host": "fs-backup01", "process": {"name": "rclone.exe"}, "event": {"action": "upload"}, "destination": {"ip": "198.51.100.50"}, "network": {"bytes": 61120884992}, "tls": {"ja3": "e7d705a3286e19ea42f587b344ee6865"}}

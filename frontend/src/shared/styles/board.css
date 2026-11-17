@@ -1,0 +1,530 @@
+/* Board pieces shared by every bundle (1 of 3): stream cards, system lines, events and system pills.
+   board-reports.css and board-ttp.css follow it. */
+
+.bcard {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
+}
+
+.bcard:hover {
+  border-color: var(--border-strong);
+}
+
+.bcard.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.bcard.pinned {
+  border-left: 3px solid var(--warn);
+}
+
+.bcard.locked {
+  border-style: dashed;
+}
+
+.bcard[draggable="true"] {
+  cursor: grab;
+}
+
+.bcard-intel {
+  background: color-mix(in srgb, var(--k-intel-soft) 55%, var(--surface));
+  border-color: color-mix(in srgb, var(--k-intel) 28%, var(--border));
+}
+
+.bcard-gold {
+  background: color-mix(in srgb, var(--k-gold-soft) 55%, var(--surface));
+  border-color: color-mix(in srgb, var(--k-gold) 28%, var(--border));
+}
+
+.bcard-coach {
+  background: color-mix(in srgb, var(--k-coach-soft) 60%, var(--surface));
+  border-color: color-mix(in srgb, var(--k-coach) 25%, var(--border));
+}
+
+.bcard-hypothesis {
+  border-left: 3px solid var(--k-intel);
+}
+
+.bcard-event {
+  border-left: 3px solid var(--accent);
+}
+
+.bcard-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 24px;
+  font-size: 0.88em;
+}
+
+.bcard-author {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.bcard-time {
+  color: var(--faint);
+  font-size: 0.92em;
+  white-space: nowrap;
+}
+
+/* "edited" after the time: a button that opens the card's edit history (shared/board/EditedLabel.tsx) */
+.bcard-edited {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.92em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bcard-edited:hover {
+  text-decoration: underline;
+}
+
+.bcard-actions {
+  display: inline-flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.bcard:hover .bcard-actions,
+.bcard:focus-within .bcard-actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .bcard-actions {
+    opacity: 1;
+  }
+}
+
+.kind-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.bcard-body {
+  margin-top: 6px;
+}
+
+.card-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+/* A coach card's answer, formatted (CoachText): paragraphs and lists with room between them, list markers in the
+   coach's colour, inline code like the board's other code. */
+.coach-text {
+  white-space: normal;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.coach-text p,
+.coach-text ul,
+.coach-text ol {
+  margin: 0;
+}
+
+.coach-text ul,
+.coach-text ol {
+  padding-left: 1.4em;
+}
+
+.coach-text li + li {
+  margin-top: 4px;
+}
+
+.coach-text li::marker {
+  color: var(--k-coach);
+}
+
+.coach-text .coach-heading {
+  font-weight: 650;
+}
+
+.coach-text code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+.coach-text pre {
+  margin: 0;
+}
+
+/* What a coach answer cites or names that is on the board: a button that opens it (coachLinks.tsx). */
+.coach-text button.coach-ref,
+.coach-text .coach-named {
+  font: inherit;
+  cursor: pointer;
+}
+
+.coach-text button.coach-ref {
+  border: 0;
+}
+
+.coach-text button.coach-ref:hover,
+.coach-text button.coach-ref:focus-visible {
+  background: var(--k-coach);
+  color: var(--surface);
+}
+
+.coach-text .coach-named {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline dotted var(--k-coach);
+  text-underline-offset: 3px;
+}
+
+.coach-text .coach-named.code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+.coach-text .coach-named:hover,
+.coach-text .coach-named:focus-visible {
+  color: var(--k-coach);
+  text-decoration-style: solid;
+}
+
+/* What a coach answer opened: highlighted for a moment where it is shown (reveal.ts). */
+.revealed {
+  animation: revealed 1.8s ease-out;
+}
+
+@keyframes revealed {
+  from {
+    box-shadow: 0 0 0 3px var(--k-coach);
+  }
+
+  to {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revealed {
+    animation: none;
+    outline: 3px solid var(--k-coach);
+  }
+}
+
+/* A card, evidence item or event the coach cites: short, with the whole id on hover. */
+.coach-text .coach-ref {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--k-coach-soft);
+  color: var(--k-coach);
+  font-size: 0.82em;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.coach-note {
+  margin: 0 0 6px;
+}
+
+/* Why the question bank asked each question: folded under the answer, small and muted. */
+.coach-why {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.86em;
+}
+
+.coach-why summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.coach-why ol {
+  margin: 4px 0 0;
+  padding-left: 1.6em;
+}
+
+.card-pre {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-all;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  max-height: 340px;
+  overflow: auto;
+  margin: 0;
+}
+
+.bcard-reply {
+  margin-top: 4px;
+  font-size: 0.82em;
+  color: var(--muted);
+  border-left: 2px solid var(--border-strong);
+  padding-left: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bcard-image {
+  display: block;
+  margin-top: 6px;
+}
+
+.bcard-image img {
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  display: block;
+}
+
+.bcard-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.bcard-evidence {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 0.78em;
+  color: var(--ok);
+  min-width: 0;
+}
+
+.bcard-evidence .ellipsis {
+  color: var(--text-2);
+  min-width: 0;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+/* How to tag a value, after a card's untagged chips while the board has no observable yet. */
+.chip-hint {
+  align-self: center;
+  font-size: 0.78em;
+  color: var(--muted);
+}
+
+.chip:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* system lines */
+.sysline {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 10px;
+  font-size: 0.86em;
+  color: var(--text-2);
+}
+
+.sysline > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.sys-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--border-strong);
+  margin: 6px 2px 0 3px;
+}
+
+.sys-more {
+  white-space: pre-wrap;
+  margin-top: 4px;
+  color: var(--text);
+}
+
+.sys-questions {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  color: var(--text);
+}
+
+.sysline.sys-returned {
+  background: var(--warn-soft);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+  padding: 10px 12px;
+}
+
+.sysline.sys-returned .sys-dot {
+  background: var(--warn);
+}
+
+.sysline.sys-deconf {
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+}
+
+.sysline.sys-action .sys-dot {
+  background: var(--st-contained);
+}
+
+/* events */
+.event-sum {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.event-sum-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ekind {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 5px;
+  font-size: 0.76em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+
+.ekind-connection,
+.ekind-exfil {
+  background: var(--band-red-soft);
+  color: var(--band-red-text);
+}
+
+.ekind-execution,
+.ekind-persistence,
+.ekind-movement {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.ekind-auth,
+.ekind-discovery {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ekind-containment {
+  background: var(--st-contained-soft);
+  color: var(--st-contained-text);
+}
+
+.event-route {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.event-route .arrow {
+  color: var(--muted);
+}
+
+.node-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 0.8em;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.node-pill.band-red {
+  background: var(--band-red-soft);
+  color: var(--band-red-text);
+  border-color: color-mix(in srgb, var(--band-red) 35%, transparent);
+}
+
+.node-pill.band-grey {
+  background: var(--band-grey-soft);
+  color: var(--band-grey-text);
+}
+
+.node-pill.band-blue {
+  background: var(--band-blue-soft);
+  color: var(--band-blue-text);
+  border-color: color-mix(in srgb, var(--band-blue) 30%, transparent);
+}
+
+.node-pill.ghost {
+  border-style: dashed;
+  color: var(--faint);
+  background: transparent;
+}
+
+.event-desc {
+  font-size: 0.93em;
+}
+
+.event-mgmt {
+  font-size: 0.88em;
+  color: var(--text-2);
+  border-left: 3px solid color-mix(in srgb, var(--ok) 50%, transparent);
+  padding-left: 8px;
+}
+
+.event-mgmt .label {
+  font-size: 0.8em;
+  color: var(--ok);
+  font-weight: 700;
+  margin-right: 4px;
+}

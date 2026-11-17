@@ -1,0 +1,131 @@
+/* Network map, play mode: trails, travelling markers and ripples. Part 2 of map.css. */
+
+.nm-trail {
+  fill: none;
+  stroke-width: 2.2;
+  stroke: color-mix(in srgb, var(--text-2) 32%, transparent);
+  stroke-linecap: round;
+}
+
+.nm-trail.style-first-contact,
+.nm-trail.style-inbound {
+  stroke: color-mix(in srgb, var(--band-red) 45%, transparent);
+}
+
+.nm-trail.style-lateral {
+  stroke: color-mix(in srgb, var(--st-touched) 55%, transparent);
+}
+
+.nm-trail.style-outbound {
+  stroke: color-mix(in srgb, var(--k-intel) 55%, transparent);
+}
+
+.nm-trail.style-containment {
+  stroke: color-mix(in srgb, var(--st-contained) 60%, transparent);
+  stroke-dasharray: 6 4;
+}
+
+.nm-trail.current {
+  stroke-width: 3.4;
+  stroke: var(--band-red);
+  opacity: 1;
+}
+
+.nm-trail.current.style-lateral {
+  stroke: var(--st-touched);
+}
+
+.nm-trail.current.style-outbound {
+  stroke: var(--k-intel);
+}
+
+.nm-trail.current.style-containment {
+  stroke: var(--st-contained);
+}
+
+.nm-anim-path {
+  fill: none;
+  stroke-width: 3.4;
+  stroke: var(--band-red);
+  stroke-linecap: round;
+}
+
+.nm-anim-path.style-lateral {
+  stroke: var(--st-touched);
+}
+
+.nm-anim-path.style-outbound {
+  stroke: var(--k-intel);
+}
+
+.nm-anim-path.style-containment {
+  stroke: var(--st-contained);
+}
+
+.nm-anim-path.style-connection {
+  stroke: var(--text-2);
+}
+
+.nm-marker {
+  fill: var(--band-red);
+  stroke: var(--on-solid);
+  stroke-width: 2;
+}
+
+.nm-marker.style-lateral {
+  fill: var(--st-touched);
+}
+
+.nm-marker.style-outbound {
+  fill: var(--k-intel);
+}
+
+.nm-marker.style-containment {
+  fill: var(--st-contained);
+}
+
+.nm-marker.style-first-contact {
+  fill: var(--band-red);
+}
+
+.nm-ripple {
+  fill: none;
+  stroke: var(--band-red);
+  stroke-width: 2.5;
+  animation: nm-ripple 1.3s ease-out forwards;
+  pointer-events: none;
+}
+
+.nm-ripple.style-lateral,
+.nm-ripple.style-execution,
+.nm-ripple.style-persistence,
+.nm-ripple.style-discovery,
+.nm-ripple.style-other {
+  stroke: var(--st-touched);
+}
+
+.nm-ripple.style-containment {
+  stroke: var(--st-contained);
+}
+
+.nm-ripple.style-outbound {
+  stroke: var(--k-intel);
+}
+
+@keyframes nm-ripple {
+  from {
+    r: 18;
+    opacity: 0.95;
+  }
+
+  to {
+    r: 58;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nm-ripple {
+    animation-duration: 0.01s;
+  }
+}

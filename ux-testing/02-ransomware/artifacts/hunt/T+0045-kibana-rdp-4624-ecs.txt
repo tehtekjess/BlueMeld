@@ -1,0 +1,10 @@
+# source: Kibana / Elastic — ECS documents (NDJSON) for interactive RDP sign-ins (4624, logon type 10)
+# who ran it: Tomas Reyes exports the Discover results as NDJSON
+# when: T+0045
+# KQL: event.code:4624 and winlog.event_data.LogonType:10 and host.name:(jump01 or adm-ws07 or app-ehr01)
+# note: the RDP hops are VPN pool -> ADM-WS07 (svc-reporting), ADM-WS07 -> jump01 (dadmin), jump01 ->
+#   app-ehr01 (dadmin). Short names and FQDNs name the same machines.
+
+{"@timestamp": "2026-11-09T03:21:50.000Z", "event": {"code": "4624", "action": "logged-in", "category": "authentication"}, "host": {"name": "adm-ws07"}, "source": {"ip": "10.72.40.52"}, "destination": {"ip": "10.72.30.40"}, "user": {"name": "svc-reporting", "domain": "RBH"}, "winlog": {"event_data": {"LogonType": "10", "TargetUserName": "svc-reporting"}}}
+{"@timestamp": "2026-11-09T03:38:12.000Z", "event": {"code": "4624", "action": "logged-in", "category": "authentication"}, "host": {"name": "jump01.rbh.local"}, "source": {"ip": "10.72.30.40"}, "destination": {"ip": "10.72.20.30"}, "user": {"name": "dadmin", "domain": "RBH"}, "winlog": {"event_data": {"LogonType": "10", "TargetUserName": "dadmin"}}}
+{"@timestamp": "2026-11-09T03:52:41.000Z", "event": {"code": "4624", "action": "logged-in", "category": "authentication"}, "host": {"name": "app-ehr01.rbh.local"}, "source": {"ip": "10.72.20.30"}, "destination": {"ip": "10.72.10.20"}, "user": {"name": "dadmin", "domain": "RBH"}, "winlog": {"event_data": {"LogonType": "10", "TargetUserName": "dadmin"}}}

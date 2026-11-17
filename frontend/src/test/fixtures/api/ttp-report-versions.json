@@ -1,0 +1,63 @@
+[
+  {
+    "accepted_at": null,
+    "accepted_by": null,
+    "accepted_by_name": null,
+    "attack_id": "T1560.001",
+    "attribution_confidence": "unknown",
+    "change_note": "Initial report.",
+    "counts": {
+      "events": 1,
+      "evidence": 1,
+      "iocs": 0,
+      "observables": 4,
+      "systems": 1
+    },
+    "created_at": "2026-10-20T08:08:43.599552Z",
+    "created_by": "usr_01M5C5P0Y7DFN00W249YZG01K6",
+    "created_by_name": "Ian Walsh",
+    "event_count": 1,
+    "first_seen": "2026-09-21T16:05:02Z",
+    "id": "ver_01M5C5P2AFYXSBBNG5KKC7VEWB",
+    "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+    "key": "BLUE1-T5",
+    "last_seen": "2026-09-21T16:05:02Z",
+    "management_text": "The attacker packed the finance share into a password-protected archive.",
+    "number": 1,
+    "reattributed_from": null,
+    "recall_reason": null,
+    "recalled_at": null,
+    "return_feedback": null,
+    "return_questions": [],
+    "returned_at": null,
+    "state": "pending",
+    "systems": [
+      {
+        "band": "blue",
+        "label": "FS-01",
+        "role": "target",
+        "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+      }
+    ],
+    "technique": {
+      "gloss": "Packing stolen data with a compression tool",
+      "id": "T1560.001",
+      "name": "Archive via Utility",
+      "tactics": [
+        "collection"
+      ]
+    },
+    "threat_actor": {
+      "curation": "curated",
+      "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+      "is_default": false,
+      "kind": "cluster",
+      "name": "INVOICE SPIDER"
+    },
+    "threat_actor_id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+    "title": "BLUE1-T5 Archive via Utility on FS-01",
+    "tlp": "AMBER",
+    "ttp_report_id": "ttp_01M5C5P216QQ33S0K2Z0H8C28G",
+    "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+  }
+]

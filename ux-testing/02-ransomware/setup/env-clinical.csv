@@ -1,0 +1,11 @@
+hostname,ip,role,device_type,subnet,owner,criticality,runs_on
+app-ehr01,10.72.10.20,EHR application server,application,10.72.10.0/24,Clinical Systems,critical,
+ehr-db01,10.72.10.21,EHR database server,database,10.72.10.0/24,Clinical Systems,critical,
+pacs01,10.72.10.30,PACS imaging server,server,10.72.10.0/24,Clinical Systems,critical,
+pacs-store01,10.72.10.31,PACS image store,storage,10.72.10.0/24,Clinical Systems,critical,
+rad-ws02,10.72.10.70,Radiology workstation,workstation,10.72.10.0/24,Clinical Systems,medium,
+clin-ws14,10.72.10.60,Clinical workstation,workstation,10.72.10.0/24,Clinical Systems,medium,
+clin-ws15,10.72.10.61,Clinical workstation,workstation,10.72.10.0/24,Clinical Systems,medium,
+clin-ws16,10.72.10.62,Clinical workstation,workstation,10.72.10.0/24,Clinical Systems,medium,
+med-dev01,10.72.10.80,Medical device gateway,iot,10.72.10.0/24,Clinical Systems,high,
+clin-print01,10.72.10.90,Clinical floor printer,printer,10.72.10.0/24,Clinical Systems,low,

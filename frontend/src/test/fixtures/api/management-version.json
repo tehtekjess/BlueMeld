@@ -1,0 +1,392 @@
+{
+  "accepted_at": null,
+  "accepted_by": null,
+  "accepted_by_name": null,
+  "acknowledged": false,
+  "attack_id": "T1560.001",
+  "attribution_confidence": "unknown",
+  "can_decide": true,
+  "can_request_update": false,
+  "change_note": "Initial report.",
+  "comments": [],
+  "counts": {
+    "events": 1,
+    "evidence": 1,
+    "iocs": 0,
+    "observables": 4,
+    "systems": 1
+  },
+  "created_at": "2026-10-20T08:08:43.599552Z",
+  "created_by": "usr_01M5C5P0Y7DFN00W249YZG01K6",
+  "created_by_name": "Ian Walsh",
+  "event_count": 1,
+  "first_seen": "2026-09-21T16:05:02Z",
+  "history": [
+    {
+      "accepted_at": null,
+      "accepted_by": null,
+      "accepted_by_name": null,
+      "attack_id": "T1560.001",
+      "attribution_confidence": "unknown",
+      "change_note": "Initial report.",
+      "counts": {
+        "events": 1,
+        "evidence": 1,
+        "iocs": 0,
+        "observables": 4,
+        "systems": 1
+      },
+      "created_at": "2026-10-20T08:08:43.599552Z",
+      "created_by": "usr_01M5C5P0Y7DFN00W249YZG01K6",
+      "created_by_name": "Ian Walsh",
+      "event_count": 1,
+      "first_seen": "2026-09-21T16:05:02Z",
+      "id": "ver_01M5C5P2AFYXSBBNG5KKC7VEWB",
+      "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "key": "BLUE1-T5",
+      "last_seen": "2026-09-21T16:05:02Z",
+      "management_text": "The attacker packed the finance share into a password-protected archive.",
+      "number": 1,
+      "reattributed_from": null,
+      "recall_reason": null,
+      "recalled_at": null,
+      "return_feedback": null,
+      "return_questions": [],
+      "returned_at": null,
+      "state": "pending",
+      "systems": [
+        {
+          "band": "blue",
+          "label": "FS-01",
+          "role": "target",
+          "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+        }
+      ],
+      "technique": {
+        "gloss": "Packing stolen data with a compression tool",
+        "id": "T1560.001",
+        "name": "Archive via Utility",
+        "tactics": [
+          "collection"
+        ]
+      },
+      "threat_actor": {
+        "curation": "curated",
+        "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+        "is_default": false,
+        "kind": "cluster",
+        "name": "INVOICE SPIDER"
+      },
+      "threat_actor_id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+      "title": "BLUE1-T5 Archive via Utility on FS-01",
+      "tlp": "AMBER",
+      "ttp_report_id": "ttp_01M5C5P216QQ33S0K2Z0H8C28G",
+      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+    }
+  ],
+  "id": "ver_01M5C5P2AFYXSBBNG5KKC7VEWB",
+  "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+  "investigations": [
+    {
+      "id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "number": 1,
+      "status": "open",
+      "title": "Finance workstation beaconing to cdn-update-service[.]net"
+    }
+  ],
+  "is_current": true,
+  "key": "BLUE1-T5",
+  "last_seen": "2026-09-21T16:05:02Z",
+  "management_text": "The attacker packed the finance share into a password-protected archive.",
+  "number": 1,
+  "reattributed_from": null,
+  "recall_reason": null,
+  "recalled_at": null,
+  "return_feedback": null,
+  "return_questions": [],
+  "returned_at": null,
+  "snapshot": {
+    "attack_id": "T1560.001",
+    "attribution_confidence": "unknown",
+    "attribution_rationale": "",
+    "behavior": "7z.exe archived D:\\Shares\\Finance into c:\\programdata\\f.7z with a password.",
+    "confidence": "high",
+    "counts": {
+      "events": 1,
+      "evidence": 1,
+      "iocs": 0,
+      "observables": 4,
+      "systems": 1
+    },
+    "events": [
+      {
+        "action_request_id": null,
+        "card_id": null,
+        "confidence": "high",
+        "created_at": "2026-10-20T08:08:42.914886Z",
+        "created_by": "usr_01M5C5P0PDXCB3H0PBC2MEP0BA",
+        "created_by_name": null,
+        "created_via": "seed",
+        "description_analyst": "7z.exe archived D:\\Shares\\Finance into c:\\programdata\\f.7z with a password.",
+        "description_management": "The attacker packed the finance share into a password-protected archive.",
+        "evidence_ids": [
+          "ev_01M5C5P1GGAQ7R0N4RS100GPJA"
+        ],
+        "id": "evt_01M5C5P1N29SM17KE81QPRK9BA",
+        "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+        "kind": "execution",
+        "observables": [],
+        "occurred_at": "2026-09-21T16:05:02Z",
+        "precision": "second",
+        "principal": {
+          "ioc": "unassessed",
+          "label": "DOMAIN\\user",
+          "observable_id": "obs_01M5C5P1H18ANTN3FNHSGBWDGA",
+          "subtype": "domain_account",
+          "type": "user",
+          "value": "CORP\\j.moreno"
+        },
+        "source": null,
+        "source_system_id": null,
+        "target": {
+          "band": "blue",
+          "kind": "host",
+          "label": "FS-01",
+          "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+        },
+        "target_system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+        "updated_at": "2026-10-20T08:08:42.914603Z"
+      }
+    ],
+    "evidence": [],
+    "fields": [
+      {
+        "count": 1,
+        "key": "target",
+        "kind": "system",
+        "label": "Where the archive was made",
+        "requirement": "required",
+        "satisfied": true,
+        "values": [
+          {
+            "band": "blue",
+            "kind": "host",
+            "label": "FS-01",
+            "role": "target",
+            "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+          }
+        ]
+      },
+      {
+        "count": 0,
+        "key": "source",
+        "kind": "system",
+        "label": "Source system",
+        "requirement": "recommended",
+        "satisfied": false,
+        "values": []
+      },
+      {
+        "count": 1,
+        "key": "tool",
+        "kind": "observable",
+        "label": "Archiver",
+        "requirement": "required",
+        "satisfied": true,
+        "values": [
+          {
+            "ioc": "unassessed",
+            "observable_id": "obs_01M5C5P1JD24TPQB7YH340J5EK",
+            "subtype": "image",
+            "type": "process",
+            "value": "7z.exe"
+          }
+        ]
+      },
+      {
+        "count": 1,
+        "key": "archive",
+        "kind": "observable",
+        "label": "Archive file",
+        "requirement": "required",
+        "satisfied": true,
+        "values": [
+          {
+            "ioc": "unassessed",
+            "observable_id": "obs_01M5C5P1JH6QXG5HM4GETKKM39",
+            "subtype": "filename",
+            "type": "file",
+            "value": "f.7z"
+          }
+        ]
+      },
+      {
+        "count": 0,
+        "key": "source_path",
+        "kind": "observable",
+        "label": "What was archived",
+        "requirement": "recommended",
+        "satisfied": false,
+        "values": []
+      },
+      {
+        "count": 1,
+        "key": "password_protected",
+        "kind": "enum",
+        "label": "Password protected",
+        "requirement": "recommended",
+        "satisfied": true,
+        "values": [
+          "Yes"
+        ]
+      },
+      {
+        "count": 0,
+        "key": "affected",
+        "kind": "system",
+        "label": "Other affected systems",
+        "requirement": "recommended",
+        "satisfied": false,
+        "values": []
+      },
+      {
+        "count": 2,
+        "key": "support",
+        "kind": "support",
+        "label": "Supporting events or evidence",
+        "requirement": "required",
+        "satisfied": true,
+        "values": []
+      }
+    ],
+    "first_seen": "2026-09-21T16:05:02Z",
+    "id": "ttp_01M5C5P216QQ33S0K2Z0H8C28G",
+    "intel_assessment": "",
+    "investigation": {
+      "id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "number": 1,
+      "title": "Finance workstation beaconing to cdn-update-service[.]net"
+    },
+    "investigations": [
+      {
+        "id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+        "number": 1,
+        "status": "open",
+        "title": "Finance workstation beaconing to cdn-update-service[.]net"
+      }
+    ],
+    "key": "BLUE1-T5",
+    "last_seen": "2026-09-21T16:05:02Z",
+    "management_text": "The attacker packed the finance share into a password-protected archive.",
+    "number": 5,
+    "observables": [
+      {
+        "field_key": "",
+        "field_label": "Supporting observable",
+        "ioc": "unassessed",
+        "label": "Hostname",
+        "observable_id": "obs_01M5C5P17PT4A2CNYP6Y8G2KZ8",
+        "subtype": "hostname",
+        "type": "host",
+        "value": "FS-01"
+      },
+      {
+        "field_key": "",
+        "field_label": "Supporting observable",
+        "ioc": "unassessed",
+        "label": "DOMAIN\\user",
+        "observable_id": "obs_01M5C5P1H18ANTN3FNHSGBWDGA",
+        "subtype": "domain_account",
+        "type": "user",
+        "value": "CORP\\j.moreno"
+      },
+      {
+        "field_key": "archive",
+        "field_label": "Archive file",
+        "ioc": "unassessed",
+        "label": "File name",
+        "observable_id": "obs_01M5C5P1JH6QXG5HM4GETKKM39",
+        "subtype": "filename",
+        "type": "file",
+        "value": "f.7z"
+      },
+      {
+        "field_key": "tool",
+        "field_label": "Archiver",
+        "ioc": "unassessed",
+        "label": "Process image",
+        "observable_id": "obs_01M5C5P1JD24TPQB7YH340J5EK",
+        "subtype": "image",
+        "type": "process",
+        "value": "7z.exe"
+      }
+    ],
+    "precision": "second",
+    "systems": [
+      {
+        "band": "blue",
+        "kind": "host",
+        "label": "FS-01",
+        "role": "target",
+        "role_label": "Where the archive was made",
+        "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+      }
+    ],
+    "tactic": "collection",
+    "technique": {
+      "gloss": "Packing stolen data with a compression tool",
+      "id": "T1560.001",
+      "name": "Archive via Utility",
+      "tactics": [
+        "collection"
+      ]
+    },
+    "template_values": {
+      "password_protected": "Yes"
+    },
+    "threat_actor": {
+      "curation": "curated",
+      "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+      "is_default": false,
+      "kind": "cluster",
+      "name": "INVOICE SPIDER"
+    },
+    "title": "Archive via Utility on FS-01",
+    "waived_gaps": [],
+    "workspace": {
+      "id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9",
+      "name": "Blue team 1"
+    }
+  },
+  "state": "pending",
+  "systems": [
+    {
+      "band": "blue",
+      "label": "FS-01",
+      "role": "target",
+      "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+    }
+  ],
+  "technique": {
+    "gloss": "Packing stolen data with a compression tool",
+    "id": "T1560.001",
+    "name": "Archive via Utility",
+    "tactics": [
+      "collection"
+    ]
+  },
+  "threat_actor": {
+    "curation": "curated",
+    "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+    "is_default": false,
+    "kind": "cluster",
+    "name": "INVOICE SPIDER"
+  },
+  "threat_actor_id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+  "title": "BLUE1-T5 Archive via Utility on FS-01",
+  "tlp": "AMBER",
+  "ttp_report_id": "ttp_01M5C5P216QQ33S0K2Z0H8C28G",
+  "ttp_status": "with_management",
+  "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9",
+  "workspace_name": "Blue team 1"
+}

@@ -1,0 +1,17 @@
+# source: CrowdStrike Falcon (Detections)
+# how: detection on WKS-CORP-14, credential access
+# finds: Dana (Corporate IT lead), board #3
+# when: T+0055; fired 2026-06-15 10:15 UTC
+# note: detection-level summary only; the sensor truncates the command line
+
+Detection ID: ldt:1a2b3c:88311
+Severity: Critical (90)  Tactic: Credential Access  Technique: T1003.001 OS Credential Dumping: LSASS Memory
+Host: WKS-CORP-14  (wks-corp-14.halcyon.test)
+User: HALCYON\j.harbor
+Timestamp: 2026-06-15T10:15:07Z
+
+Process:      C:\Windows\System32\rundll32.exe
+Parent:       C:\Users\j.harbor\AppData\Local\Temp\svchost-helper.exe
+CommandLine:  rundll32.exe comsvcs.dll, MiniDump [arguments truncated]
+Behavior:     read the memory of lsass.exe and wrote a dump file to the user's Temp folder
+Written file: lsass.dmp  SHA-256: ad0c2d44c60f4f3d252d20aa2d245dd8db45b5e376af23d09d8b30d49f00cc71

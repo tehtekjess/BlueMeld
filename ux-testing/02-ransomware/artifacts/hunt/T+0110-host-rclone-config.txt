@@ -1,0 +1,17 @@
+# source: CrowdStrike Falcon — detection summary for the exfiltration tool
+# who ran it: Priya Raman reviews the rclone detection and the network it reached
+# when: T+0110
+# host: fs-backup01 (fs-backup01.rbh.local, 10.72.20.21)
+# note: rclone.exe staged on the backup server and uploaded data to fictional cloud storage. The
+#   exfil destination and volume are what the T1567.002 report needs; the transfer options are not.
+
+Detection:  Exfiltration Tool - rclone to cloud storage
+Severity:   High (80)
+Tactic / Technique:  Exfiltration / Exfiltration to Cloud Storage (T1567.002)
+Host:       FS-BACKUP01  (10.72.20.21)
+User:       RBH\svc-reporting
+Time:       2026-11-09T04:31:05Z
+Process:    rclone.exe  (version rclone/v1.65.2)
+SHA256:     702cdfaae43d088358870673074403fc430aeecf9aa93c26254daba1150b5d71
+SHA-1:      9110ee8ed222d8955570655347feb1ff73ea426c
+Destination: vaultstream-sync.example (198.51.100.50), TLS; ~296 GB uploaded

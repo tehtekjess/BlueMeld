@@ -1,0 +1,14 @@
+# source: Zeek conn.log (Student labs span sensor), TSV
+# how: zeek-cut ts id.orig_h id.orig_p id.resp_h id.resp_p proto service orig_bytes resp_bytes
+# who: Lena Ford (Student Services lead) — dual-stack lab PCs beaconing over IPv6
+# when: hunt T+0225. Flows 4 Oct 2026.
+
+#separator \x09
+#fields	ts	id.orig_h	id.orig_p	id.resp_h	id.resp_p	proto	service	orig_bytes	resp_bytes
+1791112073	10.88.31.23	49880	10.88.30.9	445	tcp	-	8710	3200
+1791112950	fd88:31::24	49901	2001:db8:f00d::47	443	tcp	ssl	648	560
+1791113002	fd88:31::24	49915	2001:db8:f00d::47	443	tcp	ssl	612	544
+1791113440	10.88.40.11	50120	203.0.113.47	443	tcp	ssl	604	540
+
+# LAB-STU-04 (fd88:31::24) beacons to the C2 over IPv6; the kiosk (10.88.40.11) over IPv4.
+# 10.88.31.23 -> 10.88.30.9:445 is LAB-STU-03 reaching the portal server over SMB.

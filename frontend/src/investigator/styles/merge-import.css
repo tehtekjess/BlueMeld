@@ -1,0 +1,149 @@
+/* Investigator bundle, part 4 of 5: the system picker, merging systems, and the COP import dialog. */
+
+.sys-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sys-picker-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 46vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.sys-picker-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.sys-picker-list button:last-child {
+  border-bottom: 0;
+}
+
+.sys-picker-list button:hover,
+.sys-picker-list button.active {
+  background: var(--accent-soft);
+}
+
+.merge-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  min-width: 0;
+}
+
+.merge-opt.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.merge-sugg {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.merge-sugg > li {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.merge-sugg.compact > li {
+  padding: 8px 10px;
+}
+
+.merge-reasons {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+/* ---- COP import ---- */
+.cop-import {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cop-filters {
+  gap: 8px;
+  align-items: center;
+}
+
+.cop-filters .select {
+  width: auto;
+  max-width: 220px;
+}
+
+.cop-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.cop-group-head {
+  display: flex;
+  padding: 7px 10px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  width: 100%;
+}
+
+.cop-group.cop-new .cop-group-head {
+  background: var(--accent-soft);
+}
+
+.cop-group.cop-changed .cop-group-head {
+  background: var(--warn-soft);
+}
+
+.cop-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 34vh;
+  overflow: auto;
+}
+
+.cop-row {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cop-row:last-child {
+  border-bottom: 0;
+}
+
+.cop-changes {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cop-changes .badge {
+  margin-left: 6px;
+}

@@ -1,0 +1,19 @@
+# source: Host analysis (Sysmon Operational, FS-PORT-03, event XML)
+# how: Get-WinEvent -LogName Microsoft-Windows-Sysmon/Operational -FilterXPath "*[System[EventID=11]]"
+# finds: Aisha (Port Operations), board #1
+# when: T+0020
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-Sysmon" />
+    <EventID>11</EventID>
+    <TimeCreated SystemTime="2026-06-15T11:50:44.903Z" />
+    <Computer>FS-PORT-03.halcyon.test</Computer>
+  </System>
+  <EventData>
+    <Data Name="UtcTime">2026-06-15 11:50:44.903</Data>
+    <Data Name="Image">C:\PerfLogs\7za.exe</Data>
+    <Data Name="TargetFilename">C:\PerfLogs\arch_portops.7z</Data>
+    <Data Name="User">HALCYON\svc-replication</Data>
+  </EventData>
+</Event>

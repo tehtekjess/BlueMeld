@@ -1,0 +1,375 @@
+import type { ReactElement } from "react";
+import { useLocation } from "react-router-dom";
+import { describe, expect, it, vi } from "vitest";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import type { Investigation, Me } from "@shared/types";
+import { held } from "../../test/held";
+import { mockApi, nth, renderPage, reply } from "../../test/render";
+import board from "../../test/fixtures/api/investigation.json";
+import investigations from "../../test/fixtures/api/workspace-investigations.json";
+import meInvestigator from "../../test/fixtures/api/me-investigator.json";
+import type { DeconflictMatch } from "./newinvestigation/useDeconflict";
+import type { NewInvestigationPreset } from "./newinvestigation/useCreateInvestigation";
+import { NewInvestigation } from "./NewInvestigation";
+
+/** What these tests read from the create request. */
+interface CreateBody {
+  origin?: string;
+  hypothesis?: string;
+}
+
+const me = meInvestigator as unknown as Me;
+const wsId = nth(me.workspaces, 0).id;
+const rows = investigations as unknown as Investigation[];
+const b1 = rows.find((r) => r.number === 1)!;
+const b3 = rows.find((r) => r.number === 3)!;
+const createPath = `POST /workspaces/${wsId}/investigations`;
+const deconflictPath = `POST /workspaces/${wsId}/investigations/deconflict`;
+
+/** Two boards that look like the new one: one by its observables and text, one by its text. */
+const matches: DeconflictMatch[] = [
+  {
+    investigation: b1,
+    shared_observables: ["203.0.113.44", "cdn-update-service.net", "WKS-FIN-07", "198.51.100.7", "Invoice_4471.docm"],
+    similarity: 0.62,
+    reason: "observables+text",
+  },
+  { investigation: b3, shared_observables: [], similarity: 0.4, reason: "text" },
+];
+
+function setup() {
+  let finish: (v: unknown) => void = () => undefined;
+  const api = mockApi({
+    "POST /workspaces/:ws/investigations/deconflict": [],
+    "POST /workspaces/:ws/investigations": () => new Promise((r) => (finish = r)),
+  });
+  renderPage(<NewInvestigation wsId="ws_1" onClose={vi.fn()} />);
+  return { api, finish: () => finish(board) };
+}
+
+/** Where the app is now, shown so a test can read it. */
+function Where(): ReactElement {
+  const l = useLocation();
+  return <output aria-label="Location">{l.pathname + l.search}</output>;
+}
+
+/** The dialog as Lee opens it, with the URL shown beside it. */
+function openDialog(routes: Record<string, unknown> = {}, preset?: NewInvestigationPreset, who: Me = me) {
+  const onClose = vi.fn();
+  const api = mockApi({
+    "POST /workspaces/:ws/investigations/deconflict": matches,
+    "POST /workspaces/:ws/investigations": board,
+    ...routes,
+  });
+  renderPage(
+    <>
+      <NewInvestigation wsId={wsId} onClose={onClose} preset={preset} />
+      <Where />
+    </>,
+    { me: who, path: "*", url: "/" },
+  );
+  return { api, onClose };
+}
+
+const titleBox = () => screen.getByRole("textbox", { name: "Title" });
+const typeTitle = (value: string) => fireEvent.change(titleBox(), { target: { value } });
+const typeNote = (value: string) =>
+  fireEvent.change(screen.getByPlaceholderText(/WKS-FIN-07 → 203.0.113.44/), { target: { value } });
+const location = () => screen.getByRole("status", { name: "Location" });
+
+describe("new investigation", () => {
+  it("creates one board on a quick double Enter (regression: it created two)", async () => {
+    const { api, finish } = setup();
+    const title = screen.getByRole("textbox", { name: "Title" });
+    fireEvent.change(title, { target: { value: "Beacon from WKS-OPS-11" } });
+    fireEvent.keyDown(title, { key: "Enter" });
+    fireEvent.keyDown(title, { key: "Enter" });
+    finish();
+    await waitFor(() => expect(screen.getByTestId("navigated-away")).toBeInTheDocument());
+    expect(api.called("POST /workspaces/ws_1/investigations")).toHaveLength(1);
+  });
+
+  it("drops a hypothesis typed before switching back to an observation", async () => {
+    const { api, finish } = setup();
+    fireEvent.change(screen.getByRole("textbox", { name: "Title" }), { target: { value: "Kerberoasting hunt" } });
+    fireEvent.click(screen.getByRole("tab", { name: "From a hypothesis" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Hypothesis" }), {
+      target: { value: "Someone requests many service tickets" },
+    });
+    fireEvent.click(screen.getByRole("tab", { name: "From an observation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+    finish();
+    await waitFor(() => expect(api.called("POST /workspaces/ws_1/investigations")).toHaveLength(1));
+    const body = nth(api.called("POST /workspaces/ws_1/investigations"), 0).body as CreateBody;
+    expect(body.origin).toBe("observation");
+    expect(body.hypothesis).toBeUndefined();
+  });
+
+  it("sends the hypothesis from a hypothesis", async () => {
+    const { api, finish } = setup();
+    fireEvent.change(screen.getByRole("textbox", { name: "Title" }), { target: { value: "Kerberoasting hunt" } });
+    fireEvent.click(screen.getByRole("tab", { name: "From a hypothesis" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Hypothesis" }), {
+      target: { value: "Someone requests many service tickets" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+    finish();
+    await waitFor(() => expect(api.called("POST /workspaces/ws_1/investigations")).toHaveLength(1));
+    const body = nth(api.called("POST /workspaces/ws_1/investigations"), 0).body as CreateBody;
+    expect(body.hypothesis).toBe("Someone requests many service tickets");
+  });
+});
+
+describe("new investigation: creating", () => {
+  it.each([
+    ["no title", ""],
+    ["a title of spaces", "   "],
+  ])("can't be created with %s", (_case, value) => {
+    openDialog();
+
+    typeTitle(value);
+
+    expect(screen.getByRole("button", { name: "Create" })).toBeDisabled();
+  });
+
+  it("creates the board from the title and pasted text, and opens it", async () => {
+    const { api, onClose } = openDialog({ "POST /workspaces/:ws/investigations/deconflict": [] });
+
+    typeTitle("  Beacon from WKS-OPS-11 ");
+    typeNote("2026-10-05T14:31:07Z WKS-OPS-11 → 198.51.100.7:443");
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(api.called(createPath)[0]?.body).toEqual({
+      title: "Beacon from WKS-OPS-11",
+      origin: "observation",
+      first_note: "2026-10-05T14:31:07Z WKS-OPS-11 → 198.51.100.7:443",
+      link_relation: "related",
+    });
+    await waitFor(() => expect(location()).toHaveTextContent(`/w/${wsId}/i/${board.investigation.id}`));
+  });
+
+  it("takes the title as the hypothesis when none is written", async () => {
+    const { api } = openDialog({ "POST /workspaces/:ws/investigations/deconflict": [] });
+
+    typeTitle("Kerberoasting from workstations");
+    fireEvent.click(screen.getByRole("tab", { name: "From a hypothesis" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+
+    await waitFor(() => expect(api.called(createPath)).toHaveLength(1));
+    expect(api.called(createPath)[0]?.body).toMatchObject({
+      origin: "hypothesis",
+      hypothesis: "Kerberoasting from workstations",
+    });
+  });
+
+  it("starts from a bulletin: prefilled, and linked to it", async () => {
+    const { api } = openDialog(
+      { "POST /workspaces/:ws/investigations/deconflict": [] },
+      {
+        title: "Check for the invoice lure",
+        first_note: "Subject: Invoice 4471 overdue",
+        bulletin_id: "bul_01",
+      },
+    );
+
+    expect(titleBox()).toHaveValue("Check for the invoice lure");
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+
+    await waitFor(() => expect(api.called(createPath)).toHaveLength(1));
+    expect(api.called(createPath)[0]?.body).toMatchObject({
+      first_note: "Subject: Invoice 4471 overdue",
+      bulletin_id: "bul_01",
+      origin_detail: "bulletin",
+    });
+  });
+
+  it("keeps the dialog open and says why when creating fails", async () => {
+    const { onClose } = openDialog({
+      "POST /workspaces/:ws/investigations/deconflict": [],
+      "POST /workspaces/:ws/investigations": reply(403, { detail: "Only team members may open boards" }),
+    });
+
+    typeTitle("Beacon from WKS-OPS-11");
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+
+    expect(await screen.findByText("Only team members may open boards")).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Create" })).toBeEnabled());
+  });
+
+  it("does not create on Shift+Enter", () => {
+    const { api } = openDialog();
+
+    typeTitle("Beacon from WKS-OPS-11");
+    fireEvent.keyDown(titleBox(), { key: "Enter", shiftKey: true });
+
+    expect(api.called(createPath)).toHaveLength(0);
+  });
+
+  it("closes on Cancel", () => {
+    const { onClose } = openDialog();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("uses the organization's word for an investigation", () => {
+    openDialog({}, undefined, { ...me, org: { ...me.org, labels: { ...me.org.labels, investigation: "Case" } } });
+
+    expect(screen.getByRole("heading", { name: "New case" })).toBeInTheDocument();
+  });
+});
+
+describe("new investigation: existing work", () => {
+  it("offers boards that look like the same work, and why", async () => {
+    openDialog();
+
+    typeTitle("Beacon to cdn-update-service");
+
+    expect(await screen.findByText("This looks like existing work")).toBeInTheDocument();
+    const first = screen.getByText(b1.title).closest<HTMLElement>(".deconf-item")!;
+    expect(first).toHaveTextContent(
+      "shares 203.0.113.44, cdn-update-service.net, WKS-FIN-07, 198.51.100.7 +1 · text 62% similar",
+    );
+    expect(screen.getByText(b3.title).closest(".deconf-item")).toHaveTextContent("text 40% similar");
+    expect(screen.getByRole("button", { name: "Create anyway" })).toBeEnabled();
+  });
+
+  it("compares the title, the hypothesis and the pasted text", async () => {
+    const { api } = openDialog();
+
+    typeTitle("Kerberoasting hunt");
+    fireEvent.click(screen.getByRole("tab", { name: "From a hypothesis" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Hypothesis" }), { target: { value: "Many TGS requests" } });
+    typeNote("4769 events from WKS-FIN-03");
+
+    await waitFor(() => expect(api.called(deconflictPath)).toHaveLength(1));
+    expect(api.called(deconflictPath)[0]?.body).toEqual({
+      title: "Kerberoasting hunt",
+      summary: "Many TGS requests",
+      text: "4769 events from WKS-FIN-03",
+    });
+  });
+
+  it.each([
+    ["a title of four letters", "Beac", ""],
+    ["pasted text of six characters, without a title", "", "4769 e"],
+  ])("checks %s", async (_case, title, note) => {
+    const { api } = openDialog();
+
+    typeTitle(title);
+    typeNote(note);
+
+    await waitFor(() => expect(api.called(deconflictPath)).toHaveLength(1));
+  });
+
+  it("drops the matches when the text gets too short to compare", async () => {
+    openDialog();
+    typeTitle("Beacon to cdn-update-service");
+    await screen.findByText("This looks like existing work");
+
+    typeTitle("Bea");
+
+    expect(screen.queryByText("This looks like existing work")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create" })).toBeInTheDocument();
+  });
+
+  it("shows no matches that answer for text since cleared (regression W2-FA-16: a late answer brought them back)", async () => {
+    const check = held(matches);
+    const { api } = openDialog({ "POST /workspaces/:ws/investigations/deconflict": check.handler });
+    typeTitle("Beacon to cdn-update-service");
+    await waitFor(() => expect(api.called(deconflictPath)).toHaveLength(1), { timeout: 2000 });
+
+    typeTitle("Bea"); // too short to compare now
+    await act(() => {
+      check.release(0); // the check for the longer title answers late
+      return Promise.resolve();
+    });
+
+    expect(screen.queryByText("This looks like existing work")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create" })).toBeInTheDocument();
+  });
+
+  it("shows the matches for the newest text when an earlier check answers last (regression W2-FA-16)", async () => {
+    const check = held();
+    const { api } = openDialog({ "POST /workspaces/:ws/investigations/deconflict": check.handler });
+    typeTitle("Beacon to cdn-update-service");
+    await waitFor(() => expect(api.called(deconflictPath)).toHaveLength(1), { timeout: 2000 });
+    typeTitle("Beacon to cdn-update-service from WKS-FIN-07");
+    await waitFor(() => expect(api.called(deconflictPath)).toHaveLength(2), { timeout: 2000 });
+
+    await act(() => {
+      check.release(1, [nth(matches, 1)]); // the newest check answers first
+      return Promise.resolve();
+    });
+    await act(() => {
+      check.release(0, matches); // then the earlier one
+      return Promise.resolve();
+    });
+
+    expect(await screen.findByText(b3.title)).toBeInTheDocument();
+    expect(screen.queryByText(b1.title)).not.toBeInTheDocument();
+  });
+
+  it("keeps the last matches when a check fails", async () => {
+    let checks = 0;
+    const { api } = openDialog({
+      "POST /workspaces/:ws/investigations/deconflict": () => (++checks > 1 ? reply(500, { detail: "Busy" }) : matches),
+    });
+    typeTitle("Beacon to cdn-update-service");
+    await screen.findByText("This looks like existing work");
+
+    typeTitle("Beacon to cdn-update-service.net");
+
+    await waitFor(() => expect(api.called(deconflictPath)).toHaveLength(2));
+    expect(screen.getByText(b1.title)).toBeInTheDocument();
+  });
+
+  it("joins an existing board instead, taking the pasted text along", async () => {
+    const { api, onClose } = openDialog();
+    typeTitle("Beacon to cdn-update-service");
+    typeNote("WKS-FIN-07 → 203.0.113.44:443");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Join #1" }));
+
+    expect(onClose).toHaveBeenCalled();
+    expect(location()).toHaveTextContent(
+      `/w/${wsId}/i/${b1.id}?paste=${encodeURIComponent("WKS-FIN-07 → 203.0.113.44:443")}`,
+    );
+    expect(api.called(createPath)).toHaveLength(0);
+  });
+
+  it("joins without a paste when nothing was pasted", async () => {
+    openDialog();
+    typeTitle("Beacon to cdn-update-service");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Join #3" }));
+
+    expect(location()).toHaveTextContent(new RegExp(`^/w/${wsId}/i/${b3.id}$`));
+  });
+
+  it("creates the board linked as related to a match", async () => {
+    const { api } = openDialog();
+    typeTitle("Beacon to cdn-update-service");
+
+    fireEvent.click(
+      within((await screen.findByText(b1.title)).closest<HTMLElement>(".deconf-item")!).getByRole("button", {
+        name: "Create and link as related",
+      }),
+    );
+
+    await waitFor(() => expect(api.called(createPath)).toHaveLength(1));
+    expect(api.called(createPath)[0]?.body).toMatchObject({ link_to: b1.id, link_relation: "related" });
+  });
+
+  it("can't create and link before there is a title", async () => {
+    openDialog();
+
+    typeNote("WKS-FIN-07 → 203.0.113.44:443");
+
+    expect(await screen.findAllByRole("button", { name: "Create and link as related" })).toHaveLength(2);
+    expect(nth(screen.getAllByRole("button", { name: "Create and link as related" }), 0)).toBeDisabled();
+  });
+});

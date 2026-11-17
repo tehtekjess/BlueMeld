@@ -1,0 +1,23 @@
+# source: Host analysis (DC01 Security log, event XML)
+# how: Get-WinEvent -ComputerName DC01 -FilterXPath "*[System[EventID=4769]]"
+# finds: Dana (Corporate IT lead), board #3
+# when: T+0105
+# note: a burst of RC4 (0x17) service-ticket requests for svc-replication = Kerberoasting
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-Security-Auditing" />
+    <EventID>4769</EventID>
+    <TimeCreated SystemTime="2026-06-15T10:40:03.552Z" />
+    <Computer>DC01.halcyon.test</Computer>
+  </System>
+  <EventData>
+    <Data Name="TargetUserName">svc-replication@halcyon.test</Data>
+    <Data Name="ServiceName">svc-replication</Data>
+    <Data Name="ServiceSid">S-1-5-21-1104097114-3407332677-2871220210-2104</Data>
+    <Data Name="TicketEncryptionType">0x17</Data>
+    <Data Name="IpAddress">::ffff:172.22.10.14</Data>
+    <Data Name="ClientAddress">172.22.10.14</Data>
+    <Data Name="Status">0x0</Data>
+  </EventData>
+</Event>

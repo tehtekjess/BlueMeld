@@ -1,0 +1,8 @@
+# source: Host analysis (Zeek dns.log, TSV)
+# how: cat dns.log | zeek-cut ts id.orig_h query qtype_name answers
+# finds: Tomas (Port Operations lead), board #2
+# when: T+0040
+
+#fields ts	id.orig_h	query	qtype_name	answers
+1781950215.004	172.22.40.5	updates.blue-anchor-cargo.example	A	198.51.100.77
+1781950402.771	172.22.40.5	cdn.vessel-tracking.example	AAAA	2001:db8:4f::50

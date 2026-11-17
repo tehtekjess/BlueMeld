@@ -1,0 +1,13 @@
+# source: Host analysis — prefetch parser CSV from the jump host
+# who ran it: Grace Liu runs a prefetch parser against the jump01 triage image
+# when: T+0103
+# host: jump01 (jump01.rbh.local, 10.72.20.30)
+# note: forensic confirmation that the actor's tools ran on jump01; the GPO editor (mmc/gpme) and
+#   gpupdate at 03:39-03:41 line up with Defender being turned off.
+
+Executable,RunCount,LastRun(UTC)
+MK.EXE,1,2026-11-09 03:05:22
+PSEXEC.EXE,3,2026-11-09 05:51:28
+RCLONE.EXE,1,2026-11-09 04:28:05
+GPUPDATE.EXE,2,2026-11-09 03:41:00
+MMC.EXE,1,2026-11-09 03:39:40

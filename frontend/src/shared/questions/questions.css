@@ -1,0 +1,97 @@
+/* questions the team and the Fusion cell still need answered (shared/questions) */
+.qcard {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.qcard.hl {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.qcard-top {
+  gap: 6px;
+  align-items: center;
+}
+
+.qcard-text {
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.qcard-anchor {
+  border: 1px dashed var(--border-strong);
+  background: none;
+  border-radius: 6px;
+  padding: 0 6px;
+  font-size: 11.5px;
+  color: var(--text-2);
+  max-width: 230px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.qcard-anchor:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.qcard-anchor.static {
+  cursor: default;
+}
+
+.qcard-meta {
+  line-height: 1.6;
+}
+
+.qcell {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-weight: 700;
+  font-size: 10.5px;
+}
+
+.qcell.intel {
+  background: var(--k-intel-soft);
+  color: var(--k-intel);
+}
+
+.qcard-answer {
+  font-size: 12.5px;
+  color: var(--text-2);
+  border-left: 3px solid var(--ok);
+  padding-left: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.qcard-answer.cant {
+  border-left-color: var(--faint);
+}
+
+.qcard-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qcard-ev {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

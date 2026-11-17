@@ -1,0 +1,52 @@
+[
+  {
+    "enabled": true,
+    "executor_group": "gold",
+    "id": "act_01M5C5P0KHQ010D3MG6ANBEPHJ",
+    "key": "block_ip_firewall",
+    "label": "Block IP or CIDR at the firewall",
+    "needs_customer_approval": false,
+    "platform": "pfSense",
+    "target_kind": "ip"
+  },
+  {
+    "enabled": true,
+    "executor_group": "gold",
+    "id": "act_01M5C5P0KHFW0FXST0RW6K17G3",
+    "key": "block_dns",
+    "label": "Block or sinkhole a DNS name",
+    "needs_customer_approval": false,
+    "platform": "Active Directory DNS",
+    "target_kind": "domain"
+  },
+  {
+    "enabled": true,
+    "executor_group": "netops",
+    "id": "act_01M5C5P0KHXP6PQ3XA2HG1SNW5",
+    "key": "isolate_subnet_router",
+    "label": "Isolate a subnet or change routing / ACLs",
+    "needs_customer_approval": false,
+    "platform": "Core routers",
+    "target_kind": "subnet"
+  },
+  {
+    "enabled": true,
+    "executor_group": "gold",
+    "id": "act_01M5C5P0KHEZNTRQV58VVCC66F",
+    "key": "lockout_user",
+    "label": "Lock out or disable a user account",
+    "needs_customer_approval": false,
+    "platform": "Active Directory",
+    "target_kind": "user"
+  },
+  {
+    "enabled": true,
+    "executor_group": "gold",
+    "id": "act_01M5C5P0KH19WTY5XK1R8ZFQHM",
+    "key": "isolate_host_edr",
+    "label": "Network-contain a host",
+    "needs_customer_approval": false,
+    "platform": "CrowdStrike Falcon",
+    "target_kind": "host"
+  }
+]

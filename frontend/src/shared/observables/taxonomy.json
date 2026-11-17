@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "comment": "Canonical observable taxonomy. frontend/src/shared/observables/taxonomy.json is a byte-identical copy (tests/test_taxonomy.py checks). Patterns are full-match and use only the regex subset Python and JavaScript share: no inline flags, no named groups, explicit ASCII classes instead of \\w.",
+  "keyword_boost": 30,
+  "known_boost": 40,
+  "recent_boost_per_use": 10,
+  "recent_boost_max": 30,
+  "groups": [
+    {"key": "address", "label": "Address"},
+    {"key": "name", "label": "Name"},
+    {"key": "hash", "label": "Hash"},
+    {"key": "web", "label": "Web"},
+    {"key": "email", "label": "Email"},
+    {"key": "path", "label": "Path"},
+    {"key": "command", "label": "Command line"},
+    {"key": "time", "label": "Timestamp"},
+    {"key": "other", "label": "Other"}
+  ],
+  "types": [
+    {
+      "key": "ip", "label": "IP address", "group": "address", "normalize": "ip", "identifies_system": true, "ioc_candidate": "external",
+      "subtypes": [
+        {"key": "ipv4", "label": "IPv4", "patterns": [{"re": "(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:\\.(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}", "score": 95}],
+         "keywords": ["ip", "src", "dst", "src_ip", "dst_ip", "addr", "address", "client", "server"], "stix": {"sco": "ipv4-addr", "path": "value"}, "misp": "ip-dst"},
+        {"key": "ipv6", "label": "IPv6", "patterns": [
+          {"re": "(?=[0-9A-Fa-f:]*(?:::|[A-Fa-f]|(?:[0-9A-Fa-f]{1,4}:){4}))[0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{0,4}){2,8}", "score": 85},
+          {"re": "(?=[0-9A-Fa-f:]*(?:::|[A-Fa-f]|(?:[0-9A-Fa-f]{1,4}:){4}))[0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{0,4}){2,8}/(?:12[0-8]|1[01][0-9]|[1-9]?[0-9])", "score": 85}
+        ],
+         "keywords": ["ip", "ipv6", "src", "dst", "addr"], "stix": {"sco": "ipv6-addr", "path": "value"}, "misp": "ip-dst"},
+        {"key": "cidr", "label": "CIDR range", "patterns": [{"re": "(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:\\.(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}/(?:3[0-2]|[12]?[0-9])", "score": 95}],
+         "keywords": ["cidr", "subnet", "network", "range"], "stix": {"sco": "ipv4-addr", "path": "value"}, "misp": "ip-dst"}
+      ]
+    },
+    {
+      "key": "port", "label": "Port", "group": "address", "normalize": "trim", "identifies_system": false, "ioc_candidate": false,
+      "subtypes": [
+        {"key": "port", "label": "Port", "patterns": [{"re": "[0-9]{1,5}", "score": 20}], "keywords": ["port", "dport", "sport", "dpt", "spt", "dst_port", "src_port", "dest_port", "destination_port"], "stix": null, "misp": "port"}
+      ]
+    },
+    {
+      "key": "mac", "label": "MAC address", "group": "address", "normalize": "mac", "identifies_system": true, "ioc_candidate": false,
+      "subtypes": [
+        {"key": "mac", "label": "MAC address", "patterns": [{"re": "[0-9A-Fa-f]{2}(?:[:-][0-9A-Fa-f]{2}){5}", "score": 90}], "keywords": ["mac", "hwaddr"], "stix": {"sco": "mac-addr", "path": "value"}, "misp": "mac-address"}
+      ]
+    },
+    {
+      "key": "asn", "label": "Autonomous system", "group": "address", "normalize": "upper", "identifies_system": false, "ioc_candidate": false,
+      "subtypes": [
+        {"key": "asn", "label": "ASN", "patterns": [{"re": "[Aa][Ss][0-9]{1,10}", "score": 85}], "keywords": ["asn", "as"], "stix": null, "misp": "AS"}
+      ]
+    },
+    {
+      "key": "host", "label": "Hostname", "group": "name", "normalize": "host", "identifies_system": true, "ioc_candidate": false,
+      "subtypes": [
+        {"key": "hostname", "label": "Hostname", "patterns": [
+          {"re": "[A-Z][A-Z0-9]*(?:-[A-Z0-9]+){1,4}", "score": 65, "require": ["has_digit"]},
+          {"re": "[A-Za-z][A-Za-z0-9-]{1,62}", "score": 25}
+        ], "keywords": ["host", "hostname", "computer", "computername", "computer_name", "device", "devicename", "workstation", "workstationname", "dvc", "machine", "src_host", "dst_host", "dest_host"], "stix": null, "misp": "hostname"},
+        {"key": "fqdn", "label": "Internal FQDN", "patterns": [
+          {"re": "(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,24}\\.?", "score": 75, "require": ["internal_tld"]}
+        ], "keywords": ["host", "hostname", "fqdn", "computer", "device"], "stix": null, "misp": "hostname"}
+      ]
+    },
+    {
+      "key": "domain", "label": "Domain", "group": "name", "normalize": "domain", "identifies_system": true, "ioc_candidate": true,
+      "subtypes": [
+        {"key": "fqdn", "label": "Domain name", "patterns": [
+          {"re": "(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,24}\\.?", "score": 70, "penalty": {"not_public_tld": 45, "file_ext": 20}}
+        ], "keywords": ["domain", "fqdn", "query", "qname", "sni", "server_name", "dns", "host"], "stix": {"sco": "domain-name", "path": "value"}, "misp": "domain"}
+      ]
+    },
+    {
+      "key": "user", "label": "Account", "group": "name", "normalize": "user", "identifies_system": false, "ioc_candidate": false,
+      "subtypes": [
+        {"key": "domain_account", "label": "DOMAIN\\user", "patterns": [{"re": "[A-Za-z][A-Za-z0-9.-]{0,14}\\\\[A-Za-z0-9._$-]{1,64}", "score": 80}], "keywords": ["user", "account", "targetusername", "subjectusername"], "stix": {"sco": "user-account", "path": "account_login"}, "misp": "target-user"},
+        {"key": "upn", "label": "UPN", "patterns": [{"re": "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,24}", "score": 35}], "keywords": ["upn", "userprincipalname", "user", "username", "account", "logon"], "stix": {"sco": "user-account", "path": "account_login"}, "misp": "target-user"},
+        {"key": "username", "label": "Username", "patterns": [{"re": "[A-Za-z0-9._$-]{2,64}", "score": 15}], "keywords": ["user", "username", "user_name", "account", "accountname", "account_name", "uid", "logon_user", "targetusername", "subjectusername", "src_user", "dst_user", "for"], "stix": {"sco": "user-account", "path": "account_login"}, "misp": "target-user"},
+        {"key": "sid", "label": "SID", "patterns": [{"re": "S-1-[0-9]+(?:-[0-9]+){1,14}", "score": 95}], "keywords": ["sid", "securityid", "usersid"], "stix": {"sco": "user-account", "path": "user_id"}, "misp": "target-user"}
+      ]
+    },
+    {
+      "key": "hash", "label": "Hash", "group": "hash", "normalize": "lower", "identifies_system": false, "ioc_candidate": true,
+      "subtypes": [
+        {"key": "md5", "label": "MD5", "patterns": [{"re": "[0-9A-Fa-f]{32}", "score": 60}], "keywords": ["md5", "hash", "hashes"], "stix": {"sco": "file", "path": "hashes.'MD5'"}, "misp": "md5"},
+        {"key": "ja3", "label": "JA3", "patterns": [{"re": "[0-9A-Fa-f]{32}", "score": 45}], "keywords": ["ja3", "ja3_hash", "ja3hash", "ja3_fingerprint"], "stix": null, "misp": "ja3-fingerprint-md5"},
+        {"key": "ja3s", "label": "JA3S", "patterns": [{"re": "[0-9A-Fa-f]{32}", "score": 40}], "keywords": ["ja3s", "ja3s_hash"], "stix": null, "misp": "ja3-fingerprint-md5"},
+        {"key": "imphash", "label": "Imphash", "patterns": [{"re": "[0-9A-Fa-f]{32}", "score": 35}], "keywords": ["imphash"], "stix": null, "misp": "imphash"},
+        {"key": "sha1", "label": "SHA-1", "patterns": [{"re": "[0-9A-Fa-f]{40}", "score": 85}], "keywords": ["sha1", "sha-1"], "stix": {"sco": "file", "path": "hashes.'SHA-1'"}, "misp": "sha1"},
+        {"key": "sha256", "label": "SHA-256", "patterns": [{"re": "[0-9A-Fa-f]{64}", "score": 90}], "keywords": ["sha256", "sha-256"], "stix": {"sco": "file", "path": "hashes.'SHA-256'"}, "misp": "sha256"},
+        {"key": "sha512", "label": "SHA-512", "patterns": [{"re": "[0-9A-Fa-f]{128}", "score": 90}], "keywords": ["sha512", "sha-512"], "stix": {"sco": "file", "path": "hashes.'SHA-512'"}, "misp": "sha512"},
+        {"key": "ja4", "label": "JA4", "patterns": [{"re": "[tqd][0-9]{2}[di][0-9]{4}[a-z0-9]{2}_[0-9a-f]{12}_[0-9a-f]{12}", "score": 95}], "keywords": ["ja4"], "stix": null, "misp": "text"},
+        {"key": "jarm", "label": "JARM", "patterns": [{"re": "[0-9A-Fa-f]{62}", "score": 85}], "keywords": ["jarm"], "stix": null, "misp": "jarm-fingerprint"},
+        {"key": "ssdeep", "label": "ssdeep", "patterns": [{"re": "[0-9]{1,10}:[A-Za-z0-9/+]{3,}:[A-Za-z0-9/+]{3,}", "score": 90}], "keywords": ["ssdeep", "fuzzy"], "stix": {"sco": "file", "path": "hashes.'SSDEEP'"}, "misp": "ssdeep"},
+        {"key": "tlsh", "label": "TLSH", "patterns": [{"re": "T1[0-9A-Fa-f]{70}", "score": 90}], "keywords": ["tlsh"], "stix": {"sco": "file", "path": "hashes.'TLSH'"}, "misp": "tlsh"}
+      ]
+    },
+    {
+      "key": "url", "label": "URL", "group": "web", "normalize": "url", "identifies_system": false, "ioc_candidate": true,
+      "subtypes": [
+        {"key": "url", "label": "URL", "patterns": [{"re": "(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^\\s<>\"'`]+", "score": 95}], "keywords": ["url", "uri", "link", "href"], "stix": {"sco": "url", "path": "value"}, "misp": "url"}
+      ]
+    },
+    {
+      "key": "user_agent", "label": "User agent", "group": "web", "normalize": "trim", "identifies_system": false, "ioc_candidate": true,
+      "subtypes": [
+        {"key": "ua", "label": "User agent", "patterns": [{"re": "(?:Mozilla|curl|Wget|python-requests|Python-urllib|Go-http-client|okhttp|PowerShell|WindowsPowerShell|Java|Microsoft-CryptoAPI)/[^\\n]{0,500}", "score": 70}], "keywords": ["user-agent", "user_agent", "useragent", "ua", "http_user_agent", "cs-user-agent"], "stix": {"sco": "network-traffic", "path": "extensions.'http-request-ext'.request_header.'User-Agent'"}, "misp": "user-agent"}
+      ]
+    },
+    {
+      "key": "email", "label": "Email address", "group": "email", "normalize": "lower", "identifies_system": false, "ioc_candidate": true,
+      "subtypes": [
+        {"key": "address", "label": "Email address", "patterns": [{"re": "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,24}", "score": 60}], "keywords": ["from", "to", "cc", "bcc", "sender", "recipient", "rcpt", "mail_from", "rcpt_to", "reply-to", "return-path", "email", "mail"], "stix": {"sco": "email-addr", "path": "value"}, "misp": "email-src"}
+      ]
+    },
+    {
+      "key": "email_subject", "label": "Email subject", "group": "email", "normalize": "trim", "identifies_system": false, "ioc_candidate": true,
+      "subtypes": [
+        {"key": "subject", "label": "Subject line", "patterns": [{"re": "[^\\n]{1,300}", "score": 5}], "keywords": ["subject", "subj"], "stix": {"sco": "email-message", "path": "subject"}, "misp": "email-subject"}
+      ]
+    },
+    {
+      "key": "message_id", "label": "Message-ID", "group": "email", "normalize": "trim", "identifies_system": false, "ioc_candidate": false,
+      "subtypes": [
+        {"key": "message_id", "label": "Message-ID", "patterns": [{"re": "<[^<>@\\s]+@[^<>\\s]+>", "score": 90}], "keywords": ["message-id", "message_id", "msgid"], "stix": {"sco": "email-message", "path": "message_id"}, "misp": "email-message-id"}
+      ]
+    },
+    {
+      "key": "file", "label": "File", "group": "path", "normalize": "trim", "identifies_system": false, "ioc_candidate": true,
+      "subtypes": [
+        {"key": "filename", "label": "File name", "patterns": [{"re": "[^\\\\/:*?\"<>|\\s]+\\.[A-Za-z0-9]{1,8}", "score": 20, "bonus": {"file_ext": 40}}], "keywords": ["file", "filename", "file_name", "attachment", "targetfilename", "name"], "stix": {"sco": "file", "path": "name"}, "misp": "filename"},
+        {"key": "path", "label": "File path", "patterns": [
+          {"re": "[A-Za-z]:\\\\[^\\t\\n]*", "score": 75},
+          {"re": "\\\\\\\\[^\\t\\n]+", "score": 70},
+          {"re": "/(?:[^/\\s]+/)+[^/\\s]*", "score": 50}
+        ], "keywords": ["path", "filepath", "file_path", "targetfilename", "image", "folder", "directory"], "stix": {"sco": "file", "path": "name"}, "misp": "filename"}
+      ]
+    },
+    {
+      "key": "process", "label": "Process", "group": "path", "normalize": "lower", "identifies_system": false, "ioc_candidate": false,
+      "subtypes": [
+        {"key": "image", "label": "Process image", "patterns": [{"re": "[A-Za-z0-9_.-]+\\.[A-Za-z0-9]{1,5}", "score": 70, "require": ["process_ext"]}], "keywords": ["image", "process", "process_name", "parentimage", "parent", "exe", "binary"], "stix": {"sco": "file", "path": "name"}, "misp": "filename"}
+      ]
+    },
+    {
+      "key": "registry", "label": "Registry key", "group": "path", "normalize": "trim", "identifies_system": false, "ioc_candidate": true,
+      "subtypes": [
+        {"key": "key", "label": "Registry key", "patterns": [{"re": "(?:HKLM|HKCU|HKCR|HKU|HKCC|HKEY_[A-Z_]+)\\\\[^\\t\\n]+", "score": 95}], "keywords": ["registry", "reg", "key", "targetobject"], "stix": {"sco": "windows-registry-key", "path": "key"}, "misp": "regkey"}
+      ]
+    },
+    {
+      "key": "command", "label": "Command line", "group": "command", "normalize": "trim", "identifies_system": false, "ioc_candidate": false,
+      "subtypes": [
+        {"key": "cmdline", "label": "Command line", "patterns": [{"re": "[^\\s]+\\s+[^\\n]+", "score": 20, "bonus": {"command_head": 50}}], "keywords": ["commandline", "command_line", "cmdline", "command", "cmd", "process_command_line"], "stix": {"sco": "process", "path": "command_line"}, "misp": null}
+      ]
+    },
+    {
+      "key": "timestamp", "label": "Timestamp", "group": "time", "normalize": "trim", "identifies_system": false, "ioc_candidate": false, "storable": false,
+      "subtypes": [
+        {"key": "iso", "label": "ISO 8601", "patterns": [{"re": "[0-9]{4}[-/][0-9]{2}[-/][0-9]{2}[T ][0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:[.,][0-9]{1,9})?)?\\s*(?:Z|UTC|[+-][0-9]{2}:?[0-9]{2})?", "score": 95}], "keywords": ["time", "timestamp", "ts", "@timestamp", "date", "eventtime"], "stix": null, "misp": null},
+        {"key": "syslog", "label": "Syslog time", "patterns": [{"re": "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\s{1,2}[0-9]{1,2}\\s[0-9]{2}:[0-9]{2}:[0-9]{2}", "score": 90}], "keywords": ["time"], "stix": null, "misp": null},
+        {"key": "date", "label": "Date", "patterns": [{"re": "[0-9]{4}-[0-9]{2}-[0-9]{2}", "score": 80}], "keywords": ["date", "day"], "stix": null, "misp": null},
+        {"key": "time", "label": "Time of day", "patterns": [{"re": "[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?", "score": 60}], "keywords": ["time", "at"], "stix": null, "misp": null},
+        {"key": "epoch", "label": "Unix epoch", "patterns": [{"re": "1[0-9]{9}(?:\\.[0-9]+)?|1[0-9]{12}", "score": 40}], "keywords": ["epoch", "ts", "time", "timestamp", "_time"], "stix": null, "misp": null}
+      ]
+    },
+    {
+      "key": "cve", "label": "Vulnerability", "group": "other", "normalize": "upper", "identifies_system": false, "ioc_candidate": false,
+      "subtypes": [
+        {"key": "cve", "label": "CVE", "patterns": [{"re": "[Cc][Vv][Ee]-[0-9]{4}-[0-9]{4,7}", "score": 98}], "keywords": ["cve", "vuln", "vulnerability"], "stix": null, "misp": "vulnerability"}
+      ]
+    }
+  ],
+  "public_tlds": ["com", "net", "org", "io", "co", "info", "biz", "edu", "gov", "mil", "int", "us", "uk", "de", "fr", "ru", "cn", "jp", "br", "in", "it", "nl", "se", "no", "fi", "es", "pl", "ca", "au", "ch", "at", "be", "dk", "cz", "kr", "tw", "hk", "sg", "my", "id", "vn", "th", "ph", "nz", "za", "mx", "ar", "cl", "pe", "ua", "by", "kz", "ir", "tr", "gr", "pt", "ro", "hu", "sk", "bg", "rs", "hr", "si", "lt", "lv", "ee", "is", "ie", "lu", "li", "mc", "xyz", "top", "online", "site", "club", "live", "app", "dev", "cloud", "tech", "store", "shop", "space", "website", "pro", "me", "tv", "cc", "ws", "su", "ly", "to", "gg", "ai", "sh", "icu", "buzz", "link", "click", "fun", "host", "press", "win", "bid", "loan", "work", "party", "review", "stream", "download", "racing", "trade", "date", "men", "onion", "example", "test"],
+  "internal_tlds": ["local", "lan", "corp", "internal", "intranet", "home", "arpa", "localdomain", "ad", "priv"],
+  "file_exts": ["exe", "dll", "sys", "ps1", "psm1", "bat", "cmd", "vbs", "vbe", "js", "jse", "hta", "scr", "msi", "msp", "lnk", "jar", "py", "sh", "bin", "elf", "so", "dylib", "zip", "rar", "7z", "gz", "tar", "iso", "img", "doc", "docx", "docm", "xls", "xlsx", "xlsm", "ppt", "pptx", "pdf", "rtf", "txt", "log", "csv", "json", "xml", "yml", "yaml", "ini", "cfg", "conf", "tmp", "dat", "db", "png", "jpg", "jpeg", "gif", "bmp", "svg", "html", "htm", "php", "asp", "aspx", "jsp", "evtx", "pcap", "pcapng", "eml", "msg", "one", "vhd", "vhdx"],
+  "process_exts": ["exe", "dll", "ps1", "bat", "cmd", "vbs", "hta", "scr", "msi", "jar", "lnk", "com", "cpl", "sh", "elf", "bin"],
+  "command_heads": ["powershell", "pwsh", "cmd", "bash", "sh", "zsh", "rundll32", "regsvr32", "mshta", "wscript", "cscript", "certutil", "bitsadmin", "net", "net1", "nltest", "whoami", "schtasks", "wmic", "psexec", "psexec64", "7z", "7za", "rar", "rclone", "curl", "wget", "reg", "sc", "vssadmin", "wevtutil", "msiexec", "python", "python3", "perl", "nc", "ncat", "ssh", "scp", "tar", "ipconfig", "systeminfo", "adfind", "procdump", "mimikatz", "ntdsutil", "dsquery", "quser", "tasklist", "taskkill", "icacls", "attrib", "forfiles", "at"]
+}

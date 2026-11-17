@@ -1,0 +1,13 @@
+# source: Apache access log — tri-county-herald.example (shared by the site owner)
+# how: the owner's /var/log/apache2/other_vhosts_access.log (vhost_combined: each line starts with the
+#      virtual host and port), lines for the injected script on 2 Oct
+# who: Felix Crane (Fusion lead). Northgate staff addresses egress through 198.51.100.7 (campus NAT).
+# when: hunt T+0305. Log entries 2 Oct 2026 (Apache/NCSA timestamps, +0000).
+
+tri-county-herald.example:443 198.51.100.7 - - [02/Oct/2026:14:12:07 +0000] "GET /wp-content/uploads/stats.js HTTP/1.1" 200 9044 "https://tri-county-herald.example/local/power-outage-ring-road" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/128.0.0.0"
+tri-county-herald.example:443 198.51.100.7 - - [02/Oct/2026:14:31:55 +0000] "GET /wp-content/uploads/stats.js HTTP/1.1" 200 9044 "https://tri-county-herald.example/local/power-outage-ring-road" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/128.0.0.0"
+tri-county-herald.example:443 198.51.100.7 - - [02/Oct/2026:16:02:18 +0000] "GET /wp-content/uploads/stats.js HTTP/1.1" 200 9044 "https://tri-county-herald.example/local/exam-timetable" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/128.0.0.0"
+tri-county-herald.example:443 203.0.113.9 - - [02/Oct/2026:03:11:40 +0000] "GET /wp-content/uploads/stats.js HTTP/1.1" 200 9044 "-" "curl/8.4.0"
+
+# 198.51.100.7 is Northgate's outbound NAT address: three campus reads of stats.js on 2 Oct.
+# The 03:11 fetch from 203.0.113.9 (curl) is the operator checking their own inject.

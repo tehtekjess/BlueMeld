@@ -1,0 +1,17 @@
+# source: CrowdStrike Falcon — detection summary (credential theft on the jump host)
+# who ran it: Grace Liu (new hunter) opens the Falcon detection the SOC flagged overnight
+# when: T+0050
+# host: jump01 (jump01.rbh.local, 10.72.20.30)
+# note: mk.exe is Mimikatz renamed; the detection fired on LSASS access and a credential dump.
+
+Detection:  Credential Theft via LSASS Access
+Severity:   Critical (90)
+Tactic / Technique:  Credential Access / OS Credential Dumping - LSASS Memory (T1003.001)
+Host:       JUMP01  (10.72.20.30)
+User:       RBH\dadmin
+Time:       2026-11-09T03:05:22Z
+Process:    mk.exe  (C:\ProgramData\rbh\mk.exe)   [renamed mimikatz]
+Parent:     cmd.exe
+SHA256:     0d41d8ef94f2eec4b0ad9629975f1b2c4f6ebbb61c6fdfb20bc9b3c2f0e8802a
+MD5:        73a7d7186813a01a6b37373321692708
+Summary:    Opened a handle to lsass.exe and wrote a credential dump (lsass.dmp).

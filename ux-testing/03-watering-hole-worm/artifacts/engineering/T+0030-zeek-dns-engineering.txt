@@ -1,0 +1,12 @@
+# source: Zeek dns.log (Engineering span sensor), TSV
+# how: zeek-cut ts id.orig_h query qtype_name answers from dns.log
+# who: Theo Marsh (Engineering) — what WKS-ENG-07 resolved before the beacons
+# when: hunt T+0030. Queries from 2 Oct 2026.
+
+#separator \x09
+#fields	ts	id.orig_h	query	qtype_name	answers
+1790950329	10.88.10.17	tri-county-herald.example	A	198.51.100.23
+1790950330	10.88.10.17	dl.winsvc-telemetry.example	A	203.0.113.88
+1790950810	10.88.10.17	cfg.winsvc-telemetry.example	A	203.0.113.47
+1790951454	10.88.10.17	cfg.winsvc-telemetry.example	AAAA	2001:db8:f00d::47
+1790951500	10.88.10.17	ns-core-01.campus.northgate.test	A	10.88.1.53

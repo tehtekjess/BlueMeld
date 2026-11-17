@@ -1,0 +1,13 @@
+# source: Host analysis — Amcache parser CSV of the attacker's tools on ADM-WS07
+# who ran it: Grace Liu runs an Amcache parser against the triage image
+# when: T+0058
+# host: adm-ws07 (ADM-WS07, 10.72.30.40)
+# note: nltest.exe is the signed Windows binary (living off the land), not an IOC on its own. The
+#   rclone row carries the full 40-char SHA-1; the others carry truncated SHA-1s the parser printed.
+
+Path,Name,SHA1,FirstRun
+C:\ProgramData\rbh\adfind.exe,adfind.exe,54609f140ccc770cee18a8098cfae30,2026-11-09 02:33:58
+C:\ProgramData\rbh\mk.exe,mk.exe,0d41d8ef94f2eec4b0ad9629975f1b2c,2026-11-09 03:04:40
+C:\ProgramData\rbh\rclone.exe,rclone.exe,9110ee8ed222d8955570655347feb1ff73ea426c,2026-11-09 04:28:02
+C:\ProgramData\rbh\m.exe,m.exe,aec4afef1f22c48c0053fdb5c916f782,2026-11-09 05:50:10
+C:\Windows\System32\nltest.exe,nltest.exe,0f2b7c9911dd45aa7cf1e0b2e9aa1c33,2026-11-09 02:41:12

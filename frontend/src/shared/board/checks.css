@@ -1,0 +1,77 @@
+/* Checks (a search that found nothing, or couldn't be run) and a search's details: the quiet check card in the
+   stream and its details, a query card's span and link, and the lists of checks on the board's Summary tab and
+   Management's live view. */
+
+/* A check holds no finding, so it sits back from the cards that do: flat, on the page's second surface. */
+.bcard-check {
+  background: var(--surface-2);
+  border-left: 3px solid var(--border-strong);
+  box-shadow: none;
+}
+
+.check-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.check-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.check-reason {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* "Nothing found" is the expected outcome: a badge without colour. */
+.check-nothing {
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+
+.search-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.82em;
+}
+
+.search-line > span,
+.search-line > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.check-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.check-what {
+  overflow-wrap: anywhere;
+  text-align: left;
+}

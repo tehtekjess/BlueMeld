@@ -1,0 +1,20 @@
+# source: Host analysis — Windows event XML (7045 service install) for the PsExec push to the EHR server
+# who ran it: Carmen Ortiz confirms how the encryptor reached app-ehr01
+# when: T+0145
+# host: app-ehr01 (app-ehr01.rbh.local, 10.72.10.20)
+# note: PSEXESVC installed on app-ehr01 at 06:04 (SHA-256 efa1c72cb2396e8039a30a5030c7eaa3fc9fbf5c0c74cb062c54ec53a880935d),
+#   then m.exe encrypted D:\ehr\store and E:\dicom. The push came from jump01 (10.72.20.30).
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Service Control Manager"/>
+    <EventID>7045</EventID>
+    <TimeCreated SystemTime="2026-11-09T06:04:50.221Z"/>
+    <Computer>app-ehr01.rbh.local</Computer>
+  </System>
+  <EventData>
+    <Data Name="ServiceName">PSEXESVC</Data>
+    <Data Name="ImagePath">C:\Windows\PSEXESVC.exe</Data>
+    <Data Name="AccountName">LocalSystem</Data>
+  </EventData>
+</Event>

@@ -1,0 +1,224 @@
+/* Gold portal: page layout, the assistance queue, question threads and read-only boards (tasks are in tasks.css). */
+.gd-page {
+  max-width: 1080px;
+}
+
+.gd-page > * + * {
+  margin-top: 16px;
+}
+
+.gd-page .page-head {
+  margin-bottom: 0;
+}
+
+.gd-select {
+  width: auto;
+  min-width: 170px;
+  max-width: 100%;
+}
+
+.gd-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gd-back:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* assistance list */
+.gd-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gd-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--k-gold);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.gd-item:hover {
+  text-decoration: none;
+  border-color: var(--border-strong);
+  border-left-color: var(--k-gold);
+  box-shadow: var(--shadow-sm);
+}
+
+.gd-item-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gd-question {
+  font-weight: 600;
+  font-size: 1.04em;
+  overflow-wrap: anywhere;
+}
+
+/* thread */
+.gd-thread-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gd-thread-title {
+  font-size: 1.35em;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.gd-boardlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.gd-conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* The board card a question is about, set off as a quote (not faded, which would dim its text). */
+.gd-context-card {
+  margin-top: 6px;
+  padding-left: 10px;
+  border-left: 3px solid var(--border-strong);
+}
+
+.gd-reply {
+  margin-left: 22px;
+  position: relative;
+}
+
+.gd-reply::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: -10px;
+  bottom: 50%;
+  width: 10px;
+  border-left: 2px solid var(--border-strong);
+  border-bottom: 2px solid var(--border-strong);
+  border-bottom-left-radius: 8px;
+}
+
+.gd-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-color: color-mix(in srgb, var(--k-gold) 35%, var(--border));
+}
+
+.gd-composer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.gd-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  min-width: 0;
+}
+
+.gd-stream .bcard,
+.gd-conversation .bcard {
+  min-width: 0;
+}
+
+/* read-only board */
+.gd-board-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gd-board-head h1 {
+  overflow-wrap: anywhere;
+}
+
+.gd-why {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gd-why-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  background: var(--k-gold-soft);
+  color: var(--text);
+  min-width: 0;
+}
+
+.gd-why-item:hover {
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.gd-why-item > svg {
+  flex: 0 0 auto;
+  color: var(--k-gold);
+}
+
+.gd-summary {
+  color: var(--text-2);
+  line-height: 1.55;
+  max-width: 85ch;
+}
+
+.gd-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gd-timeline li {
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+@media (width <= 640px) {
+  .gd-reply {
+    margin-left: 12px;
+  }
+
+  .gd-thread-title {
+    font-size: 1.15em;
+  }
+}

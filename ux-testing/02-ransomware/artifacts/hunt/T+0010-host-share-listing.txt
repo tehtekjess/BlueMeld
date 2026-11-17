@@ -1,0 +1,25 @@
+# source: Host analysis — directory listing of the clinical file share
+# who ran it: Marcus Bell runs `dir` on \\fs-files01\clinical from a clean admin laptop
+# when: T+0010
+# host: fs-files01 (fs-files01.rbh.local, 10.72.20.20)
+# note: every data file is now <name>.gridlok and RESTORE-GRIDLOK.txt sits beside them. The .gridlok
+#   suffix is the encrypted extension; the hunter types it into the T1486 report's extension field.
+
+C:\>dir \\fs-files01\clinical\records
+
+ Volume in drive \\fs-files01\clinical is CLINICAL
+ Directory of \\fs-files01\clinical\records
+
+2026-11-09  05:58    <DIR>          .
+2026-11-09  05:58    <DIR>          ..
+2026-11-09  05:58         1,204,847 admissions_2026.xlsx.gridlok
+2026-11-09  05:58         8,773,210 intake_scans.pdf.gridlok
+2026-11-09  05:59        44,120,993 radiology_index.db.gridlok
+2026-11-09  05:59               812 RESTORE-GRIDLOK.txt
+2026-11-09  05:59         2,006,110 ward_roster.docx.gridlok
+               4 File(s)     56,106,160 bytes
+               2 Dir(s)   1,004,220,416 bytes free
+
+C:\>dir \\fs-files01\billing
+2026-11-09  06:02        19,884,221 claims_q3.csv.gridlok
+2026-11-09  06:02               812 RESTORE-GRIDLOK.txt

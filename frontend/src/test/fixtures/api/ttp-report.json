@@ -1,0 +1,409 @@
+{
+  "accepted_at": null,
+  "attack_id": "T1560.001",
+  "attribution_by_role": "team",
+  "attribution_confidence": "unknown",
+  "attribution_rationale": "",
+  "behavior": "7z.exe archived D:\\Shares\\Finance into c:\\programdata\\f.7z with a password.",
+  "candidates": {},
+  "completeness": {
+    "percent": 100,
+    "recommended_met": 1,
+    "recommended_total": 4,
+    "required_met": 9,
+    "required_total": 9
+  },
+  "confidence": "high",
+  "created_at": "2026-10-20T08:08:43.302750Z",
+  "created_by": "usr_01M5C5P0PDXCB3H0PBC2MEP0BA",
+  "created_by_name": "Alice Hunter",
+  "current_version": {
+    "accepted_at": null,
+    "created_at": "2026-10-20T08:08:43.599552Z",
+    "id": "ver_01M5C5P2AFYXSBBNG5KKC7VEWB",
+    "number": 1,
+    "state": "pending",
+    "tlp": "AMBER"
+  },
+  "current_version_id": "ver_01M5C5P2AFYXSBBNG5KKC7VEWB",
+  "editable": false,
+  "events": [
+    {
+      "action_request_id": null,
+      "card_id": null,
+      "confidence": "high",
+      "created_at": "2026-10-20T08:08:42.914886Z",
+      "created_by": "usr_01M5C5P0PDXCB3H0PBC2MEP0BA",
+      "created_by_name": null,
+      "created_via": "seed",
+      "description_analyst": "7z.exe archived D:\\Shares\\Finance into c:\\programdata\\f.7z with a password.",
+      "description_management": "The attacker packed the finance share into a password-protected archive.",
+      "evidence_ids": [
+        "ev_01M5C5P1GGAQ7R0N4RS100GPJA"
+      ],
+      "id": "evt_01M5C5P1N29SM17KE81QPRK9BA",
+      "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "kind": "execution",
+      "observables": [],
+      "occurred_at": "2026-09-21T16:05:02Z",
+      "precision": "second",
+      "principal": {
+        "ioc": "unassessed",
+        "label": "DOMAIN\\user",
+        "observable_id": "obs_01M5C5P1H18ANTN3FNHSGBWDGA",
+        "subtype": "domain_account",
+        "type": "user",
+        "value": "CORP\\j.moreno"
+      },
+      "source": null,
+      "source_system_id": null,
+      "target": {
+        "band": "blue",
+        "kind": "host",
+        "label": "FS-01",
+        "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+      },
+      "target_system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+      "updated_at": "2026-10-20T08:08:42.914603Z"
+    }
+  ],
+  "evidence": [
+    {
+      "caption": "7-Zip archiving the finance share",
+      "card_id": "crd_01M5C5P1GB14MGDPCMF70RM7X4",
+      "created_at": "2026-10-20T08:08:42.768441Z",
+      "evidence_type": "edr",
+      "filename": null,
+      "id": "ev_01M5C5P1GGAQ7R0N4RS100GPJA",
+      "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "kind": "text",
+      "management_visible": false,
+      "mime": "text/plain; charset=utf-8",
+      "referenced_by": [],
+      "sha256": "adc10d6814ca43c62adbdbea130ed2c06d16032d84387c4373470cc323865dfa",
+      "size": 152,
+      "tombstoned": false,
+      "tombstoned_at": null,
+      "uploaded_by": "usr_01M5C5P0PDXCB3H0PBC2MEP0BA",
+      "uploaded_by_name": "Alice Hunter"
+    }
+  ],
+  "fields": [
+    {
+      "count": 1,
+      "help": "Where it landed.",
+      "key": "target",
+      "kind": "system",
+      "label": "Where the archive was made",
+      "requirement": "required",
+      "role": "target",
+      "satisfied": true,
+      "values": [
+        {
+          "band": "blue",
+          "kind": "host",
+          "label": "FS-01",
+          "role": "target",
+          "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+        }
+      ]
+    },
+    {
+      "count": 0,
+      "help": "Where the behavior came from.",
+      "key": "source",
+      "kind": "system",
+      "label": "Source system",
+      "requirement": "recommended",
+      "role": "source",
+      "satisfied": false,
+      "values": []
+    },
+    {
+      "count": 1,
+      "key": "tool",
+      "kind": "observable",
+      "label": "Archiver",
+      "requirement": "required",
+      "satisfied": true,
+      "types": [
+        "process",
+        "file"
+      ],
+      "values": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P1JD24TPQB7YH340J5EK",
+          "subtype": "image",
+          "type": "process",
+          "value": "7z.exe"
+        }
+      ]
+    },
+    {
+      "count": 1,
+      "key": "archive",
+      "kind": "observable",
+      "label": "Archive file",
+      "requirement": "required",
+      "satisfied": true,
+      "types": [
+        "file"
+      ],
+      "values": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P1JH6QXG5HM4GETKKM39",
+          "subtype": "filename",
+          "type": "file",
+          "value": "f.7z"
+        }
+      ]
+    },
+    {
+      "count": 0,
+      "key": "source_path",
+      "kind": "observable",
+      "label": "What was archived",
+      "requirement": "recommended",
+      "satisfied": false,
+      "subtypes": [
+        "path"
+      ],
+      "types": [
+        "file"
+      ],
+      "values": []
+    },
+    {
+      "count": 1,
+      "key": "password_protected",
+      "kind": "enum",
+      "label": "Password protected",
+      "options": [
+        "Yes",
+        "No",
+        "Unknown"
+      ],
+      "requirement": "recommended",
+      "satisfied": true,
+      "values": [
+        "Yes"
+      ]
+    },
+    {
+      "count": 0,
+      "help": "Systems the behavior touched beyond the source and target.",
+      "key": "affected",
+      "kind": "system",
+      "label": "Other affected systems",
+      "requirement": "recommended",
+      "role": "affected",
+      "satisfied": false,
+      "values": []
+    },
+    {
+      "count": 2,
+      "help": "At least one event or evidence item behind the claim.",
+      "key": "support",
+      "kind": "support",
+      "label": "Supporting events or evidence",
+      "min": 1,
+      "requirement": "required",
+      "satisfied": true
+    }
+  ],
+  "first_seen": "2026-09-21T16:05:02Z",
+  "gaps": [
+    {
+      "blocking": false,
+      "code": "field:source",
+      "id": null,
+      "source": "rubric",
+      "target_id": "source",
+      "target_type": "field",
+      "text": "Source system is recommended for T1560.001.",
+      "waivable": true,
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "blocking": false,
+      "code": "field:source_path",
+      "id": null,
+      "source": "rubric",
+      "target_id": "source_path",
+      "target_type": "field",
+      "text": "What was archived is recommended for T1560.001.",
+      "waivable": true,
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "blocking": false,
+      "code": "field:affected",
+      "id": null,
+      "source": "rubric",
+      "target_id": "affected",
+      "target_type": "field",
+      "text": "Other affected systems is recommended for T1560.001.",
+      "waivable": true,
+      "waived": false,
+      "waiver_reason": null
+    }
+  ],
+  "id": "ttp_01M5C5P216QQ33S0K2Z0H8C28G",
+  "intel_assessment": "",
+  "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+  "investigations": [
+    {
+      "id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "number": 1,
+      "status": "open",
+      "title": "Finance workstation beaconing to cdn-update-service[.]net"
+    }
+  ],
+  "key": "BLUE1-T5",
+  "last_seen": "2026-09-21T16:05:02Z",
+  "management_text": "The attacker packed the finance share into a password-protected archive.",
+  "number": 5,
+  "observables": [
+    {
+      "field_key": "",
+      "field_label": "Supporting observable",
+      "ioc": "unassessed",
+      "label": "Hostname",
+      "observable_id": "obs_01M5C5P17PT4A2CNYP6Y8G2KZ8",
+      "subtype": "hostname",
+      "type": "host",
+      "value": "FS-01"
+    },
+    {
+      "field_key": "",
+      "field_label": "Supporting observable",
+      "ioc": "unassessed",
+      "label": "DOMAIN\\user",
+      "observable_id": "obs_01M5C5P1H18ANTN3FNHSGBWDGA",
+      "subtype": "domain_account",
+      "type": "user",
+      "value": "CORP\\j.moreno"
+    },
+    {
+      "field_key": "archive",
+      "field_label": "Archive file",
+      "ioc": "unassessed",
+      "label": "File name",
+      "observable_id": "obs_01M5C5P1JH6QXG5HM4GETKKM39",
+      "subtype": "filename",
+      "type": "file",
+      "value": "f.7z"
+    },
+    {
+      "field_key": "tool",
+      "field_label": "Archiver",
+      "ioc": "unassessed",
+      "label": "Process image",
+      "observable_id": "obs_01M5C5P1JD24TPQB7YH340J5EK",
+      "subtype": "image",
+      "type": "process",
+      "value": "7z.exe"
+    }
+  ],
+  "precision": "second",
+  "raw_status": "with_management",
+  "returned_feedback": null,
+  "status": "with_management",
+  "status_label": {
+    "code": "under_review",
+    "label": "Under review: Management",
+    "stage": "Management"
+  },
+  "stored_gaps": [
+    {
+      "blocking": false,
+      "code": "field:source",
+      "id": "gap_01M5C5P29J737W5TTAKFD59Q9K",
+      "open": true,
+      "source": "rubric",
+      "target_id": "source",
+      "target_type": "field",
+      "text": "Source system is recommended for T1560.001.",
+      "waivable": true,
+      "waived": false,
+      "waived_by": null,
+      "waived_by_name": null,
+      "waiver_reason": null
+    },
+    {
+      "blocking": false,
+      "code": "field:source_path",
+      "id": "gap_01M5C5P29JKKFPJ8BBRZHHTPWQ",
+      "open": true,
+      "source": "rubric",
+      "target_id": "source_path",
+      "target_type": "field",
+      "text": "What was archived is recommended for T1560.001.",
+      "waivable": true,
+      "waived": false,
+      "waived_by": null,
+      "waived_by_name": null,
+      "waiver_reason": null
+    },
+    {
+      "blocking": false,
+      "code": "field:affected",
+      "id": "gap_01M5C5P29JPRQJTG664D31WQNG",
+      "open": true,
+      "source": "rubric",
+      "target_id": "affected",
+      "target_type": "field",
+      "text": "Other affected systems is recommended for T1560.001.",
+      "waivable": true,
+      "waived": false,
+      "waived_by": null,
+      "waived_by_name": null,
+      "waiver_reason": null
+    }
+  ],
+  "submitted_at": "2026-10-20T08:08:43.571577Z",
+  "systems": [
+    {
+      "band": "blue",
+      "kind": "host",
+      "label": "FS-01",
+      "role": "target",
+      "role_label": "Where the archive was made",
+      "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+    }
+  ],
+  "tactic": "collection",
+  "tactics": [
+    "collection"
+  ],
+  "technique": {
+    "gloss": "Packing stolen data with a compression tool",
+    "id": "T1560.001",
+    "name": "Archive via Utility",
+    "tactics": [
+      "collection"
+    ]
+  },
+  "technique_name": "Archive via Utility",
+  "template_values": {
+    "password_protected": "Yes"
+  },
+  "threat_actor": {
+    "curation": "curated",
+    "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+    "is_default": false,
+    "kind": "cluster",
+    "name": "INVOICE SPIDER"
+  },
+  "threat_actor_id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+  "title": "Archive via Utility on FS-01",
+  "tlp": "AMBER",
+  "under_review": true,
+  "updated_at": "2026-10-20T08:08:43.330292Z",
+  "withdrawn_reason": null,
+  "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+}

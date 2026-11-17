@@ -1,0 +1,11 @@
+# source: Splunk (Enterprise Security notable)
+# how: the "Beaconing to a rare external domain" correlation search fired on WKS-CORP-14
+# finds: Raj (Corporate IT), opens board #2 from this alert (before realising it is the same host as #1)
+# when: T+0050
+# note: this is why board #2 exists; it shares WKS-CORP-14 and cdn.vessel-tracking.example with #1
+
+Notable: Beaconing to a rare external domain
+_time=2026-06-15T09:10:00Z  urgency=high  src=172.22.10.14  dest_host=cdn.vessel-tracking.example  dest=203.0.113.50
+  rare_domain=cdn.vessel-tracking.example  count=47  avg_interval_s=60  bytes_out=19204
+  signature="regular small POST/GET to newly-seen domain"
+  http_user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) VesselSync/4.2"

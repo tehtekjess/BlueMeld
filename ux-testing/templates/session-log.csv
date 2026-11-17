@@ -1,0 +1,3 @@
+story,step_id,role,participant,view,start,end,success,seq,errors,hints,notes
+01,CIT-01,investigator (new member),P3,simple,09:00:00,09:04:12,yes,6,0,0,"found Add findings from the empty stream right away"
+01,CIT-02,investigator (new member),P3,simple,09:04:12,09:11:40,help,3,2,1,"pasted the .eml; unsure which values to tag; hint: open the tag review"

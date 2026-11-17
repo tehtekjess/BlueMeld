@@ -1,0 +1,469 @@
+[
+  {
+    "added_at": "2026-10-20T08:08:42.779351Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1FKYVP4N16E7HHJPQ6X"
+    ],
+    "first_seen": "2026-10-20T08:08:42.522452Z",
+    "id": "obs_01M5C5P18TY3777373R14YZA3C",
+    "ioc": "unassessed",
+    "ioc_by_role": null,
+    "ioc_note": "",
+    "label": "Hostname",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P18TY3777373R14YZA3C",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "hostname",
+    "system": {
+      "id": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+      "label": "WKS-FIN-07"
+    },
+    "type": "host",
+    "value": "WKS-FIN-07"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.781227Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1G9YY0P5JTQNQSBN8Z1"
+    ],
+    "first_seen": "2026-10-20T08:08:42.486286Z",
+    "id": "obs_01M5C5P17PT4A2CNYP6Y8G2KZ8",
+    "ioc": "unassessed",
+    "ioc_by_role": null,
+    "ioc_note": "",
+    "label": "Hostname",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P17PT4A2CNYP6Y8G2KZ8",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "hostname",
+    "system": {
+      "id": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+      "label": "FS-01"
+    },
+    "type": "host",
+    "value": "FS-01"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.783254Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1FDD9D5WDDM0EMX44C6"
+    ],
+    "first_seen": "2026-10-20T08:08:42.499013Z",
+    "id": "obs_01M5C5P18262S7A7W2CA5RYRQ0",
+    "ioc": "unassessed",
+    "ioc_by_role": null,
+    "ioc_note": "",
+    "label": "Hostname",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P18262S7A7W2CA5RYRQ0",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "hostname",
+    "system": {
+      "id": "sys_01M5C5P181C0D5TQZ15XS2GX6N",
+      "label": "MAIL-01"
+    },
+    "type": "host",
+    "value": "MAIL-01"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.786546Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1FKYVP4N16E7HHJPQ6X",
+      "ev_01M5C5P1G9YY0P5JTQNQSBN8Z1"
+    ],
+    "first_seen": "2026-10-20T08:08:42.785285Z",
+    "id": "obs_01M5C5P1H18ANTN3FNHSGBWDGA",
+    "ioc": "unassessed",
+    "ioc_by_role": null,
+    "ioc_note": "",
+    "label": "DOMAIN\\user",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P1H18ANTN3FNHSGBWDGA",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "domain_account",
+    "system": null,
+    "type": "user",
+    "value": "CORP\\j.moreno"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.790169Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1FDD9D5WDDM0EMX44C6"
+    ],
+    "first_seen": "2026-10-20T08:08:42.788587Z",
+    "id": "obs_01M5C5P1H48XGEN5KXR8E91FCH",
+    "ioc": "yes",
+    "ioc_by_role": "intel",
+    "ioc_note": "Confirmed by the Fusion cell",
+    "label": "Email address",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P1H48XGEN5KXR8E91FCH",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "address",
+    "system": null,
+    "type": "email",
+    "value": "billing@invoices-portal.example"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.793820Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1FDD9D5WDDM0EMX44C6"
+    ],
+    "first_seen": "2026-10-20T08:08:42.792246Z",
+    "id": "obs_01M5C5P1H81BJTSB4DQW75T3JR",
+    "ioc": "unassessed",
+    "ioc_by_role": null,
+    "ioc_note": "",
+    "label": "Email address",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P1H81BJTSB4DQW75T3JR",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "address",
+    "system": null,
+    "type": "email",
+    "value": "j.moreno@corp.example"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.798180Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1FDD9D5WDDM0EMX44C6"
+    ],
+    "first_seen": "2026-10-20T08:08:42.796365Z",
+    "id": "obs_01M5C5P1HCQJ5TMEPJ2VZDX0FZ",
+    "ioc": "yes",
+    "ioc_by_role": "intel",
+    "ioc_note": "Confirmed by the Fusion cell",
+    "label": "Subject line",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P1HCQJ5TMEPJ2VZDX0FZ",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "subject",
+    "system": null,
+    "type": "email_subject",
+    "value": "Invoice 4471 overdue"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.801465Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1FDD9D5WDDM0EMX44C6",
+      "ev_01M5C5P1FKYVP4N16E7HHJPQ6X"
+    ],
+    "first_seen": "2026-10-20T08:08:42.800243Z",
+    "id": "obs_01M5C5P1HG26Z1WK0RVQZGK5AV",
+    "ioc": "yes",
+    "ioc_by_role": "intel",
+    "ioc_note": "Confirmed by the Fusion cell",
+    "label": "File name",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P1HG26Z1WK0RVQZGK5AV",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "filename",
+    "system": null,
+    "type": "file",
+    "value": "Invoice_4471.docm"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.803171Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1FWYFKW6VHT1CXEDNAE"
+    ],
+    "first_seen": "2026-10-20T08:08:42.692549Z",
+    "id": "obs_01M5C5P1E4F5CV3J22PV7VH5NG",
+    "ioc": "yes",
+    "ioc_by_role": "intel",
+    "ioc_note": "Confirmed by the Fusion cell",
+    "label": "IPv4",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P1E4F5CV3J22PV7VH5NG",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "ipv4",
+    "system": {
+      "id": "sys_01M5C5P1E6NGC5YPE9AV0RPJZF",
+      "label": "203.0.113.44"
+    },
+    "type": "ip",
+    "value": "203.0.113.44"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.805950Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1FWYFKW6VHT1CXEDNAE"
+    ],
+    "first_seen": "2026-10-20T08:08:42.804866Z",
+    "id": "obs_01M5C5P1HM6A8KC4C9SCDPAQGV",
+    "ioc": "yes",
+    "ioc_by_role": "intel",
+    "ioc_note": "Confirmed by the Fusion cell",
+    "label": "Domain name",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P1HM6A8KC4C9SCDPAQGV",
+    "other_boards": [
+      {
+        "id": "inv_01M5C5P2BGT1MP7VN092Y83T7T",
+        "number": 2,
+        "status": "open",
+        "title": "Suspicious scheduled task on WKS-HR-02"
+      }
+    ],
+    "other_investigations": 1,
+    "relations": [],
+    "subtype": "fqdn",
+    "system": {
+      "id": "sys_01M5C5P1KTCTQT72GMVB3GQA0D",
+      "label": "cdn-update-service.net"
+    },
+    "type": "domain",
+    "value": "cdn-update-service.net"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.809836Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1FWYFKW6VHT1CXEDNAE"
+    ],
+    "first_seen": "2026-10-20T08:08:42.808147Z",
+    "id": "obs_01M5C5P1HRNFMNY8QGYY8WXWDE",
+    "ioc": "yes",
+    "ioc_by_role": "intel",
+    "ioc_note": "Confirmed by the Fusion cell",
+    "label": "JA3",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P1HRNFMNY8QGYY8WXWDE",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "ja3",
+    "system": null,
+    "type": "hash",
+    "value": "a0e9f5d64349fb13191bc781f81f42e1"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.813335Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1FWYFKW6VHT1CXEDNAE"
+    ],
+    "first_seen": "2026-10-20T08:08:42.811738Z",
+    "id": "obs_01M5C5P1HV7DNKWRZYNN18YYEE",
+    "ioc": "yes",
+    "ioc_by_role": "intel",
+    "ioc_note": "Confirmed by the Fusion cell",
+    "label": "URL",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P1HV7DNKWRZYNN18YYEE",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "url",
+    "system": null,
+    "type": "url",
+    "value": "http://cdn-update-service.net/update/stage2.bin"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.815813Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1GP8KHEW82DA431B1P0"
+    ],
+    "first_seen": "2026-10-20T08:08:42.696420Z",
+    "id": "obs_01M5C5P1E8RFESKERWFSWPD639",
+    "ioc": "yes",
+    "ioc_by_role": "intel",
+    "ioc_note": "Confirmed by the Fusion cell",
+    "label": "IPv4",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P1E8RFESKERWFSWPD639",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "ipv4",
+    "system": {
+      "id": "sys_01M5C5P1E93PNZ4CM2C75HVQY8",
+      "label": "198.51.100.23"
+    },
+    "type": "ip",
+    "value": "198.51.100.23"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.819156Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1FDD9D5WDDM0EMX44C6"
+    ],
+    "first_seen": "2026-10-20T08:08:42.817989Z",
+    "id": "obs_01M5C5P1J1SSWKQFGRDYM5CNJT",
+    "ioc": "yes",
+    "ioc_by_role": "intel",
+    "ioc_note": "Confirmed by the Fusion cell",
+    "label": "IPv4",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P1J1SSWKQFGRDYM5CNJT",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "ipv4",
+    "system": {
+      "id": "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R",
+      "label": "198.51.100.7"
+    },
+    "type": "ip",
+    "value": "198.51.100.7"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.824301Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1FKYVP4N16E7HHJPQ6X"
+    ],
+    "first_seen": "2026-10-20T08:08:42.822012Z",
+    "id": "obs_01M5C5P1J5TD7G36SWX5GXHXA7",
+    "ioc": "unassessed",
+    "ioc_by_role": null,
+    "ioc_note": "",
+    "label": "Process image",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P1J5TD7G36SWX5GXHXA7",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "image",
+    "system": null,
+    "type": "process",
+    "value": "powershell.exe"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.827777Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1FKYVP4N16E7HHJPQ6X"
+    ],
+    "first_seen": "2026-10-20T08:08:42.826485Z",
+    "id": "obs_01M5C5P1JADVH23H1KE0KQ9QWG",
+    "ioc": "unassessed",
+    "ioc_by_role": null,
+    "ioc_note": "",
+    "label": "Process image",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P1JADVH23H1KE0KQ9QWG",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "image",
+    "system": null,
+    "type": "process",
+    "value": "winword.exe"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.831676Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1GGAQ7R0N4RS100GPJA"
+    ],
+    "first_seen": "2026-10-20T08:08:42.829812Z",
+    "id": "obs_01M5C5P1JD24TPQB7YH340J5EK",
+    "ioc": "unassessed",
+    "ioc_by_role": null,
+    "ioc_note": "",
+    "label": "Process image",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P1JD24TPQB7YH340J5EK",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "image",
+    "system": null,
+    "type": "process",
+    "value": "7z.exe"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.834521Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1GGAQ7R0N4RS100GPJA"
+    ],
+    "first_seen": "2026-10-20T08:08:42.833514Z",
+    "id": "obs_01M5C5P1JH6QXG5HM4GETKKM39",
+    "ioc": "unassessed",
+    "ioc_by_role": null,
+    "ioc_note": "",
+    "label": "File name",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P1JH6QXG5HM4GETKKM39",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "filename",
+    "system": null,
+    "type": "file",
+    "value": "f.7z"
+  },
+  {
+    "added_at": "2026-10-20T08:08:42.836814Z",
+    "common": false,
+    "evidence_ids": [
+      "ev_01M5C5P1FKYVP4N16E7HHJPQ6X"
+    ],
+    "first_seen": "2026-10-20T08:08:42.835918Z",
+    "id": "obs_01M5C5P1JKAHFSH3V81516NK0Y",
+    "ioc": "unassessed",
+    "ioc_by_role": null,
+    "ioc_note": "",
+    "label": "Command line",
+    "mark": "observed",
+    "note": "",
+    "observable_id": "obs_01M5C5P1JKAHFSH3V81516NK0Y",
+    "other_boards": [],
+    "other_investigations": 0,
+    "relations": [],
+    "subtype": "cmdline",
+    "system": null,
+    "type": "command",
+    "value": "powershell -nop -w hidden -enc SQBFAFgA"
+  }
+]

@@ -1,0 +1,44 @@
+# MinIO, an S3-compatible store, with a bucket under object lock: for the S3 storage tests and the
+# deployment drill's S3 phase (DEV.md, "Testing" and "Deployment"). Never put real data in it.
+#
+# On its own, for backend/tests/test_storage_s3.py (the `python-s3` step in check.toml):
+#
+#   docker compose -f docker-compose.s3.yml up -d --wait
+#   cd backend
+#   BLUEMELD_TEST_S3_ENDPOINT=http://127.0.0.1:59000 .venv/Scripts/python -m pytest -q tests/test_storage_s3.py
+#   cd .. && docker compose -f docker-compose.s3.yml down -v
+#
+# Beside docker-compose.yml, as the app's evidence store, under a project name of your own (`-p`;
+# without one, the name below would apply to the app too). backend/scripts/deploy_drill.py does this:
+#
+#   BLUEMELD_STORAGE_BACKEND=s3 BLUEMELD_S3_ENDPOINT=http://minio:9000 BLUEMELD_S3_ACCESS_KEY=bluemeld \
+#   BLUEMELD_S3_SECRET_KEY=bluemeld-secret \
+#   docker compose -p bluemeld-s3app -f docker-compose.yml -f docker-compose.s3.yml up -d --build --wait
+#
+# The official minio/minio images are no longer published; pgsty/minio is the maintained community
+# build of the same server, and it carries the `mc` client. The data lives in the image's anonymous
+# volume, so `down -v` throws it away, object lock or not.
+
+name: bluemeld-s3
+
+services:
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    command: ["server", "/data"]
+    environment:
+      MINIO_ROOT_USER: ${BLUEMELD_TEST_S3_ACCESS_KEY:-bluemeld}
+      MINIO_ROOT_PASSWORD: ${BLUEMELD_TEST_S3_SECRET_KEY:-bluemeld-secret}
+      # The `store` alias for mc, used by the health check below.
+      MC_HOST_store: http://${BLUEMELD_TEST_S3_ACCESS_KEY:-bluemeld}:${BLUEMELD_TEST_S3_SECRET_KEY:-bluemeld-secret}@127.0.0.1:9000
+    ports:
+      - "127.0.0.1:${BLUEMELD_TEST_S3_PORT:-59000}:9000"
+    # Healthy once the evidence bucket exists: the first check that reaches the server creates it,
+    # with object lock (which also turns versioning on; lock can only be chosen when a bucket is
+    # created), and later checks find it. A one-off service exiting would fail `up --wait`.
+    healthcheck:
+      test: ["CMD", "mc", "mb", "--ignore-existing", "--with-lock", "store/${BLUEMELD_S3_BUCKET:-bluemeld-evidence}"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 1s

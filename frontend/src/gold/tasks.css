@@ -1,0 +1,174 @@
+/* Gold portal: the task list, each task card, its target and its outcome (TasksPage, TaskCard). */
+.gd-tasks {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gd-task {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-left: 4px solid var(--accent);
+  min-width: 0;
+}
+
+.gd-task.executed {
+  border-left-color: var(--ok);
+}
+
+.gd-task.failed {
+  border-left-color: var(--danger);
+}
+
+/* An urgent task gets the Intel cell's urgent card treatment (.ar-card.urgent in intel/styles/editor.css): a
+   solid red border and a soft red glow. The left edge keeps its width. */
+.gd-task.urgent {
+  border: 1.5px solid var(--danger);
+  border-left-width: 4px;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--danger) 14%, transparent),
+    var(--shadow);
+}
+
+.gd-task-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.gd-task-what {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gd-task-action {
+  font-weight: 650;
+}
+
+.gd-task-target {
+  font-size: 1.3em;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.gd-scope {
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.gd-scope.narrowed {
+  background: var(--warn-soft);
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
+}
+
+.gd-scope.narrowed .label {
+  color: var(--warn);
+}
+
+.gd-scope-text {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.gd-kv {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.gd-kv dd {
+  overflow-wrap: anywhere;
+}
+
+.gd-intel-icon {
+  color: var(--k-intel);
+}
+
+.gd-outcome {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+}
+
+.gd-outcome > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.gd-outcome.executed {
+  background: var(--ok-soft);
+}
+
+.gd-outcome.executed > svg {
+  color: var(--ok);
+}
+
+.gd-outcome.failed {
+  background: var(--danger-soft);
+}
+
+.gd-outcome.failed > svg {
+  color: var(--danger);
+}
+
+.gd-task-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* task target: a system and its identifiers */
+.gd-target {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.gd-target-sys {
+  font-size: 1.15em;
+  font-weight: 700;
+  padding: 3px 10px;
+}
+
+.gd-ids {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gd-id {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 0.92em;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 640px) {
+  .gd-task {
+    padding: 14px;
+  }
+
+  .gd-kv {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gd-kv dt {
+    margin-top: 4px;
+  }
+}

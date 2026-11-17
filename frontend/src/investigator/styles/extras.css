@@ -1,0 +1,161 @@
+/* Investigator bundle, part 5 of 5: later additions, kept last so the cascade is unchanged (network
+   map toolbar extras, the list's TTP summary, environment, the technique page, matrix gaps). */
+
+/* ---- network map toolbar extras ---- */
+.nmv-layers {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.9em;
+}
+
+.nmv-toolbar .nmv-actor {
+  width: auto;
+  max-width: 200px;
+}
+
+.nmv-selbar {
+  position: absolute;
+  left: 50%;
+  bottom: 56px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  max-width: calc(100% - 24px);
+  flex-wrap: wrap;
+}
+
+.nmv-actors {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.nmv-actor-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 1px 6px;
+  border-radius: 99px;
+  cursor: pointer;
+}
+
+.nmv-actor-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.nmv-actor-chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.nm-legend i.nmv-swatch {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  border: 0;
+}
+
+/* ---- list: TTP summary ---- */
+.ttp-sum {
+  color: var(--text-2);
+}
+
+.ttp-sum.tone-warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.ttp-sum.tone-intel {
+  color: var(--k-intel);
+}
+
+.ttp-sum.tone-ok {
+  color: var(--ok);
+}
+
+/* ---- environment ---- */
+.env-dupes {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.env-text {
+  max-width: 520px;
+  white-space: pre-wrap;
+}
+
+.env-panel .panel-head .search-box {
+  flex: 1 1 240px;
+}
+
+/* ---- technique page ---- */
+.tech-ttps {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.tech-ttp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  flex-wrap: wrap;
+}
+
+.tech-ttp:hover {
+  text-decoration: none;
+  background: var(--surface-2);
+}
+
+.tech-ttps li:last-child .tech-ttp {
+  border-bottom: 0;
+}
+
+.tpl-fields {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tpl-fields ul {
+  padding-left: 18px;
+  margin: 2px 0 0;
+}
+
+/* ATT&CK matrix filtered to one campaign or actor: stages with no evidence stand out */
+.matrix-col.gap .matrix-head {
+  background: var(--warn-soft);
+}
+
+.matrix-col.gap .matrix-head b {
+  color: var(--warn);
+}
+
+.matrix-used {
+  color: var(--ok);
+  font-weight: 700;
+}

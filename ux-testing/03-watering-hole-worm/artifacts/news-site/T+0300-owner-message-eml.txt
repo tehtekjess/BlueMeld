@@ -1,0 +1,30 @@
+# source: Email (.eml headers + body) — the Tri-County Herald's webmaster writes to the Fusion cell
+# how: the news site's owner replied to the Fusion cell's abuse notice; pasted as received
+# who: Felix Crane (Fusion lead). The URLs are defanged in the owner's message.
+# when: hunt T+0300. Delivered 6 Oct 2026.
+
+From: Pat Greer <webmaster@tri-county-herald.example>
+To: Fusion cell <felix@northgate.test>
+Subject: Re: suspicious script on our site
+Date: Mon, 06 Oct 2026 08:05:12 +0000
+Message-ID: <7c41e9b2-herald-0610@tri-county-herald.example>
+Received: from mail.tri-county-herald.example (mail.tri-county-herald.example [198.51.100.23])
+        by mail-core-01.campus.northgate.test with ESMTPS; Mon, 06 Oct 2026 08:05:14 +0000
+X-Originating-IP: 198.51.100.23
+
+Hello,
+
+Thank you for the warning. You are right — someone added a file to our media
+library that we did not upload. We have taken it down. Here is what we found so
+you can match it to what you saw:
+
+  - The injected script was at: hxxps[://]tri-county-herald[.]example/wp-content/uploads/stats[.]js
+  - It redirected readers to: hxxps[://]dl[.]winsvc-telemetry[.]example/pkg/check-update[.]ps1
+  - The upload came from IP 203[.]0[.]113[.]88 via our /wp-admin on 2 October.
+    We have rotated the admin password.
+
+I am attaching our access logs for 1-2 October. Please let me know if you need
+anything else.
+
+Pat Greer
+Webmaster, Tri-County Herald

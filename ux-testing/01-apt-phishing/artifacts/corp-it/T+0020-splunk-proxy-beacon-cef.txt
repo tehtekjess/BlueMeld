@@ -1,0 +1,12 @@
+# source: Splunk (proxy index, CEF from PROXY-01)
+# how: index=proxy src=172.22.10.14 earliest=06/15/2026:08:40:00
+# finds: Mina (Corporate IT), board #1
+# when: T+0020
+# note: beacon every ~60s to the C2 over HTTPS; the perimeter block rule names a CIDR
+
+2026-06-15T08:43:12Z CEF:0|Halcyon|PROXY|2.1|100|allowed|3|src=172.22.10.14 dhost=cdn.vessel-tracking.example dst=203.0.113.50 dpt=443 app=https requestMethod=GET request=https://cdn.vessel-tracking.example/update bytesOut=412 bytesIn=1180 requestClientApplication=Mozilla/5.0 (Windows NT 10.0; Win64; x64) VesselSync/4.2 cs1Label=ja3 cs1=9e420aa60d9101fa1a916d30fe92781d
+2026-06-15T08:44:13Z CEF:0|Halcyon|PROXY|2.1|100|allowed|3|src=172.22.10.14 dhost=cdn.vessel-tracking.example dst=203.0.113.50 dpt=443 app=https requestMethod=POST request=https://cdn.vessel-tracking.example/submit bytesOut=980 bytesIn=240 requestClientApplication=Mozilla/5.0 (Windows NT 10.0; Win64; x64) VesselSync/4.2 cs1Label=ja3 cs1=9e420aa60d9101fa1a916d30fe92781d
+2026-06-15T08:45:14Z CEF:0|Halcyon|PROXY|2.1|100|allowed|3|src=172.22.10.14 dhost=cdn.vessel-tracking.example dst=203.0.113.50 dpt=443 app=https requestMethod=GET request=https://cdn.vessel-tracking.example/update bytesOut=410 bytesIn=1206 requestClientApplication=Mozilla/5.0 (Windows NT 10.0; Win64; x64) VesselSync/4.2 cs1Label=ja3 cs1=9e420aa60d9101fa1a916d30fe92781d
+
+# Proposed perimeter block (not yet applied):
+#   deny ip from any to 203.0.113.0/24 443

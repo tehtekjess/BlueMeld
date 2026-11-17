@@ -1,0 +1,300 @@
+/* Management portal: large type, summary first, no stream. This file holds the page frame, filters, stats,
+   the chart and the report rows; the rest follows in management-*.css, which main.tsx imports in order. */
+.mg-page {
+  max-width: 1240px;
+}
+
+.mg-page h1 {
+  font-size: 1.7em;
+}
+
+.mg-page .panel-head h2,
+.mg-page .panel-head h3 {
+  font-size: 1.02em;
+}
+
+.mg-page > * + * {
+  margin-top: 18px;
+}
+
+.mg-page .page-head {
+  margin-bottom: 0;
+}
+
+.mg-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.mg-back:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.mg-danger-text {
+  color: var(--danger);
+}
+
+.mg-ok-text {
+  color: var(--ok);
+}
+
+/* TLP chips */
+.mg-tlpchips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mg-tlpchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 3px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.mg-tlpchip:hover {
+  border-color: var(--border-strong);
+}
+
+.mg-tlpchip.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.mg-tlpchip .tlp {
+  border-radius: 999px;
+}
+
+.mg-tlpcount {
+  font-size: 0.82em;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.mg-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.mg-page .tabs + .mg-filters {
+  margin-top: 12px;
+}
+
+.mg-ws-select {
+  width: auto;
+  min-width: 180px;
+  max-width: 100%;
+}
+
+.mg-filters .seg {
+  flex-wrap: wrap;
+}
+
+/* awaiting decision */
+.mg-vlist {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mg-vcard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: var(--surface);
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
+}
+
+.mg-vcard:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+.mg-vcard-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mg-vcard-title {
+  font-size: 1.22em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.mg-vcard-sum {
+  color: var(--text-2);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mg-vcard-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.mg-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 650;
+}
+
+/* stats */
+.mg-stat {
+  display: block;
+  color: var(--text);
+  transition: border-color 0.12s;
+}
+
+.mg-stat:hover {
+  text-decoration: none;
+  border-color: var(--border-strong);
+}
+
+.mg-stat-accent {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+}
+
+/* A date is longer than a count, so it is smaller than the tile's other numbers (.stat .n). */
+.stat .n.mg-stat-date {
+  font-size: 1.35em;
+}
+
+.mg-stat-urgent {
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+  background: color-mix(in srgb, var(--danger-soft) 55%, var(--surface));
+}
+
+.mg-urgent-text {
+  color: var(--danger);
+}
+
+.mg-grid2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.mg-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.mg-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.mg-axis {
+  fill: var(--muted);
+  font: 11px var(--font);
+}
+
+.mg-bar {
+  fill: var(--accent);
+}
+
+.mg-bar:hover {
+  fill: var(--accent-strong);
+}
+
+/* report list */
+.mg-rows {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mg-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.mg-row:hover {
+  text-decoration: none;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.mg-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mg-row-title {
+  font-weight: 700;
+  font-size: 1.06em;
+  overflow-wrap: anywhere;
+}
+
+.mg-vnum {
+  margin-left: 8px;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.mg-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mg-row-note {
+  color: var(--text-2);
+}
+
+.mg-row-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  text-align: right;
+}

@@ -1,0 +1,27 @@
+# source: Kibana / Elastic (winlogbeat, ECS), SRV-FINA-SQL
+# query (KQL): host.name:"SRV-FINA-SQL" and process.name:"winsvc-telemetry.exe"
+# who: Priya Raman (Finance & Admin lead)
+# when: hunt T+0125. Event 3 Oct 2026.
+
+{
+  "@timestamp": "2026-10-03T09:41:27.550Z",
+  "host": { "name": "SRV-FINA-SQL", "ip": ["10.88.21.11"] },
+  "event": { "category": "process", "action": "process-started", "code": "4688" },
+  "process": {
+    "name": "winsvc-telemetry.exe",
+    "executable": "C:\\ProgramData\\WinSvc\\winsvc-telemetry.exe",
+    "command_line": "winsvc-telemetry.exe --service",
+    "parent": { "name": "services.exe" },
+    "hash": { "sha256": "1ec6e61d3bec71d15f69a8891f647342a580ac757e0cabf617ea638af6ad2222" }
+  },
+  "user": { "name": "SYSTEM", "domain": "NT AUTHORITY" },
+  "winlog": {
+    "channel": "Security",
+    "event_data": {
+      "TargetUserName": "SYSTEM",
+      "IpAddress": "10.88.20.13",
+      "ServiceName": "WinSvcTelemetry"
+    }
+  },
+  "destination": { "ip": "203.0.113.47", "port": 443 }
+}

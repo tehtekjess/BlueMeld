@@ -1,0 +1,22 @@
+# source: Host analysis — Windows event XML (7045 service install) for the PsExec push
+# who ran it: Tomas Reyes finds how m.exe reached the file server
+# when: T+0102
+# host: fs-files01 (fs-files01.rbh.local, 10.72.20.20)
+# note: PsExec installed PSEXESVC on fs-files01 at 05:51 (from jump01, 10.72.20.30) to run the
+#   encryptor. PSEXESVC.exe SHA-256 efa1c72cb2396e8039a30a5030c7eaa3fc9fbf5c0c74cb062c54ec53a880935d.
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Service Control Manager"/>
+    <EventID>7045</EventID>
+    <TimeCreated SystemTime="2026-11-09T05:51:30.004Z"/>
+    <Computer>fs-files01.rbh.local</Computer>
+  </System>
+  <EventData>
+    <Data Name="ServiceName">PSEXESVC</Data>
+    <Data Name="ImagePath">C:\Windows\PSEXESVC.exe</Data>
+    <Data Name="ServiceType">user mode service</Data>
+    <Data Name="StartType">demand start</Data>
+    <Data Name="AccountName">LocalSystem</Data>
+  </EventData>
+</Event>

@@ -1,0 +1,11 @@
+# source: Splunk — VPN sign-ins enriched with ASN, by source address
+# who ran it: Priya Raman looks at where the overnight VPN traffic came from
+# when: T+0015
+# SPL: index=vpn sourcetype=openvpn earliest="11/09/2026:00:00:00" action=success
+#        | iplocation src_ip | stats count by src_ip, as_number, as_org, Country | sort - count
+# note: 192.0.2.77 is AS64501 FENWICK-HOSTING (a bulletproof-style host); the IPv6 session is Dana
+#   from the staff ISP (AS64510) in the morning — leave it untagged.
+
+src_ip          as_number  as_org                         Country  count
+192.0.2.77      AS64501    FENWICK-HOSTING                XX       2
+2001:db8:3a::15 AS64510    Riverbend-Staff-ISP            US       1

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "stg_01M5C5P0K93ZKAJAX6Y708G8BW",
+    "key": "intel",
+    "kind": "internal",
+    "label": "",
+    "may_approve_actions": false,
+    "owner_role": "intel",
+    "position": 0,
+    "service_client_id": null
+  },
+  {
+    "id": "stg_01M5C5P0K9B6ST012R5K2E9JSA",
+    "key": "management",
+    "kind": "internal",
+    "label": "",
+    "may_approve_actions": true,
+    "owner_role": "management",
+    "position": 1,
+    "service_client_id": null
+  }
+]

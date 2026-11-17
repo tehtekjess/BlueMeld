@@ -1,0 +1,191 @@
+/* The standalone HTML replay: the page frame, title bar, description card and transport bar around
+   the network map. Inlined into the exported file after base.css and map.css. */
+
+/* The exported page is the player and nothing else. */
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+/* The mount point; an attribute selector keeps its specificity at one class (no ID selectors). */
+[id="bluemeld-replay"] {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+.sr-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.sr-top h1 {
+  font-size: 16px;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The TLP stamp, in its marking's colour; an unknown marking reads as amber. */
+.sr-tlp {
+  background: var(--tlp-pill);
+  color: var(--tlp-amber);
+  padding: 3px 8px;
+  border-radius: 4px;
+  font: 700 12px var(--mono);
+}
+
+.sr-tlp[data-tlp="CLEAR"] {
+  color: var(--tlp-clear);
+}
+
+.sr-tlp[data-tlp="GREEN"] {
+  color: var(--tlp-green);
+}
+
+.sr-tlp[data-tlp="RED"] {
+  color: var(--tlp-red);
+}
+
+.sr-main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.sr-map {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.sr-card {
+  width: 360px;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  padding: 18px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sr-kind {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.sr-title {
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.sr-text {
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.sr-meta {
+  font-size: 13px;
+  color: var(--text-2);
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+}
+
+.sr-meta dt {
+  color: var(--muted);
+}
+
+.sr-meta dd {
+  margin: 0;
+}
+
+.sr-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  flex-wrap: wrap;
+}
+
+.sr-bar button,
+.sr-bar select {
+  height: 32px;
+  min-width: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font: 600 13px var(--font);
+  padding: 0 10px;
+}
+
+.sr-bar button.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.sr-bar .play {
+  background: var(--accent-solid);
+  color: var(--on-solid);
+  border-color: var(--accent-solid);
+  min-width: 44px;
+}
+
+.sr-bar input[type="range"] {
+  flex: 1;
+  min-width: 160px;
+  accent-color: var(--accent);
+}
+
+.sr-clock {
+  font: 13px var(--mono);
+  min-width: 210px;
+}
+
+.sr-devices {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.sr-foot {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 4px 14px;
+  background: var(--surface);
+}
+
+/* Narrow screens: the card goes under the map. */
+@media (width <= 820px) {
+  .sr-main {
+    flex-direction: column;
+  }
+
+  .sr-card {
+    width: auto;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    max-height: 40%;
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "plugins": ["stylelint-declaration-strict-value"],
+  "ignoreFiles": ["dist/**", "coverage/**", "e2e-report/**", "node_modules/**"],
+  "rules": {
+    "color-named": "never",
+    "declaration-no-important": true,
+    "selector-max-id": 0,
+    "selector-max-compound-selectors": 4,
+    "max-nesting-depth": 2,
+    "scale-unlimited/declaration-strict-value": [
+      ["/color$/", "fill", "stroke", "z-index", "font-family"],
+      {
+        "ignoreValues": [
+          "transparent",
+          "inherit",
+          "currentcolor",
+          "currentColor",
+          "none",
+          "initial",
+          "unset",
+          "/^color-mix\\(in srgb, (var\\(--[\\w-]+\\)|transparent|currentcolor)( \\d+%)?, (var\\(--[\\w-]+\\)|transparent|currentcolor)( \\d+%)?\\)$/"
+        ],
+        "disableFix": true,
+        "message": "Use a design token (var(--\u2026)) from shared/styles/base.css for ${property}, not a literal",
+        "ignoreFunctions": false
+      }
+    ]
+  }
+}

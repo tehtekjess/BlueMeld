@@ -1,0 +1,355 @@
+/* Shared components, part 1 of 4: buttons, form controls, badges, TLP pills, chips, highlights and key caps.
+   Parts 2 to 4 (components-surfaces.css, components-shell.css, components-content.css) follow in that order;
+   shared/styles/index.ts imports them, so the cascade is that of one file. */
+
+/* ---- buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 550;
+  font-size: 0.93em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    box-shadow 0.12s;
+  user-select: none;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.btn-primary {
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
+  color: var(--accent-text);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-solid-hover);
+  border-color: var(--accent-solid-hover);
+}
+
+.btn-danger {
+  background: var(--danger-solid);
+  border-color: var(--danger-solid);
+  color: var(--on-solid);
+}
+
+.btn-danger:hover:not(:disabled) {
+  filter: brightness(0.93);
+  background: var(--danger-solid);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.btn-sm {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 0.86em;
+}
+
+.btn-lg {
+  height: 40px;
+  padding: 0 18px;
+  font-size: 1em;
+}
+
+.btn-icon {
+  width: 32px;
+  padding: 0;
+}
+
+.btn-icon.btn-sm {
+  width: 26px;
+}
+
+/* ---- form controls ---- */
+.input,
+.textarea,
+.select {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  padding: 6px 9px;
+  line-height: 1.4;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
+}
+
+.input,
+.select {
+  height: 32px;
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+
+.input:focus,
+.textarea:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--faint);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field > label,
+.field-head > label,
+.label {
+  font-size: 0.82em;
+  font-weight: 600;
+  color: var(--text-2);
+  text-transform: none;
+}
+
+.field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.field .hint {
+  font-size: 0.8em;
+  color: var(--muted);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* ---- on whose authority an approval rests (shared/actions/AuthorityFields.tsx) ---- */
+.authority-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.authority-fields > legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.authority-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px 12px;
+  margin-top: 4px;
+}
+
+/* ---- badges, pills, chips ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 0.76em;
+  font-weight: 650;
+  background: var(--surface-3);
+  color: var(--text-2);
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+.badge-accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.badge-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.badge-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.badge-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.badge-info {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.badge-intel {
+  background: var(--k-intel-soft);
+  color: var(--k-intel);
+}
+
+.badge-gold {
+  background: var(--k-gold-soft);
+  color: var(--k-gold);
+}
+
+.badge-coach {
+  background: var(--k-coach-soft);
+  color: var(--k-coach);
+}
+
+.badge-outline {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+}
+
+.tlp {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--tlp-pill);
+  font-family: var(--mono);
+  font-size: 0.76em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.tlp-clear {
+  color: var(--tlp-clear);
+}
+
+.tlp-green {
+  color: var(--tlp-green);
+}
+
+.tlp-amber,
+.tlp-amber-strict {
+  color: var(--tlp-amber);
+}
+
+.tlp-red {
+  color: var(--tlp-red);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 7px 1px 5px;
+  border-radius: 999px;
+  border: 1px dashed var(--border-strong);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 0.8em;
+  cursor: pointer;
+  color: var(--text-2);
+  transition:
+    background 0.1s,
+    border-color 0.1s;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.chip .chip-kind {
+  font-family: var(--font);
+  font-size: 0.82em;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--faint);
+  letter-spacing: 0.03em;
+}
+
+.chip.confirmed {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.chip.confirmed .chip-kind {
+  color: var(--accent);
+}
+
+mark.hl {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+}
+
+mark.hl.confirmed {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  box-shadow: inset 0 -1.5px 0 var(--accent);
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.72em;
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.btn .kbd {
+  margin-left: 2px;
+}

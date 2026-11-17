@@ -1,0 +1,29 @@
+{
+  "cards": [
+    {
+      "body": "2026-09-23T09:15:02Z WKS-HR-02 DNS query cdn-update-service.net type=A process=upd.exe",
+      "created_at": "2026-10-20T08:08:44.153361Z",
+      "evidence_id": "ev_01M5C5P2VZV5FG4M8TMAEHBVGG",
+      "id": "crd_01M5C5P2VSQ1SWNHW05WX83KZM",
+      "kind": "excerpt"
+    }
+  ],
+  "events": [],
+  "investigation": {
+    "id": "inv_01M5C5P2BGT1MP7VN092Y83T7T",
+    "number": 2,
+    "status": "open",
+    "title": "Suspicious scheduled task on WKS-HR-02"
+  },
+  "linked": null,
+  "score": 3,
+  "shared_observables": [],
+  "shared_systems": [
+    {
+      "band": "grey",
+      "id": "sys_01M5C5P1KTCTQT72GMVB3GQA0D",
+      "label": "cdn-update-service.net"
+    }
+  ],
+  "ttp_reports": []
+}

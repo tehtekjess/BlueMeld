@@ -1,0 +1,31 @@
+[
+  {
+    "counts": {
+      "subnets": 5,
+      "systems": 15,
+      "ttp_lines": 0
+    },
+    "delivered_to": [
+      {
+        "imported_at": "2026-10-20T08:08:44.089075Z",
+        "name": "Blue team 1",
+        "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+      },
+      {
+        "imported_at": "2026-10-20T08:08:44.137469Z",
+        "name": "Blue team 2",
+        "workspace_id": "ws_01M5C5P0MD9ZF6TABWB7SB2YVV"
+      }
+    ],
+    "id": "copr_01M5C5P2RDRT6TP6JADPB31PFP",
+    "layers": [
+      "baseline"
+    ],
+    "management_only": false,
+    "note": "The initial blue-space map, released at the start of the exercise.",
+    "number": 1,
+    "published_at": "2026-10-20T08:08:44.046004Z",
+    "title": "COP v0: the exercise network",
+    "tlp": "AMBER"
+  }
+]

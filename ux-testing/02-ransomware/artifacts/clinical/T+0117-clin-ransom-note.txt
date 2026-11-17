@@ -1,0 +1,18 @@
+# source: Host analysis — the ransom note found on the EHR application server
+# who ran it: Ben Adeyemi opens RESTORE-GRIDLOK.txt on app-ehr01 after the advisory
+# when: T+0117
+# host: app-ehr01 (10.72.10.20)
+# file: RESTORE-GRIDLOK.txt (SHA-256: 92a8afd48e6c3d70ef77f855480080416231a4e1fcdabe9ebc1a6756c08d4930)
+# note: the same note and ID (RBH-4417-GL) the Hunt team found, now on the clinical server too.
+
+=== GridLok ===
+
+Your network has been encrypted by GridLok.
+Every file on your servers and shares now ends in .gridlok.
+
+We copied 240 GB of your data before encrypting it. Pay within 72 hours or we publish it.
+
+  email:  fenwick.recovery@vaultmail.example
+  portal: hxxp://gridlok7yhv3xq[.]onion/riverbend
+
+Your ID: RBH-4417-GL

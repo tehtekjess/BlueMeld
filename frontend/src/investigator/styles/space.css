@@ -1,0 +1,334 @@
+/* Investigator bundle, part 1 of 5 (imported in order by main.tsx): the workspace space (list, new
+   investigation, network map screen). */
+.ws-switch {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.space {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.space-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.space-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+
+.space-mindmap .space-body,
+.space-map .space-body {
+  overflow: hidden;
+}
+
+.page-wide {
+  max-width: none;
+}
+
+/* list */
+.list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.list-filters .seg button {
+  gap: 5px;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 220px;
+  max-width: 340px;
+}
+
+.search-box svg {
+  position: absolute;
+  left: 9px;
+  color: var(--faint);
+}
+
+.search-box .input {
+  padding-left: 28px;
+}
+
+/* in a column the flex basis would become a 220px height (an empty band under the box) */
+.col > .search-box,
+.modal-body > .search-box,
+.sys-picker > .search-box {
+  flex: none;
+  max-width: none;
+}
+
+/* the search on the right, with the other filters in a panel that drops from it */
+.list-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 420px;
+  margin-left: auto;
+}
+
+.list-search .search-box {
+  max-width: none;
+}
+
+.list-search .btn.filters-on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.list-filter-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: var(--z-menu);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+}
+
+.list-filter-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.list-filter-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.list-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 2px 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 0.82em;
+}
+
+.input.narrow {
+  width: 150px;
+  flex: 0 1 150px;
+}
+
+.list-panel {
+  overflow-x: auto;
+}
+
+.inv-title {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.inv-hyp {
+  max-width: 560px;
+}
+
+.avatars {
+  display: flex;
+}
+
+.avatars .avatar + .avatar {
+  margin-left: -6px;
+}
+
+@media (width <= 720px) {
+  .hide-sm {
+    display: none;
+  }
+}
+
+/* new investigation */
+.new-inv-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 18px;
+}
+
+.deconf {
+  border-left: 1px solid var(--border);
+  padding-left: 16px;
+}
+
+.deconf-item {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+@media (width <= 760px) {
+  .new-inv-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .deconf {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+/* network map screen */
+.nmv {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.nmv-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.nmv-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.nmv-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Notes under the toolbar: the map is capped, search matches are inside collapsed subnets. */
+.nmv-notices {
+  position: absolute;
+  top: 56px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: min(560px, calc(100% - 260px));
+  z-index: var(--z-map-notice);
+}
+
+.nmv-hidden-matches {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.nmv-empty .empty {
+  pointer-events: auto;
+  max-width: 460px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.nmv-toolbar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  max-width: calc(100% - 80px);
+  flex-wrap: wrap;
+}
+
+.nmv-toolbar .search-box {
+  width: 260px;
+  flex: 0 1 260px;
+}
+
+.nmv-toolbar .input,
+.nmv-toolbar .btn {
+  box-shadow: var(--shadow-sm);
+}
+
+.replay-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.nmv-replay .replay-scope {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-wrap: wrap;
+}
+
+.replay-host {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.node-events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.node-events li {
+  border-left: 3px solid var(--ok);
+  padding-left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.node-events li.in-progress {
+  border-left-color: var(--warn);
+}

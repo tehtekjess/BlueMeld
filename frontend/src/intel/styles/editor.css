@@ -1,0 +1,263 @@
+/* Intel console, part 2 of 4: the version editor and action requests. */
+
+/* version editor */
+.ve-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+}
+
+.ve-check {
+  position: sticky;
+  top: 12px;
+}
+
+.ve-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+}
+
+.ve-events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ve-event {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ve-event:last-child {
+  border-bottom: 0;
+}
+
+.ve-event.has-gap {
+  border-left: 3px solid var(--warn);
+}
+
+.ve-event-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ve-event-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px;
+}
+
+.ve-event .label {
+  font-size: 0.74em;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.ve-mgmt .label {
+  color: var(--ok);
+}
+
+.ve-analyst {
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.ve-gaps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ve-gap {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+}
+
+.ve-gap.waived {
+  background: var(--surface-2);
+}
+
+.ve-gap svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.ve-gap .warn {
+  color: var(--warn);
+}
+
+.ve-gap .ok {
+  color: var(--ok);
+}
+
+.ve-evidence {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ve-evidence li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ve-evidence li.on {
+  background: color-mix(in srgb, var(--accent-soft) 60%, transparent);
+}
+
+.ve-thumb {
+  width: 64px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+
+.ve-thumb.doc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
+@media (width <= 1000px) {
+  .ve-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ve-check {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (width <= 720px) {
+  .ve-event-body,
+  .ve-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* action requests */
+.ar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ar-card {
+  overflow: hidden;
+}
+
+.ar-card.urgent {
+  border: 1.5px solid var(--danger);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--danger) 14%, transparent),
+    var(--shadow);
+}
+
+.ar-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+}
+
+.ar-main {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ar-title {
+  font-size: 1.05em;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.ar-kv {
+  margin: 4px 0 0;
+}
+
+.ar-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ar-ev .card-pre {
+  max-height: 160px;
+  margin-top: 4px;
+}
+
+.ar-img {
+  max-width: 100%;
+  max-height: 180px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  margin-top: 4px;
+}
+
+.ar-side {
+  padding: 14px 16px;
+  border-left: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.ar-side .btn {
+  width: 100%;
+}
+
+.ar-history {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.88em;
+}
+
+.ar-history li {
+  border-left: 2px solid var(--border-strong);
+  padding-left: 8px;
+}
+
+/* After the other lists' items (stylelint no-descending-specificity); its higher specificity wins either way. */
+.ve-evidence li:last-child {
+  border-bottom: 0;
+}
+
+@media (width <= 760px) {
+  .ar-body {
+    grid-template-columns: 1fr;
+  }
+
+  .ar-side {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}

@@ -1,0 +1,14 @@
+# source: Host analysis — Amcache parser (AmcacheParser) CSV, LAB-STU-03
+# how: AmcacheParser.exe -f C:\Windows\AppCompat\Programs\Amcache.hve --csv
+# who: Marco Diaz (Student Services, junior) — a lab PC ran something off a USB drive
+# when: hunt T+0205. Execution 4 Oct 2026 from removable media (E:).
+
+ApplicationName,FullPath,FileExtension,SHA1,FileKeyLastWriteTimestamp
+winsvc-telemetry.exe,E:\winsvc-telemetry.exe,.exe,fb6ca4be466fe31051d93a175e5e0c7f67684acd,2026-10-04 10:41:19
+winsvc-telemetry.exe,C:\ProgramData\WinSvc\winsvc-telemetry.exe,.exe,fb6ca4be466fe31051d93a175e5e0c7f67684acd,2026-10-04 10:41:24
+Lab Handout.lnk,E:\Lab Handout.lnk,.lnk,,2026-10-04 10:41:17
+
+# A student USB drive (E:) carried winsvc-telemetry.exe and a decoy "Lab Handout.lnk"; running the
+# shortcut launched the worm, which copied itself to C:\ProgramData\WinSvc. SHA-1 matches the
+# campus worm binary.
+# SHA-1: fb6ca4be466fe31051d93a175e5e0c7f67684acd

@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+backend/build/
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Build output copied into the backend (rebuilt by `npm run build`)
+backend/bluemeld/static/replay/
+
+# Local data
+.dev/
+*.db
+*.db-shm
+*.db-wal
+data/
+.env
+
+# Playwright output
+frontend/e2e-results/
+frontend/e2e-report/
+frontend/tour-results/
+
+# The local pipeline (scripts/check.py): logs, reports, coverage data
+.check/
+backend/.coverage
+backend/.coverage.*
+backend/htmlcov/
+backend/coverage.xml
+frontend/coverage/
+.mypy_cache/
+
+# Editors
+.vscode/
+.idea/

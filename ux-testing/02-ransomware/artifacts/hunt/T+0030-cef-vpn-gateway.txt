@@ -1,0 +1,11 @@
+# source: VPN gateway (pfSense/syslog) — CEF events from the remote-access gateway
+# who ran it: Priya Raman exports the gateway's CEF feed around the sign-in
+# when: T+0030
+# host: rbh-vpn01 (10.72.5.10)
+# note: CEF fields suser/shost/dhost carry the accounts and hosts. The gateway is also unpatched for
+#   CVE-2026-31199 (a pre-auth info leak on this VPN build). No MFA on the service account.
+
+CEF:0|Netgate|pfSense|2.7.2|vpn-auth-fail|OpenVPN authentication failed|5|rt=2026-11-09T01:58:11Z src=192.0.2.77 suser=RBH\\a.khan dhost=rbh-vpn01 dpt=1194 proto=UDP cs1Label=mfa cs1=none reason=bad-password
+CEF:0|Netgate|pfSense|2.7.2|vpn-auth-fail|OpenVPN authentication failed|5|rt=2026-11-09T02:01:33Z src=192.0.2.77 suser=RBH\\svc-reporting dhost=rbh-vpn01 dpt=1194 proto=UDP cs1Label=mfa cs1=none reason=bad-password
+CEF:0|Netgate|pfSense|2.7.2|vpn-auth-ok|OpenVPN session established|3|rt=2026-11-09T02:14:38Z src=192.0.2.77 suser=svc-reporting@rbh.local dhost=rbh-vpn01 dpt=1194 proto=UDP cs2Label=pool_ip cs2=10.72.40.52 requestClientApplication=OpenVPN-connect/3.4.6 reason=ok
+CEF:0|Netgate|pfSense|2.7.2|vpn-session|OpenVPN client assigned|3|rt=2026-11-09T02:14:39Z src=192.0.2.77 shost=rbh-vpn01 cs2Label=pool_ip cs2=10.72.40.52 cn1Label=cve cn1=CVE-2026-31199 note=gateway-unpatched

@@ -1,0 +1,232 @@
+/* Board pieces shared by every bundle (2 of 3): read-only report views, editable report sections,
+   delivery events, clickable systems, a value's other boards and suggestions. Follows board.css. */
+
+/* read-only report */
+.rview {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rview-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rview-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8em;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
+.rview-lead {
+  font-size: 1.06em;
+  line-height: 1.6;
+}
+
+.rview-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rview-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rview-timeline .tl-item {
+  border-left: 2px solid var(--border-strong);
+  padding-left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rview-mgmt .tl-item {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 12px;
+}
+
+.rview-mgmt .tl-when {
+  color: var(--muted);
+  font-size: 0.86em;
+}
+
+.rview-table td {
+  padding: 6px 8px;
+}
+
+.rview-evidence {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rview-evidence li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.rview-evidence li.tombstoned {
+  color: var(--muted);
+}
+
+.rview-thumb {
+  width: 110px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.rview-ev-text {
+  max-height: 120px;
+  margin-top: 4px;
+}
+
+.ev-refs {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.ev-ref {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.74em;
+  font-weight: 700;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.rview-mgmt {
+  font-size: 1.06em;
+}
+
+/* editable report sections (investigator) */
+.rsec {
+  border-bottom: 1px solid var(--border);
+  padding: 12px 14px;
+  transition: background 0.12s;
+}
+
+.rsec-drop {
+  background: var(--accent-soft);
+  outline: 2px dashed var(--accent);
+  outline-offset: -4px;
+}
+
+.rsec-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.rsec-title {
+  font-size: 0.78em;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.rsec-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rsec-prompt {
+  color: var(--faint);
+  font-size: 0.9em;
+  font-style: italic;
+}
+
+/* ---- v2: delivery events, clickable systems, suggestions ---- */
+.ekind-delivery {
+  background: var(--band-red-soft);
+  color: var(--band-red-text);
+}
+
+.node-pill.clickable {
+  cursor: pointer;
+}
+
+.node-pill.clickable:hover {
+  filter: brightness(0.95);
+  text-decoration: underline;
+}
+
+/* a value's other boards (shared/board/OtherBoards.tsx): the link or menu button, and its menu */
+.other-boards-link {
+  border: 0;
+  cursor: pointer;
+}
+
+.other-boards-link:hover {
+  text-decoration: underline;
+}
+
+.other-boards {
+  max-width: 280px;
+}
+
+.other-boards-more {
+  padding: 7px 10px;
+  color: var(--muted);
+}
+
+.event-obs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 6px 12px 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--info) 35%, transparent);
+  background: var(--info-soft);
+  font-size: 0.9em;
+}
+
+.suggestion-applied {
+  border-color: color-mix(in srgb, var(--ok) 35%, transparent);
+  background: var(--ok-soft);
+}
+
+.suggestion-declined {
+  color: var(--muted);
+  background: var(--surface-2);
+  border-color: var(--border);
+}

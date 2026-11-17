@@ -1,0 +1,80 @@
+/* The board's what's-next strip under the header (page/NextSteps.tsx): a toggle that collapses it to one
+   line, the five steps with their state, one line of reason and the next action. */
+.next-steps {
+  padding: 6px 16px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.88em;
+}
+
+.next-steps-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+
+  /* as far left as its padding, so the chevron lines up with the steps under it */
+  margin-left: -4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.next-steps-title {
+  font-weight: 650;
+}
+
+.next-steps-where {
+  color: var(--muted);
+}
+
+.next-steps-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 4px;
+}
+
+.next-steps-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.next-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.next-step-done {
+  color: var(--text-2);
+}
+
+.next-step-tick {
+  color: var(--ok);
+}
+
+.next-step-current {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.next-steps-reason {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--text-2);
+}
+
+.next-steps-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

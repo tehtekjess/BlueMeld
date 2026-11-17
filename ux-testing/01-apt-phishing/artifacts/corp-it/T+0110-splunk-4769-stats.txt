@@ -1,0 +1,9 @@
+# source: Splunk (Windows index, stats table)
+# how: index=wineventlog EventCode=4769 Ticket_Encryption_Type=0x17 | stats count by Account_Name, Service_Name, Client_Address
+# finds: Raj (Corporate IT), board #3
+# when: T+0110
+
+Account_Name            Service_Name        Client_Address   count
+j.harbor@halcyon.test   svc-replication     172.22.10.14     38
+j.harbor@halcyon.test   MSSQLSvc/db1        172.22.10.14     12
+j.harbor@halcyon.test   svc-backup          172.22.10.14     9

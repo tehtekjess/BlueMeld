@@ -1,0 +1,18 @@
+# source: CrowdStrike Falcon (Detections)
+# how: detection on FS-PORT-03, lateral movement / collection
+# finds: Aisha (Port Operations), board #1
+# when: T+0005; fired 2026-06-15 11:22 UTC
+# note: detection-level summary; the sensor redacts the archive password
+
+Detection ID: ldt:9f0e1d:40127
+Severity: High (80)  Tactic: Lateral Movement  Technique: T1047 Windows Management Instrumentation
+Host: FS-PORT-03  (fs-port-03.halcyon.test)
+User: HALCYON\svc-replication
+Timestamp: 2026-06-15T11:22:44Z
+
+Process tree:
+  C:\Windows\System32\wbem\WmiPrvSE.exe
+   └─ cmd.exe
+       └─ C:\PerfLogs\7za.exe a -p[redacted] C:\PerfLogs\arch_portops.7z \\FS-PORT-03\Logistics$\manifests\*
+           SHA-256: 4aa2e194ee713f32a04104ce5751330928804ac7dbf1fe8ff9e727af926580ba  (7za.exe)
+  Source host of the WMI call: 172.22.10.14 (WKS-CORP-14)

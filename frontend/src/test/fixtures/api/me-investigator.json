@@ -1,0 +1,58 @@
+{
+  "apps": [
+    "investigator"
+  ],
+  "csrf_token": "kWgXL2vcKtmd88gOpUkIYjXGRw9FAqzK",
+  "executor_groups": [],
+  "observable_types": [],
+  "org": {
+    "allow_self_approval": false,
+    "archived_at": null,
+    "coach_mode": "training",
+    "coach_paused": false,
+    "id": "org_01M5C5P0K4XD4557WF5NS10QTM",
+    "intel_lead_approves_urgent": true,
+    "internal_domains": [],
+    "labels": {
+      "bulletin": "Advisory",
+      "bulletins": "Advisories",
+      "external_stage": "External stage",
+      "gold": "Gold cell",
+      "intel_cell": "Fusion cell",
+      "investigation": "Investigation",
+      "investigations": "Investigations",
+      "investigator": "Investigator",
+      "management": "Management",
+      "workspace": "Blue team",
+      "workspaces": "Blue teams"
+    },
+    "management_view": "reviewed",
+    "model_policy": "off",
+    "name": "BlueMeld Demo (exercise configuration)",
+    "slug": "demo"
+  },
+  "org_roles": [],
+  "pictures": {},
+  "roles": [
+    "lead"
+  ],
+  "user": {
+    "email": "lee@demo.test",
+    "id": "usr_01M5C5P0RFBMG9BDASJ2HH5WQG",
+    "kind": "user",
+    "name": "Lee Park",
+    "show_advanced_tools": true,
+    "tlp_clearance": "AMBER"
+  },
+  "workspaces": [
+    {
+      "code": "BLUE1",
+      "id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9",
+      "name": "Blue team 1",
+      "roles": [
+        "lead"
+      ],
+      "slug": "blue-1"
+    }
+  ]
+}

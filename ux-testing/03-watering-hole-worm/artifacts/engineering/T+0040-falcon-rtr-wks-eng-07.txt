@@ -1,0 +1,20 @@
+# source: CrowdStrike Falcon (Real Time Response), WKS-ENG-07
+# how: RTR session; ran `netstat -anop tcp` and `dir C:\ProgramData\WinSvc`
+# who: Dana Okafor (Engineering lead)
+# when: hunt T+0040.
+
+C:\> netstat -anop tcp
+  Proto  Local Address        Foreign Address          State        PID
+  TCP    10.88.10.17:51071    203.0.113.47:443         ESTABLISHED  5120
+  TCP    10.88.10.17:52003    10.88.11.10:445          TIME_WAIT    4
+  TCP    [fd88:10::17]:51090  [2001:db8:f00d::47]:443  ESTABLISHED  5120
+
+  PID 5120 -> C:\ProgramData\WinSvc\winsvc-telemetry.exe
+
+C:\> dir C:\ProgramData\WinSvc
+ Directory of C:\ProgramData\WinSvc
+2026-10-02  14:12    <DIR>          .
+2026-10-02  14:12  286,720 winsvc-telemetry.exe
+2026-10-02  14:12  3,317 check-update.ps1
+2026-10-02  14:20  204 u.cfg
+               3 File(s)        290,241 bytes

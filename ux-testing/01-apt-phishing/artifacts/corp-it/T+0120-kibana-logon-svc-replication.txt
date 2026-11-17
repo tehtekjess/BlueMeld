@@ -1,0 +1,15 @@
+# source: Kibana / Elastic (ECS, Discover)
+# how: KQL  winlog.event_id:(4624 or 4648) and winlog.event_data.TargetUserName:"svc-replication"
+# finds: Raj (Corporate IT), board #3
+# when: T+0120
+# note: svc-replication used from WKS-CORP-14 shortly after the Kerberoast - the stolen credential in use
+
+{
+  "@timestamp": "2026-06-15T11:02:11.900Z",
+  "host": { "name": "DC01" },
+  "winlog": { "event_id": 4648,
+    "event_data": { "TargetUserName": "svc-replication", "TargetDomainName": "HALCYON",
+                    "SubjectUserName": "j.harbor", "IpAddress": "172.22.10.14" } },
+  "source": { "ip": "172.22.10.14" },
+  "user": { "name": "svc-replication", "domain": "HALCYON" }
+}

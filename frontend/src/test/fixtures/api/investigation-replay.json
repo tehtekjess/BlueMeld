@@ -1,0 +1,848 @@
+{
+  "cluster_window_s": 0,
+  "draft": true,
+  "first_contact_step": 1,
+  "generated_at": "2026-10-20T08:08:47.433952Z",
+  "nodes": [
+    {
+      "band": "grey",
+      "device_type": "",
+      "id": "sys_01M5C5P2EPTD73NF7J8J2Z9DSR",
+      "kind": "unknown",
+      "label": "192.0.2.200",
+      "role": "",
+      "runs_on_id": null,
+      "subnet": null,
+      "subnet_id": null,
+      "x": 0.48,
+      "y": 0.2387
+    },
+    {
+      "band": "red",
+      "device_type": "",
+      "id": "sys_01M5C5P1E93PNZ4CM2C75HVQY8",
+      "kind": "unknown",
+      "label": "198.51.100.23",
+      "role": "",
+      "runs_on_id": null,
+      "subnet": null,
+      "subnet_id": null,
+      "x": 0.15,
+      "y": 0.308
+    },
+    {
+      "band": "grey",
+      "device_type": "",
+      "id": "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R",
+      "kind": "unknown",
+      "label": "198.51.100.7",
+      "role": "",
+      "runs_on_id": null,
+      "subnet": null,
+      "subnet_id": null,
+      "x": 0.48,
+      "y": 0.516
+    },
+    {
+      "band": "red",
+      "device_type": "",
+      "id": "sys_01M5C5P1E6NGC5YPE9AV0RPJZF",
+      "kind": "unknown",
+      "label": "203.0.113.44",
+      "role": "",
+      "runs_on_id": null,
+      "subnet": null,
+      "subnet_id": null,
+      "x": 0.15,
+      "y": 0.724
+    },
+    {
+      "band": "blue",
+      "device_type": "switch",
+      "id": "sys_01M5C5P1A1JPFMY969QYTNSVCE",
+      "kind": "network_device",
+      "label": "CORE-SW-01",
+      "role": "Core switch",
+      "runs_on_id": null,
+      "subnet": "10.4.254.0/24",
+      "subnet_id": "sub_01M5C5P172SPQS17T43A61WWQT",
+      "x": 0.745,
+      "y": 0.568
+    },
+    {
+      "band": "blue",
+      "device_type": "",
+      "id": "sys_01M5C5P173YGXD50MHPNSM11Z8",
+      "kind": "host",
+      "label": "DC-01",
+      "role": "Domain controller",
+      "runs_on_id": null,
+      "subnet": "10.4.1.0/24",
+      "subnet_id": "sub_01M5C5P171JQ8QGBWHA2YB6KYJ",
+      "x": 0.7675,
+      "y": 0.724
+    },
+    {
+      "band": "blue",
+      "device_type": "router",
+      "id": "sys_01M5C5P19PQ24N4G5C41CB66Z6",
+      "kind": "network_device",
+      "label": "EDGE-RTR-01",
+      "role": "Internet edge router",
+      "runs_on_id": null,
+      "subnet": "10.4.254.0/24",
+      "subnet_id": "sub_01M5C5P172SPQS17T43A61WWQT",
+      "x": 0.835,
+      "y": 0.568
+    },
+    {
+      "band": "blue",
+      "device_type": "",
+      "id": "sys_01M5C5P17V9DQVM24783509HVQ",
+      "kind": "host",
+      "label": "ESX-01",
+      "role": "VMware host (DMZ web tier)",
+      "runs_on_id": null,
+      "subnet": "10.4.0.0/24",
+      "subnet_id": "sub_01M5C5P1726PS0KHBS1VV8X6CG",
+      "x": 0.745,
+      "y": 0.152
+    },
+    {
+      "band": "blue",
+      "device_type": "",
+      "id": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+      "kind": "host",
+      "label": "FS-01",
+      "role": "File server (finance share)",
+      "runs_on_id": null,
+      "subnet": "10.4.1.0/24",
+      "subnet_id": "sub_01M5C5P171JQ8QGBWHA2YB6KYJ",
+      "x": 0.9025,
+      "y": 0.724
+    },
+    {
+      "band": "blue",
+      "device_type": "firewall",
+      "id": "sys_01M5C5P19W23ZKSHC1VMZWWQE1",
+      "kind": "network_device",
+      "label": "FW-01",
+      "role": "Perimeter firewall",
+      "runs_on_id": null,
+      "subnet": "10.4.254.0/24",
+      "subnet_id": "sub_01M5C5P172SPQS17T43A61WWQT",
+      "x": 0.925,
+      "y": 0.568
+    },
+    {
+      "band": "blue",
+      "device_type": "",
+      "id": "sys_01M5C5P181C0D5TQZ15XS2GX6N",
+      "kind": "host",
+      "label": "MAIL-01",
+      "role": "Mail gateway",
+      "runs_on_id": null,
+      "subnet": "10.4.0.0/24",
+      "subnet_id": "sub_01M5C5P1726PS0KHBS1VV8X6CG",
+      "x": 0.745,
+      "y": 0.256
+    },
+    {
+      "band": "blue",
+      "device_type": "vpn",
+      "id": "sys_01M5C5P19G8M7FJFC1KAC4G99E",
+      "kind": "host",
+      "label": "VPN-GW",
+      "role": "VPN gateway",
+      "runs_on_id": null,
+      "subnet": "10.4.0.0/24",
+      "subnet_id": "sub_01M5C5P1726PS0KHBS1VV8X6CG",
+      "x": 0.835,
+      "y": 0.256
+    },
+    {
+      "band": "blue",
+      "device_type": "access_point",
+      "id": "sys_01M5C5P1A7VQFFP9PZEEZCGE1B",
+      "kind": "network_device",
+      "label": "WAP-FIN-01",
+      "role": "Wireless access point (finance floor)",
+      "runs_on_id": null,
+      "subnet": "10.4.2.0/24",
+      "subnet_id": "sub_01M5C5P171S8QP3J925Z5KYQ83",
+      "x": 0.745,
+      "y": 0.412
+    },
+    {
+      "band": "blue",
+      "device_type": "",
+      "id": "sys_01M5C5P188MGJ9R0KZDJJBZ1W8",
+      "kind": "vm",
+      "label": "WEB-01",
+      "role": "Public web server",
+      "runs_on_id": "sys_01M5C5P17V9DQVM24783509HVQ",
+      "subnet": "10.4.0.0/24",
+      "subnet_id": "sub_01M5C5P1726PS0KHBS1VV8X6CG",
+      "x": 0.835,
+      "y": 0.152
+    },
+    {
+      "band": "blue",
+      "device_type": "",
+      "id": "sys_01M5C5P18HN7S2FSAR54NQ482C",
+      "kind": "vm",
+      "label": "WEB-02",
+      "role": "Public web server (standby)",
+      "runs_on_id": "sys_01M5C5P17V9DQVM24783509HVQ",
+      "subnet": "10.4.0.0/24",
+      "subnet_id": "sub_01M5C5P1726PS0KHBS1VV8X6CG",
+      "x": 0.925,
+      "y": 0.152
+    },
+    {
+      "band": "blue",
+      "device_type": "",
+      "id": "sys_01M5C5P18Z4M20C084DJSC1E9F",
+      "kind": "host",
+      "label": "WKS-FIN-03",
+      "role": "Finance workstation",
+      "runs_on_id": null,
+      "subnet": "10.4.2.0/24",
+      "subnet_id": "sub_01M5C5P171S8QP3J925Z5KYQ83",
+      "x": 0.835,
+      "y": 0.412
+    },
+    {
+      "band": "blue",
+      "device_type": "",
+      "id": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+      "kind": "host",
+      "label": "WKS-FIN-07",
+      "role": "Finance workstation (accounts payable)",
+      "runs_on_id": null,
+      "subnet": "10.4.2.0/24",
+      "subnet_id": "sub_01M5C5P171S8QP3J925Z5KYQ83",
+      "x": 0.925,
+      "y": 0.412
+    },
+    {
+      "band": "blue",
+      "device_type": "",
+      "id": "sys_01M5C5P195692N78RVMD07DZH3",
+      "kind": "host",
+      "label": "WKS-HR-02",
+      "role": "HR workstation",
+      "runs_on_id": null,
+      "subnet": "10.4.3.0/24",
+      "subnet_id": "sub_01M5C5P1714RW53W0ZBJBJHFVN",
+      "x": 0.7675,
+      "y": 0.88
+    },
+    {
+      "band": "blue",
+      "device_type": "",
+      "id": "sys_01M5C5P19BE9DWGHVPGDBA7EHC",
+      "kind": "host",
+      "label": "WKS-OPS-11",
+      "role": "Operations workstation",
+      "runs_on_id": null,
+      "subnet": "10.4.3.0/24",
+      "subnet_id": "sub_01M5C5P1714RW53W0ZBJBJHFVN",
+      "x": 0.9025,
+      "y": 0.88
+    },
+    {
+      "band": "grey",
+      "device_type": "",
+      "id": "sys_01M5C5P1KTCTQT72GMVB3GQA0D",
+      "kind": "unknown",
+      "label": "cdn-update-service.net",
+      "role": "",
+      "runs_on_id": null,
+      "subnet": null,
+      "subnet_id": null,
+      "x": 0.48,
+      "y": 0.7933
+    }
+  ],
+  "scope": {
+    "id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+    "kind": "investigation"
+  },
+  "static_edges": [
+    {
+      "count": 1,
+      "from": "sys_01M5C5P19PQ24N4G5C41CB66Z6",
+      "kind": "link",
+      "to": "sys_01M5C5P19W23ZKSHC1VMZWWQE1"
+    },
+    {
+      "count": 1,
+      "from": "sys_01M5C5P1A1JPFMY969QYTNSVCE",
+      "kind": "link",
+      "to": "sys_01M5C5P1A7VQFFP9PZEEZCGE1B"
+    },
+    {
+      "count": 1,
+      "from": "sys_01M5C5P19W23ZKSHC1VMZWWQE1",
+      "kind": "link",
+      "to": "sys_01M5C5P19G8M7FJFC1KAC4G99E"
+    },
+    {
+      "count": 1,
+      "from": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+      "kind": "trust",
+      "to": "sys_01M5C5P173YGXD50MHPNSM11Z8"
+    },
+    {
+      "count": 1,
+      "from": "sys_01M5C5P19W23ZKSHC1VMZWWQE1",
+      "kind": "link",
+      "to": "sys_01M5C5P1A1JPFMY969QYTNSVCE"
+    }
+  ],
+  "steps": [
+    {
+      "animations": [
+        {
+          "event": "evt_01M5C5P1K8GK1Y6G6359Y8K1GG",
+          "from": "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R",
+          "style": "first_contact",
+          "to": "sys_01M5C5P181C0D5TQZ15XS2GX6N",
+          "type": "edge"
+        }
+      ],
+      "camera": {
+        "fit": [
+          "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R",
+          "sys_01M5C5P181C0D5TQZ15XS2GX6N"
+        ]
+      },
+      "card": {
+        "actor": null,
+        "analyst_text": "Message with macro attachment Invoice_4471.docm accepted by MAIL-01 for j.moreno.",
+        "event_count": 1,
+        "evidence_thumbs": [
+          {
+            "caption": "Mail gateway log: the phishing message",
+            "id": "ev_01M5C5P1FDD9D5WDDM0EMX44C6",
+            "kind": "text"
+          }
+        ],
+        "kind": "delivery",
+        "management_text": "An email with a malicious attachment reached the company's mail server, addressed to a finance employee.",
+        "precision": "second",
+        "technique": null,
+        "time_unknown": false,
+        "title": "Delivery: 198.51.100.7 \u2192 MAIL-01"
+      },
+      "elapsed_s": 0,
+      "events": [
+        "evt_01M5C5P1K8GK1Y6G6359Y8K1GG"
+      ],
+      "index": 1,
+      "node_states": {
+        "sys_01M5C5P181C0D5TQZ15XS2GX6N": "touched",
+        "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R": "touched"
+      },
+      "t": "2026-09-21T13:58:40Z"
+    },
+    {
+      "animations": [
+        {
+          "event": "evt_01M5C5P1KG7SKGE7BQ90KH6YT1",
+          "node": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+          "style": "execution",
+          "type": "pulse"
+        }
+      ],
+      "camera": {
+        "fit": [
+          "sys_01M5C5P18STXQ34DETWXHZQ65P",
+          "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R",
+          "sys_01M5C5P181C0D5TQZ15XS2GX6N"
+        ]
+      },
+      "card": {
+        "actor": null,
+        "analyst_text": "WINWORD.EXE spawned powershell.exe with an encoded command after j.moreno opened the attachment.",
+        "event_count": 1,
+        "evidence_thumbs": [
+          {
+            "caption": "Sysmon: Word spawning encoded PowerShell",
+            "id": "ev_01M5C5P1FKYVP4N16E7HHJPQ6X",
+            "kind": "text"
+          }
+        ],
+        "kind": "execution",
+        "management_text": "The employee opened the attachment on their finance workstation, which quietly ran hidden code.",
+        "precision": "second",
+        "technique": null,
+        "time_unknown": false,
+        "title": "Code execution on WKS-FIN-07"
+      },
+      "elapsed_s": 271,
+      "events": [
+        "evt_01M5C5P1KG7SKGE7BQ90KH6YT1"
+      ],
+      "index": 2,
+      "node_states": {
+        "sys_01M5C5P181C0D5TQZ15XS2GX6N": "touched",
+        "sys_01M5C5P18STXQ34DETWXHZQ65P": "compromised",
+        "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R": "touched"
+      },
+      "t": "2026-09-21T14:03:11Z"
+    },
+    {
+      "animations": [
+        {
+          "event": "evt_01M5C5P1KY9TTD7P9WZ68NXE75",
+          "from": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+          "style": "outbound",
+          "to": "sys_01M5C5P1KTCTQT72GMVB3GQA0D",
+          "type": "edge"
+        }
+      ],
+      "camera": {
+        "fit": [
+          "sys_01M5C5P18STXQ34DETWXHZQ65P",
+          "sys_01M5C5P1KTCTQT72GMVB3GQA0D"
+        ]
+      },
+      "card": {
+        "actor": null,
+        "analyst_text": "powershell.exe spawned by WINWORD.EXE fetched /update/stage2.bin from cdn-update-service[.]net; 4 KB down.",
+        "event_count": 1,
+        "evidence_thumbs": [
+          {
+            "caption": "Proxy: stage-two download and beaconing",
+            "id": "ev_01M5C5P1FWYFKW6VHT1CXEDNAE",
+            "kind": "text"
+          }
+        ],
+        "kind": "connection",
+        "management_text": "Hidden code launched by the opened attachment contacted an outside server to download its next stage.",
+        "precision": "second",
+        "technique": null,
+        "time_unknown": false,
+        "title": "Connection: WKS-FIN-07 \u2192 cdn-update-service.net"
+      },
+      "elapsed_s": 1947,
+      "events": [
+        "evt_01M5C5P1KY9TTD7P9WZ68NXE75"
+      ],
+      "index": 3,
+      "node_states": {
+        "sys_01M5C5P181C0D5TQZ15XS2GX6N": "touched",
+        "sys_01M5C5P18STXQ34DETWXHZQ65P": "compromised",
+        "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R": "touched",
+        "sys_01M5C5P1KTCTQT72GMVB3GQA0D": "touched"
+      },
+      "t": "2026-09-21T14:31:07Z"
+    },
+    {
+      "animations": [
+        {
+          "event": "evt_01M5C5P1M82J985ENJ31ATPZ04",
+          "from": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+          "style": "outbound",
+          "to": "sys_01M5C5P1E6NGC5YPE9AV0RPJZF",
+          "type": "edge"
+        }
+      ],
+      "camera": {
+        "fit": [
+          "sys_01M5C5P18STXQ34DETWXHZQ65P",
+          "sys_01M5C5P1E6NGC5YPE9AV0RPJZF",
+          "sys_01M5C5P1KTCTQT72GMVB3GQA0D"
+        ]
+      },
+      "card": {
+        "actor": null,
+        "analyst_text": "Beaconing every 60 s to 203.0.113.44 over HTTPS POST /beacon.",
+        "event_count": 1,
+        "evidence_thumbs": [
+          {
+            "caption": "Proxy: stage-two download and beaconing",
+            "id": "ev_01M5C5P1FWYFKW6VHT1CXEDNAE",
+            "kind": "text"
+          }
+        ],
+        "kind": "connection",
+        "management_text": "The infected workstation began checking in with the attacker's server every minute.",
+        "precision": "second",
+        "technique": null,
+        "time_unknown": false,
+        "title": "Connection: WKS-FIN-07 \u2192 203.0.113.44"
+      },
+      "elapsed_s": 2479,
+      "events": [
+        "evt_01M5C5P1M82J985ENJ31ATPZ04"
+      ],
+      "index": 4,
+      "node_states": {
+        "sys_01M5C5P181C0D5TQZ15XS2GX6N": "touched",
+        "sys_01M5C5P18STXQ34DETWXHZQ65P": "compromised",
+        "sys_01M5C5P1E6NGC5YPE9AV0RPJZF": "touched",
+        "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R": "touched",
+        "sys_01M5C5P1KTCTQT72GMVB3GQA0D": "touched"
+      },
+      "t": "2026-09-21T14:39:59Z"
+    },
+    {
+      "animations": [
+        {
+          "event": "evt_01M5C5P1MG6A23CB5ZABMZ3AEN",
+          "node": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+          "style": "discovery",
+          "type": "pulse"
+        }
+      ],
+      "camera": {
+        "fit": [
+          "sys_01M5C5P18STXQ34DETWXHZQ65P",
+          "sys_01M5C5P1E6NGC5YPE9AV0RPJZF"
+        ]
+      },
+      "card": {
+        "actor": null,
+        "analyst_text": "net group \"domain admins\" /domain and nltest /dclist from j.moreno's session.",
+        "event_count": 1,
+        "evidence_thumbs": [
+          {
+            "caption": "Discovery commands",
+            "id": "ev_01M5C5P1G21E00XW43DQGTBT33",
+            "kind": "text"
+          }
+        ],
+        "kind": "discovery",
+        "management_text": "The attacker looked up the network's administrator accounts and servers.",
+        "precision": "second",
+        "technique": null,
+        "time_unknown": false,
+        "title": "Discovery on WKS-FIN-07"
+      },
+      "elapsed_s": 4444,
+      "events": [
+        "evt_01M5C5P1MG6A23CB5ZABMZ3AEN"
+      ],
+      "index": 5,
+      "node_states": {
+        "sys_01M5C5P181C0D5TQZ15XS2GX6N": "touched",
+        "sys_01M5C5P18STXQ34DETWXHZQ65P": "compromised",
+        "sys_01M5C5P1E6NGC5YPE9AV0RPJZF": "touched",
+        "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R": "touched",
+        "sys_01M5C5P1KTCTQT72GMVB3GQA0D": "touched"
+      },
+      "t": "2026-09-21T15:12:44Z"
+    },
+    {
+      "animations": [
+        {
+          "event": "evt_01M5C5P1MTT5SHYT8KRYYNQB0D",
+          "from": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+          "style": "lateral",
+          "to": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+          "type": "edge"
+        }
+      ],
+      "camera": {
+        "fit": [
+          "sys_01M5C5P18STXQ34DETWXHZQ65P",
+          "sys_01M5C5P17NV0XKZ8HN7559JFEE"
+        ]
+      },
+      "card": {
+        "actor": null,
+        "analyst_text": "SMB logon to \\\\FS-01\\ADMIN$ as CORP\\j.moreno (logon type 3).",
+        "event_count": 1,
+        "evidence_thumbs": [
+          {
+            "caption": "FS-01 security log: network logon over SMB",
+            "id": "ev_01M5C5P1G9YY0P5JTQNQSBN8Z1",
+            "kind": "text"
+          }
+        ],
+        "kind": "movement",
+        "management_text": "Using the employee's account, the attacker moved from the workstation to the finance file server.",
+        "precision": "second",
+        "technique": null,
+        "time_unknown": false,
+        "title": "Lateral movement: WKS-FIN-07 \u2192 FS-01"
+      },
+      "elapsed_s": 6519,
+      "events": [
+        "evt_01M5C5P1MTT5SHYT8KRYYNQB0D"
+      ],
+      "index": 6,
+      "node_states": {
+        "sys_01M5C5P17NV0XKZ8HN7559JFEE": "compromised",
+        "sys_01M5C5P181C0D5TQZ15XS2GX6N": "touched",
+        "sys_01M5C5P18STXQ34DETWXHZQ65P": "compromised",
+        "sys_01M5C5P1E6NGC5YPE9AV0RPJZF": "touched",
+        "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R": "touched",
+        "sys_01M5C5P1KTCTQT72GMVB3GQA0D": "touched"
+      },
+      "t": "2026-09-21T15:47:19Z"
+    },
+    {
+      "animations": [
+        {
+          "event": "evt_01M5C5P1N29SM17KE81QPRK9BA",
+          "node": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+          "style": "execution",
+          "type": "pulse"
+        }
+      ],
+      "camera": {
+        "fit": [
+          "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+          "sys_01M5C5P18STXQ34DETWXHZQ65P"
+        ]
+      },
+      "card": {
+        "actor": null,
+        "analyst_text": "7z.exe archived D:\\Shares\\Finance into c:\\programdata\\f.7z with a password.",
+        "event_count": 1,
+        "evidence_thumbs": [
+          {
+            "caption": "7-Zip archiving the finance share",
+            "id": "ev_01M5C5P1GGAQ7R0N4RS100GPJA",
+            "kind": "text"
+          }
+        ],
+        "kind": "execution",
+        "management_text": "The attacker packed the finance share into a password-protected archive.",
+        "precision": "second",
+        "technique": null,
+        "time_unknown": false,
+        "title": "Code execution on FS-01"
+      },
+      "elapsed_s": 7582,
+      "events": [
+        "evt_01M5C5P1N29SM17KE81QPRK9BA"
+      ],
+      "index": 7,
+      "node_states": {
+        "sys_01M5C5P17NV0XKZ8HN7559JFEE": "compromised",
+        "sys_01M5C5P181C0D5TQZ15XS2GX6N": "touched",
+        "sys_01M5C5P18STXQ34DETWXHZQ65P": "compromised",
+        "sys_01M5C5P1E6NGC5YPE9AV0RPJZF": "touched",
+        "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R": "touched",
+        "sys_01M5C5P1KTCTQT72GMVB3GQA0D": "touched"
+      },
+      "t": "2026-09-21T16:05:02Z"
+    },
+    {
+      "animations": [
+        {
+          "event": "evt_01M5C5P1NC83M5V0X9GR07HTS9",
+          "from": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+          "style": "outbound",
+          "to": "sys_01M5C5P1E93PNZ4CM2C75HVQY8",
+          "type": "edge"
+        }
+      ],
+      "camera": {
+        "fit": [
+          "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+          "sys_01M5C5P1E93PNZ4CM2C75HVQY8"
+        ]
+      },
+      "card": {
+        "actor": null,
+        "analyst_text": "FS-01 sent 412 MB over 443/tcp to 198.51.100.23.",
+        "event_count": 1,
+        "evidence_thumbs": [
+          {
+            "caption": "Firewall: 412 MB out from FS-01",
+            "id": "ev_01M5C5P1GP8KHEW82DA431B1P0",
+            "kind": "text"
+          }
+        ],
+        "kind": "exfil",
+        "management_text": "About 400 MB of finance files were sent from the file server to an outside server.",
+        "precision": "second",
+        "technique": null,
+        "time_unknown": false,
+        "title": "Data exfiltration: FS-01 \u2192 198.51.100.23"
+      },
+      "elapsed_s": 8629,
+      "events": [
+        "evt_01M5C5P1NC83M5V0X9GR07HTS9"
+      ],
+      "index": 8,
+      "node_states": {
+        "sys_01M5C5P17NV0XKZ8HN7559JFEE": "compromised",
+        "sys_01M5C5P181C0D5TQZ15XS2GX6N": "touched",
+        "sys_01M5C5P18STXQ34DETWXHZQ65P": "compromised",
+        "sys_01M5C5P1E6NGC5YPE9AV0RPJZF": "touched",
+        "sys_01M5C5P1E93PNZ4CM2C75HVQY8": "touched",
+        "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R": "touched",
+        "sys_01M5C5P1KTCTQT72GMVB3GQA0D": "touched"
+      },
+      "t": "2026-09-21T16:22:29Z"
+    },
+    {
+      "animations": [
+        {
+          "event": "evt_01M5C5P1PHX6ZDV6PYB25XGVBT",
+          "node": "sys_01M5C5P1E6NGC5YPE9AV0RPJZF",
+          "style": "containment",
+          "type": "pulse"
+        }
+      ],
+      "camera": {
+        "fit": [
+          "sys_01M5C5P1E6NGC5YPE9AV0RPJZF",
+          "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+          "sys_01M5C5P1E93PNZ4CM2C75HVQY8"
+        ]
+      },
+      "card": {
+        "actor": null,
+        "analyst_text": "Block IP or CIDR at the firewall executed on 203.0.113.44 by gold. Rule 4471 added on pfSense at the perimeter; confirmed no further hits.",
+        "event_count": 1,
+        "evidence_thumbs": [
+          {
+            "caption": "Proxy: stage-two download and beaconing",
+            "id": "ev_01M5C5P1FWYFKW6VHT1CXEDNAE",
+            "kind": "text"
+          }
+        ],
+        "kind": "containment",
+        "management_text": "The workstation was cut off from the network and the attacker's server was blocked.",
+        "precision": "second",
+        "technique": null,
+        "time_unknown": false,
+        "title": "Containment on 203.0.113.44"
+      },
+      "elapsed_s": 9000,
+      "events": [
+        "evt_01M5C5P1PHX6ZDV6PYB25XGVBT"
+      ],
+      "index": 9,
+      "node_states": {
+        "sys_01M5C5P17NV0XKZ8HN7559JFEE": "compromised",
+        "sys_01M5C5P181C0D5TQZ15XS2GX6N": "touched",
+        "sys_01M5C5P18STXQ34DETWXHZQ65P": "compromised",
+        "sys_01M5C5P1E6NGC5YPE9AV0RPJZF": "contained",
+        "sys_01M5C5P1E93PNZ4CM2C75HVQY8": "touched",
+        "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R": "touched",
+        "sys_01M5C5P1KTCTQT72GMVB3GQA0D": "touched"
+      },
+      "t": "2026-09-21T16:28:40Z"
+    },
+    {
+      "animations": [
+        {
+          "event": "evt_01M5C5P1Q87TM2J7FJH55KGQFC",
+          "node": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+          "style": "containment",
+          "type": "pulse"
+        }
+      ],
+      "camera": {
+        "fit": [
+          "sys_01M5C5P18STXQ34DETWXHZQ65P",
+          "sys_01M5C5P1E6NGC5YPE9AV0RPJZF"
+        ]
+      },
+      "card": {
+        "actor": null,
+        "analyst_text": "Network-contain a host executed on WKS-FIN-07 by gold. Contained in Falcon; memory capture queued.",
+        "event_count": 1,
+        "evidence_thumbs": [
+          {
+            "caption": "Sysmon: Word spawning encoded PowerShell",
+            "id": "ev_01M5C5P1FKYVP4N16E7HHJPQ6X",
+            "kind": "text"
+          }
+        ],
+        "kind": "containment",
+        "management_text": "The workstation was cut off from the network and the attacker's server was blocked.",
+        "precision": "second",
+        "technique": null,
+        "time_unknown": false,
+        "title": "Containment on WKS-FIN-07"
+      },
+      "elapsed_s": 9180,
+      "events": [
+        "evt_01M5C5P1Q87TM2J7FJH55KGQFC"
+      ],
+      "index": 10,
+      "node_states": {
+        "sys_01M5C5P17NV0XKZ8HN7559JFEE": "compromised",
+        "sys_01M5C5P181C0D5TQZ15XS2GX6N": "touched",
+        "sys_01M5C5P18STXQ34DETWXHZQ65P": "contained",
+        "sys_01M5C5P1E6NGC5YPE9AV0RPJZF": "contained",
+        "sys_01M5C5P1E93PNZ4CM2C75HVQY8": "touched",
+        "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R": "touched",
+        "sys_01M5C5P1KTCTQT72GMVB3GQA0D": "touched"
+      },
+      "t": "2026-09-21T16:31:40Z"
+    }
+  ],
+  "subnets": [
+    {
+      "band": "blue",
+      "cidr": "10.4.3.0/24",
+      "id": "sub_01M5C5P1714RW53W0ZBJBJHFVN",
+      "is_blue": true,
+      "name": "Staff workstations"
+    },
+    {
+      "band": "blue",
+      "cidr": "10.4.1.0/24",
+      "id": "sub_01M5C5P171JQ8QGBWHA2YB6KYJ",
+      "is_blue": true,
+      "name": "Servers"
+    },
+    {
+      "band": "blue",
+      "cidr": "10.4.2.0/24",
+      "id": "sub_01M5C5P171S8QP3J925Z5KYQ83",
+      "is_blue": true,
+      "name": "Finance workstations"
+    },
+    {
+      "band": "blue",
+      "cidr": "10.4.0.0/24",
+      "id": "sub_01M5C5P1726PS0KHBS1VV8X6CG",
+      "is_blue": true,
+      "name": "DMZ"
+    },
+    {
+      "band": "blue",
+      "cidr": "10.4.254.0/24",
+      "id": "sub_01M5C5P172SPQS17T43A61WWQT",
+      "is_blue": true,
+      "name": "Network core"
+    }
+  ],
+  "tlp": null,
+  "total_elapsed_s": 9180,
+  "trail_policy": "persist_faded",
+  "version_id": null,
+  "world": {
+    "bands": [
+      {
+        "band": "red",
+        "x0": 0,
+        "x1": 496
+      },
+      {
+        "band": "grey",
+        "x0": 496,
+        "x1": 1040
+      },
+      {
+        "band": "blue",
+        "x0": 1040,
+        "x1": 1600
+      }
+    ],
+    "height": 1000,
+    "width": 1600
+  }
+}

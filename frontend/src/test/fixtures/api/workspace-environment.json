@@ -1,0 +1,844 @@
+{
+  "baselines": [
+    {
+      "id": "bsl_01M5C5P1AN68FPJA7MFAJFQTAN",
+      "system_id": "sys_01M5C5P173YGXD50MHPNSM11Z8",
+      "text": "Only IT admin accounts log on interactively.",
+      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+    },
+    {
+      "id": "bsl_01M5C5P1ANHXEET5VV8B7J6743",
+      "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+      "text": "Accepts SMB from finance workstations; never initiates outbound internet connections.",
+      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+    },
+    {
+      "id": "bsl_01M5C5P1ANQSQDGV5PS7NJ56D5",
+      "system_id": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+      "text": "Talks to FS-01, MAIL-01, and the proxy; no direct internet egress except through the proxy.",
+      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc_01M5C5P1AP875Z8CDKYTDAZ173",
+      "name": "Finance share",
+      "notes": "",
+      "port": "445",
+      "system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+    }
+  ],
+  "subnets": [
+    {
+      "band": "blue",
+      "cidr": "10.4.3.0/24",
+      "cop_subnet_id": null,
+      "id": "sub_01M5C5P1714RW53W0ZBJBJHFVN",
+      "is_blue": true,
+      "name": "Staff workstations",
+      "notes": "",
+      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+    },
+    {
+      "band": "blue",
+      "cidr": "10.4.1.0/24",
+      "cop_subnet_id": null,
+      "id": "sub_01M5C5P171JQ8QGBWHA2YB6KYJ",
+      "is_blue": true,
+      "name": "Servers",
+      "notes": "",
+      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+    },
+    {
+      "band": "blue",
+      "cidr": "10.4.2.0/24",
+      "cop_subnet_id": null,
+      "id": "sub_01M5C5P171S8QP3J925Z5KYQ83",
+      "is_blue": true,
+      "name": "Finance workstations",
+      "notes": "",
+      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+    },
+    {
+      "band": "blue",
+      "cidr": "10.4.0.0/24",
+      "cop_subnet_id": null,
+      "id": "sub_01M5C5P1726PS0KHBS1VV8X6CG",
+      "is_blue": true,
+      "name": "DMZ",
+      "notes": "",
+      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+    },
+    {
+      "band": "blue",
+      "cidr": "10.4.254.0/24",
+      "cop_subnet_id": null,
+      "id": "sub_01M5C5P172SPQS17T43A61WWQT",
+      "is_blue": true,
+      "name": "Network core",
+      "notes": "",
+      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+    }
+  ],
+  "systems": [
+    {
+      "aliases": [],
+      "band": "grey",
+      "band_locked": false,
+      "cop_system_id": null,
+      "criticality": "",
+      "device_type": "",
+      "first_seen": "2026-10-20T08:08:43.734317Z",
+      "id": "sys_01M5C5P2EPTD73NF7J8J2Z9DSR",
+      "identifiers": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P2EGBGSE1G7W06S9VZBA",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "192.0.2.200"
+        }
+      ],
+      "kind": "unknown",
+      "label": "192.0.2.200",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "",
+      "role": "",
+      "runs_on_id": null,
+      "source": "discovery",
+      "subnet": null,
+      "subnet_id": null
+    },
+    {
+      "aliases": [],
+      "band": "red",
+      "band_locked": true,
+      "cop_system_id": null,
+      "criticality": "",
+      "device_type": "",
+      "first_seen": "2026-10-20T08:08:42.697298Z",
+      "id": "sys_01M5C5P1E93PNZ4CM2C75HVQY8",
+      "identifiers": [
+        {
+          "ioc": "yes",
+          "observable_id": "obs_01M5C5P1E8RFESKERWFSWPD639",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "198.51.100.23"
+        }
+      ],
+      "kind": "unknown",
+      "label": "198.51.100.23",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "",
+      "role": "",
+      "runs_on_id": null,
+      "source": "seed",
+      "subnet": null,
+      "subnet_id": null
+    },
+    {
+      "aliases": [],
+      "band": "grey",
+      "band_locked": false,
+      "cop_system_id": null,
+      "criticality": "",
+      "device_type": "",
+      "first_seen": "2026-10-20T08:08:42.847874Z",
+      "id": "sys_01M5C5P1JZCFNKQ0NP1TQ5X06R",
+      "identifiers": [
+        {
+          "ioc": "yes",
+          "observable_id": "obs_01M5C5P1J1SSWKQFGRDYM5CNJT",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "198.51.100.7"
+        }
+      ],
+      "kind": "unknown",
+      "label": "198.51.100.7",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "",
+      "role": "",
+      "runs_on_id": null,
+      "source": "discovery",
+      "subnet": null,
+      "subnet_id": null
+    },
+    {
+      "aliases": [],
+      "band": "red",
+      "band_locked": true,
+      "cop_system_id": null,
+      "criticality": "",
+      "device_type": "",
+      "first_seen": "2026-10-20T08:08:42.694141Z",
+      "id": "sys_01M5C5P1E6NGC5YPE9AV0RPJZF",
+      "identifiers": [
+        {
+          "ioc": "yes",
+          "observable_id": "obs_01M5C5P1E4F5CV3J22PV7VH5NG",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "203.0.113.44"
+        }
+      ],
+      "kind": "unknown",
+      "label": "203.0.113.44",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "",
+      "role": "",
+      "runs_on_id": null,
+      "source": "seed",
+      "subnet": null,
+      "subnet_id": null
+    },
+    {
+      "aliases": [],
+      "band": "blue",
+      "band_locked": false,
+      "cop_system_id": "csys_01M5C5P2QJFJ0PRTENGFGZC6KC",
+      "criticality": "high",
+      "device_type": "switch",
+      "first_seen": "2026-10-20T08:08:42.561368Z",
+      "id": "sys_01M5C5P1A1JPFMY969QYTNSVCE",
+      "identifiers": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P1A28A7743CD0ZCRNQ9Q",
+          "subtype": "hostname",
+          "type": "host",
+          "value": "CORE-SW-01"
+        },
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P1A5DZGDVMFC043Z33YG",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "10.4.254.10"
+        }
+      ],
+      "kind": "network_device",
+      "label": "CORE-SW-01",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "IT",
+      "role": "Core switch",
+      "runs_on_id": null,
+      "source": "staff",
+      "subnet": {
+        "cidr": "10.4.254.0/24",
+        "id": "sub_01M5C5P172SPQS17T43A61WWQT",
+        "name": "Network core"
+      },
+      "subnet_id": "sub_01M5C5P172SPQS17T43A61WWQT"
+    },
+    {
+      "aliases": [],
+      "band": "blue",
+      "band_locked": false,
+      "cop_system_id": "csys_01M5C5P2PAZBR016SY7NHY8D10",
+      "criticality": "critical",
+      "device_type": "",
+      "first_seen": "2026-10-20T08:08:42.467274Z",
+      "id": "sys_01M5C5P173YGXD50MHPNSM11Z8",
+      "identifiers": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P179WBQ1A930WXN0V7GW",
+          "subtype": "hostname",
+          "type": "host",
+          "value": "DC-01"
+        },
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P17HFBPZJH5ENKJ8CW9Q",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "10.4.1.5"
+        }
+      ],
+      "kind": "host",
+      "label": "DC-01",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "IT",
+      "role": "Domain controller",
+      "runs_on_id": null,
+      "source": "staff",
+      "subnet": {
+        "cidr": "10.4.1.0/24",
+        "id": "sub_01M5C5P171JQ8QGBWHA2YB6KYJ",
+        "name": "Servers"
+      },
+      "subnet_id": "sub_01M5C5P171JQ8QGBWHA2YB6KYJ"
+    },
+    {
+      "aliases": [],
+      "band": "blue",
+      "band_locked": false,
+      "cop_system_id": "csys_01M5C5P2QDVME5Y5K2YQ1B35SG",
+      "criticality": "critical",
+      "device_type": "router",
+      "first_seen": "2026-10-20T08:08:42.550459Z",
+      "id": "sys_01M5C5P19PQ24N4G5C41CB66Z6",
+      "identifiers": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P19Q4ETET0475B9P4184",
+          "subtype": "hostname",
+          "type": "host",
+          "value": "EDGE-RTR-01"
+        },
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P19T5PDA5VZWC69BY1FC",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "10.4.254.1"
+        }
+      ],
+      "kind": "network_device",
+      "label": "EDGE-RTR-01",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "IT",
+      "role": "Internet edge router",
+      "runs_on_id": null,
+      "source": "staff",
+      "subnet": {
+        "cidr": "10.4.254.0/24",
+        "id": "sub_01M5C5P172SPQS17T43A61WWQT",
+        "name": "Network core"
+      },
+      "subnet_id": "sub_01M5C5P172SPQS17T43A61WWQT"
+    },
+    {
+      "aliases": [],
+      "band": "blue",
+      "band_locked": false,
+      "cop_system_id": "csys_01M5C5P2PHKH4NSDJWCXJTJF15",
+      "criticality": "high",
+      "device_type": "",
+      "first_seen": "2026-10-20T08:08:42.491575Z",
+      "id": "sys_01M5C5P17V9DQVM24783509HVQ",
+      "identifiers": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P17WBC9BD601RTMGR7YE",
+          "subtype": "hostname",
+          "type": "host",
+          "value": "ESX-01"
+        },
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P17ZYPWBJX3A104FEN0K",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "10.4.0.30"
+        }
+      ],
+      "kind": "host",
+      "label": "ESX-01",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "IT",
+      "role": "VMware host (DMZ web tier)",
+      "runs_on_id": null,
+      "source": "staff",
+      "subnet": {
+        "cidr": "10.4.0.0/24",
+        "id": "sub_01M5C5P1726PS0KHBS1VV8X6CG",
+        "name": "DMZ"
+      },
+      "subnet_id": "sub_01M5C5P1726PS0KHBS1VV8X6CG"
+    },
+    {
+      "aliases": [],
+      "band": "blue",
+      "band_locked": false,
+      "cop_system_id": "csys_01M5C5P2PF4CGAGQZXXGEMF91Z",
+      "criticality": "high",
+      "device_type": "",
+      "first_seen": "2026-10-20T08:08:42.485048Z",
+      "id": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+      "identifiers": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P17PT4A2CNYP6Y8G2KZ8",
+          "subtype": "hostname",
+          "type": "host",
+          "value": "FS-01"
+        },
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P17SBC79QC9GHBWK154Z",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "10.4.1.10"
+        }
+      ],
+      "kind": "host",
+      "label": "FS-01",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "IT",
+      "role": "File server (finance share)",
+      "runs_on_id": null,
+      "source": "staff",
+      "subnet": {
+        "cidr": "10.4.1.0/24",
+        "id": "sub_01M5C5P171JQ8QGBWHA2YB6KYJ",
+        "name": "Servers"
+      },
+      "subnet_id": "sub_01M5C5P171JQ8QGBWHA2YB6KYJ"
+    },
+    {
+      "aliases": [],
+      "band": "blue",
+      "band_locked": false,
+      "cop_system_id": "csys_01M5C5P2QFXGHGQTFVWD2SW81T",
+      "criticality": "critical",
+      "device_type": "firewall",
+      "first_seen": "2026-10-20T08:08:42.556207Z",
+      "id": "sys_01M5C5P19W23ZKSHC1VMZWWQE1",
+      "identifiers": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P19XMZYS6ADKVTQS5KZE",
+          "subtype": "hostname",
+          "type": "host",
+          "value": "FW-01"
+        },
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P19ZFTFYVBPCTS3H86JV",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "10.4.254.2"
+        }
+      ],
+      "kind": "network_device",
+      "label": "FW-01",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "IT",
+      "role": "Perimeter firewall",
+      "runs_on_id": null,
+      "source": "staff",
+      "subnet": {
+        "cidr": "10.4.254.0/24",
+        "id": "sub_01M5C5P172SPQS17T43A61WWQT",
+        "name": "Network core"
+      },
+      "subnet_id": "sub_01M5C5P172SPQS17T43A61WWQT"
+    },
+    {
+      "aliases": [],
+      "band": "blue",
+      "band_locked": false,
+      "cop_system_id": "csys_01M5C5P2PM3D26RJGRFBKC9VSS",
+      "criticality": "high",
+      "device_type": "",
+      "first_seen": "2026-10-20T08:08:42.497964Z",
+      "id": "sys_01M5C5P181C0D5TQZ15XS2GX6N",
+      "identifiers": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P18262S7A7W2CA5RYRQ0",
+          "subtype": "hostname",
+          "type": "host",
+          "value": "MAIL-01"
+        },
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P185M9G48755M8JDG73Q",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "10.4.0.25"
+        }
+      ],
+      "kind": "host",
+      "label": "MAIL-01",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "IT",
+      "role": "Mail gateway",
+      "runs_on_id": null,
+      "source": "staff",
+      "subnet": {
+        "cidr": "10.4.0.0/24",
+        "id": "sub_01M5C5P1726PS0KHBS1VV8X6CG",
+        "name": "DMZ"
+      },
+      "subnet_id": "sub_01M5C5P1726PS0KHBS1VV8X6CG"
+    },
+    {
+      "aliases": [],
+      "band": "blue",
+      "band_locked": false,
+      "cop_system_id": "csys_01M5C5P2QAGEQ8WWTW1RD6K0RR",
+      "criticality": "high",
+      "device_type": "vpn",
+      "first_seen": "2026-10-20T08:08:42.544522Z",
+      "id": "sys_01M5C5P19G8M7FJFC1KAC4G99E",
+      "identifiers": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P19HP350AXPCBSSNG04Y",
+          "subtype": "hostname",
+          "type": "host",
+          "value": "VPN-GW"
+        },
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P19MJTHB6WVH8RW64VWN",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "10.4.0.5"
+        }
+      ],
+      "kind": "host",
+      "label": "VPN-GW",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "IT",
+      "role": "VPN gateway",
+      "runs_on_id": null,
+      "source": "staff",
+      "subnet": {
+        "cidr": "10.4.0.0/24",
+        "id": "sub_01M5C5P1726PS0KHBS1VV8X6CG",
+        "name": "DMZ"
+      },
+      "subnet_id": "sub_01M5C5P1726PS0KHBS1VV8X6CG"
+    },
+    {
+      "aliases": [],
+      "band": "blue",
+      "band_locked": false,
+      "cop_system_id": "csys_01M5C5P2QMBCPTRGTJR79N78QY",
+      "criticality": "low",
+      "device_type": "access_point",
+      "first_seen": "2026-10-20T08:08:42.567311Z",
+      "id": "sys_01M5C5P1A7VQFFP9PZEEZCGE1B",
+      "identifiers": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P1A8GZTSGY6KP2ARSBDG",
+          "subtype": "hostname",
+          "type": "host",
+          "value": "WAP-FIN-01"
+        },
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P1AAPH1DZ081CX3J2JVV",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "10.4.2.250"
+        }
+      ],
+      "kind": "network_device",
+      "label": "WAP-FIN-01",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "IT",
+      "role": "Wireless access point (finance floor)",
+      "runs_on_id": null,
+      "source": "staff",
+      "subnet": {
+        "cidr": "10.4.2.0/24",
+        "id": "sub_01M5C5P171S8QP3J925Z5KYQ83",
+        "name": "Finance workstations"
+      },
+      "subnet_id": "sub_01M5C5P171S8QP3J925Z5KYQ83"
+    },
+    {
+      "aliases": [],
+      "band": "blue",
+      "band_locked": false,
+      "cop_system_id": "csys_01M5C5P2PRZ2TAQNF2308G4FW7",
+      "criticality": "medium",
+      "device_type": "",
+      "first_seen": "2026-10-20T08:08:42.504862Z",
+      "id": "sys_01M5C5P188MGJ9R0KZDJJBZ1W8",
+      "identifiers": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P18ARXE59P4DSK9B8ZVE",
+          "subtype": "hostname",
+          "type": "host",
+          "value": "WEB-01"
+        },
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P18E8YFSB6J83DW54XWW",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "10.4.0.20"
+        }
+      ],
+      "kind": "vm",
+      "label": "WEB-01",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "Marketing",
+      "role": "Public web server",
+      "runs_on_id": "sys_01M5C5P17V9DQVM24783509HVQ",
+      "source": "staff",
+      "subnet": {
+        "cidr": "10.4.0.0/24",
+        "id": "sub_01M5C5P1726PS0KHBS1VV8X6CG",
+        "name": "DMZ"
+      },
+      "subnet_id": "sub_01M5C5P1726PS0KHBS1VV8X6CG"
+    },
+    {
+      "aliases": [],
+      "band": "blue",
+      "band_locked": false,
+      "cop_system_id": "csys_01M5C5P2PVGWYZJFTSNJMCX3E8",
+      "criticality": "medium",
+      "device_type": "",
+      "first_seen": "2026-10-20T08:08:42.513339Z",
+      "id": "sys_01M5C5P18HN7S2FSAR54NQ482C",
+      "identifiers": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P18JRMMKHE31CKFT7H8B",
+          "subtype": "hostname",
+          "type": "host",
+          "value": "WEB-02"
+        },
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P18PR3K0RD0HN9V6SNTY",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "10.4.0.21"
+        }
+      ],
+      "kind": "vm",
+      "label": "WEB-02",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "Marketing",
+      "role": "Public web server (standby)",
+      "runs_on_id": "sys_01M5C5P17V9DQVM24783509HVQ",
+      "source": "staff",
+      "subnet": {
+        "cidr": "10.4.0.0/24",
+        "id": "sub_01M5C5P1726PS0KHBS1VV8X6CG",
+        "name": "DMZ"
+      },
+      "subnet_id": "sub_01M5C5P1726PS0KHBS1VV8X6CG"
+    },
+    {
+      "aliases": [],
+      "band": "blue",
+      "band_locked": false,
+      "cop_system_id": "csys_01M5C5P2Q1AMB2V8RBBRDKB3QD",
+      "criticality": "medium",
+      "device_type": "",
+      "first_seen": "2026-10-20T08:08:42.527664Z",
+      "id": "sys_01M5C5P18Z4M20C084DJSC1E9F",
+      "identifiers": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P190VT4M6QVSSN6QTNT3",
+          "subtype": "hostname",
+          "type": "host",
+          "value": "WKS-FIN-03"
+        },
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P1939N46C5P0T2WA81HX",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "10.4.2.13"
+        }
+      ],
+      "kind": "host",
+      "label": "WKS-FIN-03",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "Finance",
+      "role": "Finance workstation",
+      "runs_on_id": null,
+      "source": "staff",
+      "subnet": {
+        "cidr": "10.4.2.0/24",
+        "id": "sub_01M5C5P171S8QP3J925Z5KYQ83",
+        "name": "Finance workstations"
+      },
+      "subnet_id": "sub_01M5C5P171S8QP3J925Z5KYQ83"
+    },
+    {
+      "aliases": [],
+      "band": "blue",
+      "band_locked": false,
+      "cop_system_id": "csys_01M5C5P2PYF2XN85NE5KZD1AGN",
+      "criticality": "medium",
+      "device_type": "",
+      "first_seen": "2026-10-20T08:08:42.521235Z",
+      "id": "sys_01M5C5P18STXQ34DETWXHZQ65P",
+      "identifiers": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P18TY3777373R14YZA3C",
+          "subtype": "hostname",
+          "type": "host",
+          "value": "WKS-FIN-07"
+        },
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P18XNNCPVQ4GWFJECFJK",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "10.4.2.17"
+        }
+      ],
+      "kind": "host",
+      "label": "WKS-FIN-07",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "Finance",
+      "role": "Finance workstation (accounts payable)",
+      "runs_on_id": null,
+      "source": "staff",
+      "subnet": {
+        "cidr": "10.4.2.0/24",
+        "id": "sub_01M5C5P171S8QP3J925Z5KYQ83",
+        "name": "Finance workstations"
+      },
+      "subnet_id": "sub_01M5C5P171S8QP3J925Z5KYQ83"
+    },
+    {
+      "aliases": [],
+      "band": "blue",
+      "band_locked": false,
+      "cop_system_id": "csys_01M5C5P2Q4TA67B7GVHPY0M8Q1",
+      "criticality": "medium",
+      "device_type": "",
+      "first_seen": "2026-10-20T08:08:42.533639Z",
+      "id": "sys_01M5C5P195692N78RVMD07DZH3",
+      "identifiers": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P1969685Q89BQX1GZ9A7",
+          "subtype": "hostname",
+          "type": "host",
+          "value": "WKS-HR-02"
+        },
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P1997BX57PBEMYM3CECN",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "10.4.3.22"
+        }
+      ],
+      "kind": "host",
+      "label": "WKS-HR-02",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "HR",
+      "role": "HR workstation",
+      "runs_on_id": null,
+      "source": "staff",
+      "subnet": {
+        "cidr": "10.4.3.0/24",
+        "id": "sub_01M5C5P1714RW53W0ZBJBJHFVN",
+        "name": "Staff workstations"
+      },
+      "subnet_id": "sub_01M5C5P1714RW53W0ZBJBJHFVN"
+    },
+    {
+      "aliases": [],
+      "band": "blue",
+      "band_locked": false,
+      "cop_system_id": "csys_01M5C5P2Q7NKB5NEQ6VAAA0MDV",
+      "criticality": "low",
+      "device_type": "",
+      "first_seen": "2026-10-20T08:08:42.539157Z",
+      "id": "sys_01M5C5P19BE9DWGHVPGDBA7EHC",
+      "identifiers": [
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P19CF7G0ZEWM0RVAAEW1",
+          "subtype": "hostname",
+          "type": "host",
+          "value": "WKS-OPS-11"
+        },
+        {
+          "ioc": "unassessed",
+          "observable_id": "obs_01M5C5P19EFDBB01AH1H43DY39",
+          "subtype": "ipv4",
+          "type": "ip",
+          "value": "10.4.3.41"
+        }
+      ],
+      "kind": "host",
+      "label": "WKS-OPS-11",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "Operations",
+      "role": "Operations workstation",
+      "runs_on_id": null,
+      "source": "staff",
+      "subnet": {
+        "cidr": "10.4.3.0/24",
+        "id": "sub_01M5C5P1714RW53W0ZBJBJHFVN",
+        "name": "Staff workstations"
+      },
+      "subnet_id": "sub_01M5C5P1714RW53W0ZBJBJHFVN"
+    },
+    {
+      "aliases": [],
+      "band": "grey",
+      "band_locked": false,
+      "cop_system_id": null,
+      "criticality": "",
+      "device_type": "",
+      "first_seen": "2026-10-20T08:08:42.874328Z",
+      "id": "sys_01M5C5P1KTCTQT72GMVB3GQA0D",
+      "identifiers": [
+        {
+          "ioc": "yes",
+          "observable_id": "obs_01M5C5P1HM6A8KC4C9SCDPAQGV",
+          "subtype": "fqdn",
+          "type": "domain",
+          "value": "cdn-update-service.net"
+        }
+      ],
+      "kind": "unknown",
+      "label": "cdn-update-service.net",
+      "merged_into_id": null,
+      "notes": "",
+      "owner": "",
+      "role": "",
+      "runs_on_id": null,
+      "source": "discovery",
+      "subnet": null,
+      "subnet_id": null
+    }
+  ],
+  "trusts": [
+    {
+      "created_at": "2026-10-20T08:08:42.584921Z",
+      "from_system_id": "sys_01M5C5P17NV0XKZ8HN7559JFEE",
+      "id": "edge_01M5C5P1ARGJ7TJVNKS81H6WJW",
+      "kind": "trust",
+      "label": "domain member",
+      "notes": "",
+      "to_system_id": "sys_01M5C5P173YGXD50MHPNSM11Z8",
+      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+    }
+  ],
+  "uploads": []
+}

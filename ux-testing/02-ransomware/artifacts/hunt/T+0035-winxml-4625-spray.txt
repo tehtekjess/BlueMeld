@@ -1,0 +1,39 @@
+# source: Host analysis — Windows Security event XML from DC01 (failed then successful network logons)
+# who ran it: Tomas Reyes pulls Get-WinEvent XML for 4625/4624 on the domain controller
+# when: T+0035
+# host: dc01 (dc01.rbh.local, 10.72.20.10)
+# note: 4625 status 0xc000006a is a bad password (the spray reaching the DC); the 02:18 4624 is the
+#   compromised svc-reporting authenticating from the VPN pool address 10.72.40.52.
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-Security-Auditing" Guid="{54849625-5478-4994-a5ba-3e3b0328c30d}"/>
+    <EventID>4625</EventID>
+    <TimeCreated SystemTime="2026-11-09T01:46:02.551Z"/>
+    <Computer>dc01.rbh.local</Computer>
+  </System>
+  <EventData>
+    <Data Name="TargetUserName">a.whitfield</Data>
+    <Data Name="TargetDomainName">RBH</Data>
+    <Data Name="WorkstationName">RBH-VPN01</Data>
+    <Data Name="IpAddress">10.72.40.52</Data>
+    <Data Name="LogonType">3</Data>
+    <Data Name="Status">0xc000006a</Data>
+    <Data Name="SubStatus">0xc000006a</Data>
+  </EventData>
+</Event>
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-Security-Auditing"/>
+    <EventID>4624</EventID>
+    <TimeCreated SystemTime="2026-11-09T02:18:44.120Z"/>
+    <Computer>dc01.rbh.local</Computer>
+  </System>
+  <EventData>
+    <Data Name="TargetUserName">svc-reporting</Data>
+    <Data Name="TargetDomainName">RBH</Data>
+    <Data Name="LogonType">3</Data>
+    <Data Name="IpAddress">10.72.40.52</Data>
+    <Data Name="AuthenticationPackageName">Kerberos</Data>
+  </EventData>
+</Event>

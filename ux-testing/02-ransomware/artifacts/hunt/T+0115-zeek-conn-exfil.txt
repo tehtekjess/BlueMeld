@@ -1,0 +1,11 @@
+# source: Zeek conn.log (TSV) — the outbound upload session from the backup server
+# who ran it: Priya Raman pulls Zeek conn records for fs-backup01 egress overnight
+# when: T+0115
+# sensor: Security Onion on the Server VLAN uplink
+# note: ts is epoch seconds. 10.72.20.21 (fs-backup01) pushes ~296 GB to 198.51.100.50:443 over SSL
+#   (the rclone upload) and holds a smaller SSL session to 203.0.113.45:8443 (the C2/staging host).
+
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	proto	service	duration	orig_bytes	resp_bytes	conn_state
+1794198665.441	C7xq1a2Zk9	10.72.20.21	51044	198.51.100.50	443	tcp	ssl	2871.556	258442090112	184410	SF
+1794198701.882	Cp0m4b8Ld2	10.72.20.21	51055	198.51.100.50	443	tcp	ssl	2410.009	61120884992	90233	SF
+1794201990.120	Ckk92hFyQ1	10.72.20.21	49920	203.0.113.45	8443	tcp	ssl	640.773	204881	9918223	SF

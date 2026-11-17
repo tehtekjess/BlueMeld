@@ -1,0 +1,18 @@
+# source: Splunk (proxy + firewall, all departments) — Fusion cross-team roll-up
+# query (SPL): index=proxy OR index=firewall dest IN (203.0.113.47, cfg.winsvc-telemetry.example)
+#              | stats count values(dept) as departments earliest(_time) as first by src_ip
+# who: Ingrid Vale (Fusion analyst) — every host beaconing to the C2, across the three departments,
+#      to drive the advisory and the cross-team overlaps
+# when: hunt T+0320. Rolled up 6 Oct 2026.
+
+src_ip       departments       count  first
+10.88.10.17  Engineering       214    2026-10-02 14:20:11
+10.88.11.21  Engineering       66     2026-10-02 15:10:40
+10.88.21.11  Finance & Admin   88     2026-10-03 10:03:27
+10.88.20.13  Finance & Admin   91     2026-10-03 09:42:02
+10.88.30.9   Student Services  40     2026-10-04 11:09:15
+10.88.40.11  Student Services  73     2026-10-05 09:12:44
+fd88:31::24  Student Services  61     2026-10-04 11:22:50
+
+# Seven hosts across all three departments beacon to cfg.winsvc-telemetry.example (203.0.113.47 /
+# 2001:db8:f00d::47). This is the list the advisory and the containment requests work from.

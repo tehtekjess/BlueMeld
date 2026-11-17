@@ -1,0 +1,175 @@
+/* Network map overlays: the node tooltip, the state legend and the on-canvas controls. Part 3 of map.css. */
+
+.nm-tip {
+  position: absolute;
+  z-index: var(--z-map-tip);
+  max-width: 240px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  line-height: 1.45;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.1s,
+    transform 0.1s;
+}
+
+.nm-tip.show {
+  opacity: 1;
+  transform: none;
+}
+
+.nm-tip-title {
+  font-weight: 700;
+}
+
+.nm-tip-device {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.nm-tip-device svg {
+  flex: none;
+}
+
+.nm-tip-device.band-red svg {
+  color: var(--band-red);
+}
+
+.nm-tip-device.band-blue svg {
+  color: var(--band-blue);
+}
+
+.nm-tip-meta {
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.nm-tip .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  display: inline-block;
+}
+
+.dot.band-red {
+  background: var(--band-red);
+}
+
+.dot.band-grey {
+  background: var(--band-grey);
+}
+
+.dot.band-blue {
+  background: var(--band-blue);
+}
+
+/* legend and on-canvas controls */
+.nm-legend {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--text-2);
+  backdrop-filter: blur(6px);
+}
+
+.nm-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.nm-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 99px;
+  display: inline-block;
+  border: 2px solid var(--border-strong);
+}
+
+.nm-legend i.st-untouched {
+  background: var(--surface);
+}
+
+.nm-legend i.st-touched {
+  background: var(--st-touched);
+  border-color: var(--st-touched);
+}
+
+.nm-legend i.st-compromised {
+  background: var(--st-compromised);
+  border-color: var(--st-compromised);
+}
+
+.nm-legend i.st-contained {
+  background: var(--st-contained);
+  border-color: var(--st-contained);
+}
+
+.nm-zoom {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nm-zoom button {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.nm-zoom button:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.nm-watermark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font: 800 88px var(--font);
+  letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--text) 5%, transparent);
+  transform: rotate(-18deg);
+}
+
+.nm-stamp {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}

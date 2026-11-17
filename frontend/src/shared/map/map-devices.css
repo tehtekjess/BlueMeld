@@ -1,0 +1,134 @@
+/* Device icons: the key on a map, and the badges and strips in lists and panels. Part 5 of map.css. */
+
+/* The strip under a map or in a side card. */
+.dev-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.dev-strip-title {
+  font: 700 10.5px var(--font);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dev-strip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.dev-strip-item svg {
+  flex: none;
+}
+
+/* The key floating on a full-screen map. */
+.nm-devkey {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: var(--z-map-key);
+  width: 196px;
+  max-height: calc(100% - 150px);
+  overflow-y: auto;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(6px);
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.nm-devkey-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  font: 700 10.5px var(--font);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.nm-devkey-head:hover {
+  color: var(--text);
+}
+
+.nm-devkey ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nm-devkey li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.nm-devkey li svg {
+  flex: none;
+  color: var(--text-2);
+}
+
+/* the state legend on the left leaves room for the key */
+:has(> .nm-devkey) > .nm-legend {
+  right: auto;
+  max-width: calc(100% - 236px);
+}
+
+@media (width <= 640px) {
+  .nm-devkey {
+    display: none;
+  }
+
+  :has(> .nm-devkey) > .nm-legend {
+    max-width: calc(100% - 24px);
+  }
+}
+
+/* A system's device as a round badge in its band's colour, in lists and panels. */
+.dev-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 999px;
+  border: 1.8px solid var(--band-grey);
+  background: var(--surface);
+  color: color-mix(in srgb, var(--band-grey) 80%, var(--text));
+}
+
+.dev-badge.band-red {
+  border-color: var(--band-red);
+  color: var(--band-red);
+  background: color-mix(in srgb, var(--band-red) 7%, var(--surface));
+}
+
+.dev-badge.band-blue {
+  border-color: var(--band-blue);
+  color: var(--band-blue);
+  background: color-mix(in srgb, var(--band-blue) 6%, var(--surface));
+}
+
+.dev-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  vertical-align: middle;
+}

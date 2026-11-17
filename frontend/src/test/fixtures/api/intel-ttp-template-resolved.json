@@ -1,0 +1,144 @@
+{
+  "attack_id": "T1566.001",
+  "chain": [
+    null,
+    "T1566",
+    "T1566.001"
+  ],
+  "fields": [
+    {
+      "ioc": true,
+      "key": "attachment_name",
+      "kind": "observable",
+      "label": "Attachment file name",
+      "required_group": "attachment",
+      "requirement": "required",
+      "subtypes": [
+        "filename"
+      ],
+      "types": [
+        "file"
+      ]
+    },
+    {
+      "ioc": true,
+      "key": "attachment_hash",
+      "kind": "observable",
+      "label": "Attachment hash",
+      "required_group": "attachment",
+      "requirement": "required",
+      "subtypes": [
+        "md5",
+        "sha1",
+        "sha256"
+      ],
+      "types": [
+        "hash"
+      ]
+    },
+    {
+      "context": [
+        "from",
+        "sender",
+        "mail from",
+        "return-path",
+        "reply-to"
+      ],
+      "ioc": true,
+      "key": "sender",
+      "kind": "observable",
+      "label": "Sender address",
+      "requirement": "required",
+      "types": [
+        "email"
+      ]
+    },
+    {
+      "context": [
+        "to",
+        "rcpt",
+        "rcpt to",
+        "cc",
+        "recipient"
+      ],
+      "ioc": false,
+      "key": "recipients",
+      "kind": "observable",
+      "label": "Recipient(s)",
+      "multiple": true,
+      "requirement": "required",
+      "types": [
+        "email",
+        "user"
+      ]
+    },
+    {
+      "ioc": true,
+      "key": "subject",
+      "kind": "observable",
+      "label": "Subject",
+      "requirement": "recommended",
+      "types": [
+        "email_subject"
+      ]
+    },
+    {
+      "ioc": true,
+      "key": "sending_ip",
+      "kind": "observable",
+      "label": "Sending server",
+      "requirement": "recommended",
+      "types": [
+        "ip"
+      ]
+    },
+    {
+      "help": "Where it landed.",
+      "key": "target",
+      "kind": "system",
+      "label": "Recipient's mailbox or workstation",
+      "required_group": "endpoint",
+      "requirement": "required",
+      "role": "target"
+    },
+    {
+      "key": "message",
+      "kind": "evidence",
+      "label": "The message or mail gateway log",
+      "min": 1,
+      "requirement": "recommended",
+      "types": [
+        "email",
+        "log"
+      ]
+    },
+    {
+      "help": "Where the behavior came from.",
+      "key": "source",
+      "kind": "system",
+      "label": "Source system",
+      "required_group": "endpoint",
+      "requirement": "required",
+      "role": "source"
+    },
+    {
+      "help": "Systems the behavior touched beyond the source and target.",
+      "key": "affected",
+      "kind": "system",
+      "label": "Other affected systems",
+      "requirement": "recommended",
+      "role": "affected"
+    },
+    {
+      "help": "At least one event or evidence item behind the claim.",
+      "key": "support",
+      "kind": "support",
+      "label": "Supporting events or evidence",
+      "min": 1,
+      "requirement": "required"
+    }
+  ],
+  "tactics": [
+    "initial-access"
+  ]
+}

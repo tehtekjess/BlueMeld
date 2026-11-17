@@ -1,0 +1,18 @@
+# source: Splunk (Windows Security, FS-ENG-01 and lab PCs)
+# query (SPL): index=wineventlog EventCode=5140 OR EventCode=4624 Logon_Type=3
+#              host IN (FS-ENG-01, LAB-ENG-01, LAB-ENG-02)
+#              | search Account_Name=theo.marsh OR Source_Address=10.88.10.17
+#              | table _time host EventCode Account_Name Source_Address Share_Name
+# who: Dana Okafor (Engineering lead) — the worm reaching the share and the lab
+# when: hunt T+0045. Events 2 Oct 2026.
+
+_time                host        EventCode  Account_Name       Source_Address  Share_Name
+2026-10-02 15:03:22  FS-ENG-01   4624       CAMPUS\theo.marsh  10.88.10.17     -
+2026-10-02 15:03:22  FS-ENG-01   5140       CAMPUS\theo.marsh  10.88.10.17     \\*\C$
+2026-10-02 15:03:55  LAB-ENG-01  4624       CAMPUS\theo.marsh  10.88.10.17     -
+2026-10-02 15:03:56  LAB-ENG-01  5140       CAMPUS\theo.marsh  10.88.10.17     \\*\ADMIN$
+2026-10-02 15:04:31  LAB-ENG-01  4624       CAMPUS\theo.marsh  fd88:10::17     -
+2026-10-02 15:05:02  FS-ENG-01   5140       CAMPUS\theo.marsh  10.88.10.17     \\*\C$
+
+# The worm reached FS-ENG-01 and LAB-ENG-01 over their admin shares with Theo's session,
+# once over IPv6.

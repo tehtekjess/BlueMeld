@@ -1,0 +1,28 @@
+{
+  "comment": "The network map's geometry, in world units, that the backend's layout and the frontend's drawing share: backend/bluemeld/environment/map_layout.py lays systems and subnet tiles out with room for the shapes frontend/src/shared/map/canvasModel.ts draws, and map_world.py keeps a dragged system where canvasDrag.ts lets it go. backend/tests/test_map_geometry.py checks the backend's constants against this file (and backend/tests/map_layout_kit.py measures host frames with it), and that frontend/src/shared/map/map_geometry.json is a byte-identical copy; canvasGeometry.test.ts checks the frontend's constants, and canvasWorld.test.ts lays tiles out with it. A subnet tile's first row of systems sits pad + top_extra + frame_headroom below its top, and its last row pad + bottom_extra above its bottom. When a value changes, change it here and on both sides, and copy the file.",
+  "smallest_world": {
+    "width": 1600,
+    "height": 1000,
+    "bands": [
+      { "band": "red", "x0": 0, "x1": 496 },
+      { "band": "grey", "x0": 496, "x1": 1040 },
+      { "band": "blue", "x0": 1040, "x1": 1600 }
+    ]
+  },
+  "cell": { "width": 80, "height": 80 },
+  "system": { "label_max_chars": 24 },
+  "subnet_tile": {
+    "pad": 40,
+    "top_extra": 4,
+    "frame_headroom": 16,
+    "bottom_extra": 8,
+    "gap": 24,
+    "label_dx": 12,
+    "label_char_width": 6.6,
+    "label_max_chars": 40,
+    "label_end_pad": 12
+  },
+  "host_frame": { "pad": 32, "top_extra": 4, "bottom_extra": 6 },
+  "band_inset": 18,
+  "placed_share_digits": 6
+}

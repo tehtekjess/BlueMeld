@@ -1,0 +1,23 @@
+hostname,ip,role,device_type,subnet,owner,criticality,runs_on
+ESX-ENG-01,10.88.11.5,Hypervisor host,Hypervisor,10.88.11.0/24,IT Services,high,
+VM-ENG-BUILD,10.88.11.6,CI build server,Virtual machine,10.88.11.0/24,Engineering,high,ESX-ENG-01
+VM-ENG-GIT,10.88.11.7,Source control,Virtual machine,10.88.11.0/24,Engineering,high,ESX-ENG-01
+FS-ENG-01,10.88.11.10,Department file share,File server,10.88.11.0/24,IT Services,high,
+SW-ENG-01,10.88.11.2,Floor switch,Switch,10.88.11.0/24,IT Services,medium,
+PRN-ENG-01,10.88.10.9,Shared printer,Printer,10.88.10.0/24,Engineering,low,
+WKS-ENG-01,10.88.10.11,Engineering workstation,Workstation,10.88.10.0/24,R. Hale,medium,
+WKS-ENG-02,10.88.10.12,Engineering workstation,Workstation,10.88.10.0/24,J. Otieno,medium,
+WKS-ENG-03,10.88.10.13,Engineering workstation,Workstation,10.88.10.0/24,M. Singh,medium,
+WKS-ENG-04,10.88.10.14,Engineering workstation,Workstation,10.88.10.0/24,K. Adeyemi,medium,
+WKS-ENG-05,10.88.10.15,Engineering workstation,Workstation,10.88.10.0/24,D. Okafor,medium,
+WKS-ENG-06,10.88.10.16,Engineering workstation,Workstation,10.88.10.0/24,T. Marsh,medium,
+WKS-ENG-07,10.88.10.17,Engineering workstation,Workstation,10.88.10.0/24,P. Lund,medium,
+WKS-ENG-08,10.88.10.18,Engineering workstation,Workstation,10.88.10.0/24,A. Rossi,medium,
+WKS-ENG-09,10.88.10.19,Engineering workstation,Workstation,10.88.10.0/24,B. Chen,medium,
+WKS-ENG-10,10.88.10.20,Engineering workstation,Workstation,10.88.10.0/24,C. Walsh,medium,
+WKS-ENG-11,10.88.10.21,Engineering workstation,Workstation,10.88.10.0/24,E. Nair,medium,
+WKS-ENG-12,10.88.10.22,Engineering workstation,Workstation,10.88.10.0/24,F. Dube,medium,
+LAB-ENG-01,10.88.11.21,Engineering lab PC,Workstation,10.88.11.0/24,Engineering lab,medium,
+LAB-ENG-02,10.88.11.22,Engineering lab PC,Workstation,10.88.11.0/24,Engineering lab,medium,
+LAB-ENG-03,10.88.11.23,Engineering lab PC,Workstation,10.88.11.0/24,Engineering lab,medium,
+LAB-ENG-04,10.88.11.24,Engineering lab PC,Workstation,10.88.11.0/24,Engineering lab,medium,

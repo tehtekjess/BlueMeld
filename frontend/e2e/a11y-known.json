@@ -1,0 +1,4 @@
+{
+  "$comment": "Known accessibility violations the crawl allows while their fixes land (e2e/a11y.ts). Each entry: an axe rule id; a CSS selector for the element or the component that contains it; optionally `detail`, text axe's description of the failure must contain (for contrast, the colour); and the reason. Review every addition, and remove an entry as soon as its fix lands: e2e-results/a11y-report.md lists entries nothing matched. The first crawl's findings (2026-10-03) are fixed, so the list is empty: any serious or critical violation fails the crawl.",
+  "known": []
+}

@@ -1,0 +1,15 @@
+# source: Zeek conn.log (Finance & Admin span sensor), TSV
+# how: zeek-cut ts id.orig_h id.orig_p id.resp_h id.resp_p proto service orig_bytes resp_bytes
+# who: Priya Raman (Finance & Admin lead) — internal SMB spread and the C2 beacon from the SQL box
+# when: hunt T+0120. Flows 3 Oct 2026.
+
+#separator \x09
+#fields	ts	id.orig_h	id.orig_p	id.resp_h	id.resp_p	proto	service	orig_bytes	resp_bytes
+1791018902	10.88.1.20	49511	10.88.20.13	445	tcp	-	8640	3120
+1791020478	10.88.20.13	50231	10.88.21.11	445	tcp	-	9210	3400
+1791020515	10.88.20.13	50244	10.88.21.20	445	tcp	-	8900	3280
+1791021007	10.88.21.11	52890	203.0.113.47	443	tcp	ssl	640	556
+1791021622	10.88.21.11	52914	203.0.113.47	443	tcp	ssl	612	540
+
+# 10.88.1.20 = FS-CORE-01 (shared file server); 10.88.20.13 = WKS-FINA-03;
+# 10.88.21.11 = SRV-FINA-SQL beaconing out to the C2 after it was infected.

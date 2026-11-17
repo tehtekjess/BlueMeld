@@ -1,0 +1,13 @@
+# source: VPN gateway (OpenVPN) — raw syslog lines around the sign-in, with a legitimate IPv6 admin
+# who ran it: Priya Raman tails the gateway syslog to see what normal looks like beside the attack
+# when: T+0040
+# host: rbh-vpn01 (10.72.5.10)
+# note: the 02:14 session is the attacker (svc-reporting from 192.0.2.77, no MFA). The 06:40 session
+#   is Dana signing in from home over IPv6 (2001:db8:3a::15) with MFA — normal, do not tag.
+
+Nov 09 01:30:44 rbh-vpn01 openvpn[2217]: 192.0.2.77:51002 TLS: Username/Password authentication failed for user 'a.khan'
+Nov 09 01:33:10 rbh-vpn01 openvpn[2217]: 192.0.2.77:51114 TLS: Username/Password authentication failed for user 'j.harper'
+Nov 09 02:14:38 rbh-vpn01 openvpn[2217]: 192.0.2.77:51990 MULTI: primary virtual IP for RBH\svc-reporting: 10.72.40.52
+Nov 09 02:14:38 rbh-vpn01 openvpn[2217]: svc-reporting/192.0.2.77:51990 PUSH: Received control message 'PUSH_REQUEST'
+Nov 09 06:40:02 rbh-vpn01 openvpn[2217]: [2001:db8:3a::15]:44210 MULTI: primary virtual IP for RBH\dana.okafor: 10.72.40.9
+Nov 09 06:40:02 rbh-vpn01 openvpn[2217]: dana.okafor/[2001:db8:3a::15]:44210 mfa=totp verified ok
