@@ -1961,6 +1961,7 @@ Sessions last 12 hours by default. Any API call that returns 401 anywhere in the
   - Escape closes it. Escape is caught first, so it does not reach other handlers.
   - A mouse-down on the backdrop closes it; so does the **Close** (X) button.
   - On open, focus moves to the first input, textarea, select, or `[autofocus]` element, unless the caller turns this off (the Secret dialog does). A modal with none of them (a confirmation without a text box) takes the focus itself, unless its content already gave it to one of its controls, so a key no longer reaches the page behind it.
+  - On close (Escape, the Close button, the backdrop, or the caller), the focus goes back to what had it when the modal opened, usually the button that opened it, if that is still on the page and the focus would otherwise be lost (still in the modal, or on the page itself). A caller that moved the focus elsewhere meanwhile keeps it there.
   - Wide modals exist.
   - No modal warns about unsaved input.
 - **Confirm dialog:**
@@ -2071,11 +2072,12 @@ Conventions used below:
 
 **Purpose:** The frame around every workspace page: workspace switcher, section navigation, the COP release banner, and the system panel.
 
-**Layout:** Top bar (above) with the workspace switcher after the brand and five navigation links; under the bar, the COP release banner (when there is one), then the page.
+**Layout:** Top bar (above) with the workspace switcher after the brand and six navigation links; under the bar, the COP release banner (when there is one), then the page.
 
 **Interactions:**
 - Workspace switcher. With one workspace it is a plain badge with the workspace name. With several it is a button "{workspace name} ▾" that opens a menu headed **{Workspaces}** listing every workspace with the user's roles in it (e.g. "Blue team 1 lead"). Choosing one goes to that workspace's investigation list.
 - Navigation links:
+  - **Plan** → `/app/w/:wsId/plan`.
   - **{Investigations}** → `/app/w/:wsId` (active only on that exact page, not on a board).
   - **Environment** → `/app/w/:wsId/environment`.
   - **{Bulletins}** → `/app/w/:wsId/bulletins`, with a count badge of bulletins this browser has not seen yet (hidden when zero).
@@ -2089,7 +2091,7 @@ Conventions used below:
 - re-fetches the link chart (current and any "as of" date), questions and returned questions, except for the user's own pin saves;
 - re-fetches systems, open system panels and their events, the network map, merge suggestions, the Environment, subnets and COP diffs, except for the user's own map-position saves, for chart, pin and question messages, and for a card posted or edited on a board.
 
-A `requirements` message re-fetches only the requirements (What {Management} needs to know on the List view, and the **Requirement** choice when asking a question), and a `briefs` message (an actor brief shared with the teams) only the Actor briefs page; neither re-fetches any of the above.
+A `requirements` message re-fetches only the requirements (What {Management} needs to know on the List view and the Plan, and the **Requirement** choice when asking a question), a `plan` message only the Plan's working theory and what we know, and a `briefs` message (an actor brief shared with the teams) only the Actor briefs page; neither re-fetches any of the above.
 
 <!-- src: investigator/WorkspaceLayout.tsx, investigator/data.ts, investigator/bulletinsSeen.ts, backend core/me.py (workspaces) -->
 
@@ -2548,6 +2550,28 @@ Actor replays (Intel and Management bundles) use the same player: across the COP
 **States:** Loading spinner. A failed load shows "Could not load the COP releases" with **Try again**. Empty: "No COP releases yet" and "When the {Intel cell} releases the common operating picture to this team, it shows up here to review and import."
 
 <!-- src: investigator/cop/CopReleaseList.tsx, investigator/cop/releases.ts, backend cop/router.py (team_releases) -->
+
+### Plan — `/app/w/:wsId/plan`
+
+**Who:** Members. (The {Intel cell} and {Management} read and change a team's plan through the API (2.21); their own pages come with a later step.)
+
+**Purpose:** The team's question-driven hunt, its top: what it thinks is happening (the working theory) and what it knows (facts and assumptions), beside what {Management} needs to know.
+
+**Layout:** Heading **Plan** with "What this {workspace} thinks is happening, and what it knows."; What {Management} needs to know (as on the List view); then two blocks, each a panel whose heading folds it to one line (remembered in this browser, `bluemeld.plan.fold.<block>`):
+- **Working theory**, with who wrote it and when beside the heading. The theory, cut to three lines past 320 characters with **Show more** / **Show less**; **N earlier versions** opens **Versions of the working theory**, every version newest first, the current one marked **Current**, each with who wrote it and when and, for an approved suggestion, who approved it. A change waiting for approval shows under it: **Waiting for approval**, "Suggested by {name}, {when}", its text, and for someone who decides **Approve** and **Decline**.
+- **What we know**, with "N facts · N assumptions" beside the heading: **Facts** and **Assumptions** side by side (one above the other below 860 px), each with its count, the newest five, **Show all N** / **Show the newest five**, and a box at the end, "Add a fact and press Enter" / "Add an assumption and press Enter". Each item: its text; who added it and when, and its source ("No source yet" for a fact without one, "Nothing tests it yet" for an assumption without one, "Ruled out by {name}, {when}" for one ruled out, struck through); **Add a source** on a fact without one; **More actions**: **Edit**, **Rule it out** / **It is not ruled out** (assumptions), **Remove…**.
+
+**Interactions:**
+- **Change** (for {Management} and the {Intel cell}) or **Suggest a change** (anyone else) opens the theory in place for writing, with a note on what saving does; **Save** / **Suggest** is enabled once the words differ, and Ctrl+Enter sends it. Saved: "Working theory saved" or "Change suggested: it waits for approval". Refused (a change already waiting, 2.21): the toast gives the reason and the words stay.
+- With no working theory: "No working theory yet" with **Write the working theory** or **Suggest a working theory** (hidden while a suggestion waits).
+- **Approve** / **Decline**: "Change approved" / "Change declined".
+- Enter in an add box saves the item and empties the box; a refused one keeps the words and toasts the reason. **Edit** and **Add a source** open the item in place (text and source, **Cancel** / **Save**). **Remove…** asks "Remove this fact?" / "Remove this assumption?" first.
+
+**States:** Loading spinner. A failed load shows "Could not load the plan" with the error and **Try again**. Empty lists: "No facts yet. Add what the team has confirmed; its source can follow." / "No assumptions yet. Write down what the team takes for granted, so that it can be tested."
+
+**Live updates:** a `plan` message on the workspace topic re-fetches the working theory and what we know.
+
+<!-- src: investigator/plan/TeamPlanPage.tsx, shared/plan/ (PlanTop.tsx, WorkingTheory.tsx, TheoryVersions.tsx, WhatWeKnow.tsx, KnownRow.tsx, PlanBlock.tsx, bits.tsx, data.ts, useFold.ts, plan.css), investigator/WorkspaceLayout.tsx -->
 
 ### Bulletins — `/app/w/:wsId/bulletins`
 

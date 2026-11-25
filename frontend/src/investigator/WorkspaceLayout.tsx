@@ -1,7 +1,7 @@
 import { useEffect, type ReactElement } from "react";
 import { Outlet, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Megaphone, Network, Server, Users } from "lucide-react";
+import { BookOpen, ClipboardList, Megaphone, Network, Server, Users } from "lucide-react";
 import { api } from "@shared/api";
 import { useMe } from "@shared/auth";
 import { AppShell } from "@shared/shell";
@@ -50,6 +50,7 @@ export function WorkspaceLayout(): ReactElement {
         <WorkspaceSwitcher current={ws} workspaces={me.workspaces} heading={labels.workspaces || "Workspaces"} />
       }
       nav={[
+        { to: `${base}/plan`, label: "Plan", icon: <ClipboardList size={15} /> },
         { to: base, label: labels.investigations || "Investigations", icon: <Network size={15} />, end: true },
         { to: `${base}/environment`, label: "Environment", icon: <Server size={15} /> },
         {
@@ -74,9 +75,9 @@ export function WorkspaceLayout(): ReactElement {
   );
 }
 
-/** Messages on a workspace's topic that reload only their own list: an actor brief shared with the teams, and the
- * requirements (SPEC 2.19). */
-const OWN_LIST_MESSAGES: ReadonlySet<string> = new Set(["briefs", "requirements"]);
+/** Messages on a workspace's topic that reload only their own list: an actor brief shared with the teams, the
+ * requirements (SPEC 2.19), and the team's plan (2.21). */
+const OWN_LIST_MESSAGES: ReadonlySet<string> = new Set(["briefs", "requirements", "plan"]);
 
 function reloadsOnlyItsOwn(m: { type: string }): boolean {
   return OWN_LIST_MESSAGES.has(m.type);
@@ -107,6 +108,8 @@ function useWorkspaceLive(wsId: string, active: boolean, userId: string): void {
   );
   // What Management needs to know: only when the requirements change.
   useLiveInvalidate([active ? `ws:${wsId}` : null], [qk.requirements], { filter: (m) => m.type === "requirements" });
+  // The team's plan: only when it changes.
+  useLiveInvalidate([active ? `ws:${wsId}` : null], [qk.plan(wsId)], { filter: (m) => m.type === "plan" });
   // Systems and the map: skip our own position saves (the canvas already shows them).
   useLiveInvalidate(
     [active ? `ws:${wsId}` : null],

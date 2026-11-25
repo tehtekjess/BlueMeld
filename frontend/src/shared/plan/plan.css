@@ -1,0 +1,279 @@
+/* The plan's shared parts (shared/plan) and the blocks at the top of a team's plan: the working theory and what we
+   know. Breakpoints are the app's: 1100px, 860px and 720px (docs/style/css.md §5). */
+
+.plan-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.plan-page .page-head {
+  margin-bottom: 0;
+}
+
+.plan-meta {
+  font-size: 0.82em;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.plan-none {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.plan-pad {
+  padding: 12px;
+}
+
+.plan-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.plan-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.plan-row-actions.plan-left {
+  justify-content: flex-start;
+}
+
+/* ---- the blocks at the top ---- */
+
+/* the working theory, then the requirements, then what we know, each the page's full width */
+.plan-top {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.plan-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 44px;
+  padding: 6px 12px 6px 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.plan-block.folded .plan-block-head {
+  border-bottom: 0;
+}
+
+.plan-block-title {
+  margin: 0;
+  font-size: 1em;
+}
+
+.plan-fold {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.plan-fold:hover {
+  background: var(--surface-2);
+}
+
+.plan-block-summary {
+  flex: 1 1 160px;
+  min-width: 0;
+  font-size: 0.82em;
+  color: var(--muted);
+}
+
+.plan-block-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.plan-block-body {
+  padding: 12px 16px 14px;
+}
+
+.plan-theory-text {
+  max-width: 110ch;
+  font-size: 1.05em;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.plan-theory-text.clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.plan-theory-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 0 -8px;
+}
+
+.plan-suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 12px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.plan-suggestion-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.plan-suggestion-text {
+  max-width: 110ch;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+
+/* the working theory opened for writing, and its versions */
+.plan-theory-editor {
+  gap: 8px;
+}
+
+.plan-theory-editor-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.plan-versions {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-version {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.plan-version:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.plan-version-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.plan-version-text {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* What we know: facts beside assumptions */
+.plan-know {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 24px;
+}
+
+.plan-know-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.plan-know-list {
+  flex: 1 1 auto;
+}
+
+.plan-know-list,
+.plan-req-list,
+.plan-unlinked-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-know-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.plan-know-item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.plan-know-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.plan-know-text {
+  overflow-wrap: anywhere;
+}
+
+.plan-know-item.ruled-out .plan-know-text {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.plan-show-all {
+  align-self: flex-start;
+  margin-left: -8px;
+}
+
+@media (width <= 860px) {
+  .plan-know {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* a fact or assumption opened for editing */
+.plan-know-item.editing {
+  display: block;
+}
+
+.plan-know-editor {
+  gap: 6px;
+}

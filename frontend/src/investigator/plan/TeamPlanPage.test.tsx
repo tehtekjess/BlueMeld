@@ -1,0 +1,189 @@
+import { describe, expect, it } from "vitest";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { Me, PlanTop } from "@shared/types";
+import { latestToast, mockApi, nth, renderPage, reply } from "../../test/render";
+import meInvestigator from "../../test/fixtures/api/me-investigator.json";
+import plan from "../../test/fixtures/api/workspace-plan.json";
+import mgmtPlan from "../../test/fixtures/api/management-workspace-plan.json";
+import versions from "../../test/fixtures/api/workspace-plan-versions.json";
+import requirements from "../../test/fixtures/api/team-requirements.json";
+import { TeamPlanPage } from "./TeamPlanPage";
+
+const me = meInvestigator as unknown as Me;
+const wsId = nth(me.workspaces, 0).id;
+const top = plan as unknown as PlanTop;
+const PLAN = "/workspaces/:ws/plan";
+
+function openPlan(routes: Record<string, unknown> = {}) {
+  const api = mockApi({
+    [`GET ${PLAN}`]: top,
+    "GET /requirements": requirements,
+    [`GET ${PLAN}/theory/versions`]: versions,
+    ...routes,
+  });
+  renderPage(<TeamPlanPage />, { me, path: "/w/:wsId/plan", url: `/w/${wsId}/plan` });
+  return api;
+}
+
+/** The page once the plan has loaded: the current working theory, word for word (the waiting change starts the
+ * same way). */
+async function loaded(): Promise<void> {
+  await screen.findByText(top.theory!.text);
+}
+
+function block(name: string): HTMLElement {
+  return screen.getByRole("button", { name }).closest("section")!;
+}
+
+describe("A team's plan, its top", () => {
+  it("shows the working theory, the change waiting for approval, and what the team knows", async () => {
+    openPlan();
+
+    expect(await screen.findByText(top.theory!.text)).toBeInTheDocument();
+    const theory = block("Working theory");
+    expect(within(theory).getByText("Waiting for approval")).toBeInTheDocument();
+    expect(within(theory).getByText(/Suggested by Lee Park/)).toBeInTheDocument();
+    expect(within(theory).queryByRole("button", { name: "Approve" })).not.toBeInTheDocument(); // Lee doesn't decide
+    expect(within(theory).getByRole("button", { name: "2 earlier versions" })).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Facts" })).getAllByRole("listitem")).toHaveLength(5);
+    expect(screen.getByRole("button", { name: "Show all 6" })).toBeInTheDocument();
+    expect(within(block("What we know")).getByText(/Ruled out by/)).toBeInTheDocument();
+  });
+
+  it("suggests a change to the working theory as someone who doesn't decide, and says it waits", async () => {
+    const api = openPlan({ [`PUT ${PLAN}/theory`]: { ...top.suggestion, id: "pth_new" } });
+    await loaded();
+
+    await userEvent.click(within(block("Working theory")).getByRole("button", { name: "Suggest a change" }));
+    const box = screen.getByRole("textbox", { name: "Working theory" });
+    expect(box).toHaveValue(top.theory!.text);
+    expect(screen.getByRole("button", { name: "Suggest" })).toBeDisabled(); // nothing changed yet
+    await userEvent.type(box, " And more.");
+    await userEvent.click(screen.getByRole("button", { name: "Suggest" }));
+
+    await waitFor(() => expect(api.called(`PUT /workspaces/${wsId}/plan/theory`)).toHaveLength(1));
+    expect(nth(api.called(`PUT /workspaces/${wsId}/plan/theory`), 0).body).toEqual({
+      text: `${top.theory!.text} And more.`,
+    });
+    expect(latestToast()).toHaveTextContent("Change suggested: it waits for approval");
+    expect(screen.queryByRole("textbox", { name: "Working theory" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the words and says why when a suggestion is refused", async () => {
+    openPlan({ [`PUT ${PLAN}/theory`]: reply(409, { detail: "Lee Park's change is waiting for approval." }) });
+    await loaded();
+
+    await userEvent.click(within(block("Working theory")).getByRole("button", { name: "Suggest a change" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Working theory" }), " Mine.");
+    await userEvent.click(screen.getByRole("button", { name: "Suggest" }));
+
+    await waitFor(() => expect(latestToast()).toHaveTextContent("Lee Park's change is waiting for approval."));
+    expect(screen.getByRole("textbox", { name: "Working theory" })).toHaveValue(`${top.theory!.text} Mine.`);
+  });
+
+  it("lets someone who decides approve the waiting change", async () => {
+    const api = openPlan({ [`GET ${PLAN}`]: mgmtPlan, [`POST ${PLAN}/theory/suggestion/approve`]: top.suggestion });
+    await loaded();
+
+    await userEvent.click(within(block("Working theory")).getByRole("button", { name: "Approve" }));
+
+    await waitFor(() => expect(api.called(`POST /workspaces/${wsId}/plan/theory/suggestion/approve`)).toHaveLength(1));
+    expect(latestToast()).toHaveTextContent("Change approved");
+    expect(within(block("Working theory")).getByRole("button", { name: "Change" })).toBeInTheDocument();
+  });
+
+  it("lists the working theory's versions, newest first", async () => {
+    openPlan();
+    await loaded();
+
+    await userEvent.click(screen.getByRole("button", { name: "2 earlier versions" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Versions of the working theory" });
+    const rows = within(await within(dialog).findByRole("list", { name: "Versions, newest first" })).getAllByRole(
+      "listitem",
+    );
+    expect(rows).toHaveLength(3);
+    expect(within(nth(rows, 0)).getByText("Current")).toBeInTheDocument();
+  });
+
+  it("adds a fact typed in its box, and empties the box", async () => {
+    const api = openPlan({ [`POST ${PLAN}/known`]: nth(top.facts, 0) });
+    await loaded();
+
+    const box = screen.getByRole("textbox", { name: "Add a fact" });
+    await userEvent.type(box, "FS-02 holds the payroll share.{Enter}");
+
+    await waitFor(() => expect(api.called(`POST /workspaces/${wsId}/plan/known`)).toHaveLength(1));
+    expect(nth(api.called(`POST /workspaces/${wsId}/plan/known`), 0).body).toEqual({
+      kind: "fact",
+      text: "FS-02 holds the payroll share.",
+      source: "",
+    });
+    await waitFor(() => expect(box).toHaveValue(""));
+  });
+
+  it("rules an assumption out from its menu", async () => {
+    const assumption = nth(top.assumptions, 1); // The backups were not touched.
+    const api = openPlan({ [`PATCH ${PLAN}/known/:id`]: assumption });
+    await loaded();
+
+    const row = screen.getByText(assumption.text).closest("li")!;
+    await userEvent.click(within(row).getByRole("button", { name: "More actions" }));
+    await userEvent.click(screen.getByRole("button", { name: "Rule it out" }));
+
+    await waitFor(() => expect(api.called(`PATCH /workspaces/${wsId}/plan/known/${assumption.id}`)).toHaveLength(1));
+    expect(nth(api.called(`PATCH /workspaces/${wsId}/plan/known/${assumption.id}`), 0).body).toEqual({
+      ruled_out: true,
+    });
+  });
+
+  it("removes a fact only once it is confirmed", async () => {
+    const fact = nth(top.facts, 0);
+    const api = openPlan({ [`DELETE ${PLAN}/known/:id`]: { ok: true } });
+    await loaded();
+
+    const row = screen.getByText(fact.text).closest("li")!;
+    await userEvent.click(within(row).getByRole("button", { name: "More actions" }));
+    await userEvent.click(screen.getByRole("button", { name: "Remove…" }));
+    expect(api.called(`DELETE /workspaces/${wsId}/plan/known/${fact.id}`)).toHaveLength(0);
+    await userEvent.click(
+      within(screen.getByRole("dialog", { name: "Remove this fact?" })).getByRole("button", { name: "Remove" }),
+    );
+
+    await waitFor(() => expect(api.called(`DELETE /workspaces/${wsId}/plan/known/${fact.id}`)).toHaveLength(1));
+  });
+
+  it("edits a fact's words and source in place", async () => {
+    const fact = nth(top.facts, 1); // a fact with no source
+    const api = openPlan({ [`PATCH ${PLAN}/known/:id`]: fact });
+    await loaded();
+
+    const row = screen.getByText(fact.text).closest("li")!;
+    await userEvent.click(within(row).getByRole("button", { name: "Add a source" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Source" }), "Sysmon on WKS-HR-02");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(api.called(`PATCH /workspaces/${wsId}/plan/known/${fact.id}`)).toHaveLength(1));
+    expect(nth(api.called(`PATCH /workspaces/${wsId}/plan/known/${fact.id}`), 0).body).toEqual({
+      text: fact.text,
+      source: "Sysmon on WKS-HR-02",
+    });
+  });
+
+  it("starts an empty plan with what to write first", async () => {
+    openPlan({ [`GET ${PLAN}`]: { ...top, theory: null, suggestion: null, earlier: 0, facts: [], assumptions: [] } });
+
+    expect(await screen.findByText("No working theory yet")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Suggest a working theory" })).toBeInTheDocument();
+    expect(screen.getByText(/No facts yet/)).toBeInTheDocument();
+    expect(screen.getByText(/No assumptions yet/)).toBeInTheDocument();
+  });
+
+  it("says when the plan can't be loaded, and tries again", async () => {
+    openPlan({ [`GET ${PLAN}`]: reply(500, { detail: "The server could not answer." }) });
+
+    expect(await screen.findByText("Could not load the plan")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+  });
+});

@@ -1645,6 +1645,52 @@ export interface TeamRequirement {
   status: RequirementStatus;
 }
 
+/** Someone the plan names: who wrote, suggested, decided, added or ruled out. */
+export interface PlanPerson {
+  id: string | null;
+  name: string | null;
+}
+
+/** Where a version of the working theory stands (SPEC 2.21). */
+export type TheoryState = "current" | "earlier" | "suggested" | "declined";
+
+/** A version of a team's working theory, or a change suggested to it. */
+export interface PlanTheory {
+  id: string;
+  text: string;
+  state: TheoryState;
+  by: PlanPerson;
+  at: string | null;
+  decided_by: PlanPerson | null;
+  decided_at: string | null;
+}
+
+export type KnownKind = "fact" | "assumption";
+
+/** A fact or an assumption on a team's plan; an assumption may have been ruled out. */
+export interface PlanKnown {
+  id: string;
+  kind: KnownKind;
+  text: string;
+  source: string;
+  by: PlanPerson;
+  at: string | null;
+  updated_at: string | null;
+  ruled_out: { by: PlanPerson; at: string | null } | null;
+}
+
+/** The top of a team's plan (GET /workspaces/{id}/plan): `decides` says whether the reader writes the working theory
+ * directly, or suggests a change. */
+export interface PlanTop {
+  workspace_id: string;
+  theory: PlanTheory | null;
+  suggestion: PlanTheory | null;
+  earlier: number;
+  facts: PlanKnown[];
+  assumptions: PlanKnown[];
+  decides: boolean;
+}
+
 /** A published actor brief as a team reads it (GET /actor-briefs): its text and techniques, nothing that names
  * another team (SPEC 2.12). */
 export interface TeamBrief {

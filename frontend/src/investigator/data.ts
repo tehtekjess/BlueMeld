@@ -40,6 +40,8 @@ export const qk = {
   workspaces: ["workspaces"] as const,
   briefs: ["actor-briefs"] as const,
   requirements: ["requirements"] as const,
+  /** The top of a team's plan (SPEC 2.21). */
+  plan: (ws: string) => ["plan", ws] as const,
   list: (ws: string) => ["list", ws] as const,
   board: (id: string) => ["board", id] as const,
   cards: (id: string) => ["cards", id] as const,

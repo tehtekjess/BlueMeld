@@ -69,6 +69,15 @@ not use it (another story does, for spread).
 | Empty states that teach | yes (new member starts on an empty board) | yes (Clinical board, new member) | yes (the juniors start on empty boards) |
 | Glossary terms on hover/focus | yes (new member) | yes (new members) | yes (the juniors) |
 
+## Team plan (0.2.0, being built in steps)
+
+The stories don't script the plan yet: it is being built in steps (the working theory and what we know first, then
+hypotheses and questions), and each story gets its plan once a team can work it end to end.
+
+| Feature / screen | 01 APT phishing | 02 Ransomware | 03 Watering-hole worm |
+|---|---|---|---|
+| Plan: working theory (write, suggest, approve), what we know (facts, assumptions, ruled out) | not scripted yet | not scripted yet | not scripted yet |
+
 ## Intel console
 
 | Feature / screen | 01 APT phishing | 02 Ransomware | 03 Watering-hole worm |

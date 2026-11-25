@@ -76,6 +76,42 @@ describe("Modal", () => {
     expect(screen.getByRole("button", { name: "Second" })).toHaveFocus();
   });
 
+  it("gives the focus back to what opened it when it closes", () => {
+    render(<button>Earlier versions</button>);
+    const opener = screen.getByRole("button", { name: "Earlier versions" });
+    opener.focus();
+
+    const { unmount } = render(
+      <Modal title="Versions" onClose={() => undefined}>
+        <input aria-label="Find" />
+      </Modal>,
+    );
+    expect(screen.getByRole("textbox", { name: "Find" })).toHaveFocus();
+    unmount();
+
+    expect(opener).toHaveFocus();
+  });
+
+  it("leaves the focus where the page put it when the dialog closed", () => {
+    render(
+      <>
+        <button>Remove</button>
+        <input aria-label="Add a fact" />
+      </>,
+    );
+    screen.getByRole("button", { name: "Remove" }).focus();
+    const { unmount } = render(
+      <Modal title="Remove this fact?" onClose={() => undefined}>
+        Sure?
+      </Modal>,
+    );
+
+    screen.getByRole("textbox", { name: "Add a fact" }).focus();
+    unmount();
+
+    expect(screen.getByRole("textbox", { name: "Add a fact" })).toHaveFocus();
+  });
+
   it("leaves the focus where it was when the caller moves it", () => {
     render(<button>Show secret</button>);
     screen.getByRole("button", { name: "Show secret" }).focus();
