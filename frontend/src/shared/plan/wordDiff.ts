@@ -6,8 +6,9 @@ export interface DiffPart {
   kind: "same" | "add" | "del";
 }
 
-/** Above this many word pairs to compare, the change is shown whole, unmarked: the comparison would be slow. */
-const MAX_PAIRS = 250_000;
+/** Above this many word pairs to compare, the change isn't compared: two theories at the 4,000-character limit (about
+ * 700 words each) stay well under it, and compare in milliseconds. */
+const MAX_PAIRS = 1_000_000;
 
 /** The words of `text`, each with the spaces after it, so joining them gives the text back. */
 function words(text: string): string[] {
@@ -37,12 +38,12 @@ function push(out: DiffPart[], text: string | undefined, kind: DiffPart["kind"])
   else out.push({ text, kind });
 }
 
-/** `after` against `before`, word by word: the words kept, added and removed, in order. None marked when the texts are
- * too long to compare quickly. */
-export function wordDiff(before: string, after: string): DiffPart[] {
+/** `after` against `before`, word by word: the words kept, added and removed, in order; null when the texts are too
+ * long to compare quickly, so nothing is claimed about the change. */
+export function wordDiff(before: string, after: string): DiffPart[] | null {
   const a = words(before);
   const b = words(after);
-  if (a.length * b.length > MAX_PAIRS) return [{ text: after, kind: "same" }];
+  if (a.length * b.length > MAX_PAIRS) return null;
   const at = commonFromEach(a, b);
   const out: DiffPart[] = [];
   let i = 0;
@@ -56,4 +57,25 @@ export function wordDiff(before: string, after: string): DiffPart[] {
     else push(out, b[j++], "add");
   }
   return out;
+}
+
+/** How many words of unchanged text lead into the first change in a folded view. */
+const LEAD_WORDS = 8;
+
+/** The parts from a few words before the first change on, for a view that shows only the change: `cut` says whether
+ * text was left out before it. All of it, uncut, when nothing changed. */
+export function fromFirstChange(parts: readonly DiffPart[]): { parts: DiffPart[]; cut: boolean } {
+  const first = parts.findIndex((p) => p.kind !== "same");
+  if (first <= 0) return { parts: [...parts], cut: false };
+  const before = parts[first - 1]?.text ?? "";
+  const lead = words(before);
+  if (lead.length <= LEAD_WORDS) return { parts: [...parts.slice(first - 1)], cut: first > 1 };
+  return { parts: [{ text: lead.slice(-LEAD_WORDS).join(""), kind: "same" }, ...parts.slice(first)], cut: true };
+}
+
+/** How many words a change adds and removes. */
+export function changeSize(parts: readonly DiffPart[]): { added: number; removed: number } {
+  const count = (kind: DiffPart["kind"]): number =>
+    parts.filter((p) => p.kind === kind).reduce((n, p) => n + words(p.text).length, 0);
+  return { added: count("add"), removed: count("del") };
 }

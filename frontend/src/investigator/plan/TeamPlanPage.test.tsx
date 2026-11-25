@@ -64,7 +64,7 @@ describe("A team's plan, its top", () => {
     const box = screen.getByRole("textbox", { name: "Working theory" });
     expect(box).toHaveValue(top.theory!.text);
     expect(screen.getByRole("button", { name: "Send for approval" })).toBeDisabled(); // nothing changed yet
-    expect(screen.getByText("Change the words to save them.")).toBeInTheDocument();
+    expect(screen.getByText("Change the words to send them.")).toBeInTheDocument();
     await userEvent.type(box, " And more.");
     await userEvent.click(screen.getByRole("button", { name: "Send for approval" }));
 
@@ -191,9 +191,16 @@ describe("A team's plan, its top", () => {
     openPlan();
     await loaded();
 
-    const added = document.querySelector(".plan-suggestion-text ins");
-    expect(added?.textContent).toMatch(/Kerberoasting from WKS-FIN-03/);
-    expect(document.querySelector(".plan-suggestion-text del")).toBeNull(); // it only adds
+    const change = document.querySelector<HTMLElement>(".plan-suggestion-text")!;
+    // folded, it shows the changed passage after "…", not the theory's own opening
+    expect(change.textContent).toMatch(/^… /);
+    expect(change.textContent).not.toContain(top.theory!.text.slice(0, 40));
+    expect(change.querySelector("ins")?.textContent).toMatch(/Kerberoasting from WKS-FIN-03/);
+    expect(change.querySelector("del")).toBeNull(); // it only adds
+    expect(within(block("Working theory")).getByText(/adds \d+ words/)).toBeInTheDocument();
+
+    await userEvent.click(within(block("Working theory")).getAllByRole("button", { name: "Show more" }).at(-1)!);
+    expect(change.textContent).toBe(top.suggestion!.text);
   });
 
   it("lets whoever suggested a change withdraw it, or open it to write it again", async () => {
@@ -204,7 +211,7 @@ describe("A team's plan, its top", () => {
     expect(within(block("Working theory")).getByText(/Suggested by you/)).toBeInTheDocument();
     await userEvent.click(within(block("Working theory")).getByRole("button", { name: "Suggest a change" }));
     expect(screen.getByRole("textbox", { name: "Working theory" })).toHaveValue(top.suggestion!.text);
-    expect(screen.getByText("This replaces your change that is waiting for approval.")).toBeInTheDocument();
+    expect(screen.getByText(/^This replaces your change that is waiting for approval\./)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await userEvent.click(within(block("Working theory")).getByRole("button", { name: "Withdraw" }));
 

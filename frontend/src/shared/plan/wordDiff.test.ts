@@ -23,7 +23,7 @@ describe("What a change to the working theory changes, word by word", () => {
     const parts = wordDiff("Using an account, the actor reached FS-01.", after);
 
     expect(
-      parts
+      (parts ?? [])
         .filter((p) => p.kind !== "del")
         .map((p) => p.text)
         .join(""),
@@ -34,9 +34,15 @@ describe("What a change to the working theory changes, word by word", () => {
     expect(wordDiff("one  two", "one two")).toEqual([{ text: "one two", kind: "same" }]);
   });
 
-  it("shows a text too long to compare quickly whole and unmarked", () => {
-    const long = Array.from({ length: 600 }, (_, i) => `w${i}`).join(" ");
+  it("compares two theories at the length limit", () => {
+    const long = Array.from({ length: 700 }, (_, i) => `w${i}`).join(" ");
 
-    expect(wordDiff(long, `${long} more`)).toEqual([{ text: `${long} more`, kind: "same" }]);
+    expect(wordDiff(long, `${long} more`)?.at(-1)).toEqual({ text: "more", kind: "add" });
+  });
+
+  it("claims nothing about texts too long to compare quickly", () => {
+    const long = Array.from({ length: 1100 }, (_, i) => `w${i}`).join(" ");
+
+    expect(wordDiff(long, `${long} more`)).toBeNull();
   });
 });

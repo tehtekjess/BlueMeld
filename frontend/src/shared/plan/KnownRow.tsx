@@ -5,6 +5,7 @@ import type { PlanKnown } from "../types";
 import { AutoTextarea } from "../ui/AutoTextarea";
 import { Button } from "../ui/Button";
 import { Confirm } from "../ui/Confirm";
+import { Field } from "../ui/Field";
 import { Menu } from "../ui/Menu";
 import { cx } from "../ui/cx";
 import { useSubmit } from "../ui/useSubmit";
@@ -69,9 +70,12 @@ function KnownMeta({ item, onAddSource }: { item: PlanKnown; onAddSource: () => 
         {item.ruled_out ? ` · ruled out by ${byWhen(item.ruled_out.by, item.ruled_out.at)}` : ` · ${sourceLine(item)}`}
       </span>
       {item.kind === "fact" && !item.source && (
-        <button type="button" className="plan-link-button" onClick={onAddSource}>
-          Add one
-        </button>
+        <>
+          <span aria-hidden>·</span>
+          <button type="button" className="plan-link-button" onClick={onAddSource}>
+            Add one
+          </button>
+        </>
       )}
     </div>
   );
@@ -187,14 +191,15 @@ function KnownEditor({ item, changes, focusSource, onDone }: KnownEditorProps): 
   return (
     <div className="col plan-know-editor" ref={box}>
       <AutoTextarea minRows={2} value={text} aria-label={what} onChange={(e) => setText(e.target.value)} />
-      <input
-        ref={sourceField}
-        className="input"
-        value={source}
-        placeholder={focusSource ? "A log, a report, an answer" : "Source (optional): a log, a report, an answer"}
-        aria-label="Source"
-        onChange={(e) => setSource(e.target.value)}
-      />
+      <Field label={focusSource ? "Source" : "Source (optional)"}>
+        <input
+          ref={sourceField}
+          className="input"
+          value={source}
+          placeholder="A log, a report, an answer"
+          onChange={(e) => setSource(e.target.value)}
+        />
+      </Field>
       <div className="plan-row-actions">
         <Button size="sm" onClick={onDone}>
           Cancel

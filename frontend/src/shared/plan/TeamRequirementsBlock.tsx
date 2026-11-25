@@ -28,8 +28,9 @@ export function TeamRequirementsBlock({ listKey }: { listKey: RequirementsKey })
               {live.map((r, i) => (
                 <li key={r.id} className="plan-req-row">
                   <span className="plan-req-n">{i + 1}</span>
-                  <span className="plan-req-text">{r.text}</span>
-                  <span className={statusBadge(r.status)}>{statusLabel(r)}</span>
+                  <span className="plan-req-text">
+                    {r.text} <span className={statusBadge(r.status)}>{statusLabel(r)}</span>
+                  </span>
                 </li>
               ))}
             </ol>

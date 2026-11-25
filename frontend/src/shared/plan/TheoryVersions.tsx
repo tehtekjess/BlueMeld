@@ -17,12 +17,7 @@ export function TheoryVersions({
 }): ReactElement {
   const versions = useTheoryVersions(planKey, wsId, true);
   return (
-    <Modal
-      title="Versions of the working theory"
-      onClose={onClose}
-      wide
-      footer={<Button onClick={onClose}>Close</Button>}
-    >
+    <Modal title="Versions of the working theory" onClose={onClose} footer={<Button onClick={onClose}>Close</Button>}>
       <QueryView query={versions} errorTitle="Could not load the earlier versions">
         {(rows) => (
           <ol className="plan-versions" aria-label="Versions, newest first">
