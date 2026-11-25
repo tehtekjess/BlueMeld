@@ -1,7 +1,7 @@
 // Layout that only real CSS shows: the component tests run without the stylesheets.
 import type { Locator, Page } from "@playwright/test";
 import { test, expect, signIn, settle } from "./fixtures";
-import { atEveryWidth, withinWidth } from "./widths";
+import { atEveryWidth } from "./widths";
 
 /** The tabs of an investigation's side pane: Summary, Events, TTP reports, Observables, Systems and Evidence. */
 const SIDE_TABS = 6;
@@ -12,17 +12,22 @@ const READER_TABS = 6;
 /** A strip of `total` tabs that keeps to its width: it doesn't scroll, no tab is cut off, and every tab is on it or
  * under More, whose name lists those under it ("More tabs: Systems, Evidence"). */
 async function stripProblems(strip: Locator, total: number): Promise<string[]> {
-  const problems: string[] = [];
-  if (await strip.evaluate((el) => el.scrollWidth > el.clientWidth + 1))
-    problems.push("the tab strip scrolls sideways");
-  const tabs = strip.getByRole("tab");
-  for (const tab of await tabs.all())
-    if (!(await withinWidth(tab))) problems.push(`${await tab.innerText()} is cut off`);
-  const more = strip.getByRole("button", { name: /^More tabs/ });
-  const under = (await more.isVisible()) ? ((await more.getAttribute("aria-label")) ?? "") : "";
-  const hidden = under ? under.replace(/^More tabs: /, "").split(", ").length : 0;
-  const inReach = (await tabs.count()) + hidden;
-  if (inReach !== total) problems.push(`${inReach} of ${total} tabs in reach`);
+  // the strip folds again after the window is resized (a ResizeObserver), a frame or two later in WebKit: let it
+  // settle, then read every tab in one pass, so no handle to a tab that has just gone under More is left waiting
+  await strip.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const seen = await strip.evaluate((el) => ({
+    sideways: el.scrollWidth > el.clientWidth + 1,
+    cut: Array.from(el.querySelectorAll<HTMLElement>('[role="tab"]'))
+      .filter((t) => t.getBoundingClientRect().left < 0 || t.getBoundingClientRect().right > window.innerWidth + 1)
+      .map((t) => t.innerText),
+    shown: el.querySelectorAll('[role="tab"]').length,
+    under: el.querySelector('[aria-label^="More tabs: "]')?.getAttribute("aria-label") ?? "",
+  }));
+  const problems = seen.cut.map((name) => `${name} is cut off`);
+  if (seen.sideways) problems.unshift("the tab strip scrolls sideways");
+  // More names the tabs under it: "More tabs: Systems, Evidence"
+  const hidden = seen.under ? seen.under.replace(/^More tabs: /, "").split(", ").length : 0;
+  if (seen.shown + hidden !== total) problems.push(`${seen.shown + hidden} of ${total} tabs in reach`);
   return problems;
 }
 
