@@ -112,6 +112,31 @@ def test_one_change_waits_at_a_time(org, hunter):
     )
 
 
+def test_suggesting_again_replaces_your_own_waiting_change(org, hunter):
+    first = _theory(hunter, org, "One reading.").json()
+
+    second = _theory(hunter, org, "A better reading.").json()
+
+    plan = _plan(org.lead, org)
+    assert plan["suggestion"]["id"] == second["id"] and plan["suggestion"]["id"] != first["id"]
+    assert plan["suggestion"]["text"] == "A better reading."
+
+
+def test_whoever_suggested_a_change_withdraws_it_and_nobody_else(org, hunter):
+    _theory(org.mgmt, org)
+    _theory(hunter, org, "Another reading.")
+
+    others = [c.post(f"/v1/workspaces/{org.ws_id}/plan/theory/suggestion/withdraw") for c in (org.lead, org.mgmt)]
+    hunter.ok("post", f"/v1/workspaces/{org.ws_id}/plan/theory/suggestion/withdraw")
+
+    assert {r.status_code for r in others} == {HTTPStatus.FORBIDDEN}
+    assert others[0].json()["detail"] == "Only the person who suggested a change withdraws it"
+    plan = _plan(org.lead, org)
+    assert plan["suggestion"] is None and plan["theory"]["text"] == THEORY and plan["earlier"] == 0
+    again = hunter.post(f"/v1/workspaces/{org.ws_id}/plan/theory/suggestion/withdraw")
+    assert again.status_code == HTTPStatus.CONFLICT
+
+
 def test_deciding_with_no_change_waiting_says_so(org):
     r = org.mgmt.post(f"/v1/workspaces/{org.ws_id}/plan/theory/suggestion/approve")
 
@@ -245,6 +270,8 @@ def test_each_change_is_audited(org, hunter, db):
     org.mgmt.ok("post", f"/v1/workspaces/{org.ws_id}/plan/theory/suggestion/decline")
     _theory(hunter, org, "A third reading.")
     org.mgmt.ok("post", f"/v1/workspaces/{org.ws_id}/plan/theory/suggestion/approve")
+    _theory(hunter, org, "A fourth reading.")
+    hunter.ok("post", f"/v1/workspaces/{org.ws_id}/plan/theory/suggestion/withdraw")
     item = _known(org.lead, org, kind="assumption", text="No other foothold.").json()
     org.lead.ok("patch", f"/v1/workspaces/{org.ws_id}/plan/known/{item['id']}", json={"ruled_out": True})
     org.lead.ok("delete", f"/v1/workspaces/{org.ws_id}/plan/known/{item['id']}")
@@ -257,7 +284,9 @@ def test_each_change_is_audited(org, hunter, db):
         "plan.known_removed",
         "plan.suggestion_approved",
         "plan.suggestion_declined",
+        "plan.suggestion_withdrawn",
         "plan.theory_changed",
+        "plan.theory_suggested",
         "plan.theory_suggested",
         "plan.theory_suggested",
     ]

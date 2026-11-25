@@ -1,4 +1,5 @@
-// Which tabs fit on a strip, the rest going into a More menu at its end.
+// Which items fit on a strip, the rest going into a More menu at its end: the kit's Tabs and the top navigation.
+import { useLayoutEffect, useState, type RefObject } from "react";
 
 export interface TabRoom {
   /** Each tab's width, in order. */
@@ -31,4 +32,45 @@ export function fitTabs({ widths, room, more, gap, active }: TabRoom): number[] 
   if (active < 0 || active >= widths.length || shown.includes(active)) return shown;
   while (shown.length > 0 && widthOf(widths, [...shown, active], gap) > roomForTabs) shown.pop();
   return [...shown, active];
+}
+
+/** A strip's width, each item's, the More button's and the space between items, from a hidden copy of them. */
+export interface Measures {
+  room: number;
+  widths: number[];
+  more: number;
+  gap: number;
+}
+
+function measure(wrap: HTMLElement, ruler: HTMLElement): Measures {
+  const items = Array.from(ruler.children, (el) => (el as HTMLElement).offsetWidth);
+  const more = items.pop() ?? 0;
+  return { room: wrap.clientWidth, widths: items, more, gap: parseFloat(getComputedStyle(ruler).columnGap) || 0 };
+}
+
+/** The measures, taken again when the strip's width changes or its items do (a count can widen one). None where the
+ * browser can't watch sizes or the strip has no width yet, and then every item shows. The ruler holds a hidden copy of
+ * every item, then the More button last. */
+export function useFitMeasures(
+  wrap: RefObject<HTMLElement | null>,
+  ruler: RefObject<HTMLElement | null>,
+  key: string,
+): Measures | null {
+  const [m, setM] = useState<Measures | null>(null);
+  useLayoutEffect(() => {
+    const w = wrap.current;
+    const r = ruler.current;
+    if (!w || !r || typeof ResizeObserver === "undefined") return;
+    const update = (): void => {
+      const next = measure(w, r);
+      // a strip with no width isn't laid out yet, or is hidden: nothing is folded away until it has one
+      const found = next.room > 0 ? next : null;
+      setM((prev) => (JSON.stringify(prev) === JSON.stringify(found) ? prev : found));
+    };
+    update();
+    const watch = new ResizeObserver(update);
+    watch.observe(w);
+    return () => watch.disconnect();
+  }, [wrap, ruler, key]);
+  return m;
 }

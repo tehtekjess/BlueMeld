@@ -392,6 +392,7 @@ POST   /v1/requirements/{req_id}/answer                           F F + + F F F 
 GET    /v1/workspaces/{ws_id}/plan                                + + + + + N N N N N N N U
 GET    /v1/workspaces/{ws_id}/plan/theory/versions                + + + + + N N N N N N N U
 PUT    /v1/workspaces/{ws_id}/plan/theory                         + + + + + N N N N N N N U
+POST   /v1/workspaces/{ws_id}/plan/theory/suggestion/withdraw     F + F F F N N N N N N N U
 POST   /v1/workspaces/{ws_id}/plan/theory/suggestion/approve      F F + + + N N N N N N N U
 POST   /v1/workspaces/{ws_id}/plan/theory/suggestion/decline      F F + + + N N N N N N N U
 POST   /v1/workspaces/{ws_id}/plan/known                          + + + + + N N N N N N N U

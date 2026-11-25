@@ -1,11 +1,14 @@
 // Pieces the plan's blocks share: a change waiting for approval, and a one-line box that adds an item when Enter is
 // pressed.
-import { useState, type ReactElement } from "react";
+import { useMemo, useState, type ReactElement } from "react";
+import { useLabels, useMe } from "../auth";
 import { ago } from "../format";
 import { toast } from "../toast";
+import type { PlanTheory } from "../types";
 import { Button } from "../ui/Button";
 import { useSubmit } from "../ui/useSubmit";
-import type { PlanTheory } from "../types";
+import { ClampedText } from "./ClampedText";
+import { wordDiff } from "./wordDiff";
 
 /** "Lee Park, 10m ago": who did something on the plan, and when. */
 export function byWhen(by: { name: string | null }, at: string | null): string {
@@ -14,25 +17,65 @@ export function byWhen(by: { name: string | null }, at: string | null): string {
 
 export interface SuggestionNoteProps {
   s: PlanTheory;
+  /** The working theory it would replace; none before one is written. */
+  current: string | undefined;
   /** Whether the reader approves or declines it. */
   decides: boolean;
   onApprove: () => Promise<unknown>;
   onDecline: () => Promise<unknown>;
+  onWithdraw: () => Promise<unknown>;
 }
 
-/** A suggested change: what it says, who suggested it, and Approve and Decline for someone who decides. */
-export function SuggestionNote({ s, decides, onApprove, onDecline }: SuggestionNoteProps): ReactElement {
+/** A suggested change: what it would say, its words marked against the working theory (added ones underlined,
+ * removed ones struck through), who suggested it and who decides; Approve and Decline for someone who decides,
+ * Withdraw for whoever suggested it. */
+export function SuggestionNote({
+  s,
+  current,
+  decides,
+  onApprove,
+  onDecline,
+  onWithdraw,
+}: SuggestionNoteProps): ReactElement {
+  const labels = useLabels();
+  const me = useMe();
+  const parts = useMemo(() => (current === undefined ? null : wordDiff(current, s.text)), [current, s.text]);
+  const mine = s.by.id === me.user.id;
   return (
     <div className="plan-suggestion">
-      <div className="grow">
-        <div className="plan-suggestion-head">
-          <span className="badge badge-accent">Waiting for approval</span>
-          <span className="plan-meta">Suggested by {byWhen(s.by, s.at)}</span>
-        </div>
-        <p className="plan-suggestion-text">{s.text}</p>
+      <div className="plan-suggestion-head">
+        <span className="badge badge-accent">Waiting for approval</span>
+        <span className="plan-meta grow">
+          Suggested by {mine ? "you" : (s.by.name ?? "someone")}, {ago(s.at)} · {labels.management} or the{" "}
+          {labels.intel_cell} decides
+        </span>
+        {decides && <ApproveButtons onApprove={onApprove} onDecline={onDecline} />}
+        {mine && !decides && <WithdrawButton onWithdraw={onWithdraw} />}
       </div>
-      {decides && <ApproveButtons onApprove={onApprove} onDecline={onDecline} />}
+      <ClampedText text={s.text} className="plan-suggestion-text">
+        {parts?.map((p, i) => (
+          <Marked key={i} kind={p.kind} text={p.text} />
+        ))}
+      </ClampedText>
     </div>
+  );
+}
+
+function Marked({ kind, text }: { kind: "same" | "add" | "del"; text: string }): ReactElement {
+  if (kind === "add") return <ins>{text}</ins>;
+  if (kind === "del") return <del>{text}</del>;
+  return <>{text}</>;
+}
+
+function WithdrawButton({ onWithdraw }: { onWithdraw: () => Promise<unknown> }): ReactElement {
+  const withdraw = useSubmit(async () => {
+    await onWithdraw();
+    toast("Your change withdrawn");
+  });
+  return (
+    <Button size="sm" variant="ghost" busy={withdraw.busy} onClick={() => void withdraw.submit()}>
+      Withdraw
+    </Button>
   );
 }
 

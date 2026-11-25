@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { Camera, ChevronDown, LayoutGrid, LogOut, Monitor, Moon, Sun, Wifi, WifiOff } from "lucide-react";
 import { AdvancedToolsSwitch } from "./AdvancedToolsSwitch";
 import { ArchivedBanner } from "./ArchivedBanner";
 import { APP_NAMES, APP_PATHS, logout, useMe } from "./auth";
 import { Logo } from "./Logo";
 import { ProfilePictureDialog } from "./ProfilePictureDialog";
+import { TopNav } from "./TopNav";
 import { applyTheme, storedTheme, type Theme } from "./theme";
 import { Avatar } from "./ui/Avatar";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
@@ -168,16 +169,7 @@ export function AppShell({
           <span className="app-name">{APP_NAMES[app](me.org.labels)}</span>
         </a>
         {subtitle}
-        <nav className="topnav" aria-label="Main">
-          {nav.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => (isActive ? "active" : "")}>
-              {n.icon}
-              {n.label}
-              {!!n.count && <span className="count">{n.count}</span>}
-            </NavLink>
-          ))}
-        </nav>
-        <span className="spacer" />
+        <TopNav nav={nav} />
         {right}
         <LiveDot />
         {me.apps.length > 1 && <AreaSwitcher app={app} />}

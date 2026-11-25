@@ -317,6 +317,7 @@ Rules:
 | Add, edit, rule out or remove a fact or assumption | Own | Own | Any workspace | Same | Any workspace | No | No | No |
 | Write the working theory | Suggests a change | Same | Directly, any workspace | Same | Directly, any workspace | No | No | No |
 | Approve or decline a suggested change to the working theory | No | No | Any workspace | Same | Any workspace | No | No | No |
+| Withdraw or replace a change one suggested to the working theory | Own | Own | No | No | No | No | No | No |
 | COP map | No | No | Yes | Yes | Yes (TTP lines within clearance) | No | No | No |
 | COP systems, link candidates, link or unlink team systems, promote | No | No | Yes | Yes | No | No | No | No |
 | Create a COP system, build the COP from CSV or diagram | No | No | Yes | Yes | No | No | Yes | No |
@@ -788,9 +789,10 @@ Each team (workspace) has a plan: the question-driven hunt it works from. This p
 | From | To | Trigger | Who | Rules |
 |---|---|---|---|---|
 | (new) | `current` | `PUT /workspaces/{id}/plan/theory` (`text`) | {Management} or Intel | The version it replaces becomes `earlier`. Text required ("Write the working theory", max 4,000: 422 "Keep the working theory to 4000 characters"); the same words as the current version: 422 "The working theory already says that". Audit `plan.theory_changed`, on the workspace. |
-| (new) | `suggested` | `PUT /workspaces/{id}/plan/theory` (`text`) | Anyone else on the team | The same checks. While a change waits, another is refused: 409 "{name}'s change to the working theory is waiting for approval. It has to be approved or declined first." Audit `plan.theory_suggested`. |
+| (new) | `suggested` | `PUT /workspaces/{id}/plan/theory` (`text`) | Anyone else on the team | The same checks. While someone else's change waits, another is refused: 409 "{name}'s change to the working theory is waiting for approval. It has to be approved or declined first." Audit `plan.theory_suggested`. |
 | `suggested` | `current` | `POST /workspaces/{id}/plan/theory/suggestion/approve` | {Management} or Intel | The current version becomes `earlier`; records who decided and when. Audit `plan.suggestion_approved`. |
 | `suggested` | `declined` | `POST /workspaces/{id}/plan/theory/suggestion/decline` | {Management} or Intel | The working theory stays as it was; records who decided and when. Audit `plan.suggestion_declined`. |
+| `suggested` | `withdrawn` | `POST /workspaces/{id}/plan/theory/suggestion/withdraw` | Whoever suggested it | The working theory stays as it was. Anyone else: 403 "Only the person who suggested a change withdraws it"; nothing waiting: 409 as below. Audit `plan.suggestion_withdrawn`. Suggesting again while one's own change waits also withdraws it, and the new one waits in its place. |
 
 - Anyone else on the team deciding: 403 "Only {Management} and the {Intel cell} approve the working theory". Nothing waiting: 409 "No change to the working theory is waiting for approval".
 - `GET /workspaces/{id}/plan/theory/versions` lists the current version and every earlier one, newest first (an approved suggestion counts from when it was approved). Declined suggestions are kept and not listed.
@@ -1412,7 +1414,7 @@ Each entry records organization, actor id and kind (`user`, `client`, `system`),
 - **COP:** `cop.built`, `cop.linked`, `cop.unlinked`, `cop.merged`, `cop.released`, `cop.imported`, `cop.marked_imported`, `cop.containment_propagated`.
 - **Mind map and questions:** `chart.layout_reset`, `chart.suggestion_accepted`, `chart.suggestion_dismissed`, `campaign.created`, `campaign.updated`, `campaign.closed`, `campaign.reopened`, `campaign.draft_requested`, `campaign.deleted`, `question.asked`, `question.answered`, `question.cant_answer`, `question.reopened`, `question.removed`, `question_bank.updated`, `data_sources.updated`.
 - **Requirements:** `requirement.created`, `requirement.edited`, `requirement.reordered`, `requirement.answered`, `requirement.closed`, `requirement.reopened`.
-- **A team's plan:** `plan.theory_changed`, `plan.theory_suggested`, `plan.suggestion_approved`, `plan.suggestion_declined`, `plan.known_added`, `plan.known_changed`, `plan.known_removed`.
+- **A team's plan:** `plan.theory_changed`, `plan.theory_suggested`, `plan.suggestion_approved`, `plan.suggestion_declined`, `plan.suggestion_withdrawn`, `plan.known_added`, `plan.known_changed`, `plan.known_removed`.
 - **Administration:** `organization.created`, `admin.organization.updated`, `admin.pipeline.updated`, `admin.action_types.updated`, `admin.user.created`, `admin.user.updated`, `admin.users.imported`, `admin.workspace.created`, `admin.workspace.updated`, `admin.workspaces.imported`, `admin.api_client.created`, `admin.api_client.updated`, `admin.api_client.rotated`, `admin.webhook.created`, `admin.webhook.updated`, `admin.webhook.deleted`, `admin.webhook.tested`, `admin.attack.imported`, `organization.exported`, `organization.closed_out`, `organization.handed_over`, `organization.kit_exported`, `organization.kit_imported`, `organization.archived`, `organization.unarchived`, `retention.removed`.
 
 The purge (4.25) writes no entry: it deletes the organization's audit log with the rest of its rows, and its record is the proof.
@@ -1873,8 +1875,7 @@ Sessions last 12 hours by default. Any API call that returns 401 anywhere in the
 - **Purpose:** Identity, navigation, and global controls.
 - **Layout, left to right:**
   - The brand (logo, "BlueMeld", and the area name). Below 720 px wide, the area name is hidden.
-  - The area's nav links with count badges.
-  - A spacer.
+  - The area's nav links with count badges, taking the room up to the controls: as many as fit, in order, the open page's link always among them (it takes the last place when it would not fit in order). The rest go under **More** at the end, a button named for them (`More: Environment, ATT&CK`) that carries their counts, whose menu lists them. The links never scroll and none is cut off; they fold again when the window's width changes.
   - Any controls the area adds, then the live indicator, the area switcher, the theme button, and the user menu.
 - **Interactions:**
   - **Brand:** a link to the area's root, with a full page load. The area name is:
@@ -1902,7 +1903,7 @@ Sessions last 12 hours by default. Any API call that returns 401 anywhere in the
   - Menus close on an outside click or Escape.
 - **Archived incident:** while the organization is archived (2.20), a strip under the top bar reads "Archived {date and time}: this incident is read-only", in every area.
 
-<!-- src: shared/shell.tsx, shared/ProfilePictureDialog.tsx, shared/ArchivedBanner.tsx, shared/AdvancedToolsSwitch.tsx, shared/useAdvancedTools.ts, shared/ui/KeyHint.tsx, shared/auth.tsx (logout), shared/theme.ts, shared/ui/Menu.tsx, shared/ui/Avatar.tsx, shared/ui/Tlp.tsx, shared/styles/components-content.css (@media 720px) -->
+<!-- src: shared/shell.tsx, shared/TopNav.tsx, shared/ui/tabFit.ts, shared/ProfilePictureDialog.tsx, shared/ArchivedBanner.tsx, shared/AdvancedToolsSwitch.tsx, shared/useAdvancedTools.ts, shared/ui/KeyHint.tsx, shared/auth.tsx (logout), shared/theme.ts, shared/ui/Menu.tsx, shared/ui/Avatar.tsx, shared/ui/Tlp.tsx, shared/styles/components-content.css (@media 720px) -->
 
 ### Toasts — every screen
 
@@ -2555,23 +2556,24 @@ Actor replays (Intel and Management bundles) use the same player: across the COP
 
 **Who:** Members. (The {Intel cell} and {Management} read and change a team's plan through the API (2.21); their own pages come with a later step.)
 
-**Purpose:** The team's question-driven hunt, its top: what it thinks is happening (the working theory) and what it knows (facts and assumptions), beside what {Management} needs to know.
+**Purpose:** The team's question-driven hunt, its top: what it thinks is happening (the working theory), what {Management} needs to know, and what it knows (facts and assumptions).
 
-**Layout:** Heading **Plan** with "What this {workspace} thinks is happening, and what it knows."; What {Management} needs to know (as on the List view); then two blocks, each a panel whose heading folds it to one line (remembered in this browser, `bluemeld.plan.fold.<block>`):
-- **Working theory**, with who wrote it and when beside the heading. The theory, cut to three lines past 320 characters with **Show more** / **Show less**; **N earlier versions** opens **Versions of the working theory**, every version newest first, the current one marked **Current**, each with who wrote it and when and, for an approved suggestion, who approved it. A change waiting for approval shows under it: **Waiting for approval**, "Suggested by {name}, {when}", its text, and for someone who decides **Approve** and **Decline**.
-- **What we know**, with "N facts · N assumptions" beside the heading: **Facts** and **Assumptions** side by side (one above the other below 860 px), each with its count, the newest five, **Show all N** / **Show the newest five**, and a box at the end, "Add a fact and press Enter" / "Add an assumption and press Enter". Each item: its text; who added it and when, and its source ("No source yet" for a fact without one, "Nothing tests it yet" for an assumption without one, "Ruled out by {name}, {when}" for one ruled out, struck through); **Add a source** on a fact without one; **More actions**: **Edit**, **Rule it out** / **It is not ruled out** (assumptions), **Remove…**.
+**Layout:** Heading **Plan** with "What this {workspace} thinks is happening, and what it knows."; then three blocks, each a panel whose heading folds it to one line (remembered in this browser, `bluemeld.plan.fold.<block>`):
+- **Working theory**, with who wrote it and when beside the heading. The theory at the body size and a reading width (75 characters), cut to three lines with **Show more** / **Show less** only when the cut hides something; **N earlier versions** opens **Versions of the working theory**, every version newest first, the current one marked **Current**, each with who wrote it and when and, for an approved suggestion, who approved it. A change waiting for approval shows under it, cut the same way: **Waiting for approval**, "Suggested by {name, or you}, {when} · {Management} or the {Intel cell} decides", and its words marked against the working theory, added ones underlined and removed ones struck through (no marks when the texts are too long to compare quickly); **Approve** and **Decline** for someone who decides; **Withdraw** for whoever suggested it.
+- **What {Management} needs to know**, with "N requirements · N answered" beside the heading: each requirement not closed, numbered in order, with its status (**Open** amber, **Answered** green, "Needs a fresh answer"). None: "No requirements yet. {Management} sets them."
+- **What we know**, with "N facts · N assumptions" beside the heading (none while both are empty): **Facts** and **Assumptions** side by side (one above the other below 860 px), each with a box under its heading, "Add a fact and press Enter" / "Add an assumption and press Enter", then its items newest first, the assumptions ruled out last, the first five and **Show all N** / **Show the newest five**. Each item: its text; who added it and when, and its source ("No source yet · **Add one**" for a fact without one, "Nothing tests it yet" for an assumption without one); an assumption ruled out is struck through and dimmed, with a **Ruled out** badge and who ruled it out; **More actions** (opening above the button when there is no room below): **Edit**, **Rule it out** / **It is not ruled out** (assumptions), **Remove…**.
 
 **Interactions:**
-- **Change** (for {Management} and the {Intel cell}) or **Suggest a change** (anyone else) opens the theory in place for writing, with a note on what saving does; **Save** / **Suggest** is enabled once the words differ, and Ctrl+Enter sends it. Saved: "Working theory saved" or "Change suggested: it waits for approval". Refused (a change already waiting, 2.21): the toast gives the reason and the words stay.
-- With no working theory: "No working theory yet" with **Write the working theory** or **Suggest a working theory** (hidden while a suggestion waits).
-- **Approve** / **Decline**: "Change approved" / "Change declined".
-- Enter in an add box saves the item and empties the box; a refused one keeps the words and toasts the reason. **Edit** and **Add a source** open the item in place (text and source, **Cancel** / **Save**). **Remove…** asks "Remove this fact?" / "Remove this assumption?" first.
+- **Change** (for {Management} and the {Intel cell}) or **Suggest a change** (anyone else) opens the theory in place for writing, six lines tall and growing with the text; someone whose own change is waiting starts from that change ("This replaces your change that is waiting for approval."). **Save** / **Send for approval** is enabled once the words differ ("Change the words to save them." until then), and Ctrl+Enter sends it. Saved: "Working theory saved" or "Sent for approval". Refused (someone else's change already waiting, 2.21): the toast gives the reason and the words stay.
+- With no working theory: "No working theory yet. Write down what the team thinks is happening, even if it is a guess; it changes as the answers come in." with **Write the working theory** or **Suggest a working theory** (the page's primary button; hidden while a suggestion waits).
+- **Approve** / **Decline** / **Withdraw**: "Change approved" / "Change declined" / "Your change withdrawn".
+- Enter in an add box saves the item and empties the box; the new item shows at the top of its list, marked for a moment (a bar instead of a fade when reduced motion is asked for). A refused one keeps the words and toasts the reason. **Edit** opens the item in place (text and source, **Cancel** / **Save**), scrolled into view; **Add one** opens it with the cursor in the source. **Remove…** asks "Remove this fact?" / "Remove this assumption?" first, saying "It is removed for the whole team." and, for an assumption, "To keep it on record as wrong, rule it out instead."
 
-**States:** Loading spinner. A failed load shows "Could not load the plan" with the error and **Try again**. Empty lists: "No facts yet. Add what the team has confirmed; its source can follow." / "No assumptions yet. Write down what the team takes for granted, so that it can be tested."
+**States:** Loading spinner. A failed load shows "Could not load the plan" (or "Could not load the requirements") with the error and **Try again**. Empty lists: "No facts yet. Add what the team has confirmed; its source can follow." / "No assumptions yet. Write down what the team takes for granted, so that it can be tested."
 
-**Live updates:** a `plan` message on the workspace topic re-fetches the working theory and what we know.
+**Live updates:** a `plan` message on the workspace topic re-fetches the working theory and what we know; a `requirements` message, the requirements.
 
-<!-- src: investigator/plan/TeamPlanPage.tsx, shared/plan/ (PlanTop.tsx, WorkingTheory.tsx, TheoryVersions.tsx, WhatWeKnow.tsx, KnownRow.tsx, PlanBlock.tsx, bits.tsx, data.ts, useFold.ts, plan.css), investigator/WorkspaceLayout.tsx -->
+<!-- src: investigator/plan/TeamPlanPage.tsx, shared/plan/ (PlanTop.tsx, WorkingTheory.tsx, ClampedText.tsx, useClamp.ts, wordDiff.ts, TheoryVersions.tsx, TeamRequirementsBlock.tsx, WhatWeKnow.tsx, KnownRow.tsx, PlanBlock.tsx, bits.tsx, data.ts, useFold.ts, plan.css), investigator/WorkspaceLayout.tsx -->
 
 ### Bulletins — `/app/w/:wsId/bulletins`
 

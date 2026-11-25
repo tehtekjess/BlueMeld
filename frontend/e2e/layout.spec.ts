@@ -127,3 +127,42 @@ test("the Intel cell's board reader keeps every tab in reach at each width, and 
   expect(await atEveryWidth(page, () => stripProblems(page.locator(".reader-tabs"), READER_TABS))).toEqual([]);
   watcher.expectNone();
 });
+
+test("every area's top navigation keeps each link in reach at each width, and never scrolls", async ({
+  page,
+  context,
+  watcher,
+}) => {
+  for (const [who, path] of [
+    ["lee", "/app/"],
+    ["ivy", "/intel/"],
+    ["mara", "/management/"],
+  ] as const) {
+    await signIn(context, who);
+    await page.goto(path);
+    await settle(page, watcher);
+    const nav = page.getByRole("navigation", { name: "Main" });
+    const total = await nav.evaluate(
+      (el) => el.querySelectorAll(".topnav-ruler > .topnav-item").length - 1, // the ruler holds every link, then More
+    );
+
+    const found = await atEveryWidth(page, async () => {
+      await nav.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      const seen = await nav.evaluate((el) => ({
+        sideways: el.scrollWidth > el.clientWidth + 1,
+        cut: Array.from(el.querySelectorAll<HTMLElement>(":scope > a, :scope .topnav-more"))
+          .filter((a) => a.getBoundingClientRect().right > window.innerWidth + 1)
+          .map((a) => a.innerText),
+        shown: el.querySelectorAll(":scope > a").length,
+        under: el.querySelector('[aria-label^="More: "]')?.getAttribute("aria-label") ?? "",
+      }));
+      const hidden = seen.under ? seen.under.replace(/^More: /, "").split(", ").length : 0;
+      const problems = seen.cut.map((name) => `${who}: ${name} is cut off`);
+      if (seen.sideways) problems.push(`${who}: the navigation scrolls sideways`);
+      if (seen.shown + hidden !== total) problems.push(`${who}: ${seen.shown + hidden} of ${total} links in reach`);
+      return problems;
+    });
+    expect(found).toEqual([]);
+  }
+  watcher.expectNone();
+});

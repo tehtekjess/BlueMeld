@@ -29,7 +29,7 @@ function openPlan(routes: Record<string, unknown> = {}) {
 /** The page once the plan has loaded: the current working theory, word for word (the waiting change starts the
  * same way). */
 async function loaded(): Promise<void> {
-  await screen.findByText(top.theory!.text);
+  await screen.findByText(top.theory!.text, { selector: ".plan-theory-text" });
 }
 
 function block(name: string): HTMLElement {
@@ -40,7 +40,7 @@ describe("A team's plan, its top", () => {
   it("shows the working theory, the change waiting for approval, and what the team knows", async () => {
     openPlan();
 
-    expect(await screen.findByText(top.theory!.text)).toBeInTheDocument();
+    await loaded();
     const theory = block("Working theory");
     expect(within(theory).getByText("Waiting for approval")).toBeInTheDocument();
     expect(within(theory).getByText(/Suggested by Lee Park/)).toBeInTheDocument();
@@ -48,7 +48,12 @@ describe("A team's plan, its top", () => {
     expect(within(theory).getByRole("button", { name: "2 earlier versions" })).toBeInTheDocument();
     expect(within(screen.getByRole("list", { name: "Facts" })).getAllByRole("listitem")).toHaveLength(5);
     expect(screen.getByRole("button", { name: "Show all 6" })).toBeInTheDocument();
-    expect(within(block("What we know")).getByText(/Ruled out by/)).toBeInTheDocument();
+    expect(within(block("What we know")).getByText("Ruled out")).toBeInTheDocument();
+    // what Management needs to know sits between the working theory and what we know, one line each
+    const reqs = within(await screen.findByRole("list", { name: "Requirements" })).getAllByRole("listitem");
+    expect(reqs).toHaveLength(requirements.filter((r) => r.status !== "closed").length);
+    const blocks = Array.from(document.querySelectorAll(".plan-block-title")).map((h) => h.textContent);
+    expect(blocks).toEqual(["Working theory", "What Management needs to know", "What we know"]);
   });
 
   it("suggests a change to the working theory as someone who doesn't decide, and says it waits", async () => {
@@ -58,15 +63,16 @@ describe("A team's plan, its top", () => {
     await userEvent.click(within(block("Working theory")).getByRole("button", { name: "Suggest a change" }));
     const box = screen.getByRole("textbox", { name: "Working theory" });
     expect(box).toHaveValue(top.theory!.text);
-    expect(screen.getByRole("button", { name: "Suggest" })).toBeDisabled(); // nothing changed yet
+    expect(screen.getByRole("button", { name: "Send for approval" })).toBeDisabled(); // nothing changed yet
+    expect(screen.getByText("Change the words to save them.")).toBeInTheDocument();
     await userEvent.type(box, " And more.");
-    await userEvent.click(screen.getByRole("button", { name: "Suggest" }));
+    await userEvent.click(screen.getByRole("button", { name: "Send for approval" }));
 
     await waitFor(() => expect(api.called(`PUT /workspaces/${wsId}/plan/theory`)).toHaveLength(1));
     expect(nth(api.called(`PUT /workspaces/${wsId}/plan/theory`), 0).body).toEqual({
       text: `${top.theory!.text} And more.`,
     });
-    expect(latestToast()).toHaveTextContent("Change suggested: it waits for approval");
+    expect(latestToast()).toHaveTextContent("Sent for approval");
     expect(screen.queryByRole("textbox", { name: "Working theory" })).not.toBeInTheDocument();
   });
 
@@ -76,7 +82,7 @@ describe("A team's plan, its top", () => {
 
     await userEvent.click(within(block("Working theory")).getByRole("button", { name: "Suggest a change" }));
     await userEvent.type(screen.getByRole("textbox", { name: "Working theory" }), " Mine.");
-    await userEvent.click(screen.getByRole("button", { name: "Suggest" }));
+    await userEvent.click(screen.getByRole("button", { name: "Send for approval" }));
 
     await waitFor(() => expect(latestToast()).toHaveTextContent("Lee Park's change is waiting for approval."));
     expect(screen.getByRole("textbox", { name: "Working theory" })).toHaveValue(`${top.theory!.text} Mine.`);
@@ -160,7 +166,8 @@ describe("A team's plan, its top", () => {
     await loaded();
 
     const row = screen.getByText(fact.text).closest("li")!;
-    await userEvent.click(within(row).getByRole("button", { name: "Add a source" }));
+    await userEvent.click(within(row).getByRole("button", { name: "Add one" }));
+    expect(screen.getByRole("textbox", { name: "Source" })).toHaveFocus();
     await userEvent.type(screen.getByRole("textbox", { name: "Source" }), "Sysmon on WKS-HR-02");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
@@ -174,10 +181,72 @@ describe("A team's plan, its top", () => {
   it("starts an empty plan with what to write first", async () => {
     openPlan({ [`GET ${PLAN}`]: { ...top, theory: null, suggestion: null, earlier: 0, facts: [], assumptions: [] } });
 
-    expect(await screen.findByText("No working theory yet")).toBeInTheDocument();
+    expect(await screen.findByText(/^No working theory yet\./)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Suggest a working theory" })).toBeInTheDocument();
     expect(screen.getByText(/No facts yet/)).toBeInTheDocument();
     expect(screen.getByText(/No assumptions yet/)).toBeInTheDocument();
+  });
+
+  it("marks what a waiting change adds to the working theory", async () => {
+    openPlan();
+    await loaded();
+
+    const added = document.querySelector(".plan-suggestion-text ins");
+    expect(added?.textContent).toMatch(/Kerberoasting from WKS-FIN-03/);
+    expect(document.querySelector(".plan-suggestion-text del")).toBeNull(); // it only adds
+  });
+
+  it("lets whoever suggested a change withdraw it, or open it to write it again", async () => {
+    const mine = { ...top, suggestion: { ...top.suggestion!, by: { id: me.user.id, name: me.user.name } } };
+    const api = openPlan({ [`GET ${PLAN}`]: mine, [`POST ${PLAN}/theory/suggestion/withdraw`]: { ok: true } });
+    await loaded();
+
+    expect(within(block("Working theory")).getByText(/Suggested by you/)).toBeInTheDocument();
+    await userEvent.click(within(block("Working theory")).getByRole("button", { name: "Suggest a change" }));
+    expect(screen.getByRole("textbox", { name: "Working theory" })).toHaveValue(top.suggestion!.text);
+    expect(screen.getByText("This replaces your change that is waiting for approval.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(within(block("Working theory")).getByRole("button", { name: "Withdraw" }));
+
+    await waitFor(() => expect(api.called(`POST /workspaces/${wsId}/plan/theory/suggestion/withdraw`)).toHaveLength(1));
+    expect(latestToast()).toHaveTextContent("Your change withdrawn");
+  });
+
+  it("lists the assumptions ruled out after those still standing", async () => {
+    openPlan();
+    await loaded();
+
+    const rows = within(screen.getByRole("list", { name: "Assumptions" })).getAllByRole("listitem");
+    expect(rows.at(-1)).toHaveClass("ruled-out");
+    expect(rows.slice(0, -1).some((r) => r.classList.contains("ruled-out"))).toBe(false);
+  });
+
+  it("marks a fact just added where it lands, at the top of its list", async () => {
+    const added = { ...nth(top.facts, 0), id: "pkn_new", text: "FS-02 holds the payroll share." };
+    let saved = false;
+    openPlan({
+      [`GET ${PLAN}`]: () => (saved ? { ...top, facts: [added, ...top.facts] } : top),
+      [`POST ${PLAN}/known`]: () => {
+        saved = true;
+        return added;
+      },
+    });
+    await loaded();
+
+    await userEvent.type(screen.getByRole("textbox", { name: "Add a fact" }), "FS-02 holds the payroll share.{Enter}");
+
+    const row = await within(screen.getByRole("list", { name: "Facts" })).findByText(added.text);
+    expect(row.closest("li")).toHaveClass("fresh");
+    expect(within(screen.getByRole("list", { name: "Facts" })).getAllByRole("listitem")[0]).toBe(row.closest("li"));
+  });
+
+  it("leaves a closed requirement off the plan", async () => {
+    const closed = { id: "req_closed", text: "Was the VPN the way in?", status: "closed" };
+    openPlan({ "GET /requirements": [...requirements, closed] });
+
+    const list = await screen.findByRole("list", { name: "Requirements" });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(requirements.length);
+    expect(within(list).queryByText(closed.text)).not.toBeInTheDocument();
   });
 
   it("says when the plan can't be loaded, and tries again", async () => {

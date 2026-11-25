@@ -33,6 +33,8 @@ export interface PlanChanges {
   writeTheory: (text: string) => Promise<PlanTheory>;
   approve: () => Promise<PlanTheory>;
   decline: () => Promise<unknown>;
+  /** Withdraw the change one suggested. */
+  withdraw: () => Promise<unknown>;
   addKnown: (kind: KnownKind, text: string, source?: string) => Promise<PlanKnown>;
   editKnown: (id: string, patch: KnownPatch) => Promise<PlanKnown>;
   removeKnown: (id: string) => Promise<unknown>;
@@ -53,6 +55,7 @@ export function usePlanChanges(key: PlanKey, wsId: string): PlanChanges {
     writeTheory: (text) => reload(api.put<PlanTheory>(`${base}/theory`, { text })),
     approve: () => reload(api.post<PlanTheory>(`${base}/theory/suggestion/approve`, {})),
     decline: () => reload(api.post(`${base}/theory/suggestion/decline`, {})),
+    withdraw: () => reload(api.post(`${base}/theory/suggestion/withdraw`, {})),
     addKnown: (kind, text, source = "") => reload(api.post<PlanKnown>(`${base}/known`, { kind, text, source })),
     editKnown: (id, patch) => reload(api.patch<PlanKnown>(`${base}/known/${id}`, patch)),
     removeKnown: (id) => reload(api.del(`${base}/known/${id}`)),

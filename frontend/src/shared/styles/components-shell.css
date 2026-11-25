@@ -19,9 +19,12 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* the brand keeps its size and stays on one line; the navigation gives way */
 .brand {
   display: flex;
+  flex: none;
   align-items: center;
+  white-space: nowrap;
   gap: 8px;
   font-weight: 750;
   letter-spacing: -0.01em;
@@ -33,16 +36,38 @@
   font-weight: 600;
 }
 
+/* the links that fit the bar, then More with the rest (TopNav.tsx): the bar takes the room before the right-hand
+   controls, and a hidden copy of the links, clipped in a box of no size, measures what fits */
 .topnav {
+  position: relative;
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: 2px;
+  min-width: 0;
   margin-left: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
-.topnav a {
+.topnav-ruler-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.topnav-ruler {
+  display: flex;
+  gap: 2px;
+  width: max-content;
+}
+
+.topnav a,
+.topnav-item,
+.topnav-more {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -53,7 +78,23 @@
   white-space: nowrap;
 }
 
-.topnav a:hover {
+.topnav-more {
+  flex: none;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.topnav-menu {
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+}
+
+.topnav a:hover,
+.topnav-more:hover {
   background: var(--surface-2);
   text-decoration: none;
 }

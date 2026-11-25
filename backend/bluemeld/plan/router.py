@@ -70,6 +70,15 @@ def decline_suggestion(ws_id: str, p: Principal = Depends(current_principal), db
     return {"ok": True}
 
 
+@router.post("/workspaces/{ws_id}/plan/theory/suggestion/withdraw")
+def withdraw_suggestion(ws_id: str, p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> OkOut:
+    """Withdraw the change you suggested; the working theory stays as it is."""
+    ws = get_plan_workspace(db, p, ws_id)
+    service.withdraw(db, p, ws)
+    db.commit()
+    return {"ok": True}
+
+
 class KnownIn(BaseModel):
     kind: str
     text: str

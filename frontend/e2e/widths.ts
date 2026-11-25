@@ -65,11 +65,14 @@ export async function unevenRows(boxes: Locator, name: string): Promise<string[]
   return found.map((heights) => `${name} side by side at different heights (${heights.join(" and ")} px)`);
 }
 
-/** Run `check` at each supported width, collecting what it finds as "<width>px: <problem>". */
+/** Run `check` at each supported width, collecting what it finds as "<width>px: <problem>". After each resize the page
+ * gets two frames to settle first: what keeps to its width (a tab strip, the top navigation) folds again on the frame
+ * after a resize, and a person sees it settled. */
 export async function atEveryWidth(page: Page, check: () => Promise<string[]>): Promise<string[]> {
   const found: string[] = [];
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: HEIGHT });
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     for (const problem of await check()) found.push(`${width}px: ${problem}`);
   }
   return found;

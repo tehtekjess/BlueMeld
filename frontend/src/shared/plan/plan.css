@@ -111,35 +111,37 @@
   padding: 12px 16px 14px;
 }
 
-.plan-theory-text {
-  max-width: 110ch;
-  font-size: 1.05em;
+/* the theory and a change to it: body size, at a reading width */
+.plan-theory-text,
+.plan-suggestion-text,
+.plan-version-text,
+.plan-theory-editor .textarea {
+  max-width: 75ch;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
 
-.plan-theory-text.clamped {
+.plan-theory-text.clamped,
+.plan-suggestion-text.clamped {
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.plan-theory-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 4px 0 0 -8px;
+.plan-more {
+  align-self: flex-start;
+  margin: 2px 0 0 -8px;
 }
 
+/* a change waiting for approval: one colour for its bar and its badge, the change marked word by word */
 .plan-suggestion {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px 12px;
+  flex-direction: column;
+  gap: 6px;
   margin-top: 10px;
   padding: 10px 12px;
-  border-left: 3px solid var(--warn);
+  border-left: 3px solid var(--accent);
   border-radius: var(--radius-sm);
   background: var(--surface-2);
 }
@@ -151,10 +153,36 @@
   gap: 4px 8px;
 }
 
-.plan-suggestion-text {
-  max-width: 110ch;
-  margin-top: 6px;
-  overflow-wrap: anywhere;
+.plan-suggestion-text ins {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+  color: var(--text);
+}
+
+.plan-suggestion-text del {
+  color: var(--muted);
+}
+
+/* the first thing to write on an empty plan, in one line */
+.plan-empty-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.plan-link-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.plan-link-button:hover {
+  text-decoration: underline;
 }
 
 /* the working theory opened for writing, and its versions */
@@ -216,10 +244,6 @@
   min-width: 0;
 }
 
-.plan-know-list {
-  flex: 1 1 auto;
-}
-
 .plan-know-list,
 .plan-req-list,
 .plan-unlinked-list {
@@ -253,9 +277,62 @@
   overflow-wrap: anywhere;
 }
 
+.plan-know-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+}
+
 .plan-know-item.ruled-out .plan-know-text {
   color: var(--muted);
   text-decoration: line-through;
+}
+
+/* an item just added: marked for a moment where it landed */
+.plan-know-item.fresh {
+  animation: plan-fresh 2.4s ease-out;
+}
+
+@keyframes plan-fresh {
+  from {
+    background: var(--accent-soft);
+  }
+
+  to {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-know-item.fresh {
+    animation: none;
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+}
+
+/* What Management needs to know, on the plan: one line each */
+.plan-req-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+}
+
+.plan-req-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.plan-req-n {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-req-text {
+  overflow-wrap: anywhere;
 }
 
 .plan-show-all {

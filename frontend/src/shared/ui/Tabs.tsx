@@ -1,9 +1,9 @@
-import { useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from "react";
+import { useRef, type ReactElement } from "react";
 import { ChevronDown } from "lucide-react";
 import type { TermId } from "../glossary";
 import { cx } from "./cx";
 import { Menu } from "./Menu";
-import { fitTabs } from "./tabFit";
+import { fitTabs, useFitMeasures } from "./tabFit";
 import { useTermTip } from "./useTermTip";
 
 export interface TabItem<T extends string> {
@@ -64,47 +64,11 @@ export function Tabs<T extends string>(props: TabsProps<T>): ReactElement {
   );
 }
 
-/** The strip's width, each tab's, the More button's and the space between tabs, from a hidden copy of the tabs. */
-interface Measures {
-  room: number;
-  widths: number[];
-  more: number;
-  gap: number;
-}
-
-function measure(wrap: HTMLElement, ruler: HTMLElement): Measures {
-  const items = Array.from(ruler.children, (el) => (el as HTMLElement).offsetWidth);
-  const more = items.pop() ?? 0;
-  return { room: wrap.clientWidth, widths: items, more, gap: parseFloat(getComputedStyle(ruler).columnGap) || 0 };
-}
-
-/** The measures, taken again when the strip's width changes or the tabs do (a count can widen one). None where the
- * browser can't watch sizes or the strip has no width yet, and then every tab shows. */
-function useMeasures(wrap: RefObject<HTMLElement | null>, ruler: RefObject<HTMLElement | null>, key: string) {
-  const [m, setM] = useState<Measures | null>(null);
-  useLayoutEffect(() => {
-    const w = wrap.current;
-    const r = ruler.current;
-    if (!w || !r || typeof ResizeObserver === "undefined") return;
-    const update = (): void => {
-      const next = measure(w, r);
-      // a strip with no width isn't laid out yet, or is hidden: nothing is folded away until it has one
-      const found = next.room > 0 ? next : null;
-      setM((prev) => (JSON.stringify(prev) === JSON.stringify(found) ? prev : found));
-    };
-    update();
-    const watch = new ResizeObserver(update);
-    watch.observe(w);
-    return () => watch.disconnect();
-  }, [wrap, ruler, key]);
-  return m;
-}
-
 /** A strip that keeps to its width: the tabs that fit, then More with the rest. */
 function FittingTabs<T extends string>({ value, tabs, onChange }: TabsProps<T>): ReactElement {
   const wrap = useRef<HTMLDivElement | null>(null);
   const ruler = useRef<HTMLDivElement | null>(null);
-  const m = useMeasures(wrap, ruler, tabs.map((t) => `${t.value}:${t.count ?? ""}`).join("|"));
+  const m = useFitMeasures(wrap, ruler, tabs.map((t) => `${t.value}:${t.count ?? ""}`).join("|"));
   const active = tabs.findIndex((t) => t.value === value);
   const shown = m ? fitTabs({ ...m, active }) : tabs.map((_, i) => i);
   const hidden = tabs.filter((_, i) => !shown.includes(i));

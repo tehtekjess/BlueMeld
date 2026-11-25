@@ -116,7 +116,7 @@ def write_theory(db: Session, p: Principal, ws: Workspace, text: str) -> PlanThe
         version.state = TheoryState.CURRENT
         audit(db, p, "plan.theory_changed", target_type="workspace", target_id=ws.id)
     else:
-        _no_suggestion_waiting(db, ws)
+        _replace_own_suggestion(db, p, ws)
         version.state = TheoryState.SUGGESTED
         audit(db, p, "plan.theory_suggested", target_type="workspace", target_id=ws.id)
     db.add(version)
@@ -125,9 +125,13 @@ def write_theory(db: Session, p: Principal, ws: Workspace, text: str) -> PlanThe
     return version
 
 
-def _no_suggestion_waiting(db: Session, ws: Workspace) -> None:
+def _replace_own_suggestion(db: Session, p: Principal, ws: Workspace) -> None:
+    """Make way for a new suggestion: the person's own waiting one is withdrawn; someone else's is a 409."""
     waiting = waiting_suggestion(db, ws.id)
     if waiting is None:
+        return
+    if waiting.written_by == p.id:
+        waiting.state, waiting.decided_by, waiting.decided_at = TheoryState.WITHDRAWN, p.id, utcnow()
         return
     who = names_for(db, [waiting.written_by]).get(waiting.written_by or "", "Someone")
     raise HTTPException(
@@ -158,6 +162,22 @@ def decide(db: Session, p: Principal, ws: Workspace, *, approve: bool) -> PlanTh
         audit(db, p, "plan.suggestion_declined", target_type="workspace", target_id=ws.id)
     announce(db, ws.id)
     return waiting
+
+
+def withdraw(db: Session, p: Principal, ws: Workspace) -> None:
+    """Withdraw the change to the working theory the person suggested; the working theory stays as it is.
+
+    Raises:
+        HTTPException: 409 when no change is waiting; 403 when someone else suggested it.
+    """
+    lock(db, ws)
+    waiting = waiting_suggestion(db, ws.id)
+    if waiting is None:
+        raise HTTPException(HTTPStatus.CONFLICT, "No change to the working theory is waiting for approval")
+    require(waiting.written_by == p.id, "Only the person who suggested a change withdraws it")
+    waiting.state, waiting.decided_by, waiting.decided_at = TheoryState.WITHDRAWN, p.id, utcnow()
+    audit(db, p, "plan.suggestion_withdrawn", target_type="workspace", target_id=ws.id)
+    announce(db, ws.id)
 
 
 # ---- what we know ---------------------------------------------------------------------------------------

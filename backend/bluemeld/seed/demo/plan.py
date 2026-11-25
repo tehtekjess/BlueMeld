@@ -46,14 +46,14 @@ KNOWN: Final[Sequence[tuple[str, str, int, str, str]]] = (
         "lee",
         26,
         "j.moreno's account signed in to FS-01 over SMB at 15:47 on 21 September.",
-        "An event on #1",
+        "An event on investigation #1",
     ),
     (
         KnownKind.FACT,
         "alice",
         25,
         "j.moreno opened Invoice_4471.docm on WKS-FIN-07 at 14:03 on 21 September.",
-        "TTP report Spearphishing Attachment, on #1",
+        "TTP report: Spearphishing Attachment, investigation #1",
     ),
     (
         KnownKind.FACT,
@@ -71,7 +71,7 @@ KNOWN: Final[Sequence[tuple[str, str, int, str, str]]] = (
         "lee",
         3,
         "412 MB left FS-01 for 198.51.100.23 at 16:22 on 21 September.",
-        "TTP report Exfiltration Over Alternative Protocol, on #1",
+        "TTP report: Exfiltration Over Alternative Protocol, investigation #1",
     ),
     (
         KnownKind.FACT,

@@ -15,12 +15,14 @@ from ..db import Base, UTCDateTime, new_id, utcnow
 
 class TheoryState(StrEnum):
     """Where a version of the working theory stands. A team has at most one current version and at most one
-    suggestion waiting; writing or approving a new version makes the current one earlier."""
+    suggestion waiting; writing or approving a new version makes the current one earlier. Whoever suggested a change
+    may withdraw it, or replace it by suggesting again."""
 
     CURRENT = "current"
     EARLIER = "earlier"
     SUGGESTED = "suggested"
     DECLINED = "declined"
+    WITHDRAWN = "withdrawn"
 
 
 class KnownKind(StrEnum):

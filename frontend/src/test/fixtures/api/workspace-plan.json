@@ -1,182 +1,182 @@
 {
   "assumptions": [
     {
-      "at": "2026-11-25T14:17:02.607780Z",
+      "at": "2026-11-25T15:15:02.853631Z",
       "by": {
-        "id": "usr_01M89QY01EEYT8TTBNS14FH02A",
+        "id": "usr_01M89V86N5QMVQD7GW51CGNXYA",
         "name": "Lee Park"
       },
-      "id": "pkn_01M89QY2N3QXNXXKGB5CDNYEWP",
+      "id": "pkn_01M89V89ANJ92WW6VBFE70GTZ6",
       "kind": "assumption",
       "ruled_out": null,
       "source": "",
       "text": "The scheduled task on WKS-HR-02 belongs to the same actor.",
-      "updated_at": "2026-11-25T14:17:02.607780Z"
+      "updated_at": "2026-11-25T15:15:02.853631Z"
     },
     {
-      "at": "2026-11-24T20:17:02.607780Z",
+      "at": "2026-11-24T21:15:02.853631Z",
       "by": {
-        "id": "usr_01M89QY09TFNGJWWQGQQ5X5Z2R",
+        "id": "usr_01M89V86ZTZB3CVKDX6Z7RXTNC",
         "name": "Mara Okafor"
       },
-      "id": "pkn_01M89QY2N2FAYDVE37YPCWYBVW",
+      "id": "pkn_01M89V89AM1ETN09FB5WMNVPSR",
       "kind": "assumption",
       "ruled_out": null,
       "source": "",
       "text": "The backups were not touched.",
-      "updated_at": "2026-11-24T20:17:02.607780Z"
+      "updated_at": "2026-11-24T21:15:02.853631Z"
     },
     {
-      "at": "2026-11-24T19:17:02.607780Z",
+      "at": "2026-11-24T20:15:02.853631Z",
       "by": {
-        "id": "usr_01M89QY09TFNGJWWQGQQ5X5Z2R",
+        "id": "usr_01M89V86ZTZB3CVKDX6Z7RXTNC",
         "name": "Mara Okafor"
       },
-      "id": "pkn_01M89QY2N10H0454VTDBEGPZ7Q",
+      "id": "pkn_01M89V89AK1VZCGSKNHY0QFWND",
       "kind": "assumption",
       "ruled_out": null,
       "source": "",
       "text": "Only one actor is in the network.",
-      "updated_at": "2026-11-24T19:17:02.607780Z"
+      "updated_at": "2026-11-24T20:15:02.853631Z"
     },
     {
-      "at": "2026-11-24T18:17:02.607780Z",
+      "at": "2026-11-24T19:15:02.853631Z",
       "by": {
-        "id": "usr_01M89QY01EEYT8TTBNS14FH02A",
+        "id": "usr_01M89V86N5QMVQD7GW51CGNXYA",
         "name": "Lee Park"
       },
-      "id": "pkn_01M89QY2N0P429HQ9CRWBB7MDM",
+      "id": "pkn_01M89V89AJ2JG3EZW2415P8C5D",
       "kind": "assumption",
       "ruled_out": {
-        "at": "2026-11-25T10:17:02.607780Z",
+        "at": "2026-11-25T11:15:02.853631Z",
         "by": {
-          "id": "usr_01M89QY07Q31640T9WJ29BGT2Y",
+          "id": "usr_01M89V86XFZPT18TFAN3PWPMMZ",
           "name": "Ian Walsh"
         }
       },
       "source": "",
       "text": "The actor came in through the VPN.",
-      "updated_at": "2026-11-25T10:17:02.607780Z"
+      "updated_at": "2026-11-25T11:15:02.853631Z"
     },
     {
-      "at": "2026-11-24T17:17:02.607780Z",
+      "at": "2026-11-24T18:15:02.853631Z",
       "by": {
-        "id": "usr_01M89QY07Q31640T9WJ29BGT2Y",
+        "id": "usr_01M89V86XFZPT18TFAN3PWPMMZ",
         "name": "Ian Walsh"
       },
-      "id": "pkn_01M89QY2MZVDW78MDJQHA8QQKC",
+      "id": "pkn_01M89V89AHVTCDMR0VYXG5QV7S",
       "kind": "assumption",
       "ruled_out": null,
       "source": "",
       "text": "The actor was not inside before 21 September.",
-      "updated_at": "2026-11-24T17:17:02.607780Z"
+      "updated_at": "2026-11-24T18:15:02.853631Z"
     }
   ],
   "decides": false,
   "earlier": 2,
   "facts": [
     {
-      "at": "2026-11-25T15:17:02.607780Z",
+      "at": "2026-11-25T16:15:02.853631Z",
       "by": {
-        "id": "usr_01M89QY01EEYT8TTBNS14FH02A",
+        "id": "usr_01M89V86N5QMVQD7GW51CGNXYA",
         "name": "Lee Park"
       },
-      "id": "pkn_01M89QY2N49HW20FMY06Z16F4W",
+      "id": "pkn_01M89V89APTVZS5A6001P1SM48",
       "kind": "fact",
       "ruled_out": null,
       "source": "The answer to \u201cWhich accounts requested RC4 service tickets since 21 September?\u201d",
       "text": "WKS-FIN-03 requested RC4 service tickets for svc-backup and svc-sql at 11:02 on 22 September.",
-      "updated_at": "2026-11-25T15:17:02.607780Z"
+      "updated_at": "2026-11-25T16:15:02.853631Z"
     },
     {
-      "at": "2026-11-25T14:17:02.607780Z",
+      "at": "2026-11-25T15:15:02.853631Z",
       "by": {
-        "id": "usr_01M89QXZZAKHB4VF7EST5TZ7H3",
+        "id": "usr_01M89V86J9173BY8TQBGVHSY50",
         "name": "Alice Hunter"
       },
-      "id": "pkn_01M89QY2N3SN1D16HCX76T3BYH",
+      "id": "pkn_01M89V89ANJZY4Q7455V8157H2",
       "kind": "fact",
       "ruled_out": null,
       "source": "",
       "text": "A scheduled task named UpdateCheck was created on WKS-HR-02 at 09:14 on 23 September.",
-      "updated_at": "2026-11-25T14:17:02.607780Z"
+      "updated_at": "2026-11-25T15:15:02.853631Z"
     },
     {
-      "at": "2026-11-25T13:17:02.607780Z",
+      "at": "2026-11-25T14:15:02.853631Z",
       "by": {
-        "id": "usr_01M89QY01EEYT8TTBNS14FH02A",
+        "id": "usr_01M89V86N5QMVQD7GW51CGNXYA",
         "name": "Lee Park"
       },
-      "id": "pkn_01M89QY2N297NRR916AC3900TG",
+      "id": "pkn_01M89V89AMG858GW6HN0R3C1FK",
       "kind": "fact",
       "ruled_out": null,
-      "source": "TTP report Exfiltration Over Alternative Protocol, on #1",
+      "source": "TTP report: Exfiltration Over Alternative Protocol, investigation #1",
       "text": "412 MB left FS-01 for 198.51.100.23 at 16:22 on 21 September.",
-      "updated_at": "2026-11-25T13:17:02.607780Z"
+      "updated_at": "2026-11-25T14:15:02.853631Z"
     },
     {
-      "at": "2026-11-24T16:17:02.607780Z",
+      "at": "2026-11-24T17:15:02.853631Z",
       "by": {
-        "id": "usr_01M89QXZZAKHB4VF7EST5TZ7H3",
+        "id": "usr_01M89V86J9173BY8TQBGVHSY50",
         "name": "Alice Hunter"
       },
-      "id": "pkn_01M89QY2MY5YDPHEJSMCHDMG7G",
+      "id": "pkn_01M89V89AH272TDX6KF92CADQP",
       "kind": "fact",
       "ruled_out": null,
       "source": "The answer to \u201cIs any machine calling out at regular intervals?\u201d",
       "text": "WKS-FIN-07 calls 203.0.113.44 every 60 seconds over HTTPS.",
-      "updated_at": "2026-11-24T16:17:02.607780Z"
+      "updated_at": "2026-11-24T17:15:02.853631Z"
     },
     {
-      "at": "2026-11-24T15:17:02.607780Z",
+      "at": "2026-11-24T16:15:02.853631Z",
       "by": {
-        "id": "usr_01M89QXZZAKHB4VF7EST5TZ7H3",
+        "id": "usr_01M89V86J9173BY8TQBGVHSY50",
         "name": "Alice Hunter"
       },
-      "id": "pkn_01M89QY2MXKA6KYT0VY56A6TBK",
+      "id": "pkn_01M89V89AGTM1DXFH4097XZY7G",
       "kind": "fact",
       "ruled_out": null,
-      "source": "TTP report Spearphishing Attachment, on #1",
+      "source": "TTP report: Spearphishing Attachment, investigation #1",
       "text": "j.moreno opened Invoice_4471.docm on WKS-FIN-07 at 14:03 on 21 September.",
-      "updated_at": "2026-11-24T15:17:02.607780Z"
+      "updated_at": "2026-11-24T16:15:02.853631Z"
     },
     {
-      "at": "2026-11-24T14:17:02.607780Z",
+      "at": "2026-11-24T15:15:02.853631Z",
       "by": {
-        "id": "usr_01M89QY01EEYT8TTBNS14FH02A",
+        "id": "usr_01M89V86N5QMVQD7GW51CGNXYA",
         "name": "Lee Park"
       },
-      "id": "pkn_01M89QY2MVBAD100Q0Z5ZNP6X1",
+      "id": "pkn_01M89V89AF0A1ED349GMH9ZR0F",
       "kind": "fact",
       "ruled_out": null,
-      "source": "An event on #1",
+      "source": "An event on investigation #1",
       "text": "j.moreno's account signed in to FS-01 over SMB at 15:47 on 21 September.",
-      "updated_at": "2026-11-24T14:17:02.607780Z"
+      "updated_at": "2026-11-24T15:15:02.853631Z"
     }
   ],
   "suggestion": {
-    "at": "2026-11-25T16:07:02.607780Z",
+    "at": "2026-11-25T17:05:02.853631Z",
     "by": {
-      "id": "usr_01M89QY01EEYT8TTBNS14FH02A",
+      "id": "usr_01M89V86N5QMVQD7GW51CGNXYA",
       "name": "Lee Park"
     },
     "decided_at": null,
     "decided_by": null,
-    "id": "pth_01M89QY2MSSV3EBA6Q393MGHYV",
+    "id": "pth_01M89V89AERPGS4ERCXE36NGFE",
     "state": "suggested",
     "text": "A phishing email opened on WKS-FIN-07 on 21 September ran PowerShell that still calls 203.0.113.44 every minute. Using j.moreno's account, the actor reached FS-01, archived the finance share and sent 412 MB to 198.51.100.23. The scheduled task on WKS-HR-02 two days later is probably a second foothold, reached over RDP from WKS-OPS-11. The Kerberoasting from WKS-FIN-03 on 22 September means the actor may now hold the svc-backup and svc-sql passwords."
   },
   "theory": {
-    "at": "2026-11-25T15:17:02.607780Z",
+    "at": "2026-11-25T16:15:02.853631Z",
     "by": {
-      "id": "usr_01M89QY09TFNGJWWQGQQ5X5Z2R",
+      "id": "usr_01M89V86ZTZB3CVKDX6Z7RXTNC",
       "name": "Mara Okafor"
     },
     "decided_at": null,
     "decided_by": null,
-    "id": "pth_01M89QY2MQJ376C2B1B0Q6GJTW",
+    "id": "pth_01M89V89ACR4MW02AMWGFSVN8Y",
     "state": "current",
     "text": "A phishing email opened on WKS-FIN-07 on 21 September ran PowerShell that still calls 203.0.113.44 every minute. Using j.moreno's account, the actor reached FS-01, archived the finance share and sent 412 MB to 198.51.100.23. The scheduled task on WKS-HR-02 two days later is probably a second foothold, reached over RDP from WKS-OPS-11."
   },
-  "workspace_id": "ws_01M89QXZXBNQV5APBGP1FK7KFE"
+  "workspace_id": "ws_01M89V86FPRC43BAP7QC7E6WD6"
 }

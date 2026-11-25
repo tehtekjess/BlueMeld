@@ -46,16 +46,14 @@ test("a team member adds a fact and gives it a source, by keyboard", async ({ pa
   await expect(row).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Add a fact" })).toHaveValue("");
 
-  await row.getByRole("button", { name: "Add a source" }).focus();
+  await row.getByRole("button", { name: "Add one" }).focus(); // "No source yet · Add one"
   await page.keyboard.press("Enter");
-  await page.getByRole("textbox", { name: "Source" }).focus();
+  await expect(page.getByRole("textbox", { name: "Source" })).toBeFocused();
   await page.keyboard.type("Share listing on FS-02");
   await page.getByRole("button", { name: "Save" }).focus();
   await page.keyboard.press("Enter");
 
-  await expect(
-    page.getByRole("list", { name: "Facts" }).getByText("Share listing on FS-02", { exact: false }),
-  ).toBeVisible();
+  await expect(row.getByText("Share listing on FS-02", { exact: false })).toBeVisible(); // this run's fact
   watcher.expectNone();
 });
 
