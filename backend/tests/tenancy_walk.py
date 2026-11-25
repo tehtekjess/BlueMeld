@@ -96,6 +96,7 @@ def blue1_ids(demo, db, client_for) -> dict[str, Any]:
     ian = client_for("ian")
     if not ian.ok("get", "/v1/requirements"):  # an older release seeded the demo before there were any
         ian.ok("post", "/v1/requirements", json={"text": "Blue one requirement"})
+    known = lee.ok("post", f"/v1/workspaces/{ws1.id}/plan/known", json={"kind": "fact", "text": "Blue one fact"})
     db.expire_all()
     return {
         "ws_id": ws1.id,
@@ -138,6 +139,7 @@ def blue1_ids(demo, db, client_for) -> dict[str, Any]:
         "release_id": db.scalar(select(CopRelease.id).where(CopRelease.org_id == demo["org"].id)),
         "cop_id": db.scalar(select(CopSystem.id).where(CopSystem.org_id == demo["org"].id)),
         "req_id": db.scalar(select(Requirement.id).where(Requirement.org_id == demo["org"].id)),
+        "known_id": known["id"],
         "key": "x_none",
         "org_id": demo["org"].id,
         "client_id": "cli_none",
@@ -158,6 +160,9 @@ def fill_path(path: str, ids: Mapping[str, object]) -> str | None:
 
 BODIES: dict[tuple[str, str], dict[str, object]] = {
     ("POST", "/v1/investigations/{inv_id}/cards"): {"body": "cross-workspace write"},
+    ("PUT", "/v1/workspaces/{ws_id}/plan/theory"): {"text": "cross-workspace write"},
+    ("POST", "/v1/workspaces/{ws_id}/plan/known"): {"kind": "fact", "text": "cross-workspace write"},
+    ("PATCH", "/v1/workspaces/{ws_id}/plan/known/{known_id}"): {"text": "cross-workspace write"},
     ("POST", "/v1/investigations/{inv_id}/observables"): {"type": "ip", "value": "10.9.9.9"},
     ("PATCH", "/v1/investigations/{inv_id}/observables/{obs_id}"): {"note": "overwritten"},
     ("PATCH", "/v1/observables/{obs_id}"): {"common": True},

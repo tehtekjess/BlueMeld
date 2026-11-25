@@ -45,6 +45,7 @@ from .integrations.router import router as integrations_router
 from .linkchart.router import router as chart_router
 from .observables import custom as custom_types
 from .observables.router import router as observables_router
+from .plan.router import router as plan_router
 from .reports.router import router as reports_router
 from .requirements.router import router as requirements_router
 from .schema import migrate
@@ -74,6 +75,7 @@ ROUTERS: Final[tuple[APIRouter, ...]] = (
     cop_router,
     chart_router,
     requirements_router,
+    plan_router,
     admin_router,
 )
 API_ROOT: Final = "v1"

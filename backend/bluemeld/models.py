@@ -23,6 +23,7 @@ from .environment import models as environment_models
 from .integrations import models as integrations_models
 from .linkchart import models as linkchart_models
 from .observables import models as observables_models
+from .plan import models as plan_models
 from .reports import models as reports_models
 from .requirements import models as requirements_models
 from .ttp import models as ttp_models
@@ -39,6 +40,7 @@ MODEL_MODULES: Final[tuple[ModuleType, ...]] = (
     integrations_models,
     linkchart_models,
     observables_models,
+    plan_models,
     reports_models,
     requirements_models,
     ttp_models,

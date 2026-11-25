@@ -274,6 +274,10 @@ REQUESTS: Final[Mapping[str, Req]] = {
     "PUT /v1/requirements/order": Req(json={"ids": []}),
     "PATCH /v1/requirements/{req_id}": Req(json={"why": "Authz reason"}),
     "POST /v1/requirements/{req_id}/answer": Req(json={"text": "Authz answer", "confidence": "low"}),
+    # a team's plan
+    "PUT /v1/workspaces/{ws_id}/plan/theory": Req(json={"text": "Authz working theory"}),
+    "POST /v1/workspaces/{ws_id}/plan/known": Req(json={"kind": "fact", "text": "Authz fact"}),
+    "PATCH /v1/workspaces/{ws_id}/plan/known/{known_id}": Req(json={"text": "Authz fact, edited"}),
     # administration
     "PUT /v1/admin/organization": Req(json={}),
     "PUT /v1/admin/pipeline": Req(json={"stages": "{admin_pipeline}"}),

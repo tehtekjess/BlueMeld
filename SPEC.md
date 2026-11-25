@@ -313,6 +313,10 @@ Rules:
 | Read the requirements (2.19) | What each asks and its status | Same | Whole, answers included | Same | Whole, answers included | No | No | No |
 | Add, edit, reorder, close or reopen a requirement | No | No | Yes | Yes | Yes | No | No | No |
 | Answer a requirement | No | No | Yes | Yes | No | No | No | No |
+| Read a team's plan: the working theory and what we know (2.21) | Own | Own | Any workspace | Same | Any workspace | No | No | No |
+| Add, edit, rule out or remove a fact or assumption | Own | Own | Any workspace | Same | Any workspace | No | No | No |
+| Write the working theory | Suggests a change | Same | Directly, any workspace | Same | Directly, any workspace | No | No | No |
+| Approve or decline a suggested change to the working theory | No | No | Any workspace | Same | Any workspace | No | No | No |
 | COP map | No | No | Yes | Yes | Yes (TTP lines within clearance) | No | No | No |
 | COP systems, link candidates, link or unlink team systems, promote | No | No | Yes | Yes | No | No | No | No |
 | Create a COP system, build the COP from CSV or diagram | No | No | Yes | Yes | No | No | Yes | No |
@@ -772,6 +776,35 @@ At the end of an incident an admin archives its organization read-only, so the c
 
 <!-- src: backend/bluemeld/incident/archive.py, backend/bluemeld/core/principal.py (current_principal, writable_when_archived, _still_live_at_commit), backend/bluemeld/admin/routes/ (archive.py, and the routes marked writable_when_archived), backend/bluemeld/boards/routes/members.py (presence), backend/bluemeld/incident/commands.py, backend/bluemeld/worker.py (due_job_ids, publish_scheduled_bulletins, retention_sweep, _record_failure, _take_back), backend/bluemeld/app.py (bootstrap), backend/bluemeld/ttp/briefs.py (stored_or_empty), backend/bluemeld/core/me.py, backend/bluemeld/boards/views.py (permissions), frontend/src/shared/auth.tsx (AppRoot), frontend/src/shared/api.ts (ARCHIVED_EVENT) -->
 
+
+### 2.21 A team's plan: the working theory and what we know
+
+Each team (workspace) has a plan: the question-driven hunt it works from. This part stores the plan's top: the team's **working theory**, its account of what is happening, and **what we know**, its facts and assumptions. (Hypotheses by tactic, questions and investigation plans follow.)
+
+**Who reads and works on a plan:** the team's members (investigators and its lead), the {Intel cell} and {Management}, who read and change every team's plan in their organization. Anyone else gets 404 "The workspace was not found": another team, Gold, an executor, an admin alone, and every service account. `GET /workspaces/{id}/plan` returns the working theory, the change waiting for approval, how many earlier versions there are, the facts and the assumptions (each newest first), and `decides`: whether the reader writes the working theory directly.
+
+**The working theory** (`plan_theories`, one row per version; at most one `current` and one `suggested` per team):
+
+| From | To | Trigger | Who | Rules |
+|---|---|---|---|---|
+| (new) | `current` | `PUT /workspaces/{id}/plan/theory` (`text`) | {Management} or Intel | The version it replaces becomes `earlier`. Text required ("Write the working theory", max 4,000: 422 "Keep the working theory to 4000 characters"); the same words as the current version: 422 "The working theory already says that". Audit `plan.theory_changed`, on the workspace. |
+| (new) | `suggested` | `PUT /workspaces/{id}/plan/theory` (`text`) | Anyone else on the team | The same checks. While a change waits, another is refused: 409 "{name}'s change to the working theory is waiting for approval. It has to be approved or declined first." Audit `plan.theory_suggested`. |
+| `suggested` | `current` | `POST /workspaces/{id}/plan/theory/suggestion/approve` | {Management} or Intel | The current version becomes `earlier`; records who decided and when. Audit `plan.suggestion_approved`. |
+| `suggested` | `declined` | `POST /workspaces/{id}/plan/theory/suggestion/decline` | {Management} or Intel | The working theory stays as it was; records who decided and when. Audit `plan.suggestion_declined`. |
+
+- Anyone else on the team deciding: 403 "Only {Management} and the {Intel cell} approve the working theory". Nothing waiting: 409 "No change to the working theory is waiting for approval".
+- `GET /workspaces/{id}/plan/theory/versions` lists the current version and every earlier one, newest first (an approved suggestion counts from when it was approved). Declined suggestions are kept and not listed.
+
+**What we know** (`plan_known`): facts, which a source shows, and assumptions, which the team takes as true until they are tested.
+
+- **Adding:** `POST /workspaces/{id}/plan/known` (`kind`: `fact` or `assumption`, `text`, `source` optional) by anyone who reads the plan. Kind unknown: 422 "Choose whether it is a fact or an assumption"; text required ("Write the fact" / "Write the assumption", max 1,000: 422 "Keep the fact to 1000 characters"); source max 500 (422 "Keep the source to 500 characters"). Audit `plan.known_added`, with the kind.
+- **Changing:** `PATCH /workspaces/{id}/plan/known/{id}` (`text`, `source`, `ruled_out`) by anyone who reads the plan, with the same checks. `ruled_out: true` rules an assumption out (who and when), `false` takes that back; for a fact: 422 "Only an assumption is ruled out". Audit `plan.known_changed`.
+- **Removing:** `DELETE /workspaces/{id}/plan/known/{id}`. Audit `plan.known_removed`, with the kind. Another team's item through this team's plan: 404 "The fact or assumption was not found".
+- **Live updates:** every change publishes `plan` on the team's `ws:` topic, and on `intel` and `mgmt` with the team's `workspace_id`.
+- **At the same instant (4.22):** changes to a team's working theory are made one at a time per team (its row is held until the commit), so two suggestions sent at once leave one waiting and refuse the other with the 409 above.
+- Both tables carry the organization and the team, so the organization's export, handover and deletion cover them.
+
+<!-- src: backend/bluemeld/plan/, backend/bluemeld/seed/demo/plan.py -->
 ---
 
 ## 3. Organization settings and their effects
@@ -1379,6 +1412,7 @@ Each entry records organization, actor id and kind (`user`, `client`, `system`),
 - **COP:** `cop.built`, `cop.linked`, `cop.unlinked`, `cop.merged`, `cop.released`, `cop.imported`, `cop.marked_imported`, `cop.containment_propagated`.
 - **Mind map and questions:** `chart.layout_reset`, `chart.suggestion_accepted`, `chart.suggestion_dismissed`, `campaign.created`, `campaign.updated`, `campaign.closed`, `campaign.reopened`, `campaign.draft_requested`, `campaign.deleted`, `question.asked`, `question.answered`, `question.cant_answer`, `question.reopened`, `question.removed`, `question_bank.updated`, `data_sources.updated`.
 - **Requirements:** `requirement.created`, `requirement.edited`, `requirement.reordered`, `requirement.answered`, `requirement.closed`, `requirement.reopened`.
+- **A team's plan:** `plan.theory_changed`, `plan.theory_suggested`, `plan.suggestion_approved`, `plan.suggestion_declined`, `plan.known_added`, `plan.known_changed`, `plan.known_removed`.
 - **Administration:** `organization.created`, `admin.organization.updated`, `admin.pipeline.updated`, `admin.action_types.updated`, `admin.user.created`, `admin.user.updated`, `admin.users.imported`, `admin.workspace.created`, `admin.workspace.updated`, `admin.workspaces.imported`, `admin.api_client.created`, `admin.api_client.updated`, `admin.api_client.rotated`, `admin.webhook.created`, `admin.webhook.updated`, `admin.webhook.deleted`, `admin.webhook.tested`, `admin.attack.imported`, `organization.exported`, `organization.closed_out`, `organization.handed_over`, `organization.kit_exported`, `organization.kit_imported`, `organization.archived`, `organization.unarchived`, `retention.removed`.
 
 The purge (4.25) writes no entry: it deletes the organization's audit log with the rest of its rows, and its record is the proof.

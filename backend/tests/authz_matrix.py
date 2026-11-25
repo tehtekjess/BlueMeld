@@ -388,6 +388,16 @@ GET    /v1/requirements/{req_id}                                  F F + + + F F 
 PATCH  /v1/requirements/{req_id}                                  F F + + + F F F F F F F U
 POST   /v1/requirements/{req_id}/answer                           F F + + F F F F F F F F U
 
+## Plan
+GET    /v1/workspaces/{ws_id}/plan                                + + + + + N N N N N N N U
+GET    /v1/workspaces/{ws_id}/plan/theory/versions                + + + + + N N N N N N N U
+PUT    /v1/workspaces/{ws_id}/plan/theory                         + + + + + N N N N N N N U
+POST   /v1/workspaces/{ws_id}/plan/theory/suggestion/approve      F F + + + N N N N N N N U
+POST   /v1/workspaces/{ws_id}/plan/theory/suggestion/decline      F F + + + N N N N N N N U
+POST   /v1/workspaces/{ws_id}/plan/known                          + + + + + N N N N N N N U
+PATCH  /v1/workspaces/{ws_id}/plan/known/{known_id}               + + + + + N N N N N N N U
+DELETE /v1/workspaces/{ws_id}/plan/known/{known_id}               + + + + + N N N N N N N U
+
 ## Administration
 GET    /v1/admin/organization                                     F F F F F F F + F F F F U
 PUT    /v1/admin/organization                                     F F F F F F F + F F F F U
