@@ -160,6 +160,45 @@
   border-bottom-color: var(--accent);
 }
 
+/* A strip that keeps to its width (Tabs with overflow="menu"): the tabs that fit, then More with the rest. The line
+   under the tabs moves to the strip, and a hidden copy of every tab, the ruler, measures what fits; it sits in a box
+   of no size that clips it, so it never widens the strip or the page. */
+.tabs-fit {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  min-width: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs-fit > .tabs {
+  flex-wrap: nowrap;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+.tabs-more {
+  flex: none;
+  white-space: nowrap;
+}
+
+.tabs-ruler-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tabs-ruler-box > .tabs-ruler {
+  width: max-content;
+  border-bottom: 0;
+}
+
 .seg {
   display: inline-flex;
   padding: 2px;

@@ -3446,6 +3446,7 @@ Query parameters:
 - **Who:** Everyone.
 - **Purpose:** The structured view of the board.
 - **Layout:** A pane named **Investigation details**, with a tab strip: **Summary**, **Events** (count), **TTP reports** (count, excluding withdrawn), **Observables** (count), **Systems**, **Evidence** (count). The active tab's body scrolls below. Every tab but **Summary** explains its glossary term (Event, TTP report, Observable, System, Evidence) under it, on hover and focus (Part 7).
+- **A narrow pane:** the strip never scrolls. The tabs that don't fit its width go under **More** at its end, a button named for them (`More tabs: Systems, Evidence`) whose menu lists each with its count. The open tab always stays on the strip, in the last place when it would not fit in order; picking one from **More** opens it there and moves the focus to it. Below 860 px the pane takes the full width and every tab fits.
 - **Interactions:**
   - Click a tab, or press **1**–**6**.
   - The last tab is remembered in `localStorage` (`bluemeld.board.tab`). The default is Summary.
@@ -3454,7 +3455,7 @@ Query parameters:
 - **States:** Each tab is described below.
 - **Live updates:** The events, observables and evidence counts refresh with their lists; the TTP reports count comes from the board header (`ttp_counts.total`) and refreshes with it.
 
-<!-- src: investigator/board/side/SideTabs.tsx, investigator/board/page/useSideTab.ts, investigator/board/page/BoardSidePane.tsx, investigator/board/InvestigationPage.tsx (onHypothesis), investigator/board/page/NextSteps.tsx (SummaryButton), shared/ui/Tabs.tsx -->
+<!-- src: investigator/board/side/SideTabs.tsx, investigator/board/page/useSideTab.ts, investigator/board/page/BoardSidePane.tsx, investigator/board/InvestigationPage.tsx (onHypothesis), investigator/board/page/NextSteps.tsx (SummaryButton), shared/ui/Tabs.tsx, shared/ui/tabFit.ts -->
 
 ### Summary tab
 
@@ -4533,7 +4534,7 @@ The Intel bundle is served under `/intel/` (React Router `basename="/intel"`). E
   - Anchor select (only when the board has TTP reports): **Not on a report** or **On <key>**. The choice stays after posting.
   - `{intel_cell}` badge; **Post** (disabled when empty). Ctrl+Enter or Cmd+Enter also posts.
   - Posts `/intel/investigations/:id/cards` as an Intel card. Toast "Posted to the board as {intel_cell}". The reply target clears, and so does the posted text (anything typed after **Post** while it was posting stays in the box).
-- Side tabs (each list shows a spinner while it loads, and on failure an error panel with **Try again**: "Could not load the TTP reports", "Could not load the events", "Could not load the observables", "Could not load the evidence"):
+- Side tabs, which keep to the pane's width as an investigation's do, the rest under **More** (Side pane tabs) (each list shows a spinner while it loads, and on failure an error panel with **Try again**: "Could not load the TTP reports", "Could not load the events", "Could not load the observables", "Could not load the evidence"):
   - **TTP reports** (count): key, title link to `/t/:id`, status pill, technique, actor, compact completeness. Empty "No TTP reports on this board yet".
   - **Events**: every event with confidence and author ("system" when none) and time. Empty "No events".
   - **Observables**: pills (click opens the Observable dialog), IOC state, mark, named system ("names <label>"), "on n other boards". Empty "No observables tagged".

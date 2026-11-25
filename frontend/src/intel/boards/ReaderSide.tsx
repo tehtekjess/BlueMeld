@@ -35,6 +35,7 @@ export function ReaderSide({ invId, tab, onTab, h, ttpCount, actions, onObservab
         <Tabs
           value={tab}
           onChange={onTab}
+          overflow="menu"
           tabs={[
             { value: "ttp", label: "TTP reports", count: ttpCount },
             { value: "events", label: "Events" },

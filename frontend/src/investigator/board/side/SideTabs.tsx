@@ -21,6 +21,7 @@ export function SideTabs({ tab, onTab }: SideTabsProps): ReactElement {
       <Tabs
         value={tab}
         onChange={onTab}
+        overflow="menu"
         tabs={[
           { value: "summary", label: "Summary" },
           { value: "events", label: "Events", count: events.data?.length, term: "event" },

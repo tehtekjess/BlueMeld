@@ -95,16 +95,18 @@
   background: var(--surface);
 }
 
-/* Scrolls sideways when the pane is narrow. Not up and down: each tab's -1px bottom margin (its
- * underline over the border) overflows by a pixel, and Windows then drew a vertical scroll bar. */
+/* The tabs that fit, then More with the rest (Tabs overflow="menu"), so nothing overflows the strip and it is not a
+ * scroll box at all: no scroll bar either way (once, each tab's -1px bottom margin, its underline over the border,
+ * made Windows draw a vertical one), and More's menu drops below it. */
 .side-tabs {
   flex: 0 0 auto;
   padding: 0 10px;
   border-bottom: 1px solid var(--border);
-  overflow: auto hidden; /* sideways: auto; up and down: hidden */
+  overflow: visible;
 }
 
-.side-tabs .tabs {
+.side-tabs .tabs,
+.side-tabs .tabs-fit {
   border-bottom: 0;
   flex-wrap: nowrap;
 }
@@ -115,7 +117,7 @@
   font-size: 0.88em;
 }
 
-/* The ring goes inside the tab: the bar clips anything above or below it (overflow: auto hidden). */
+/* The ring goes inside the tab, clear of the strip's line and the pane's edge. */
 .side-tabs .tab:focus-visible {
   outline-offset: -2px;
 }
