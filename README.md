@@ -415,6 +415,7 @@ Of the hardening work, these are done: PII redaction, retention with legal hold,
 - Sign-in with TOTP, and account expiry dates, for short-lived accounts on a per-incident deployment without single sign-on.
 - Citing checks in a TTP report, so a report can show what was searched and not found.
 - A self-review rule for an Intel analyst who is also on the team that filed a report.
+- Search across what people have written: the text of cards and evidence, and questions and their answers. Search covers board titles and summaries, observable values, techniques and systems today, so a note on a long board is found only by reading the board. Results would keep to what the reader may see.
 
 **Borrowed from MISP and TheHive.** Features those platforms have that would help here. Not scheduled:
 - **Observable enrichment** (TheHive's Cortex analyzers). One click on an IP, domain, URL or hash looks it up (WHOIS, passive DNS, GeoIP, VirusTotal, Shodan, or an internal CMDB) and keeps the answer as evidence on the board. Lookups are pluggable, each organization holds its own API keys, and a value's TLP decides whether it may be sent to an outside service.

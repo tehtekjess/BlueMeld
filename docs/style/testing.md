@@ -63,7 +63,9 @@ For every behaviour, write down the cases before the tests. Four groups must be 
 ## 5. End-to-end tests
 
 - **The crawl** (`e2e/crawl.spec.ts`) visits every page each demo user can reach and fails on any crash, failed load, server error, unexpected 4xx or stuck spinner. A new page only needs to be reachable by a link, or seeded in `seeds()`.
-- **Journeys** (`e2e/flows.spec.ts`) cover the product's critical paths across roles: the report pipeline, the action-request lane, asking Gold, admin onboarding. Add one when a new cross-role path appears, not for every screen.
+- **Journeys** (`e2e/flows.spec.ts`, or a spec of the feature's own) cover what people come to the product to do, as the people who do it: the report pipeline, the action-request lane, asking Gold, admin onboarding. A feature that gives someone a new task adds a journey for that task (§8). Write one journey per task, not one per screen.
+- **Layout** (`e2e/layout.spec.ts`) checks what only real CSS shows, at the widths the app supports (§8). Component tests run without the stylesheets, so they can't.
+- **Engines.** Every spec runs in Chromium in `web-e2e`. Firefox and WebKit run in `web-e2e-browsers`: at a merge when the branch changed CSS, the live stream, the map or the replay, and before every release.
 - **Stable selectors.** Use roles, labels and visible text. Add `data-testid` only where users have nothing to see.
 - **Self-check.** `e2e/harness.spec.ts` breaks pages on purpose to prove the watcher still notices. Keep it passing.
 
@@ -80,11 +82,52 @@ For every behaviour, write down the cases before the tests. Four groups must be 
 - **A flaky test is a defect.** Fix it at once, or quarantine it (skip it with a reason and a ticket) and fix it within the week.
 - **Never "fix" flakiness with a longer sleep or a retry.** Find the race and wait for the real condition.
 
-## 8. Review checklist
+## 8. UI and UX tests for a feature
+
+A feature that changes what people see or do ships with its own interface tests. They are written with the feature, not after it, and they run in the pipeline from then on.
+
+| Test | Proves | Where |
+|---|---|---|
+| **States** | Each new screen and dialog draws its loading, error, empty, one-item, typical and heaviest states, and long text | Component tests |
+| **The task** | A person can do what the feature is for, from start to finish, as each role that does it | A journey in `e2e/` |
+| **Layout** | At 1440, 1280, 1000, 800 and 720 px wide, the page never scrolls sideways, nothing overlaps or is cut off, boxes side by side are one height, and the main action is on screen | `e2e/layout.spec.ts`, or the feature's own spec, with the helpers in `e2e/widths.ts`: `atEveryWidth`, `layoutProblems`, `withinWidth`, `unevenRows` |
+| **Themes** | The screen reads well in the light and the dark theme | The crawl's axe check; `contrast.test.ts` for a new token |
+| **Accessibility** | No serious or critical axe violation on a new page, dialog or drawer | The crawl for pages; the journey runs axe on what the crawl can't open |
+| **Keyboard** | The task can be done without a mouse, focus is visible, and it returns when a dialog closes | The journey, once by keyboard |
+| **Browsers** | The same in Chromium, Firefox and WebKit | `web-e2e`, and `web-e2e-browsers` (§5) |
+
+- **UI tests ask whether the screen is drawn right. UX tests ask whether a person can do the job.** A feature needs both: a screen that draws perfectly and can't be used has failed.
+- **Test with what the limits allow,** not three tidy rows: the longest list, the longest name, one unbroken string of 80 characters, every optional field filled, and every one empty.
+- **Tests don't replace looking.** A change to what people see also passes the design review in [ux.md §4](ux.md#4-the-design-review).
+- **What runs when.** While building a feature, run its own tests and `quick`. The `merge` profile runs before the branch joins `dev`, and the release steps run once before a release ([DEV.md](../../DEV.md#checks-and-the-local-pipeline)). A feature does not wait for the full release run, and it does not ship without its own tests.
+- **People.** A feature that changes what a role does also updates that role's script in a `ux-testing/` story and `ux-testing/coverage.md` ([ux.md §5](ux.md#5-testing-with-people)).
+
+## 9. A failing test is information
+
+Tests exist to catch defects. A test that can't fail, or that was changed until it passed, is worse than no test: it reports safety that isn't there.
+
+- **Find out why it fails before changing anything.** The code is wrong, the test is wrong, or the behaviour was changed on purpose. Say which in the commit message.
+- **Never make a failing test pass by weakening it.** That rules out all of these:
+  - deleting the assertion, the case or the test;
+  - loosening the expectation until it matches what the code now does: `toBeTruthy()` for a value, `>= 0` for a count, a pattern that matches anything;
+  - wrapping the failing part in an `if` or a `try`, or mocking the code under test;
+  - `skip`, `xfail`, `it.skip`, `it.fails` or `test.fixme`, or an `it.only` left in;
+  - a longer timeout, a sleep or a retry (§7);
+  - lowering a coverage floor, widening a lint exception, or adding an entry to `e2e/a11y-known.json`.
+- **A changed expectation is a changed behaviour.** When the new behaviour is intended, the test and SPEC.md change in the same commit, and the test pins the new behaviour as exactly as it pinned the old.
+- **Every test has been seen to fail.** Write it before the code, or break the code on purpose once and watch the test catch it. A test that passes whatever the code does is fixed or deleted.
+- **Every test asserts something a user or caller would notice** (§3). Not only that nothing was thrown, and not that a fake received what the test itself gave it.
+- **Removing a test needs a reason** in the commit message: the behaviour is gone, or a named test covers it better.
+- **Only two kinds of test are marked to fail or skip on purpose:** a known defect's test, listed in [known-defects.md](../known-defects.md), and a flaky test in quarantine (§7). Each carries its reason and its entry.
+- **When you can't tell whether the test or the code is right, stop and ask** whoever owns the behaviour. Don't settle it in the direction that turns the run green.
+
+## 10. Review checklist
 
 - [ ] Normal use, errors, boundaries and edge cases are covered for the changed behaviour.
 - [ ] A fixed defect has a regression test that failed before the fix.
 - [ ] A new route has a positive permission test and is covered by the tenancy walk.
 - [ ] A new screen has a component test, including its loading, error and empty states, and is reachable by the crawl.
+- [ ] Anything people see has its UI and UX tests (§8) and has passed the design review ([ux.md §4](ux.md#4-the-design-review)).
+- [ ] No test was weakened, skipped or removed to make the run pass (§9).
 - [ ] Tests are named for behaviour, assert observable outcomes, and are deterministic.
 - [ ] `python scripts/check.py` passes.

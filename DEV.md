@@ -411,7 +411,7 @@ python scripts/check.py --dry-run         # show the commands without running th
 | `merge` | Everything in `full`, plus each release step (below) whose `paths` the branch changed since it left `dev` (`changed_since`, `when_changed` in check.toml): a migration or a model brings PostgreSQL and both upgrade checks; any backend code, the slow tests; storage, S3; Docker, Compose or deployment files, the smoke test and the deployment drill; the operator's guide or the incident commands, the incident drill; listing and live-update code, the load test; CSS, the live stream, the map or the replay, Firefox and WebKit. It prints which release steps run and which aren't needed. Run it before merging a feature into `dev`. |
 | `release` | Everything in `full`, plus the steps that are off by default because they need Docker or take long: `python-slow`, `python-postgres`, `python-upgrade`, `python-upgrade-sqlite`, `smoke-postgres`, `python-s3`, `deploy-drill`, `incident-drill`, `load-postgres` and `web-e2e-browsers`. Run it before a release (`dev` into `main`, or a tag). |
 
-**Which profile when.** While working, `quick` and the tests for what you changed. Before merging a feature into `dev`, `merge`. Before a release, `release`, once. The release steps run at merge time only when the branch touched what they check, so a change they don't cover waits for the release run.
+**Which profile when.** While working, `quick` and the tests for what you changed. Before merging a feature into `dev`, `merge`. Before a release, `release`, once. The release steps run at merge time only when the branch touched what they check, so a change they don't cover waits for the release run. A feature's own UI and UX tests are written with it and run in `web-unit`, `web-component` and `web-e2e` from then on ([docs/style/testing.md §8](docs/style/testing.md#8-ui-and-ux-tests-for-a-feature)).
 
 Positional targets and `--only` take profile, stage or step names. `--skip` leaves things out.
 
@@ -774,6 +774,20 @@ docker compose -p bluemeld-load down -v
 The repository has no remote yet, so the workflow runs once the code is pushed to GitHub. Until then, `python scripts/check.py` is the pipeline.
 
 ## Adding a feature
+
+### How a feature is developed
+
+A feature is built in small steps, and each step is shown and adjusted before the next. The route checklist below says what each step's code needs; this says how the steps go.
+
+1. **Plan it as iterations.** Split the feature into slices that each run from the database to the screen and each end in something a person can do. List them in order, with what can be seen after each one. Put the least certain part first. For a new page that is usually the page itself: build it in the real interface on sample data, and agree how it looks before anything is stored.
+2. **Build one slice on its own branch** off `dev`, within the standards ([docs/style/](docs/style/README.md)).
+3. **Test it as you build it.** Write unit and functional tests for the rules. For anything people see, write the UI and UX tests in [testing.md §8](docs/style/testing.md#8-ui-and-ux-tests-for-a-feature): its states, the task as a journey, the layout at each supported width, both themes, and the keyboard.
+4. **Look at it.** Anything people see passes the design review in [ux.md §4](docs/style/ux.md#4-the-design-review): does it look and behave like a finished product to the people it is for?
+5. **Keep the tests honest.** A failing test is investigated. It is never weakened, skipped or removed to get a green run ([testing.md §9](docs/style/testing.md#9-a-failing-test-is-information)).
+6. **Update SPEC.md** in the same branch. Then run `python scripts/check.py merge` and merge the slice into `dev`.
+7. **Show it, then adjust the plan.** The product's owner tries the slice in the running app. What they find changes the slices that follow, so the plan is updated as the work goes.
+
+A feature does not wait for the full release run: the release steps and the other browsers run at a merge only when the branch touched what they check, and all of them run once before a release ([Which profile when](#checks-and-the-local-pipeline)). It does not ship without its own tests.
 
 ### A new backend route
 

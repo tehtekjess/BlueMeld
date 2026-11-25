@@ -8,7 +8,8 @@ These are the standards every change to BlueMeld is held to. The whole codebase 
 | [python.md](python.md) | Python: the backend (`backend/`) and the repository tooling (`scripts/`). PEP 8 through black and pylint, PEP 484 typing through mypy `--strict` |
 | [typescript.md](typescript.md) | TypeScript and React: the frontend (`frontend/`) |
 | [css.md](css.md) | CSS: the frontend's stylesheets |
-| [testing.md](testing.md) | How we test: unit, functional, regression, end-to-end and contract tests, and how to design the cases |
+| [testing.md](testing.md) | How we test: unit, functional, regression, end-to-end and contract tests, how to design the cases, the UI and UX tests a feature needs, and what to do when a test fails |
+| [ux.md](ux.md) | UX and design: who the product is for, what a finished screen has, screen sizes and browsers, and the design review |
 
 The other file types (TOML, YAML, JSON, HTML entry points) are formatted by their tools and have no guide of their own.
 
@@ -137,6 +138,9 @@ A literal in logic is a question for the reader ("why 25?"). Give every meaningf
 | Tests pass; every kind of test exists | pytest markers | vitest projects, Playwright | — | `*-unit`, `*-functional`/`web-component`, `*-regression`, `web-e2e` |
 | Coverage floors | coverage.py (`fail_under`) | vitest coverage thresholds | — | `python-coverage`, `web-coverage` |
 | API contract with the frontend | `tests/test_api_samples.py` | recorded fixtures | — | `python-functional` |
+| The interface at each supported width, in both themes and every engine | — | Playwright layout specs and journeys; axe in the crawl | `contrast.test.ts` | `web-e2e`, `web-e2e-browsers`, `web-unit` |
 | SOLID, layering, comment quality, test design | code review | code review | code review | — |
+| No test weakened to pass (testing.md §9) | code review | code review | — | — |
+| Look and feel (ux.md) | — | the design review | the design review | — |
 
 **Exceptions.** A rule can be relaxed only by changing its configuration (with a reason in the commit message) or by an inline disable with a reason (§6). Review rejects anything else.
