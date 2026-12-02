@@ -1,9 +1,9 @@
 // The incident's requirements on a team's plan (SPEC 2.21, 8): the list in order with where each stands for this
 // team, the suggestions waiting for approval, Suggest (or Add), and a requirement's details.
-import { useId, useState, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { Plus } from "lucide-react";
-import { useLabels, useMe } from "../auth";
-import { ago, plural } from "../format";
+import { useLabels } from "../auth";
+import { plural } from "../format";
 import {
   usePlanRequirements,
   useRequirementChanges,
@@ -11,31 +11,39 @@ import {
   type RequirementsKey,
 } from "../requirements/data";
 import { RequirementDialog } from "../requirements/RequirementDialog";
-import { DecideButtons, WithdrawButton } from "../requirements/SuggestionsPanel";
-import { confidenceLabel } from "../requirements/words";
-import type { PlanRequirement, PlanRequirements as PlanList, SuggestedRequirement } from "../types";
+import { confidenceLabel, FULL_NOTE, statusBadge, statusLabel } from "../requirements/words";
+import type { PlanRequirement, PlanRequirements as PlanList } from "../types";
 import { Button } from "../ui/Button";
 import { QueryView } from "../ui/QueryView";
 import { PlanBlock } from "./PlanBlock";
+import { fullFor, PlanSuggestions } from "./PlanSuggestions";
 import { RequirementDetails, type Opened, type PlanTeam } from "./RequirementDetails";
 import "./plan-requirements.css";
 
 /** The requirements the list shows before Show all. */
 const SHOWN = 7;
-/** The most requirements an incident keeps open (SPEC 2.19). */
-const MAX_REQUIREMENTS = 20;
 
-/** Whether a requirement is answered for this team: by its own answer, or the incident's. */
+/** Whether a requirement is answered for this team: by its own answer, or the incident's current one. */
 export function answeredHere(r: PlanRequirement): boolean {
-  return !!(r.team_answer ?? r.answer);
+  return !!r.team_answer || r.status === "answered";
 }
 
-/** "4 requirements · 2 answered · 1 waiting for approval". */
+/** Where a requirement stands for this team, in words and as a badge: answered when the team has its own answer,
+ * otherwise as the incident's status says ("Needs a fresh answer" for one opened again after an answer). */
+export function standingHere(r: PlanRequirement): { label: string; badge: string } {
+  if (r.team_answer) return { label: "Answered", badge: statusBadge("answered") };
+  return { label: statusLabel(r), badge: statusBadge(r.status) };
+}
+
+/** A space that doesn't break a line. */
+const NBSP = "\u00a0";
+
+/** "4 requirements · 2 answered · 1 suggested"; each part, and the dot after it, stays on one line. */
 function summaryOf(d: PlanList): string {
   const answered = d.requirements.filter(answeredHere).length;
   const said = [plural(d.requirements.length, "requirement"), `${answered} answered`];
-  if (d.suggestions.length) said.push(`${d.suggestions.length} waiting for approval`);
-  return said.join(" · ");
+  if (d.suggestions.length) said.push(`${d.suggestions.length} suggested`);
+  return said.map((part) => part.replaceAll(" ", NBSP)).join(`${NBSP}· `);
 }
 
 interface PlanRequirementsProps {
@@ -84,15 +92,9 @@ export function PlanRequirements({ listKey, team }: PlanRequirementsProps): Reac
 
 /** Suggest a requirement, or (for Management) add one, until the list holds as many as it may. */
 function AddButton({ d, onClick }: { d: PlanList; onClick: () => void }): ReactElement {
-  const full = d.adds && d.requirements.length >= MAX_REQUIREMENTS;
+  const full = fullFor(d);
   return (
-    <Button
-      size="sm"
-      icon={<Plus size={14} />}
-      disabled={full}
-      title={full ? `Keep to ${MAX_REQUIREMENTS} requirements: close one first` : undefined}
-      onClick={onClick}
-    >
+    <Button size="sm" icon={<Plus size={14} />} disabled={full} title={full ? FULL_NOTE : undefined} onClick={onClick}>
       {d.adds ? "Add a requirement" : "Suggest a requirement"}
     </Button>
   );
@@ -106,7 +108,7 @@ interface ListsProps {
 }
 
 /** The requirements in order, folded after the first few, then the suggestions waiting; with neither, who sets
- * them. */
+ * them. While Management's list is full, it says so. */
 function RequirementLists({ d, teamName, changes, onOpen }: ListsProps): ReactElement {
   const labels = useLabels();
   const [all, setAll] = useState(false);
@@ -123,7 +125,7 @@ function RequirementLists({ d, teamName, changes, onOpen }: ListsProps): ReactEl
               r={r}
               n={i + 1}
               teamName={teamName}
-              onOpen={() => onOpen({ kind: "requirement", r, n: i + 1 })}
+              onOpen={() => onOpen({ kind: "requirement", id: r.id })}
             />
           ))}
         </ol>
@@ -133,32 +135,21 @@ function RequirementLists({ d, teamName, changes, onOpen }: ListsProps): ReactEl
           {all ? "Show the first seven" : `Show all ${reqs.length}`}
         </Button>
       )}
-      {d.suggestions.length > 0 && (
-        <ul className="plan-req-list" aria-label="Suggested requirements">
-          {d.suggestions.map((s) => (
-            <SuggestionLine
-              key={s.id}
-              s={s}
-              adds={d.adds}
-              changes={changes}
-              onOpen={() => onOpen({ kind: "suggestion", s })}
-            />
-          ))}
-        </ul>
-      )}
+      {fullFor(d) && <p className="plan-meta">{FULL_NOTE}</p>}
+      <PlanSuggestions d={d} full={fullFor(d)} changes={changes} onOpen={(id) => onOpen({ kind: "suggestion", id })} />
     </div>
   );
 }
 
-/** "Answered for Blue team 1 · Medium confidence", or for the incident; nothing while it is open. */
-function answerMeta(r: PlanRequirement, teamName: string): string | null {
+/** "Answered for Blue team 1 · Medium confidence", or for the incident; "Not answered yet" while it is open. */
+function answerMeta(r: PlanRequirement, teamName: string): string {
   const a = r.team_answer ?? r.answer;
-  if (!a) return null;
+  if (!a) return "Not answered yet";
   const whose = r.team_answer ? `Answered for ${teamName}` : "Answered for the incident";
   return a.confidence ? `${whose} · ${confidenceLabel(a.confidence)}` : whose;
 }
 
-/** One requirement: its place, what it asks, where it stands for this team; it opens to its details. */
+/** One requirement: its place, what it asks, where it stands for this team; the whole line opens its details. */
 interface RequirementLineProps {
   r: PlanRequirement;
   n: number;
@@ -167,8 +158,7 @@ interface RequirementLineProps {
 }
 
 function RequirementLine({ r, n, teamName, onOpen }: RequirementLineProps): ReactElement {
-  const answered = answeredHere(r);
-  const meta = answerMeta(r, teamName);
+  const standing = standingHere(r);
   return (
     <li className="plan-req">
       <button type="button" className="plan-req-main" onClick={onOpen}>
@@ -180,52 +170,10 @@ function RequirementLine({ r, n, teamName, onOpen }: RequirementLineProps): Reac
             <span className="sr-only">Requirement {n}: </span>
             {r.text}
           </span>
-          {meta && <span className="plan-meta">{meta}</span>}
+          <span className="plan-meta">{answerMeta(r, teamName)}</span>
         </span>
+        <span className={standing.badge}>{standing.label}</span>
       </button>
-      <span className={answered ? "badge badge-ok" : "badge badge-warn"}>{answered ? "Answered" : "Open"}</span>
-    </li>
-  );
-}
-
-interface SuggestionLineProps {
-  s: SuggestedRequirement;
-  adds: boolean;
-  changes: RequirementChanges;
-  onOpen: () => void;
-}
-
-/** A suggestion waiting: what it asks, who suggested it; Approve and Decline for Management, Withdraw for whoever
- * suggested it. It opens to its details. */
-function SuggestionLine({ s, adds, changes, onOpen }: SuggestionLineProps): ReactElement {
-  const mine = s.by.id === useMe().user.id;
-  const textId = useId();
-  return (
-    <li className="plan-req suggested">
-      <button type="button" className="plan-req-main" onClick={onOpen}>
-        <span className="plan-req-n" aria-hidden>
-          +
-        </span>
-        <span className="plan-req-body">
-          <span className="plan-req-text" id={textId}>
-            <span className="sr-only">Suggested requirement: </span>
-            {s.text}
-          </span>
-          <span className="plan-meta">
-            Suggested by {mine ? "you" : (s.by.name ?? "someone")}, {ago(s.at)}
-          </span>
-        </span>
-      </button>
-      <span className="badge badge-accent">Waiting for approval</span>
-      {(adds || mine) && (
-        <div className="plan-row-actions plan-req-actions">
-          {adds ? (
-            <DecideButtons id={s.id} changes={changes} describedBy={textId} />
-          ) : (
-            <WithdrawButton id={s.id} changes={changes} describedBy={textId} />
-          )}
-        </div>
-      )}
     </li>
   );
 }

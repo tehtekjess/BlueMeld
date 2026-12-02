@@ -1,13 +1,19 @@
 /* The requirements on a team's plan: one row each that opens to its details, and the details. */
 
-/* one row each that opens to its details, its status lined up */
-.plan-req-lists {
+/* one row each that opens to its details, its status lined up; a suggestion's buttons sit beside it */
+.plan-req-lists,
+.plan-req-waiting {
   gap: 4px;
+}
+
+/* the suggestions waiting: their own group under the list */
+.plan-req-waiting {
+  margin-top: 8px;
 }
 
 .plan-req {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   padding: 2px 0;
@@ -38,6 +44,17 @@
   background: var(--surface-2);
 }
 
+/* a requirement's line is all one button, its status at the right */
+.plan-req:not(.suggested) .plan-req-main {
+  grid-column: 1 / -1;
+  margin-right: -6px;
+}
+
+.plan-req-main .badge {
+  flex: none;
+  align-self: center;
+}
+
 .plan-req-n {
   display: inline-flex;
   flex: none;
@@ -62,6 +79,7 @@
 
 .plan-req-body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2px;
   min-width: 0;

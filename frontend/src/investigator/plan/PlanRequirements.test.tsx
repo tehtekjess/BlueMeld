@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Me, PlanRequirement, PlanRequirements } from "@shared/types";
 import { mockApi, nth, renderPage, reply } from "../../test/render";
@@ -23,8 +23,10 @@ function openPlan(view: PlanRequirements = hunterView, routes: Record<string, un
     [`GET ${REQS}`]: view,
     ...routes,
   });
-  renderPage(<TeamPlanPage />, { me, path: "/w/:wsId/plan", url: `/w/${team.id}/plan` });
-  return api;
+  const { client } = renderPage(<TeamPlanPage />, { me, path: "/w/:wsId/plan", url: `/w/${team.id}/plan` });
+  /** Reload the requirements, as a live update does. */
+  const reload = () => act(() => client.invalidateQueries());
+  return { ...api, reload };
 }
 
 /** The requirements block, once loaded. */
@@ -40,13 +42,42 @@ describe("A team's plan, its requirements", () => {
     openPlan();
 
     const block = await requirementsBlock();
-    expect(within(block).getByText("4 requirements · 3 answered · 1 waiting for approval")).toBeInTheDocument();
+    const count = within(block).getByText("4 requirements · 3 answered · 1 suggested");
+    // each part, and the dot after it, stays on one line when the heading wraps
+    expect(count.textContent).toBe("4 requirements · 3 answered · 1 suggested");
     const row = within(block).getByText(teamAnswered.text).closest("li")!;
     expect(within(row).getByText("Answered")).toBeInTheDocument();
     expect(within(row).getByText(`Answered for ${team.name} · Medium confidence`)).toBeInTheDocument();
+    const open = within(block).getByText("Which accounts and hosts are affected?").closest("li")!;
+    expect(within(open).getByText("Open")).toBeInTheDocument();
+    expect(within(open).getByText("Not answered yet")).toBeInTheDocument();
     const waiting = within(block).getByRole("list", { name: "Suggested requirements" });
     expect(within(waiting).getByText(suggestion.text)).toBeInTheDocument();
     expect(within(waiting).getByText(/^Suggested by Lee Park, /)).toBeInTheDocument();
+  });
+
+  it("says a requirement opened again needs a fresh answer, unless the team has its own", async () => {
+    const reopened = { ...nth(hunterView.requirements, 0), status: "open" as const, team_answer: null };
+    const own = { ...reopened, id: "req_own", text: "Own answer?", team_answer: teamAnswered.team_answer };
+    openPlan({ ...hunterView, requirements: [reopened, own] });
+
+    const block = await requirementsBlock();
+    expect(within(block).getByText(reopened.text).closest("li")!).toHaveTextContent("Needs a fresh answer");
+    const ownLine = within(block).getByText("Own answer?").closest("li")!;
+    expect(within(ownLine).getByText("Answered", { selector: ".badge" })).toBeInTheDocument();
+    expect(within(block).getByText("2 requirements · 1 answered · 1 suggested")).toBeInTheDocument();
+  });
+
+  it("puts the suggestions under their own heading, the first three and all of them on request", async () => {
+    const five = Array.from({ length: 5 }, (_, n) => ({ ...suggestion, id: `req_s${n}`, text: `Suggestion ${n}?` }));
+    openPlan({ ...hunterView, suggestions: five });
+
+    const block = await requirementsBlock();
+    expect(within(block).getByRole("heading", { name: "Waiting for approval (5)" })).toBeInTheDocument();
+    const waiting = within(block).getByRole("list", { name: "Suggested requirements" });
+    expect(within(waiting).getAllByRole("listitem")).toHaveLength(3);
+    await userEvent.click(within(block).getByRole("button", { name: "Show all 5" }));
+    expect(within(waiting).getAllByRole("listitem")).toHaveLength(5);
   });
 
   it("opens a requirement to why it matters, the team's answer and the incident's", async () => {
@@ -59,6 +90,35 @@ describe("A team's plan, its requirements", () => {
     expect(within(dialog).getByText(teamAnswered.team_answer!.text)).toBeInTheDocument();
     expect(within(dialog).getByText("Not answered yet.")).toBeInTheDocument();
     expect(within(dialog).queryByRole("button", { name: /Answer for/ })).not.toBeInTheDocument();
+  });
+
+  it("keeps an open requirement up to date, and closes it once it leaves the list", async () => {
+    let view = hunterView;
+    const { reload } = openPlan(hunterView, { [`GET ${REQS}`]: () => view });
+    await userEvent.click(within(await requirementsBlock()).getByRole("button", { name: /Is the actor still active/ }));
+    const dialog = screen.getByRole("dialog", { name: "Requirement 2" });
+
+    const fresh = { ...teamAnswered, team_answer: { ...teamAnswered.team_answer!, text: "Quiet since Tuesday." } };
+    view = { ...hunterView, requirements: hunterView.requirements.map((r) => (r.id === fresh.id ? fresh : r)) };
+    await reload();
+    expect(await within(dialog).findByText("Quiet since Tuesday.")).toBeInTheDocument();
+
+    view = { ...hunterView, requirements: hunterView.requirements.filter((r) => r.id !== fresh.id) };
+    await reload();
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("closes a suggestion once it is decided elsewhere", async () => {
+    let view = hunterView;
+    const { reload } = openPlan(hunterView, { [`GET ${REQS}`]: () => view });
+    const waiting = await screen.findByRole("list", { name: "Suggested requirements" });
+    await userEvent.click(within(waiting).getByRole("button", { name: /Did the actor reach the backup server/ }));
+    expect(screen.getByRole("dialog", { name: "Suggested requirement" })).toBeInTheDocument();
+
+    view = { ...hunterView, suggestions: [] };
+    await reload();
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("lets a hunter suggest a requirement, saying Management approves it", async () => {
@@ -142,13 +202,20 @@ describe("A team's plan, its requirements", () => {
     expect(within(list).getAllByRole("listitem")).toHaveLength(9);
   });
 
-  it("can't add a twenty-first requirement", async () => {
+  it("can't add or approve a twenty-first requirement, and says why", async () => {
     const twenty = Array.from({ length: 20 }, (_, n) => ({ ...teamAnswered, id: `req_${n}`, text: `R ${n}?` }));
     openPlan({ ...deciderView, requirements: twenty });
 
-    const add = within(await requirementsBlock()).getByRole("button", { name: "Add a requirement" });
+    const block = await requirementsBlock();
+    const add = within(block).getByRole("button", { name: "Add a requirement" });
     expect(add).toBeDisabled();
-    expect(add).toHaveAttribute("title", "Keep to 20 requirements: close one first");
+    expect(add).toHaveAttribute("title", "The list is full at 20. Close a requirement to add or approve another.");
+    expect(
+      within(block).getByText("The list is full at 20. Close a requirement to add or approve another."),
+    ).toBeInTheDocument();
+    const approve = within(block).getByRole("button", { name: "Approve" });
+    expect(approve).toBeDisabled();
+    expect(approve).toHaveAttribute("title", "The list is full at 20. Close a requirement to add or approve another.");
   });
 
   it("says who sets the requirements when there are none", async () => {

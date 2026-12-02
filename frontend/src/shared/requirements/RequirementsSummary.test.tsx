@@ -23,7 +23,9 @@ describe("What we need to know (Management's dashboard)", () => {
     expect(within(items[0]!).getByText(first.text)).toBeInTheDocument();
     expect(within(items[0]!).getByText(/^High confidence · answered /)).toBeInTheDocument();
     expect(within(items[1]!).getByText(second.text)).toBeInTheDocument();
-    expect(within(items[1]!).getByText("Not answered yet.")).toBeInTheDocument();
+    expect(
+      within(items[1]!).getByText("No answer for the incident yet · Blue team 1 has its own answer."),
+    ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Manage the requirements" })).toHaveAttribute("href", "/requirements");
   });
 

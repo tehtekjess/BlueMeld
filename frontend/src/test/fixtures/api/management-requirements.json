@@ -1,90 +1,101 @@
 [
   {
     "answer": {
-      "at": "2026-10-20T08:08:44.260571Z",
+      "at": "2026-12-02T22:40:50.728406Z",
       "by": {
-        "id": "usr_01M5C5P0Y7DFN00W249YZG01K6",
+        "id": "usr_01M8WENV6185ABYE8WN9HG6FZ4",
         "name": "Ian Walsh"
       },
       "confidence": "high",
-      "text": "Yes. About 412 MB of the finance share was archived on FS-01 and sent to 198.51.100.23 on 21 September. Nothing larger has left since the block."
+      "text": "Yes. About 412 MB of the finance share was archived on FS-01 and sent to 198.51.100.23 on 21 September. Nothing larger has left since the block.",
+      "workspace": null
     },
     "closed_at": null,
-    "created_at": "2026-10-20T08:08:44.258242Z",
+    "created_at": "2026-12-02T22:40:50.727130Z",
     "created_by": {
-      "id": "usr_01M5C5P0ZYVWMWEAWW4M9ZHWA4",
+      "id": "usr_01M8WENV74D497ZR55NPW3C2EM",
       "name": "Mara Okafor"
     },
-    "id": "req_01M5C5P2Z2EXJE629TDG0Z34NJ",
+    "id": "req_01M8WENW17NQH3GTM99VW965X4",
     "questions": {
       "open": 0,
       "total": 0
     },
     "status": "answered",
+    "teams_answered": [],
     "text": "Is data leaving the network?",
-    "updated_at": "2026-10-20T08:08:44.260571Z",
+    "updated_at": "2026-12-02T22:40:50.728406Z",
     "why": "Whether the finance director must notify the regulator within 72 hours."
   },
   {
     "answer": null,
     "closed_at": null,
-    "created_at": "2026-10-20T08:08:44.263018Z",
+    "created_at": "2026-12-02T22:40:50.729382Z",
     "created_by": {
-      "id": "usr_01M5C5P0ZYVWMWEAWW4M9ZHWA4",
+      "id": "usr_01M8WENV74D497ZR55NPW3C2EM",
       "name": "Mara Okafor"
     },
-    "id": "req_01M5C5P2Z7B0R932KMR5FEBZG1",
+    "id": "req_01M8WENW19JXYC1GCR199FQXAS",
     "questions": {
       "open": 0,
       "total": 0
     },
     "status": "open",
+    "teams_answered": [
+      {
+        "id": "ws_01M8WENV0JJV1VN6PB5EXG4N0C",
+        "name": "Blue team 1"
+      }
+    ],
     "text": "Is the actor still active?",
-    "updated_at": "2026-10-20T08:08:44.263021Z",
+    "updated_at": "2026-12-02T22:40:50.732613Z",
     "why": "Whether to keep the finance network isolated over the weekend."
   },
   {
     "answer": {
-      "at": "2026-10-20T08:08:44.266390Z",
+      "at": "2026-12-02T22:40:50.731269Z",
       "by": {
-        "id": "usr_01M5C5P0Y7DFN00W249YZG01K6",
+        "id": "usr_01M8WENV6185ABYE8WN9HG6FZ4",
         "name": "Ian Walsh"
       },
       "confidence": "high",
-      "text": "A phishing email with a macro attachment (Invoice_4471.docm) opened on WKS-FIN-07."
+      "text": "A phishing email with a macro attachment (Invoice_4471.docm) opened on WKS-FIN-07.",
+      "workspace": null
     },
     "closed_at": null,
-    "created_at": "2026-10-20T08:08:44.265248Z",
+    "created_at": "2026-12-02T22:40:50.730694Z",
     "created_by": {
-      "id": "usr_01M5C5P0ZYVWMWEAWW4M9ZHWA4",
+      "id": "usr_01M8WENV74D497ZR55NPW3C2EM",
       "name": "Mara Okafor"
     },
-    "id": "req_01M5C5P2Z92V5BP8N6BS4PWXD2",
+    "id": "req_01M8WENW1AVR9K87NR4E2R5EKP",
     "questions": {
       "open": 0,
       "total": 0
     },
     "status": "answered",
+    "teams_answered": [],
     "text": "How did they get in?",
-    "updated_at": "2026-10-20T08:08:44.266390Z",
+    "updated_at": "2026-12-02T22:40:50.731269Z",
     "why": "Which control to fix first."
   },
   {
     "answer": null,
     "closed_at": null,
-    "created_at": "2026-10-20T08:08:44.267742Z",
+    "created_at": "2026-12-02T22:40:50.731994Z",
     "created_by": {
-      "id": "usr_01M5C5P0ZYVWMWEAWW4M9ZHWA4",
+      "id": "usr_01M8WENV74D497ZR55NPW3C2EM",
       "name": "Mara Okafor"
     },
-    "id": "req_01M5C5P2ZB4KY3G6YRKYTY8Z5K",
+    "id": "req_01M8WENW1B757B26NJF7W2J2RW",
     "questions": {
       "open": 0,
       "total": 0
     },
     "status": "open",
+    "teams_answered": [],
     "text": "Which accounts and hosts are affected?",
-    "updated_at": "2026-10-20T08:08:44.267743Z",
+    "updated_at": "2026-12-02T22:40:50.731994Z",
     "why": "Which passwords to reset and which machines to rebuild."
   }
 ]

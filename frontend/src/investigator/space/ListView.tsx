@@ -66,7 +66,7 @@ export function ListView({ wsId, onNew }: { wsId: string; onNew: () => void }): 
 
   return (
     <div className="page list-page">
-      <TeamRequirements />
+      <TeamRequirements wsId={wsId} />
       <ListFilterBar
         filters={filters}
         setFilter={(key, value) => setFilters((f) => ({ ...f, [key]: value }))}

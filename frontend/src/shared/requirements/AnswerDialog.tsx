@@ -57,7 +57,7 @@ export function AnswerDialog({
   const was = current(draft.forId);
   return (
     <Modal
-      title={titleFor(team, !!was)}
+      title={titleFor(team, !!current(team?.id ?? null))}
       onClose={onClose}
       footer={
         <>
@@ -95,6 +95,8 @@ export function AnswerDialog({
   );
 }
 
+/** For one team: "Answer for {team}", "Change the answer for {team}"; otherwise, as the button that opened it says,
+ * by the incident's answer: "Answer the requirement", "Answer again". */
 function titleFor(team: AnswerTeam | undefined, again: boolean): string {
   if (team) return `${again ? "Change the answer" : "Answer"} for ${team.name}`;
   return again ? "Answer again" : "Answer the requirement";
@@ -143,11 +145,11 @@ function AnswerFor({
   value: string | null;
   onChange: (forId: string | null) => void;
 }): ReactElement {
-  const labels = useLabels();
+  const team = (useLabels().workspace || "team").toLowerCase();
   return (
     <Field
       label="For"
-      hint={`An answer for one ${labels.workspace.toLowerCase() || "team"} shows on its plan; the incident's shows to everyone.`}
+      hint={`The answer for one ${team} shows only on its plan. The incident's answer shows on every plan.`}
       htmlFor="req-answer-for"
     >
       <select

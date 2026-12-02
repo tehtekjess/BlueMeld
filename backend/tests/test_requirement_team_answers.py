@@ -69,6 +69,22 @@ def test_the_team_answer_is_for_a_team_of_the_organization(org, db):
     ] * len(refused)
 
 
+def test_the_list_names_the_teams_with_answers_of_their_own(org):
+    a, b = _add(org.mgmt), _add(org.mgmt, "Is the actor still active?")
+    zulu, alpha = org.workspace("Zulu team"), org.workspace("Alpha team")
+    for ws_id in (zulu, alpha, zulu):
+        _answer(org.intel_lead, a["id"], "Not from its hosts.", ws_id)
+    _answer(org.intel_lead, a["id"], "No.")
+
+    rows = org.mgmt.ok("get", "/v1/requirements")
+
+    assert [r["teams_answered"] for r in rows] == [
+        [{"id": alpha, "name": "Alpha team"}, {"id": zulu, "name": "Zulu team"}],
+        [],
+    ]
+    assert [r["id"] for r in rows] == [a["id"], b["id"]]
+
+
 def test_a_team_reads_why_and_both_answers_on_its_plan(org, hunter):
     a = _add(org.mgmt, "Is data leaving the network?", "Whether to notify the regulator")
     b = _add(org.mgmt, "Is the actor still active?")

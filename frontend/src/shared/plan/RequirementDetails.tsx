@@ -1,6 +1,6 @@
 // One requirement in full on a team's plan (SPEC 8): why it matters, the team's answer and the incident's, and what
 // the reader may do with it. A suggestion shows who suggested it, with Approve and Decline or Withdraw.
-import { useId, useState, type ReactElement, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactElement, type ReactNode } from "react";
 import { useLabels, useMe } from "../auth";
 import { ago } from "../format";
 import { AnswerDialog } from "../requirements/AnswerDialog";
@@ -10,6 +10,7 @@ import { confidenceLabel } from "../requirements/words";
 import type { PlanRequirement, PlanRequirements, RequirementAnswer, SuggestedRequirement } from "../types";
 import { Button } from "../ui/Button";
 import { Modal } from "../ui/Modal";
+import { fullFor } from "./PlanSuggestions";
 
 /** The team whose plan it is. */
 export interface PlanTeam {
@@ -17,9 +18,23 @@ export interface PlanTeam {
   name: string;
 }
 
-/** The requirement open in the dialog: one on the list (with its place), or a suggestion. */
-export type Opened =
-  { kind: "requirement"; r: PlanRequirement; n: number } | { kind: "suggestion"; s: SuggestedRequirement };
+/** The requirement open in the dialog, by id: one on the list, or a suggestion. */
+export interface Opened {
+  kind: "requirement" | "suggestion";
+  id: string;
+}
+
+/** The opened one as the latest data has it: a requirement with its place, a suggestion, or none once it is gone. */
+type Shown = { kind: "requirement"; r: PlanRequirement; n: number } | { kind: "suggestion"; s: SuggestedRequirement };
+
+function shownOf(opened: Opened, d: PlanRequirements): Shown | null {
+  if (opened.kind === "suggestion") {
+    const s = d.suggestions.find((x) => x.id === opened.id);
+    return s ? { kind: "suggestion", s } : null;
+  }
+  const r = d.requirements.find((x) => x.id === opened.id);
+  return r ? { kind: "requirement", r, n: d.requirements.indexOf(r) + 1 } : null;
+}
 
 interface RequirementDetailsProps {
   opened: Opened;
@@ -29,22 +44,36 @@ interface RequirementDetailsProps {
   onClose: () => void;
 }
 
-/** A requirement's details, or a suggestion's; the answer dialog takes its place while an answer is written. */
-export function RequirementDetails({ opened, d, team, changes, onClose }: RequirementDetailsProps): ReactElement {
-  const [answering, setAnswering] = useState(false);
-  if (opened.kind === "suggestion")
-    return <SuggestionDetails s={opened.s} adds={d.adds} changes={changes} onClose={onClose} />;
-  const { r, n } = opened;
+/** A requirement's details, or a suggestion's, kept up to date as the requirements change: it closes once the
+ * requirement leaves the list, or the suggestion is decided. The answer dialog takes its place while an answer is
+ * written, starting from the requirement as it was then. */
+export function RequirementDetails({
+  opened,
+  d,
+  team,
+  changes,
+  onClose,
+}: RequirementDetailsProps): ReactElement | null {
+  const [answering, setAnswering] = useState<PlanRequirement | null>(null);
+  const shown = shownOf(opened, d);
+  const gone = !shown && !answering;
+  useEffect(() => {
+    if (gone) onClose();
+  }, [gone, onClose]);
   if (answering)
     return (
       <AnswerDialog
-        requirement={r}
+        requirement={answering}
         team={team}
-        current={(teamId) => (teamId ? r.team_answer : r.answer)}
-        onSave={(a) => changes.answer(r.id, a)}
+        current={(teamId) => (teamId ? answering.team_answer : answering.answer)}
+        onSave={(a) => changes.answer(answering.id, a)}
         onClose={onClose}
       />
     );
+  if (!shown) return null;
+  if (shown.kind === "suggestion")
+    return <SuggestionDetails s={shown.s} adds={d.adds} full={fullFor(d)} changes={changes} onClose={onClose} />;
+  const { r, n } = shown;
   return (
     <Modal
       title={`Requirement ${n}`}
@@ -53,7 +82,7 @@ export function RequirementDetails({ opened, d, team, changes, onClose }: Requir
         <>
           <span className="grow" />
           {d.answers && (
-            <Button variant="primary" onClick={() => setAnswering(true)}>
+            <Button variant="primary" onClick={() => setAnswering(r)}>
               {r.team_answer ? `Change the answer for ${team.name}` : `Answer for ${team.name}`}
             </Button>
           )}
@@ -78,13 +107,14 @@ export function RequirementDetails({ opened, d, team, changes, onClose }: Requir
 interface SuggestionDetailsProps {
   s: SuggestedRequirement;
   adds: boolean;
+  full: boolean;
   changes: RequirementChanges;
   onClose: () => void;
 }
 
 /** A suggestion: what it asks and why, who suggested it, and who decides; Approve and Decline for Management,
  * Withdraw for whoever suggested it. A decision closes the dialog. */
-function SuggestionDetails({ s, adds, changes, onClose }: SuggestionDetailsProps): ReactElement {
+function SuggestionDetails({ s, adds, full, changes, onClose }: SuggestionDetailsProps): ReactElement {
   const labels = useLabels();
   const mine = s.by.id === useMe().user.id;
   const textId = useId();
@@ -102,7 +132,7 @@ function SuggestionDetails({ s, adds, changes, onClose }: SuggestionDetailsProps
       footer={
         <>
           <span className="grow" />
-          {adds && <DecideButtons id={s.id} changes={closing} describedBy={textId} />}
+          {adds && <DecideButtons id={s.id} full={full} changes={closing} describedBy={textId} />}
           {mine && !adds && <WithdrawButton id={s.id} changes={closing} describedBy={textId} />}
           <Button onClick={onClose}>Close</Button>
         </>

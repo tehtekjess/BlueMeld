@@ -1617,6 +1617,8 @@ export interface Requirement {
   status: RequirementStatus;
   /** The current answer; it stays while an answered requirement opened again waits for a fresh one. */
   answer: RequirementAnswer | null;
+  /** The teams with an answer of their own, by name. */
+  teams_answered: RequirementPerson[];
   /** The questions filed under it. */
   questions: { open: number; total: number };
   created_by: RequirementPerson;

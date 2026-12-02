@@ -50,6 +50,12 @@
   color: var(--muted);
 }
 
+/* Show all, under the suggestions waiting */
+.req-waiting-more {
+  border-top: 1px solid var(--border);
+  padding: 6px 8px;
+}
+
 .req-body {
   flex: 1;
   min-width: 0;

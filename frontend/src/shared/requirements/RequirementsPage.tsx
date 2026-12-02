@@ -12,10 +12,8 @@ import { useRequirement, useRequirementChanges, useRequirements, type Requiremen
 import { RequirementDialog } from "./RequirementDialog";
 import { RequirementRow, type RowActions } from "./RequirementRow";
 import { SuggestionsPanel } from "./SuggestionsPanel";
+import { FULL_NOTE, MAX_REQUIREMENTS } from "./words";
 import "./requirements.css";
-
-/** How many requirements may be open or answered at once (SPEC 6.1). */
-const MAX_OPEN = 20;
 
 /** The dialog open on the page, if any. */
 type Dialog = { kind: "add" } | { kind: "edit"; r: Requirement } | { kind: "answer"; r: Requirement };
@@ -38,7 +36,7 @@ export function RequirementsPage({ listKey, adds }: RequirementsPageProps): Reac
   const rows = q.data ?? [];
   const live = rows.filter((r) => r.status !== "closed");
   const closed = rows.filter((r) => r.status === "closed");
-  const full = adds && live.length >= MAX_OPEN;
+  const full = adds && live.length >= MAX_REQUIREMENTS;
   const management = labels.management || "Management";
   return (
     <div className="page req-page">
@@ -50,18 +48,19 @@ export function RequirementsPage({ listKey, adds }: RequirementsPageProps): Reac
             approves the ones suggested; each {(labels.workspace || "team").toLowerCase()} sees them on its plan, with
             the answers.
           </div>
+          {full && <div className="sub">{FULL_NOTE}</div>}
         </div>
         <Button
           variant="primary"
           icon={<Plus size={15} />}
           onClick={() => setDialog({ kind: "add" })}
           disabled={full}
-          title={full ? `Keep to ${MAX_OPEN} requirements: close one first` : undefined}
+          title={full ? FULL_NOTE : undefined}
         >
           {adds ? "Add a requirement" : "Suggest a requirement"}
         </Button>
       </div>
-      <SuggestionsPanel listKey={listKey} adds={adds} changes={changes} />
+      <SuggestionsPanel listKey={listKey} adds={adds} full={full} changes={changes} />
       {!q.data ? (
         <QueryState query={q} errorTitle="Could not load the requirements" />
       ) : (

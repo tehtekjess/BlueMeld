@@ -1,10 +1,11 @@
 import type { ReactElement } from "react";
 import { Link } from "react-router-dom";
+import { useLabels } from "@shared/auth";
 import { ago } from "@shared/format";
 import type { Requirement } from "@shared/types";
 import { QueryState } from "@shared/ui/QueryState";
 import { useRequirements } from "./data";
-import { confidenceLabel, statusBadge, statusLabel } from "./words";
+import { confidenceLabel, noIncidentAnswer, statusBadge, statusLabel } from "./words";
 import "./requirements.css";
 
 /** The top of Management's dashboard: what it needs to know, in order, each with its current answer, how sure the
@@ -33,6 +34,7 @@ export function RequirementsSummary({ listKey }: { listKey: readonly string[] })
 
 /** The open and answered requirements, numbered; with none, what they are for (or that every one is closed). */
 function SummaryList({ live, closed }: { live: readonly Requirement[]; closed: number }): ReactElement {
+  const teamsWord = (useLabels().workspaces || "teams").toLowerCase();
   if (!live.length && closed) return <div className="panel-pad small muted">Every requirement is closed.</div>;
   if (!live.length)
     return (
@@ -60,7 +62,7 @@ function SummaryList({ live, closed }: { live: readonly Requirement[]; closed: n
                   </div>
                 </div>
               ) : (
-                <div className="small muted">Not answered yet.</div>
+                <div className="small muted">{noIncidentAnswer(r.teams_answered, teamsWord)}</div>
               )}
             </div>
           </div>

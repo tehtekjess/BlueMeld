@@ -1,8 +1,8 @@
 import { useState, type ReactElement } from "react";
 import { ChevronDown, ChevronRight, Target } from "lucide-react";
 import { useLabels } from "@shared/auth";
-import { useTeamRequirements } from "@shared/requirements/data";
-import { statusBadge, statusLabel } from "@shared/requirements/words";
+import { standingHere } from "@shared/plan/PlanRequirements";
+import { usePlanRequirements } from "@shared/requirements/data";
 import "@shared/requirements/requirements.css";
 import { qk } from "../data";
 
@@ -24,14 +24,14 @@ function saveCollapsed(collapsed: boolean): void {
   }
 }
 
-/** Above a team's boards: what Management needs to know about the incident, in order, and where each stands (never
- * the answer); folded to its title when the person folds it, which the browser remembers (SPEC 2.19). Nothing shows
- * while no requirement is open or answered. */
-export function TeamRequirements(): ReactElement | null {
+/** Above a team's boards: what Management needs to know about the incident, in order, and where each stands for the
+ * team, as its plan says (never the answer); folded to its title when the person folds it, which the browser
+ * remembers (SPEC 2.19). Nothing shows while no requirement is open or answered. */
+export function TeamRequirements({ wsId }: { wsId: string }): ReactElement | null {
   const labels = useLabels();
-  const q = useTeamRequirements(qk.requirements);
+  const q = usePlanRequirements(qk.requirements, wsId);
   const [collapsed, setCollapsed] = useState(readCollapsed);
-  const live = (q.data ?? []).filter((r) => r.status !== "closed");
+  const live = q.data?.requirements ?? [];
   if (!live.length) return null;
   const toggle = (): void => {
     setCollapsed(!collapsed);
@@ -49,7 +49,7 @@ export function TeamRequirements(): ReactElement | null {
         <ol className="req-team-list">
           {live.map((r) => (
             <li key={r.id}>
-              <span>{r.text}</span> <span className={statusBadge(r.status)}>{statusLabel(r)}</span>
+              <span>{r.text}</span> <span className={standingHere(r).badge}>{standingHere(r).label}</span>
             </li>
           ))}
         </ol>

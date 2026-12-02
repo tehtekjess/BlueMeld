@@ -68,7 +68,32 @@ describe("Requirements page", () => {
     expect(within(row).getByText("Answered")).toBeInTheDocument();
     expect(within(row).getByText(first.answer!.text)).toBeInTheDocument();
     expect(within(row).getByText(/^High confidence · Ian Walsh · answered /)).toBeInTheDocument();
-    expect(within(await rowOf(second.text)).getByText("Not answered yet.")).toBeInTheDocument();
+    expect(
+      within(await rowOf(second.text)).getByText("No answer for the incident yet · Blue team 1 has its own answer."),
+    ).toBeInTheDocument();
+  });
+
+  it("names the teams with answers of their own, beside the incident's answer or in its place", async () => {
+    const [a, b] = [
+      { id: "ws_a", name: "Blue team 1" },
+      { id: "ws_b", name: "Blue team 2" },
+    ];
+    const third = { ...second, id: "req_3", text: "How did they get in?", teams_answered: [] };
+    open([
+      { ...first, teams_answered: [a, b] },
+      { ...second, teams_answered: [a, b, { id: "ws_c", name: "C" }] },
+      third,
+    ]);
+
+    expect(
+      within(await rowOf(first.text)).getByText(/· Blue team 1 and Blue team 2 have their own answers$/),
+    ).toBeInTheDocument();
+    expect(
+      within(await rowOf(second.text)).getByText(
+        "No answer for the incident yet · 3 blue teams have their own answers.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(await rowOf(third.text)).getByText("Not answered yet.")).toBeInTheDocument();
   });
 
   it("puts the closed requirements apart, to be opened again", async () => {
@@ -184,14 +209,21 @@ describe("Requirements page", () => {
     await waitFor(() => expect(api.called(`PATCH /requirements/${second.id}`)[0]?.body).toEqual({ status: "closed" }));
   });
 
-  it("can't add a twenty-first requirement", async () => {
+  it("can't add or approve a twenty-first requirement, and says why", async () => {
     const twenty = Array.from({ length: 20 }, (_, n) => ({ ...first, id: `req_${n}`, text: `Requirement ${n}?` }));
-    open(twenty, management);
+    open(twenty, management, { "GET /requirements/suggestions": [suggestion] });
 
     const add = await screen.findByRole("button", { name: "Add a requirement" });
     await screen.findByText("Requirement 19?");
     expect(add).toBeDisabled();
-    expect(add).toHaveAttribute("title", "Keep to 20 requirements: close one first");
+    const why = "The list is full at 20. Close a requirement to add or approve another.";
+    expect(add).toHaveAttribute("title", why);
+    expect(screen.getByText(why)).toBeInTheDocument(); // under the title, and nowhere else
+    const waiting = await screen.findByRole("region", { name: "Waiting for approval (1)" });
+    expect(within(waiting).getByText("Approved requirements join the end of the list.")).toBeInTheDocument();
+    const approve = within(waiting).getByRole("button", { name: "Approve" });
+    expect(approve).toBeDisabled();
+    expect(approve).toHaveAttribute("title", why);
   });
 
   it("lets the Intel cell suggest one while the list is full: a suggestion waits off the list", async () => {
@@ -253,6 +285,18 @@ describe("Requirements page", () => {
     );
   });
 
+  it("titles the answer dialog as its button says, whoever the answer is for", async () => {
+    const forTeam = { ...detail.answers[0]!, text: "Quiet on this team's hosts.", workspace: team1 };
+    open(recorded, intel, { "GET /requirements/:id": { ...detail, answers: [forTeam] } });
+
+    await userEvent.click(within(await rowOf(second.text)).getByRole("button", { name: "Answer" }));
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "For" }), team1.name);
+
+    const dialog = screen.getByRole("dialog", { name: "Answer the requirement" });
+    await waitFor(() => expect(within(dialog).getByRole("textbox", { name: "Answer" })).toHaveValue(forTeam.text));
+    expect(within(dialog).getByText("The answer it replaces stays in the requirement's history.")).toBeInTheDocument();
+  });
+
   it("keeps the words typed when whom the answer is for changes", async () => {
     open(recorded, intel);
 
@@ -289,6 +333,17 @@ describe("Requirements page", () => {
 
     await waitFor(() => expect(api.called(`POST /requirements/${suggestion.id}/approve`)).toHaveLength(1));
     expect(await screen.findByText("Requirement approved: it is on the list")).toBeInTheDocument();
+  });
+
+  it("shows the first three suggestions waiting, and all of them on request", async () => {
+    const five = Array.from({ length: 5 }, (_, n) => ({ ...suggestion, id: `req_s${n}`, text: `Suggestion ${n}?` }));
+    open(recorded, management, { "GET /requirements/suggestions": five });
+
+    const waiting = await screen.findByRole("region", { name: "Waiting for approval (5)" });
+    expect(within(waiting).getAllByRole("listitem")).toHaveLength(3);
+    await userEvent.click(within(waiting).getByRole("button", { name: "Show all 5" }));
+    expect(within(waiting).getAllByRole("listitem")).toHaveLength(5);
+    expect(within(waiting).queryByText("Waiting for approval", { selector: ".badge" })).not.toBeInTheDocument();
   });
 
   it("lets whoever suggested a requirement withdraw it, and nobody else", async () => {

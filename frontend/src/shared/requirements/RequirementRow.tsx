@@ -6,7 +6,7 @@ import type { FiledQuestion, Requirement, RequirementAnswer } from "@shared/type
 import { Button } from "@shared/ui/Button";
 import { QueryState } from "@shared/ui/QueryState";
 import { useRequirement } from "./data";
-import { confidenceLabel, statusBadge, statusLabel } from "./words";
+import { confidenceLabel, noIncidentAnswer, ownAnswers, statusBadge, statusLabel } from "./words";
 
 /** What a row can do; each is missing where the row can't do it. */
 export interface RowActions {
@@ -47,7 +47,7 @@ export function RequirementRow({ r, n, listKey, actions }: RequirementRowProps):
             <span className={statusBadge(r.status)}>{statusLabel(r)}</span>
           </div>
           {r.why && <div className="small muted">{r.why}</div>}
-          <AnswerLine answer={r.answer} />
+          <AnswerLine r={r} />
           <button
             type="button"
             className="linklike small req-more"
@@ -67,14 +67,18 @@ export function RequirementRow({ r, n, listKey, actions }: RequirementRowProps):
   );
 }
 
-/** The current answer, how sure and when; or that none was given yet. */
-function AnswerLine({ answer }: { answer: RequirementAnswer | null }): ReactElement {
-  if (!answer) return <div className="small muted">Not answered yet.</div>;
+/** The incident's current answer, how sure and when, and which teams have their own; or that none was given yet. */
+function AnswerLine({ r }: { r: Requirement }): ReactElement {
+  const teamsWord = (useLabels().workspaces || "teams").toLowerCase();
+  const { answer } = r;
+  if (!answer) return <div className="small muted">{noIncidentAnswer(r.teams_answered, teamsWord)}</div>;
+  const own = ownAnswers(r.teams_answered, teamsWord);
   return (
     <div className="req-answer">
       <div>{answer.text}</div>
       <div className="small muted">
         {confidenceLabel(answer.confidence)} · {answer.by.name ?? "?"} · answered {ago(answer.at)}
+        {own ? ` · ${own}` : ""}
       </div>
     </div>
   );

@@ -50,6 +50,8 @@ class RequirementOut(TypedDict):
     why: str
     status: str
     answer: RequirementAnswerOut | None
+    # the teams with an answer of their own, by name
+    teams_answered: list[RequirementPerson]
     questions: QuestionCounts
     created_by: RequirementPerson
     created_at: str | None
@@ -161,10 +163,27 @@ def _question_counts(db: Session, rows: Sequence[Requirement]) -> dict[str, Ques
     return {req_id: {"open": still_open[req_id], "total": total[req_id]} for req_id in ids}
 
 
+def _teams_answered(db: Session, rows: Sequence[Requirement]) -> dict[str, list[RequirementPerson]]:
+    """For each requirement, the teams with an answer of their own, by name."""
+    pairs = db.execute(
+        select(RequirementAnswer.requirement_id, Workspace.id, Workspace.name)
+        .join(Workspace, Workspace.id == RequirementAnswer.workspace_id)
+        .where(RequirementAnswer.requirement_id.in_([r.id for r in rows]))
+        .distinct()
+        .order_by(Workspace.name, Workspace.id)
+    ).all()
+    out: dict[str, list[RequirementPerson]] = {}
+    for req_id, ws_id, name in pairs:
+        out.setdefault(req_id, []).append({"id": ws_id, "name": name})
+    return out
+
+
 def ser_requirements(db: Session, rows: Sequence[Requirement]) -> list[RequirementOut]:
-    """Requirements, whole, with their people named and their questions counted."""
+    """Requirements, whole, with their people named, the teams with answers of their own, and their questions
+    counted."""
     names = names_for(db, [r.created_by for r in rows] + [r.answered_by for r in rows])
     counts = _question_counts(db, rows) if rows else {}
+    teams = _teams_answered(db, rows) if rows else {}
     return [
         {
             "id": r.id,
@@ -172,6 +191,7 @@ def ser_requirements(db: Session, rows: Sequence[Requirement]) -> list[Requireme
             "why": r.why,
             "status": r.status,
             "answer": _current(r, names),
+            "teams_answered": teams.get(r.id, []),
             "questions": counts.get(r.id, {"open": 0, "total": 0}),
             "created_by": _person(r.created_by, names),
             "created_at": iso(r.created_at),
