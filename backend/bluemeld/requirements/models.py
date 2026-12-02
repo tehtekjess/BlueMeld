@@ -14,17 +14,27 @@ from ..db import Base, UTCDateTime, new_id, utcnow
 
 
 class RequirementStatus(StrEnum):
-    """A requirement is open until the Intel cell answers it; either side closes it when it no longer
-    matters. Opening an answered one again asks for a fresh answer, and keeps the last one meanwhile."""
+    """A requirement is open until it is answered; Management or the Intel cell closes it when it no longer
+    matters. Opening an answered one again asks for a fresh answer, and keeps the last one meanwhile. One that
+    anyone but Management adds is suggested until Management approves it (open) or declines it; whoever
+    suggested it may withdraw it while it waits."""
 
     OPEN = "open"
     ANSWERED = "answered"
     CLOSED = "closed"
+    SUGGESTED = "suggested"
+    DECLINED = "declined"
+    WITHDRAWN = "withdrawn"
 
 
 REQUIREMENT_STATUSES: Final = tuple(RequirementStatus)
 # The statuses a requirement is set to by hand; it becomes answered only by being answered.
 SETTABLE_STATUSES: Final = (RequirementStatus.OPEN, RequirementStatus.CLOSED)
+# The requirements on the list: these count toward its limit, take a place in its order, and have questions filed
+# under them.
+LIVE_STATUSES: Final = (RequirementStatus.OPEN, RequirementStatus.ANSWERED)
+# A suggestion that was declined or withdrawn: kept, and shown nowhere.
+SET_ASIDE_STATUSES: Final = (RequirementStatus.DECLINED, RequirementStatus.WITHDRAWN)
 
 
 class Requirement(Base):
@@ -48,15 +58,23 @@ class Requirement(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     closed_by: Mapped[str | None] = mapped_column(String(40), nullable=True)
     closed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    # who approved, declined or withdrew a suggestion, and when
+    decided_by: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    decided_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
 
 
 class RequirementAnswer(Base):
-    """An answer the Intel cell gave a requirement, kept when a later one replaces it."""
+    """An answer Management or the Intel cell gave a requirement, for the incident or for one team, kept when a
+    later one for the same replaces it."""
 
     __tablename__ = "requirement_answers"
     id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("rqa"))
     org_id: Mapped[str] = mapped_column(String(40), index=True)
     requirement_id: Mapped[str] = mapped_column(ForeignKey("requirements.id", ondelete="CASCADE"), index=True)
+    # the team it answers for; none for the incident's answer
+    workspace_id: Mapped[str | None] = mapped_column(
+        ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=True, index=True
+    )
     text: Mapped[str] = mapped_column(Text)
     confidence: Mapped[str] = mapped_column(String(10))
     answered_by: Mapped[str | None] = mapped_column(String(40), nullable=True)

@@ -1,4 +1,4 @@
-"""Requirement routes: the list, writing and ordering it, closing, answering (SPEC 2.19)."""
+"""Requirement routes: the list, writing and ordering it, closing, answering, and suggestions (SPEC 2.19)."""
 
 from __future__ import annotations
 
@@ -9,8 +9,17 @@ from sqlalchemy.orm import Session
 from ..core.principal import Principal, current_principal
 from ..db import get_db
 from ..serialize import OkOut
-from . import service
-from .views import RequirementDetailOut, RequirementOut, TeamRequirementOut, ser_detail, ser_for_team, ser_requirements
+from . import service, suggestions
+from .views import (
+    RequirementDetailOut,
+    RequirementOut,
+    SuggestionOut,
+    TeamRequirementOut,
+    ser_detail,
+    ser_for_team,
+    ser_requirements,
+    ser_suggestions,
+)
 
 router = APIRouter(prefix="/v1", tags=["requirements"])
 
@@ -35,11 +44,22 @@ class RequirementIn(BaseModel):
 def create_requirement(
     body: RequirementIn, p: Principal = Depends(current_principal), db: Session = Depends(get_db)
 ) -> RequirementOut:
-    """Add a requirement at the end of the list."""
-    service.require_writer(db, p)
-    r = service.create(db, p, body.text, body.why)
+    """Management adds a requirement at the end of the list; anyone else who reads the requirements suggests one,
+    which waits for Management's approval (its `status` is `suggested`)."""
+    service.require_suggester(db, p)
+    if service.adds(p):
+        r = service.create(db, p, body.text, body.why)
+    else:
+        r = suggestions.suggest(db, p, body.text, body.why)
     db.commit()
     return ser_requirements(db, [r])[0]
+
+
+@router.get("/requirements/suggestions")
+def list_suggestions(p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> list[SuggestionOut]:
+    """The requirements suggested and waiting for Management's approval, oldest first."""
+    service.require_reader(db, p)
+    return ser_suggestions(db, suggestions.waiting(db, p.org_id))
 
 
 class RequirementOrderIn(BaseModel):
@@ -93,16 +113,49 @@ def update_requirement(
 
 
 class RequirementAnswerIn(BaseModel):
+    """The answer, how sure it is, and the team it is for (none: the incident's answer)."""
+
     text: str
     confidence: str
+    workspace_id: str | None = None
 
 
 @router.post("/requirements/{req_id}/answer")
 def answer_requirement(
     req_id: str, body: RequirementAnswerIn, p: Principal = Depends(current_principal), db: Session = Depends(get_db)
 ) -> RequirementOut:
-    """The Intel cell answers a requirement; earlier answers are kept."""
+    """Management or the Intel cell answers a requirement, for the incident or for one team; earlier answers are
+    kept."""
     r = service.get_requirement(db, p, req_id)
-    service.answer(db, p, r, text=body.text, confidence=body.confidence)
+    service.answer(db, p, r, service.Answer(body.text, body.confidence, body.workspace_id))
     db.commit()
     return ser_requirements(db, [r])[0]
+
+
+@router.post("/requirements/{req_id}/approve")
+def approve_suggestion(
+    req_id: str, p: Principal = Depends(current_principal), db: Session = Depends(get_db)
+) -> RequirementOut:
+    """Management approves a suggested requirement: it goes to the end of the list."""
+    r = service.get_requirement(db, p, req_id)
+    suggestions.approve(db, p, r)
+    db.commit()
+    return ser_requirements(db, [r])[0]
+
+
+@router.post("/requirements/{req_id}/decline")
+def decline_suggestion(req_id: str, p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> OkOut:
+    """Management declines a suggested requirement."""
+    r = service.get_requirement(db, p, req_id)
+    suggestions.decline(db, p, r)
+    db.commit()
+    return {"ok": True}
+
+
+@router.post("/requirements/{req_id}/withdraw")
+def withdraw_suggestion(req_id: str, p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> OkOut:
+    """Whoever suggested a requirement withdraws it while it waits."""
+    r = service.get_requirement(db, p, req_id)
+    suggestions.withdraw(db, p, r)
+    db.commit()
+    return {"ok": True}

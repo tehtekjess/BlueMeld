@@ -263,6 +263,7 @@ def build_world(app: FastAPI, demo: Demo, db: Session, client_for: Callable[[str
     ]
     ids["card_intel"] = ivy.ok("post", f"/v1/investigations/{b2.id}/cards", json={"body": "Intel: seen before."})["id"]
     ids["card_promote"] = alice.ok("post", f"/v1/investigations/{b2.id}/cards", json={"body": "beacon every 60s"})["id"]
+    ids["req_suggested"] = client_for("lee").ok("post", "/v1/requirements", json={"text": "Authz suggestion?"})["id"]
     _reports(ids, db)
     _management_objects(ids, db, mara)
     for draft in ("bul_draft", "bul_draft2"):

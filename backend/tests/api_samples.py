@@ -43,6 +43,8 @@ SAMPLES: list[tuple[str, str, str]] = [
     ("workspace-chart", "lee", "/v1/workspaces/{ws}/chart"),
     ("workspace-questions", "lee", "/v1/workspaces/{ws}/questions"),
     ("team-requirements", "lee", "/v1/requirements"),
+    ("workspace-plan-requirements", "lee", "/v1/workspaces/{ws}/plan/requirements"),
+    ("management-workspace-plan-requirements", "mara", "/v1/workspaces/{ws}/plan/requirements"),
     ("workspace-plan", "lee", "/v1/workspaces/{ws}/plan"),
     ("workspace-plan-versions", "lee", "/v1/workspaces/{ws}/plan/theory/versions"),
     ("management-workspace-plan", "mara", "/v1/workspaces/{ws}/plan"),
@@ -134,6 +136,7 @@ SAMPLES: list[tuple[str, str, str]] = [
     ("intel-cop-map", "ian", "/v1/cop/map"),
     ("management-bulletins", "mara", "/v1/management/bulletins"),
     ("management-requirements", "mara", "/v1/requirements"),
+    ("management-requirement-suggestions", "mara", "/v1/requirements/suggestions"),
     ("management-acknowledgements", "mara", "/v1/management/acknowledgements"),
     ("management-investigations", "mara", "/v1/management/investigations"),
     ("management-investigation", "mara", "/v1/management/investigations/{inv}"),
@@ -173,14 +176,15 @@ def discover(clients: Mapping[str, UserClient]) -> dict[str, str]:
         "campaign": lee.ok("get", f"/v1/workspaces/{ws}/chart")["campaigns"][0]["id"],
         "inv_adjacent": lee.ok("get", f"/v1/investigations/{inv}/adjacent")[0]["investigation"]["id"],
         "bulletin": ian.ok("get", "/v1/intel/bulletins")[0]["id"],
-        "requirement": _a_requirement(ian),
+        "requirement": _a_requirement(clients),
     }
 
 
-def _a_requirement(ian: UserClient) -> str:
-    """The first requirement, added when an older release seeded the demo before there were any."""
-    rows = ian.ok("get", "/v1/requirements")
-    first = rows[0] if rows else ian.ok("post", "/v1/requirements", json={"text": "A sample requirement"})
+def _a_requirement(clients: Mapping[str, UserClient]) -> str:
+    """The first requirement; Mara adds one when an older release seeded the demo before there were any (only
+    Management adds one to the list)."""
+    rows = clients["ian"].ok("get", "/v1/requirements")
+    first = rows[0] if rows else clients["mara"].ok("post", "/v1/requirements", json={"text": "A sample requirement"})
     return str(first["id"])
 
 

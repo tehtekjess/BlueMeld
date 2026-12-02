@@ -382,14 +382,22 @@ POST   /v1/intel/questions                                        F F + + F F F 
 
 ## Requirements
 GET    /v1/requirements                                           + + + + + F F F + F F F U
-POST   /v1/requirements                                           F F + + + F F F F F F F U
+POST   /v1/requirements                                           + + + + + F F F + F F F U
+GET    /v1/requirements/suggestions                               + + + + + F F F + F F F U
 PUT    /v1/requirements/order                                     F F + + + F F F F F F F U
 GET    /v1/requirements/{req_id}                                  F F + + + F F F F F F F U
 PATCH  /v1/requirements/{req_id}                                  F F + + + F F F F F F F U
-POST   /v1/requirements/{req_id}/answer                           F F + + F F F F F F F F U
+POST   /v1/requirements/{req_id}/answer                           F F + + + F F F F F F F U
+POST   /v1/requirements/{req_id}/approve                          F F F F + F F F F F F F U
+POST   /v1/requirements/{req_id}/approve #suggestion              F F F F + F F F F F F F U
+POST   /v1/requirements/{req_id}/decline                          F F F F + F F F F F F F U
+POST   /v1/requirements/{req_id}/decline #suggestion              F F F F + F F F F F F F U
+POST   /v1/requirements/{req_id}/withdraw                         F F F F + F F F F F F F U
+POST   /v1/requirements/{req_id}/withdraw #suggestion             F + F F F F F F F F F F U
 
 ## Plan
 GET    /v1/workspaces/{ws_id}/plan                                + + + + + N N N N N N N U
+GET    /v1/workspaces/{ws_id}/plan/requirements                   + + + + + N N N N N N N U
 GET    /v1/workspaces/{ws_id}/plan/theory/versions                + + + + + N N N N N N N U
 PUT    /v1/workspaces/{ws_id}/plan/theory                         + + + + + N N N N N N N U
 POST   /v1/workspaces/{ws_id}/plan/theory/suggestion/withdraw     F + F F F N N N N N N N U

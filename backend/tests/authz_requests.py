@@ -274,6 +274,11 @@ REQUESTS: Final[Mapping[str, Req]] = {
     "PUT /v1/requirements/order": Req(json={"ids": []}),
     "PATCH /v1/requirements/{req_id}": Req(json={"why": "Authz reason"}),
     "POST /v1/requirements/{req_id}/answer": Req(json={"text": "Authz answer", "confidence": "low"}),
+    # {req_id} is a requirement Mara added, so only she passes the checks of who withdraws it; these act on one
+    # Lee suggested
+    "POST /v1/requirements/{req_id}/withdraw #suggestion": Req(path={"req_id": "req_suggested"}),
+    "POST /v1/requirements/{req_id}/approve #suggestion": Req(path={"req_id": "req_suggested"}),
+    "POST /v1/requirements/{req_id}/decline #suggestion": Req(path={"req_id": "req_suggested"}),
     # a team's plan
     "PUT /v1/workspaces/{ws_id}/plan/theory": Req(json={"text": "Authz working theory"}),
     "POST /v1/workspaces/{ws_id}/plan/known": Req(json={"kind": "fact", "text": "Authz fact"}),

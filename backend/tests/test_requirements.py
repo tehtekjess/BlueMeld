@@ -1,6 +1,7 @@
-"""Requirements: what Management needs to know about the incident (SPEC 2.19). Management and the Intel
-cell write, order and close them; the Intel cell answers them and every answer is kept; the teams read
-what is asked and where it stands, never the answers; questions are filed under them."""
+"""Requirements: what Management needs to know about the incident (SPEC 2.19). Management adds them (anyone
+else suggests one: test_requirement_suggestions.py); Management and the Intel cell edit, order and close them,
+and answer them, and every answer is kept; the list shows the teams what is asked and where it stands, never the
+answers; questions are filed under them."""
 
 from __future__ import annotations
 
@@ -35,9 +36,9 @@ def _answer(c: UserClient, req_id: str, text: str = "Yes, to 203.0.113.7.", conf
 # ---- writing and ordering ------------------------------------------------------------------------
 
 
-def test_management_and_the_intel_cell_add_requirements_in_order(org):
+def test_management_adds_requirements_in_order(org):
     first = _add(org.mgmt, why="Whether to notify the regulator")
-    second = _add(org.intel_lead, "Is the actor still active?")
+    second = _add(org.mgmt, "Is the actor still active?")
 
     listed = org.mgmt.ok("get", "/v1/requirements")
 
@@ -46,8 +47,10 @@ def test_management_and_the_intel_cell_add_requirements_in_order(org):
     assert first["created_by"]["name"] == org.mgmt.me["user"]["name"]
 
 
-def test_a_team_member_cannot_write_requirements(org):
-    r = org.lead.post("/v1/requirements", json={"text": "How did they get in?"})
+def test_a_team_member_changes_no_requirement(org):
+    req = _add(org.mgmt)
+
+    r = org.lead.patch(f"/v1/requirements/{req['id']}", json={"text": "How did they get in?"})
 
     assert r.status_code == 403
     assert r.json()["detail"] == "Only Management and the Intel cell change the requirements"
@@ -142,12 +145,14 @@ def test_the_intel_cell_answers_and_every_answer_is_kept(org):
     assert [a["text"] for a in detail["answers"]] == ["Yes, over DNS.", "Not yet."]
 
 
-def test_only_the_intel_cell_answers(org):
+def test_management_and_the_intel_cell_answer_and_a_team_member_does_not(org):
     req = _add(org.mgmt)
 
-    r = _answer(org.mgmt, req["id"])
+    answered = _answer(org.mgmt, req["id"])
+    r = _answer(org.lead, req["id"])
 
-    assert r.status_code == 403 and r.json()["detail"] == "Only the Intel cell answers the requirements"
+    assert answered.status_code == 200 and answered.json()["answer"]["by"]["name"] == org.mgmt.me["user"]["name"]
+    assert r.status_code == 403 and r.json()["detail"] == "Only Management and the Intel cell answer the requirements"
 
 
 def test_an_answer_needs_text_and_a_known_confidence(org):
@@ -297,9 +302,7 @@ def test_a_change_reaches_management_the_intel_cell_and_every_team(org, monkeypa
 def test_two_adds_at_once_never_overfill_the_list(app, org, monkeypatch):
     for n in range(19):
         _add(org.mgmt, f"Requirement {n}?")
-    sends = [
-        partial(tab(app, c).post, "/v1/requirements", json={"text": "Last one?"}) for c in (org.mgmt, org.intel_lead)
-    ]
+    sends = [partial(tab(app, org.mgmt).post, "/v1/requirements", json={"text": f"Last one {n}?"}) for n in (1, 2)]
 
     with held_together(monkeypatch, [(service, "create")], len(sends)):
         responses = at_once(sends)

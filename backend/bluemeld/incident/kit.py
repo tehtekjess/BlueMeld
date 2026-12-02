@@ -45,7 +45,7 @@ from ..db import utcnow
 from ..observables.custom import MAX_KEY_CHARS, MAX_LABEL_CHARS, PREFIX
 from ..observables.models import CustomObservableType
 from ..reports.models import PipelineStage, StageKind
-from ..requirements.models import Requirement, RequirementStatus
+from ..requirements.models import LIVE_STATUSES, Requirement
 from ..requirements.service import MAX_REQUIREMENT_CHARS, MAX_WHY_CHARS
 from ..serialize import iso
 from ..ttp.actors import ALIAS_MAX_CHARS, DESCRIPTION_MAX_CHARS, MAX_ALIASES, NAME_MAX_CHARS
@@ -421,7 +421,7 @@ def _requirements(db: Session, org_id: str) -> list[dict[str, str]]:
     """The requirements still on the list (open or answered), in its order, without their answers."""
     rows = db.scalars(
         select(Requirement)
-        .where(Requirement.org_id == org_id, Requirement.status != RequirementStatus.CLOSED)
+        .where(Requirement.org_id == org_id, Requirement.status.in_(LIVE_STATUSES))
         .order_by(Requirement.position, Requirement.created_at)
     ).all()
     return [{"text": r.text, "why": r.why} for r in rows]

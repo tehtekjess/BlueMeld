@@ -1,5 +1,6 @@
-"""Requirements as the API shows them: whole to Management and the Intel cell; to the teams, only what is
-asked and where it stands."""
+"""Requirements as the API shows them: whole to Management and the Intel cell; to the teams, what is asked and
+where it stands on the list, and on a team's plan why it matters and the answers for the incident and the team.
+Suggestions waiting for approval are listed apart from the list."""
 
 from __future__ import annotations
 
@@ -24,12 +25,14 @@ class RequirementPerson(TypedDict):
 
 
 class RequirementAnswerOut(TypedDict):
-    """An answer the Intel cell gave: the current one, or one it replaced."""
+    """An answer Management or the Intel cell gave: the current one, or one it replaced; for the incident (no
+    `workspace`) or for one team."""
 
     text: str
     confidence: str | None
     by: RequirementPerson
     at: str | None
+    workspace: RequirementPerson | None
 
 
 class QuestionCounts(TypedDict):
@@ -73,6 +76,38 @@ class FiledQuestionOut(TypedDict):
     answered_at: str | None
 
 
+class SuggestionOut(TypedDict):
+    """A requirement suggested and waiting for Management's approval."""
+
+    id: str
+    text: str
+    why: str
+    by: RequirementPerson
+    at: str | None
+
+
+class PlanRequirementOut(TypedDict):
+    """A requirement on the list as a team's plan shows it: why it matters, the incident's answer and this team's."""
+
+    id: str
+    text: str
+    why: str
+    status: str
+    answer: RequirementAnswerOut | None
+    team_answer: RequirementAnswerOut | None
+
+
+class PlanRequirementsOut(TypedDict):
+    """The requirements on a team's plan: the list in order, the suggestions waiting, and what the reader may do."""
+
+    requirements: list[PlanRequirementOut]
+    suggestions: list[SuggestionOut]
+    # adds a requirement directly, and approves or declines a suggestion (Management); anyone else suggests
+    adds: bool
+    # answers a requirement, for the incident or for this team (Management and the Intel cell)
+    answers: bool
+
+
 class RequirementDetailOut(RequirementOut):
     """A requirement with every answer it was given (newest first) and the questions filed under it."""
 
@@ -85,10 +120,36 @@ def _person(user_id: str | None, names: Mapping[str, str]) -> RequirementPerson:
 
 
 def _current(r: Requirement, names: Mapping[str, str]) -> RequirementAnswerOut | None:
-    """The current answer; none until the Intel cell answers."""
+    """The incident's current answer; none until it is answered."""
     if r.answered_at is None:
         return None
-    return {"text": r.answer, "confidence": r.confidence, "by": _person(r.answered_by, names), "at": iso(r.answered_at)}
+    return {
+        "text": r.answer,
+        "confidence": r.confidence,
+        "by": _person(r.answered_by, names),
+        "at": iso(r.answered_at),
+        "workspace": None,
+    }
+
+
+def _answer(a: RequirementAnswer, names: Mapping[str, str], teams: Mapping[str, str]) -> RequirementAnswerOut:
+    team: RequirementPerson | None = (
+        {"id": a.workspace_id, "name": teams.get(a.workspace_id)} if a.workspace_id else None
+    )
+    return {
+        "text": a.text,
+        "confidence": a.confidence,
+        "by": _person(a.answered_by, names),
+        "at": iso(a.answered_at),
+        "workspace": team,
+    }
+
+
+def _team_names(db: Session, ids: set[str | None]) -> dict[str, str]:
+    wanted = {i for i in ids if i}
+    if not wanted:
+        return {}
+    return {w.id: w.name for w in db.scalars(select(Workspace).where(Workspace.id.in_(wanted)))}
 
 
 def _question_counts(db: Session, rows: Sequence[Requirement]) -> dict[str, QuestionCounts]:
@@ -126,6 +187,38 @@ def ser_for_team(rows: Sequence[Requirement]) -> list[TeamRequirementOut]:
     return [{"id": r.id, "text": r.text, "status": r.status} for r in rows]
 
 
+def ser_suggestions(db: Session, rows: Sequence[Requirement]) -> list[SuggestionOut]:
+    """Suggestions waiting for approval, with who suggested each."""
+    names = names_for(db, [r.created_by for r in rows])
+    return [
+        {"id": r.id, "text": r.text, "why": r.why, "by": _person(r.created_by, names), "at": iso(r.created_at)}
+        for r in rows
+    ]
+
+
+def ser_for_plan(
+    db: Session, rows: Sequence[Requirement], team: Mapping[str, RequirementAnswer]
+) -> list[PlanRequirementOut]:
+    """The list as a team's plan shows it; `team` holds the team's current answer to each requirement it has one
+    for."""
+    names = names_for(db, [r.answered_by for r in rows] + [a.answered_by for a in team.values()])
+    teams = _team_names(db, {a.workspace_id for a in team.values()})
+    out: list[PlanRequirementOut] = []
+    for r in rows:
+        mine = team.get(r.id)
+        out.append(
+            {
+                "id": r.id,
+                "text": r.text,
+                "why": r.why,
+                "status": r.status,
+                "answer": _current(r, names),
+                "team_answer": _answer(mine, names, teams) if mine else None,
+            }
+        )
+    return out
+
+
 def ser_detail(db: Session, r: Requirement) -> RequirementDetailOut:
     """A requirement with its answers, newest first, and the questions filed under it (newest first)."""
     answers = db.scalars(
@@ -137,15 +230,11 @@ def ser_detail(db: Session, r: Requirement) -> RequirementDetailOut:
         select(Question).where(Question.requirement_id == r.id).order_by(Question.created_at.desc(), Question.id.desc())
     ).all()
     names = names_for(db, [a.answered_by for a in answers])
-    teams = {
-        w.id: w.name for w in db.scalars(select(Workspace).where(Workspace.id.in_({q.workspace_id for q in filed})))
-    }
+    asked: set[str | None] = {q.workspace_id for q in filed}
+    teams = _team_names(db, asked | {a.workspace_id for a in answers})
     return {
         **ser_requirements(db, [r])[0],
-        "answers": [
-            {"text": a.text, "confidence": a.confidence, "by": _person(a.answered_by, names), "at": iso(a.answered_at)}
-            for a in answers
-        ],
+        "answers": [_answer(a, names, teams) for a in answers],
         "filed": [
             {
                 "id": q.id,

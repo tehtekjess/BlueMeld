@@ -25,7 +25,7 @@ from bluemeld.linkchart.models import Campaign, Question
 from bluemeld.observables.models import Observable, ObservableRelation
 from bluemeld.plan.models import PlanKnown
 from bluemeld.reports.models import Review, ReviewGap, Version
-from bluemeld.requirements.models import Requirement
+from bluemeld.requirements.models import LIVE_STATUSES, Requirement
 from bluemeld.seed.defaults import seed_org_defaults
 from bluemeld.ttp.models import ActorBriefVersion, ThreatActor, TTPReport
 
@@ -94,9 +94,9 @@ def blue1_ids(demo, db, client_for) -> dict[str, Any]:
         f"/v1/workspaces/{ws1.id}/questions",
         json={"anchor_kind": "investigation", "anchor_id": b2.id, "text": "Blue one question?", "for_kind": "team"},
     )
-    ian = client_for("ian")
-    if not ian.ok("get", "/v1/requirements"):  # an older release seeded the demo before there were any
-        ian.ok("post", "/v1/requirements", json={"text": "Blue one requirement"})
+    mara = client_for("mara")
+    if not mara.ok("get", "/v1/requirements"):  # an older release seeded the demo before there were any
+        mara.ok("post", "/v1/requirements", json={"text": "Blue one requirement"})
     lee.ok("post", f"/v1/workspaces/{ws1.id}/plan/known", json={"kind": "fact", "text": "Blue one fact"})
     db.expire_all()
     return {
@@ -139,7 +139,11 @@ def blue1_ids(demo, db, client_for) -> dict[str, Any]:
         "bul_id": db.scalar(select(Bulletin.id).where(Bulletin.org_id == demo["org"].id)),
         "release_id": db.scalar(select(CopRelease.id).where(CopRelease.org_id == demo["org"].id)),
         "cop_id": db.scalar(select(CopSystem.id).where(CopSystem.org_id == demo["org"].id)),
-        "req_id": db.scalar(select(Requirement.id).where(Requirement.org_id == demo["org"].id)),
+        "req_id": db.scalar(
+            select(Requirement.id)
+            .where(Requirement.org_id == demo["org"].id, Requirement.status.in_(LIVE_STATUSES))
+            .order_by(Requirement.position)
+        ),
         "known_id": db.scalar(
             select(PlanKnown.id).where(PlanKnown.workspace_id == ws1.id, PlanKnown.text == "Blue one fact")
         ),

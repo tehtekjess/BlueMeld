@@ -1,4 +1,5 @@
-"""Plan routes: the top of a team's plan, its working theory and what the team knows (SPEC 2.21)."""
+"""Plan routes: the top of a team's plan, its working theory, what the team knows, and the requirements as the
+team reads them (SPEC 2.21)."""
 
 from __future__ import annotations
 
@@ -8,6 +9,9 @@ from sqlalchemy.orm import Session
 
 from ..core.principal import Principal, current_principal
 from ..db import get_db
+from ..requirements import service as requirements
+from ..requirements import suggestions
+from ..requirements.views import PlanRequirementsOut, ser_for_plan, ser_suggestions
 from ..serialize import OkOut
 from . import service
 from .access import get_plan_workspace
@@ -21,6 +25,23 @@ def get_plan(ws_id: str, p: Principal = Depends(current_principal), db: Session 
     """The top of the team's plan: its working theory, a change waiting for approval, and what it knows."""
     ws = get_plan_workspace(db, p, ws_id)
     return ser_top(db, p, ws)
+
+
+@router.get("/workspaces/{ws_id}/plan/requirements")
+def plan_requirements(
+    ws_id: str, p: Principal = Depends(current_principal), db: Session = Depends(get_db)
+) -> PlanRequirementsOut:
+    """The incident's requirements as this team's plan shows them: the list in order, with why each matters and its
+    answers for the incident and for this team; the suggestions waiting for approval; and what the reader may do."""
+    ws = get_plan_workspace(db, p, ws_id)
+    rows = requirements.on_list(db, ws.org_id)
+    team = requirements.team_answers(db, ws.id, [r.id for r in rows])
+    return {
+        "requirements": ser_for_plan(db, rows, team),
+        "suggestions": ser_suggestions(db, suggestions.waiting(db, ws.org_id)),
+        "adds": requirements.adds(p),
+        "answers": requirements.reads_answers(p),
+    }
 
 
 @router.get("/workspaces/{ws_id}/plan/theory/versions")

@@ -36,7 +36,7 @@ from ..observables import custom
 from ..observables.models import CustomObservableType
 from ..reports.models import StageKind
 from ..reports.pipeline import stages as pipeline_stages
-from ..requirements.models import Requirement, RequirementStatus
+from ..requirements.models import LIVE_STATUSES, Requirement
 from ..requirements.service import MAX_OPEN, next_position, open_count
 from ..seed.defaults import record_all_given
 from ..ttp import templates
@@ -343,9 +343,7 @@ def _add_actor(cx: _Import, a: KitActor) -> None:
 def _import_requirements(cx: _Import, reqs: Sequence[KitRequirement]) -> None:
     """Each requirement at the end of the list, as an open one; one the list already asks (ignoring
     case), or one past the list's limit, is left out."""
-    on_list = select(Requirement.text).where(
-        Requirement.org_id == cx.org.id, Requirement.status != RequirementStatus.CLOSED
-    )
+    on_list = select(Requirement.text).where(Requirement.org_id == cx.org.id, Requirement.status.in_(LIVE_STATUSES))
     asked = {t.strip().lower() for t in cx.db.scalars(on_list).all()}
     room = MAX_OPEN - open_count(cx.db, cx.org.id)
     position = next_position(cx.db, cx.org.id)

@@ -262,7 +262,7 @@ def _demo_ids(db: Session, demo: Demo) -> dict[str, list[str]]:
         "ver_id": ids(Version.id, order=[Version.created_at]),
         "actor_id": ids(ThreatActor.id, order=[ThreatActor.created_at]),
         "question_id": ids(Question.id, order=[Question.created_at]),
-        "req_id": ids(Requirement.id, order=[Requirement.position]),
+        "req_id": ids(Requirement.id, order=[Requirement.position, Requirement.created_at]),
         "known_id": ids(PlanKnown.id, PlanKnown.workspace_id == ws1, order=[PlanKnown.text]),
         "gap_id": ids(ReviewGap.id, order=[ReviewGap.created_at]),
         "cop_id": ids(CopSystem.id, order=[CopSystem.label]),

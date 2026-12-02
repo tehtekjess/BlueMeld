@@ -122,6 +122,7 @@ def test_other_organization_sees_nothing_of_demo(app, demo, db, client_for):
             "/v1/admin/workspaces",
             "/v1/events",
             "/v1/requirements",
+            "/v1/requirements/suggestions",
         ]:
             r = c.get(url)
             assert r.status_code in {200, 403}, (email, url, r.status_code)
