@@ -150,6 +150,14 @@ describe("Menu: placed fixed, for a trigger in a container that clips", () => {
     expect(panel()).toHaveStyle({ top: "calc(100% + 4px)" });
   });
 
+  /** A scroll of the page that moves the trigger `by` pixels up (jsdom lays nothing out, so its box is set). */
+  function scrollTriggerBy(by: number): void {
+    const wrapper = trigger().parentElement!;
+    const box = wrapper.getBoundingClientRect();
+    vi.spyOn(wrapper, "getBoundingClientRect").mockReturnValue(new DOMRect(box.x, box.y - by, box.width, box.height));
+    fireEvent.scroll(document.body);
+  }
+
   it("opens fixed, placed from its trigger inside the viewport", () => {
     render(<Actions placement="fixed" />);
 
@@ -169,7 +177,7 @@ describe("Menu: placed fixed, for a trigger in a container that clips", () => {
   });
 
   it.each([
-    ["a scroll in any pane", () => fireEvent.scroll(document.body)],
+    ["a scroll in any pane that moves the trigger", () => scrollTriggerBy(40)],
     ["a resize", () => fireEvent(window, new Event("resize"))],
   ])("closes on %s, which moves the trigger away from it", (_case, move) => {
     render(<Actions placement="fixed" />);
@@ -178,6 +186,15 @@ describe("Menu: placed fixed, for a trigger in a container that clips", () => {
     move();
 
     expect(item()).not.toBeInTheDocument();
+  });
+
+  it("stays open on a scroll that leaves its trigger in place, as when the page holds steady over a live update", () => {
+    render(<Actions placement="fixed" />);
+    fireEvent.click(trigger());
+
+    scrollTriggerBy(0);
+
+    expect(item()).toBeInTheDocument();
   });
 
   it("stays open on a scroll inside it", () => {

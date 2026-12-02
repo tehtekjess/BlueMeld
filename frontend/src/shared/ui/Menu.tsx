@@ -32,9 +32,15 @@ interface Anchors {
   menu: RefObject<HTMLDivElement | null>;
 }
 
+/** Whether the trigger is no longer where the menu was placed for it (by a pixel or more). */
+function movedFrom(was: DOMRect, now: DOMRect | undefined): boolean {
+  return !now || Math.abs(now.top - was.top) >= 1 || Math.abs(now.left - was.left) >= 1;
+}
+
 /** A fixed menu's top-left corner (viewport px): under its trigger from its left edge, inside the viewport,
- * placed before it paints. A scroll anywhere but inside the menu, or a resize, moves the trigger away from
- * it, so either closes it. */
+ * placed before it paints. A scroll that moves the trigger away from it (anywhere but inside the menu), or a
+ * resize, closes it. A scroll that leaves the trigger where it was keeps it open: the browser keeps the page
+ * steady that way when something above grows, such as a live update landing while the menu is open. */
 function useFixedPlacement(
   active: boolean,
   { wrapper, menu }: Anchors,
@@ -45,12 +51,14 @@ function useFixedPlacement(
     if (!active) return;
     const anchor = wrapper.current;
     const panel = menu.current;
-    if (anchor && panel) {
+    const placed = anchor?.getBoundingClientRect();
+    if (placed && panel) {
       const viewport = { width: window.innerWidth, height: window.innerHeight };
-      setPos(placeTip(anchor.getBoundingClientRect(), panel.getBoundingClientRect(), viewport, "below-start"));
+      setPos(placeTip(placed, panel.getBoundingClientRect(), viewport, "below-start"));
     }
     const onScroll = (e: Event): void => {
-      if (!(e.target instanceof Node && menu.current?.contains(e.target))) close();
+      if (e.target instanceof Node && menu.current?.contains(e.target)) return;
+      if (!placed || movedFrom(placed, wrapper.current?.getBoundingClientRect())) close();
     };
     // capture: a scroll inside any pane moves the trigger too
     window.addEventListener("scroll", onScroll, true);
