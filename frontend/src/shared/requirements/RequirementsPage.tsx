@@ -1,15 +1,17 @@
 import { useState, type ReactElement } from "react";
 import { Plus, Target } from "lucide-react";
 import { useLabels } from "@shared/auth";
+import { useTeams } from "@shared/teams";
 import { toastError } from "@shared/toast";
-import type { Requirement } from "@shared/types";
+import type { Requirement, RequirementAnswer } from "@shared/types";
 import { Button } from "@shared/ui/Button";
 import { Empty } from "@shared/ui/Empty";
 import { QueryState } from "@shared/ui/QueryState";
 import { AnswerDialog } from "./AnswerDialog";
-import { useRequirementChanges, useRequirements, type RequirementChanges } from "./data";
+import { useRequirement, useRequirementChanges, useRequirements, type RequirementChanges } from "./data";
 import { RequirementDialog } from "./RequirementDialog";
 import { RequirementRow, type RowActions } from "./RequirementRow";
+import { SuggestionsPanel } from "./SuggestionsPanel";
 import "./requirements.css";
 
 /** How many requirements may be open or answered at once (SPEC 6.1). */
@@ -22,13 +24,13 @@ interface RequirementsPageProps {
   /** The bundle's key of the requirements list (`ik.requirements`, `mk.requirements`), so its live topic reloads
    * it. */
   listKey: readonly string[];
-  /** The Intel cell answers; Management doesn't. */
-  canAnswer: boolean;
+  /** Management adds requirements and decides the ones suggested; the Intel cell suggests them. */
+  adds: boolean;
 }
 
-/** What Management needs to know about the incident, in order: Management and the Intel cell add, edit, order,
- * close and reopen requirements, and the Intel cell answers them (SPEC 2.19). */
-export function RequirementsPage({ listKey, canAnswer }: RequirementsPageProps): ReactElement {
+/** What Management needs to know about the incident, in order: Management adds requirements and approves the ones
+ * suggested; Management and the Intel cell edit, order, close, reopen and answer them (SPEC 2.19). */
+export function RequirementsPage({ listKey, adds }: RequirementsPageProps): ReactElement {
   const labels = useLabels();
   const q = useRequirements(listKey);
   const changes = useRequirementChanges(listKey);
@@ -36,15 +38,17 @@ export function RequirementsPage({ listKey, canAnswer }: RequirementsPageProps):
   const rows = q.data ?? [];
   const live = rows.filter((r) => r.status !== "closed");
   const closed = rows.filter((r) => r.status === "closed");
-  const full = live.length >= MAX_OPEN;
+  const full = adds && live.length >= MAX_OPEN;
+  const management = labels.management || "Management";
   return (
     <div className="page req-page">
       <div className="page-head">
         <div className="titles">
           <h1>Requirements</h1>
           <div className="sub">
-            What {labels.management || "Management"} needs to know about the incident, most important first. The{" "}
-            {(labels.workspaces || "teams").toLowerCase()} see each one and where it stands, never the answers.
+            What {management} needs to know about the incident, most important first. {management} adds them and
+            approves the ones suggested; each {(labels.workspace || "team").toLowerCase()} sees them on its plan, with
+            the answers.
           </div>
         </div>
         <Button
@@ -54,9 +58,10 @@ export function RequirementsPage({ listKey, canAnswer }: RequirementsPageProps):
           disabled={full}
           title={full ? `Keep to ${MAX_OPEN} requirements: close one first` : undefined}
         >
-          Add a requirement
+          {adds ? "Add a requirement" : "Suggest a requirement"}
         </Button>
       </div>
+      <SuggestionsPanel listKey={listKey} adds={adds} changes={changes} />
       {!q.data ? (
         <QueryState query={q} errorTitle="Could not load the requirements" />
       ) : (
@@ -64,11 +69,19 @@ export function RequirementsPage({ listKey, canAnswer }: RequirementsPageProps):
           live={live}
           closed={closed}
           listKey={listKey}
-          actionsFor={(r, i) => rowActions(r, i, { live, changes, canAnswer, open: setDialog })}
+          adds={adds}
+          actionsFor={(r, i) => rowActions(r, i, { live, changes, open: setDialog })}
           onAdd={() => setDialog({ kind: "add" })}
         />
       )}
-      <PageDialog dialog={dialog} rows={rows} changes={changes} onClose={() => setDialog(null)} />
+      <PageDialog
+        dialog={dialog}
+        rows={rows}
+        listKey={listKey}
+        adds={adds}
+        changes={changes}
+        onClose={() => setDialog(null)}
+      />
     </div>
   );
 }
@@ -76,12 +89,11 @@ export function RequirementsPage({ listKey, canAnswer }: RequirementsPageProps):
 interface RowActionContext {
   live: readonly Requirement[];
   changes: RequirementChanges;
-  canAnswer: boolean;
   open: (d: Dialog) => void;
 }
 
-/** What a row can do: move within the open list, edit, answer (the Intel cell), close, or open again. */
-function rowActions(r: Requirement, i: number, { live, changes, canAnswer, open }: RowActionContext): RowActions {
+/** What a row can do: move within the open list, edit, answer, close, or open again. */
+function rowActions(r: Requirement, i: number, { live, changes, open }: RowActionContext): RowActions {
   const save = (p: Promise<unknown>): void => void p.catch(toastError);
   if (r.status === "closed")
     return { onEdit: () => open({ kind: "edit", r }), onReopen: () => save(changes.setStatus(r.id, "open")) };
@@ -90,7 +102,7 @@ function rowActions(r: Requirement, i: number, { live, changes, canAnswer, open 
     first: i === 0,
     last: i === live.length - 1,
     onEdit: () => open({ kind: "edit", r }),
-    onAnswer: canAnswer ? () => open({ kind: "answer", r }) : undefined,
+    onAnswer: () => open({ kind: "answer", r }),
     onClose: () => save(changes.setStatus(r.id, "closed")),
   };
 }
@@ -99,12 +111,13 @@ interface RequirementListsProps {
   live: readonly Requirement[];
   closed: readonly Requirement[];
   listKey: readonly string[];
+  adds: boolean;
   actionsFor: (r: Requirement, i: number) => RowActions;
   onAdd: () => void;
 }
 
 /** The open and answered requirements in order, then the closed ones; with none, how to start. */
-function RequirementLists({ live, closed, listKey, actionsFor, onAdd }: RequirementListsProps): ReactElement {
+function RequirementLists({ live, closed, listKey, adds, actionsFor, onAdd }: RequirementListsProps): ReactElement {
   const labels = useLabels();
   if (!live.length && !closed.length)
     return (
@@ -113,7 +126,7 @@ function RequirementLists({ live, closed, listKey, actionsFor, onAdd }: Requirem
         title="No requirements yet"
         action={
           <Button variant="primary" icon={<Plus size={15} />} onClick={onAdd}>
-            Add a requirement
+            {adds ? "Add a requirement" : "Suggest a requirement"}
           </Button>
         }
       >
@@ -150,27 +163,49 @@ function RequirementLists({ live, closed, listKey, actionsFor, onAdd }: Requirem
 interface PageDialogProps {
   dialog: Dialog | null;
   rows: readonly Requirement[];
+  listKey: readonly string[];
+  adds: boolean;
   changes: RequirementChanges;
   onClose: () => void;
 }
 
-/** The open dialog: add or edit a requirement, or answer one. */
-function PageDialog({ dialog, rows, changes, onClose }: PageDialogProps): ReactElement | null {
+/** The open dialog: add, suggest or edit a requirement, or answer one. */
+function PageDialog({ dialog, rows, listKey, adds, changes, onClose }: PageDialogProps): ReactElement | null {
   if (!dialog) return null;
   if (dialog.kind === "answer")
-    return (
-      <AnswerDialog
-        requirement={dialog.r}
-        onSave={(text, confidence) => changes.answer(dialog.r.id, text, confidence)}
-        onClose={onClose}
-      />
-    );
+    return <PageAnswerDialog r={dialog.r} listKey={listKey} changes={changes} onClose={onClose} />;
   const editing = dialog.kind === "edit" ? dialog.r : undefined;
   return (
     <RequirementDialog
       editing={editing}
+      suggesting={!editing && !adds}
       existing={rows}
       onSave={(t) => (editing ? changes.edit(editing.id, t) : changes.add(t))}
+      onClose={onClose}
+    />
+  );
+}
+
+interface PageAnswerDialogProps {
+  r: Requirement;
+  listKey: readonly string[];
+  changes: RequirementChanges;
+  onClose: () => void;
+}
+
+/** Answer a requirement for the incident or, when there are several teams, for one of them: each starts from its
+ * current answer, read from the requirement's history. */
+function PageAnswerDialog({ r, listKey, changes, onClose }: PageAnswerDialogProps): ReactElement {
+  const teams = useTeams().data ?? [];
+  const history = useRequirement(listKey, r.id).data?.answers ?? [];
+  const current = (teamId: string | null): RequirementAnswer | null =>
+    teamId ? (history.find((a) => a.workspace?.id === teamId) ?? null) : r.answer;
+  return (
+    <AnswerDialog
+      requirement={r}
+      teams={teams.map((t) => ({ id: t.id, name: t.name }))}
+      current={current}
+      onSave={(a) => changes.answer(r.id, a)}
       onClose={onClose}
     />
   );

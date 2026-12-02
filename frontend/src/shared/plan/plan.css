@@ -339,30 +339,6 @@
   }
 }
 
-/* What Management needs to know, on the plan: one line each */
-.plan-req-row {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  align-items: baseline;
-  gap: 8px;
-  padding: 7px 0;
-  border-top: 1px solid var(--border);
-}
-
-.plan-req-row:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.plan-req-n {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.plan-req-text {
-  overflow-wrap: anywhere;
-}
-
 .plan-show-all {
   align-self: flex-start;
   margin-left: -8px;

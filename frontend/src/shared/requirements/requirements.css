@@ -43,6 +43,13 @@
   justify-content: center;
 }
 
+/* a suggestion has no place on the list yet: a dashed mark where its number will be */
+.req-n-suggested {
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--muted);
+}
+
 .req-body {
   flex: 1;
   min-width: 0;

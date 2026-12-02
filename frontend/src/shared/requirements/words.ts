@@ -23,6 +23,7 @@ export function confidenceLabel(c: string | null): string {
 export function statusLabel(r: { status: RequirementStatus; answer?: Requirement["answer"] }): string {
   if (r.status === "answered") return "Answered";
   if (r.status === "closed") return "Closed";
+  if (r.status === "suggested") return "Waiting for approval";
   return r.answer ? "Needs a fresh answer" : "Open";
 }
 
@@ -30,5 +31,6 @@ export function statusLabel(r: { status: RequirementStatus; answer?: Requirement
 export function statusBadge(status: RequirementStatus): string {
   if (status === "answered") return "badge badge-ok";
   if (status === "closed") return "badge";
+  if (status === "suggested") return "badge badge-accent";
   return "badge badge-warn";
 }

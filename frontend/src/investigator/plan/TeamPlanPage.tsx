@@ -2,14 +2,15 @@
 // knows. Hypotheses by tactic and questions follow in later steps.
 import type { ReactElement } from "react";
 import { useParams } from "react-router-dom";
-import { useLabels } from "@shared/auth";
+import { useLabels, useMe } from "@shared/auth";
+import { PlanRequirements } from "@shared/plan/PlanRequirements";
 import { PlanTop } from "@shared/plan/PlanTop";
-import { TeamRequirementsBlock } from "@shared/plan/TeamRequirementsBlock";
 import { qk } from "../data";
 
 export function TeamPlanPage(): ReactElement {
   const { wsId = "" } = useParams();
   const labels = useLabels();
+  const name = useMe().workspaces.find((w) => w.id === wsId)?.name ?? labels.workspace;
   return (
     <div className="page plan-page">
       <div className="page-head">
@@ -20,7 +21,11 @@ export function TeamPlanPage(): ReactElement {
           </div>
         </div>
       </div>
-      <PlanTop planKey={qk.plan(wsId)} wsId={wsId} between={<TeamRequirementsBlock listKey={qk.requirements} />} />
+      <PlanTop
+        planKey={qk.plan(wsId)}
+        wsId={wsId}
+        between={<PlanRequirements listKey={qk.requirements} team={{ id: wsId, name }} />}
+      />
     </div>
   );
 }

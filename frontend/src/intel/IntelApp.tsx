@@ -89,7 +89,7 @@ export function IntelApp(): ReactElement {
         <Route path="/bulletins/:bid" element={<BulletinComposer />} />
         <Route path="/libraries" element={<Libraries />} />
         <Route path="/questions" element={<Questions />} />
-        <Route path="/requirements" element={<RequirementsPage listKey={ik.requirements} canAnswer />} />
+        <Route path="/requirements" element={<RequirementsPage listKey={ik.requirements} adds={false} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

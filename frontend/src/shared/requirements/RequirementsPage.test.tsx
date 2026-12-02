@@ -5,9 +5,11 @@ import { mockApi, renderPage, reply, type ApiCall } from "../../test/render";
 import { RequirementsPage } from "./RequirementsPage";
 import detailSample from "../../test/fixtures/api/intel-requirement.json";
 import listSample from "../../test/fixtures/api/management-requirements.json";
+import suggestionsSample from "../../test/fixtures/api/management-requirement-suggestions.json";
 import meIntelLead from "../../test/fixtures/api/me-intel-lead.json";
 import meManagement from "../../test/fixtures/api/me-management.json";
-import type { Me, Requirement, RequirementDetail } from "@shared/types";
+import teamsSample from "../../test/fixtures/api/teams.json";
+import type { Me, Requirement, RequirementDetail, SuggestedRequirement, Team } from "@shared/types";
 
 const recorded = listSample as unknown as Requirement[];
 const detail = detailSample as unknown as RequirementDetail;
@@ -15,11 +17,20 @@ const [first, second] = recorded as [Requirement, Requirement, ...Requirement[]]
 const closed: Requirement = { ...second, id: "req_closed", text: "Was the backup server touched?", status: "closed" };
 const intel = meIntelLead as unknown as Me;
 const management = meManagement as unknown as Me;
+const suggestion = (suggestionsSample as unknown as SuggestedRequirement[])[0]!;
+const teams = teamsSample as unknown as Team[];
+const [team1] = teams as [Team, ...Team[]];
 const KEY = ["test", "requirements"] as const;
 
 function open(rows: Requirement[] = recorded, who: Me = intel, routes: Record<string, unknown> = {}) {
-  const api = mockApi({ "GET /requirements": rows, "GET /requirements/:id": detail, ...routes });
-  renderPage(<RequirementsPage listKey={KEY} canAnswer={who === intel} />, { me: who, path: "/requirements" });
+  const api = mockApi({
+    "GET /requirements": rows,
+    "GET /requirements/suggestions": [], // before /:id, which would match it
+    "GET /requirements/:id": detail,
+    "GET /teams": teams,
+    ...routes,
+  });
+  renderPage(<RequirementsPage listKey={KEY} adds={who === management} />, { me: who, path: "/requirements" });
   return api;
 }
 
@@ -70,8 +81,8 @@ describe("Requirements page", () => {
     await waitFor(() => expect(api.called(`PATCH /requirements/${closed.id}`)[0]?.body).toEqual({ status: "open" }));
   });
 
-  it("adds a requirement from a starter, with why it matters", async () => {
-    const api = open([], intel, { "POST /requirements": first });
+  it("adds a requirement from a starter, with why it matters, as Management", async () => {
+    const api = open([], management, { "POST /requirements": first });
 
     await userEvent.click((await screen.findAllByRole("button", { name: "Add a requirement" }))[0]!);
     await userEvent.click(screen.getByRole("button", { name: "How did they get in?" }));
@@ -87,7 +98,7 @@ describe("Requirements page", () => {
   });
 
   it("offers no starter the list already holds", async () => {
-    open([first]);
+    open([first], management);
 
     await userEvent.click(await screen.findByRole("button", { name: "Add a requirement" }));
 
@@ -175,12 +186,29 @@ describe("Requirements page", () => {
 
   it("can't add a twenty-first requirement", async () => {
     const twenty = Array.from({ length: 20 }, (_, n) => ({ ...first, id: `req_${n}`, text: `Requirement ${n}?` }));
-    open(twenty);
+    open(twenty, management);
 
     const add = await screen.findByRole("button", { name: "Add a requirement" });
     await screen.findByText("Requirement 19?");
     expect(add).toBeDisabled();
     expect(add).toHaveAttribute("title", "Keep to 20 requirements: close one first");
+  });
+
+  it("lets the Intel cell suggest one while the list is full: a suggestion waits off the list", async () => {
+    const twenty = Array.from({ length: 20 }, (_, n) => ({ ...first, id: `req_${n}`, text: `Requirement ${n}?` }));
+    open(twenty, intel);
+
+    await screen.findByText("Requirement 19?");
+    expect(screen.getByRole("button", { name: "Suggest a requirement" })).toBeEnabled();
+  });
+
+  it("asks whom an answer is for only when there is more than one team", async () => {
+    open(recorded, intel, { "GET /teams": [team1] });
+
+    await userEvent.click(within(await rowOf(second.text)).getByRole("button", { name: "Answer" }));
+
+    expect(screen.getByRole("textbox", { name: "Answer" })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "For" })).not.toBeInTheDocument();
   });
 
   it("lets the Intel cell answer, with how sure it is", async () => {
@@ -195,16 +223,88 @@ describe("Requirements page", () => {
       expect(api.called(`POST /requirements/${second.id}/answer`)[0]?.body).toEqual({
         text: "No beacons since Tuesday.",
         confidence: "high",
+        workspace_id: null,
       }),
     );
   });
 
-  it("gives Management no Answer button", async () => {
-    open(recorded, management);
+  it("lets Management answer for one team, starting from that team's answer", async () => {
+    const forTeam = { ...detail.answers[0]!, text: "Not over this team's proxy.", workspace: team1 };
+    const history: RequirementDetail = { ...detail, answers: [forTeam, ...detail.answers] };
+    const api = open(recorded, management, {
+      "GET /requirements/:id": history,
+      "POST /requirements/:id/answer": first,
+    });
 
-    const row = await rowOf(second.text);
-    expect(within(row).queryByRole("button", { name: "Answer" })).not.toBeInTheDocument();
-    expect(within(row).getByRole("button", { name: "Close" })).toBeInTheDocument();
+    await userEvent.click(within(await rowOf(first.text)).getByRole("button", { name: "Answer again" }));
+    const box = screen.getByRole("textbox", { name: "Answer" });
+    expect(box).toHaveValue(first.answer!.text);
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "For" }), team1.name);
+    await waitFor(() => expect(box).toHaveValue("Not over this team's proxy."));
+    await userEvent.type(box, " Nor over DNS.");
+    await userEvent.click(screen.getByRole("button", { name: "Save the answer" }));
+
+    await waitFor(() =>
+      expect(api.called(`POST /requirements/${first.id}/answer`)[0]?.body).toEqual({
+        text: "Not over this team's proxy. Nor over DNS.",
+        confidence: "high",
+        workspace_id: team1.id,
+      }),
+    );
+  });
+
+  it("keeps the words typed when whom the answer is for changes", async () => {
+    open(recorded, intel);
+
+    await userEvent.click(within(await rowOf(second.text)).getByRole("button", { name: "Answer" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Answer" }), "Quiet since Tuesday.");
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "For" }), team1.name);
+
+    expect(screen.getByRole("textbox", { name: "Answer" })).toHaveValue("Quiet since Tuesday.");
+  });
+
+  it("lets the Intel cell suggest a requirement, and says Management approves it", async () => {
+    const api = open(recorded, intel, { "POST /requirements": { ...second, status: "suggested" } });
+
+    await userEvent.click(await screen.findByRole("button", { name: "Suggest a requirement" }));
+    expect(screen.getByText("Management approves it before it joins the list.")).toBeInTheDocument();
+    await userEvent.type(screen.getByRole("textbox", { name: "What needs to be known" }), "Did they reach backups?");
+    await userEvent.click(screen.getByRole("button", { name: "Send for approval" }));
+
+    await waitFor(() => expect(api.called("POST /requirements")).toHaveLength(1));
+    expect(await screen.findByText("Requirement sent for approval")).toBeInTheDocument();
+  });
+
+  it("lists the suggestions waiting, for Management to approve or decline", async () => {
+    const api = open(recorded, management, {
+      "GET /requirements/suggestions": [suggestion],
+      "POST /requirements/:id/approve": { ...second, id: suggestion.id },
+    });
+
+    const waiting = await screen.findByRole("region", { name: "Waiting for approval (1)" });
+    expect(within(waiting).getByText(suggestion.text)).toBeInTheDocument();
+    expect(within(waiting).getByText(/^Suggested by Lee Park, /)).toBeInTheDocument();
+    expect(within(waiting).getByRole("button", { name: "Decline" })).toBeInTheDocument();
+    await userEvent.click(within(waiting).getByRole("button", { name: "Approve" }));
+
+    await waitFor(() => expect(api.called(`POST /requirements/${suggestion.id}/approve`)).toHaveLength(1));
+    expect(await screen.findByText("Requirement approved: it is on the list")).toBeInTheDocument();
+  });
+
+  it("lets whoever suggested a requirement withdraw it, and nobody else", async () => {
+    const own = { ...suggestion, by: { id: intel.user.id, name: intel.user.name } };
+    const other = { ...suggestion, id: "req_other", text: "Is the VPN affected?" };
+    const api = open(recorded, intel, {
+      "GET /requirements/suggestions": [own, other],
+      "POST /requirements/:id/withdraw": { ok: true },
+    });
+
+    const mine = (await screen.findByText(own.text)).closest<HTMLElement>("li")!;
+    expect(within(mine).getByText(/^Suggested by you, /)).toBeInTheDocument();
+    expect(within((await screen.findByText(other.text)).closest("li")!).queryByRole("button")).toBeNull();
+    await userEvent.click(within(mine).getByRole("button", { name: "Withdraw" }));
+
+    await waitFor(() => expect(api.called(`POST /requirements/${own.id}/withdraw`)).toHaveLength(1));
   });
 
   it("opens a requirement's answers and the questions filed under it", async () => {
@@ -229,6 +329,25 @@ describe("Requirements page", () => {
     expect(screen.getByText(/Blue team 1 · can't be answered/)).toBeInTheDocument();
     expect(screen.getByText(/ · current$/)).toBeInTheDocument();
     expect(api.called(`GET /requirements/${first.id}`)).toHaveLength(1);
+  });
+
+  it("says whom each answer is for once a team has its own, and which are current", async () => {
+    const [incident] = detail.answers as [RequirementDetail["answers"][number]];
+    const answers = [
+      { ...incident, text: "Only DNS from this team.", workspace: team1 },
+      { ...incident, text: "Nothing from this team.", workspace: team1 },
+      incident,
+    ];
+    open(recorded, intel, { "GET /requirements/:id": { ...detail, answers } });
+
+    await userEvent.click(within(await rowOf(first.text)).getByRole("button", { name: /The answers so far/ }));
+
+    const metas = (await screen.findAllByText(/ · for /)).map((m) => m.textContent);
+    expect(metas).toEqual([
+      expect.stringMatching(new RegExp(`· for ${team1.name} · current$`)),
+      expect.stringMatching(new RegExp(`· for ${team1.name}$`)),
+      expect.stringMatching(/· for the incident · current$/),
+    ]);
   });
 
   it("explains requirements when there are none", async () => {

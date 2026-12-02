@@ -7,7 +7,7 @@ import meInvestigator from "../../test/fixtures/api/me-investigator.json";
 import plan from "../../test/fixtures/api/workspace-plan.json";
 import mgmtPlan from "../../test/fixtures/api/management-workspace-plan.json";
 import versions from "../../test/fixtures/api/workspace-plan-versions.json";
-import requirements from "../../test/fixtures/api/team-requirements.json";
+import requirements from "../../test/fixtures/api/workspace-plan-requirements.json";
 import { TeamPlanPage } from "./TeamPlanPage";
 
 const me = meInvestigator as unknown as Me;
@@ -18,7 +18,7 @@ const PLAN = "/workspaces/:ws/plan";
 function openPlan(routes: Record<string, unknown> = {}) {
   const api = mockApi({
     [`GET ${PLAN}`]: top,
-    "GET /requirements": requirements,
+    [`GET ${PLAN}/requirements`]: requirements,
     [`GET ${PLAN}/theory/versions`]: versions,
     ...routes,
   });
@@ -51,7 +51,7 @@ describe("A team's plan, its top", () => {
     expect(within(block("What we know")).getByText("Ruled out")).toBeInTheDocument();
     // what Management needs to know sits between the working theory and what we know, one line each
     const reqs = within(await screen.findByRole("list", { name: "Requirements" })).getAllByRole("listitem");
-    expect(reqs).toHaveLength(requirements.filter((r) => r.status !== "closed").length);
+    expect(reqs).toHaveLength(requirements.requirements.length);
     const blocks = Array.from(document.querySelectorAll(".plan-block-title")).map((h) => h.textContent);
     expect(blocks).toEqual(["Working theory", "What Management needs to know", "What we know"]);
   });
@@ -245,15 +245,6 @@ describe("A team's plan, its top", () => {
     const row = await within(screen.getByRole("list", { name: "Facts" })).findByText(added.text);
     expect(row.closest("li")).toHaveClass("fresh");
     expect(within(screen.getByRole("list", { name: "Facts" })).getAllByRole("listitem")[0]).toBe(row.closest("li"));
-  });
-
-  it("leaves a closed requirement off the plan", async () => {
-    const closed = { id: "req_closed", text: "Was the VPN the way in?", status: "closed" };
-    openPlan({ "GET /requirements": [...requirements, closed] });
-
-    const list = await screen.findByRole("list", { name: "Requirements" });
-    expect(within(list).getAllByRole("listitem")).toHaveLength(requirements.length);
-    expect(within(list).queryByText(closed.text)).not.toBeInTheDocument();
   });
 
   it("says when the plan can't be loaded, and tries again", async () => {

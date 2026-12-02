@@ -72,7 +72,7 @@ export function ManagementApp(): ReactElement {
         <Route path="/cop" element={<CopPage />} />
         <Route path="/bulletins" element={<BulletinsPage />} />
         <Route path="/actions" element={<ActionsPage />} />
-        <Route path="/requirements" element={<RequirementsPage listKey={mk.requirements} canAnswer={false} />} />
+        <Route path="/requirements" element={<RequirementsPage listKey={mk.requirements} adds />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

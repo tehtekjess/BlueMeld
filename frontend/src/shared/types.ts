@@ -1588,8 +1588,9 @@ export interface Question {
   workspace?: { id: string; name: string | null };
 }
 
-/** Where a requirement stands: open until the Intel cell answers it; closed when it no longer matters. */
-export type RequirementStatus = "open" | "answered" | "closed";
+/** Where a requirement stands: open until it is answered; closed when it no longer matters. One that anyone but
+ * Management adds is `suggested` until Management approves it; the list never holds a suggestion. */
+export type RequirementStatus = "open" | "answered" | "closed" | "suggested";
 
 /** Someone a requirement names: who set it, or who answered it. */
 export interface RequirementPerson {
@@ -1597,12 +1598,14 @@ export interface RequirementPerson {
   name: string | null;
 }
 
-/** An answer the Intel cell gave a requirement: the current one, or one it replaced. */
+/** An answer Management or the Intel cell gave a requirement: the current one, or one it replaced. */
 export interface RequirementAnswer {
   text: string;
   confidence: string | null;
   by: RequirementPerson;
   at: string | null;
+  /** The team it answers for; null for the incident's answer. */
+  workspace: RequirementPerson | null;
 }
 
 /** Something Management needs to know about the incident, as Management and the Intel cell read it (SPEC 2.19). */
@@ -1638,11 +1641,41 @@ export interface RequirementDetail extends Requirement {
   filed: FiledQuestion[];
 }
 
-/** A requirement as a team reads it: what is asked, and where it stands; never the answer. */
+/** A requirement as a team reads it on the list: what is asked, and where it stands; never the answer. */
 export interface TeamRequirement {
   id: string;
   text: string;
   status: RequirementStatus;
+}
+
+/** A requirement suggested and waiting for Management's approval (SPEC 2.19). */
+export interface SuggestedRequirement {
+  id: string;
+  text: string;
+  why: string;
+  by: RequirementPerson;
+  at: string | null;
+}
+
+/** A requirement on the list as a team's plan shows it: why it matters, the incident's answer and this team's. */
+export interface PlanRequirement {
+  id: string;
+  text: string;
+  why: string;
+  status: RequirementStatus;
+  answer: RequirementAnswer | null;
+  team_answer: RequirementAnswer | null;
+}
+
+/** The requirements on a team's plan (SPEC 2.21): the list in order, the suggestions waiting, and what the reader may
+ * do. */
+export interface PlanRequirements {
+  requirements: PlanRequirement[];
+  suggestions: SuggestedRequirement[];
+  /** Adds a requirement directly, and approves or declines a suggestion: Management. */
+  adds: boolean;
+  /** Answers a requirement, for the incident or for this team: Management and the Intel cell. */
+  answers: boolean;
 }
 
 /** Someone the plan names: who wrote, suggested, decided, added or ruled out. */

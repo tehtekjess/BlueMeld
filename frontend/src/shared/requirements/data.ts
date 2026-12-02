@@ -1,9 +1,17 @@
 import { useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { api } from "@shared/api";
-import type { Requirement, RequirementDetail, RequirementStatus, TeamRequirement } from "@shared/types";
+import type {
+  PlanRequirements,
+  Requirement,
+  RequirementDetail,
+  RequirementStatus,
+  SuggestedRequirement,
+  TeamRequirement,
+} from "@shared/types";
 
 /** The query key of the requirements list in a bundle (`ik.requirements`, `mk.requirements`, `qk.requirements`):
- * under the bundle's own prefix, so its live topic reloads them. One requirement's key extends it. */
+ * under the bundle's own prefix, so its live topic reloads them. One requirement's key extends it, as do the
+ * suggestions' and a team plan's, so every change reloads them all. */
 export type RequirementsKey = readonly string[];
 
 /** The organization's requirements, whole (Management and the Intel cell). */
@@ -14,6 +22,22 @@ export function useRequirements(listKey: RequirementsKey): UseQueryResult<Requir
 /** The requirements as a team reads them: what each asks and where it stands. */
 export function useTeamRequirements(listKey: RequirementsKey): UseQueryResult<TeamRequirement[]> {
   return useQuery({ queryKey: listKey, queryFn: () => api.get<TeamRequirement[]>("/requirements") });
+}
+
+/** The suggestions waiting for Management's approval, oldest first. */
+export function useSuggestions(listKey: RequirementsKey): UseQueryResult<SuggestedRequirement[]> {
+  return useQuery({
+    queryKey: [...listKey, "suggestions"],
+    queryFn: () => api.get<SuggestedRequirement[]>("/requirements/suggestions"),
+  });
+}
+
+/** The requirements as one team's plan shows them: why each matters, its answers, and the suggestions waiting. */
+export function usePlanRequirements(listKey: RequirementsKey, wsId: string): UseQueryResult<PlanRequirements> {
+  return useQuery({
+    queryKey: [...listKey, "plan", wsId],
+    queryFn: () => api.get<PlanRequirements>(`/workspaces/${wsId}/plan/requirements`),
+  });
 }
 
 /** Each requirement's place and text ("2. Is the actor still active?"), by id, for naming the requirement a
@@ -44,14 +68,27 @@ export interface RequirementText {
   why: string;
 }
 
+/** An answer as it is sent: for the incident, or for the team `workspace_id` names. */
+export interface AnswerInput {
+  text: string;
+  confidence: string;
+  workspace_id?: string | null;
+}
+
 /** The changes to the requirements, each reloading them (and any one open) once it is saved or refused. */
 export interface RequirementChanges {
+  /** Management's adds one to the list; anyone else's is a suggestion (its status says which). */
   add: (r: RequirementText) => Promise<Requirement>;
   edit: (id: string, r: RequirementText) => Promise<Requirement>;
   setStatus: (id: string, status: Exclude<RequirementStatus, "answered">) => Promise<Requirement>;
   /** Move a requirement one place up (-1) or down (1) among those not closed. */
   move: (id: string, by: -1 | 1) => Promise<void>;
-  answer: (id: string, text: string, confidence: string) => Promise<Requirement>;
+  answer: (id: string, a: AnswerInput) => Promise<Requirement>;
+  /** Management approves a suggestion onto the list, or declines it. */
+  approve: (id: string) => Promise<Requirement>;
+  decline: (id: string) => Promise<unknown>;
+  /** Whoever suggested it takes it back. */
+  withdraw: (id: string) => Promise<unknown>;
 }
 
 /** The rows with `id` moved `by` places among those not closed (the closed ones stay after them); the same rows when
@@ -91,6 +128,9 @@ export function useRequirementChanges(listKey: RequirementsKey): RequirementChan
       const ids = rows.filter((r) => r.status !== "closed").map((r) => r.id);
       await reload(api.put("/requirements/order", { ids }));
     },
-    answer: (id, text, confidence) => reload(api.post<Requirement>(`/requirements/${id}/answer`, { text, confidence })),
+    answer: (id, a) => reload(api.post<Requirement>(`/requirements/${id}/answer`, a)),
+    approve: (id) => reload(api.post<Requirement>(`/requirements/${id}/approve`)),
+    decline: (id) => reload(api.post(`/requirements/${id}/decline`)),
+    withdraw: (id) => reload(api.post(`/requirements/${id}/withdraw`)),
   };
 }

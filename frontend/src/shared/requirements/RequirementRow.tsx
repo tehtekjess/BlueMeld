@@ -16,7 +16,7 @@ export interface RowActions {
   first?: boolean;
   last?: boolean;
   onEdit: () => void;
-  /** The Intel cell's: answer it (again). */
+  /** Answer it (again), for the incident or a team. */
   onAnswer?: () => void;
   onClose?: () => void;
   onReopen?: () => void;
@@ -187,6 +187,39 @@ function filedState(f: FiledQuestion): string {
   return f.status === "cant" ? "can't be answered" : `answered ${ago(f.answered_at)}`;
 }
 
+/** For each answer (newest first), whether it is the current one for whom it answers: the incident, or its team. */
+function currentMarks(answers: readonly RequirementAnswer[]): boolean[] {
+  const seen = new Set<string>();
+  return answers.map((a) => {
+    const key = a.workspace?.id ?? "";
+    const first = !seen.has(key);
+    seen.add(key);
+    return first;
+  });
+}
+
+/** Every answer, newest first: how sure, who and when, whom it is for once any team has its own, and which are
+ * current. */
+function AnswerHistory({ answers }: { answers: readonly RequirementAnswer[] }): ReactElement {
+  if (!answers.length) return <div className="small muted">None yet.</div>;
+  const teamed = answers.some((a) => a.workspace);
+  const current = currentMarks(answers);
+  return (
+    <ol className="req-answers">
+      {answers.map((a, i) => (
+        <li key={`${a.at ?? ""}-${i}`}>
+          <div>{a.text}</div>
+          <div className="small muted">
+            {confidenceLabel(a.confidence)} · {a.by.name ?? "?"} · {ago(a.at)}
+            {teamed ? ` · for ${a.workspace?.name ?? "the incident"}` : ""}
+            {current[i] ? " · current" : ""}
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** Every answer the requirement was given, newest first, and the questions filed under it. */
 function RequirementHistory({ listKey, id }: { listKey: readonly string[]; id: string }): ReactElement {
   const labels = useLabels();
@@ -196,21 +229,7 @@ function RequirementHistory({ listKey, id }: { listKey: readonly string[]; id: s
   return (
     <div className="req-history">
       <h4>Answers</h4>
-      {answers.length ? (
-        <ol className="req-answers">
-          {answers.map((a, i) => (
-            <li key={`${a.at ?? ""}-${i}`}>
-              <div>{a.text}</div>
-              <div className="small muted">
-                {confidenceLabel(a.confidence)} · {a.by.name ?? "?"} · {ago(a.at)}
-                {i === 0 ? " · current" : ""}
-              </div>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <div className="small muted">None yet.</div>
-      )}
+      <AnswerHistory answers={answers} />
       <h4>Questions filed under it</h4>
       {filed.length ? (
         <ul className="req-filed">
