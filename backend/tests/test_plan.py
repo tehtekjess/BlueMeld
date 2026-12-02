@@ -27,7 +27,7 @@ def org(app, db):
 
 
 @pytest.fixture
-def hunter(org) -> UserClient:
+def hunter(org: SmallOrg) -> UserClient:
     """An investigator on the team who is not its lead."""
     return org.person("hunter@other.test", [{"role": "investigator", "workspace_id": org.ws_id}])
 

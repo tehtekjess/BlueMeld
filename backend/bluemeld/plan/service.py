@@ -20,6 +20,7 @@ from ..core.locks import lock
 from ..core.models import Workspace
 from ..core.principal import Principal, org_of
 from ..core.scoping import not_found, require
+from ..core.written_text import checked_text
 from ..db import as_utc, utcnow
 from ..realtime import publish
 from ..serialize import names_for
@@ -34,16 +35,6 @@ def decides(p: Principal) -> bool:
     """Whether the person writes the working theory directly and decides suggestions: Management or the Intel
     cell. Anyone else on the team suggests."""
     return p.is_intel or p.is_management
-
-
-def _text(text: str | None, *, limit: int, empty: str | None, what: str) -> str:
-    """The text, trimmed; 422 when it is empty (and `empty` says how to fix it) or over `limit`."""
-    text = (text or "").strip()
-    if not text and empty:
-        raise HTTPException(HTTPStatus.UNPROCESSABLE_ENTITY, empty)
-    if len(text) > limit:
-        raise HTTPException(HTTPStatus.UNPROCESSABLE_ENTITY, f"Keep {what} to {limit} characters")
-    return text
 
 
 # ---- the working theory ----------------------------------------------------------------------------------
@@ -104,7 +95,7 @@ def write_theory(db: Session, p: Principal, ws: Workspace, text: str) -> PlanThe
         HTTPException: 422 for an empty or long theory, or one the same as the current one; 409 when someone
             else's suggestion is already waiting.
     """
-    text = _text(text, limit=MAX_THEORY_CHARS, empty="Write the working theory", what="the working theory")
+    text = checked_text(text, limit=MAX_THEORY_CHARS, empty="Write the working theory", what="the working theory")
     lock(db, ws)
     current = current_theory(db, ws.id)
     if current is not None and current.text == text:
@@ -211,8 +202,8 @@ def add_known(db: Session, p: Principal, ws: Workspace, *, kind: str, text: str,
         org_id=ws.org_id,
         workspace_id=ws.id,
         kind=kind,
-        text=_text(text, limit=MAX_KNOWN_CHARS, empty=f"Write {what}", what=what),
-        source=_text(source, limit=MAX_SOURCE_CHARS, empty=None, what="the source"),
+        text=checked_text(text, limit=MAX_KNOWN_CHARS, empty=f"Write {what}", what=what),
+        source=checked_text(source, limit=MAX_SOURCE_CHARS, empty=None, what="the source"),
         added_by=p.id,
     )
     db.add(item)
@@ -238,9 +229,9 @@ def edit_known(
     """
     what = "the fact" if item.kind == KnownKind.FACT else "the assumption"
     if text is not None:
-        item.text = _text(text, limit=MAX_KNOWN_CHARS, empty=f"Write {what}", what=what)
+        item.text = checked_text(text, limit=MAX_KNOWN_CHARS, empty=f"Write {what}", what=what)
     if source is not None:
-        item.source = _text(source, limit=MAX_SOURCE_CHARS, empty=None, what="the source")
+        item.source = checked_text(source, limit=MAX_SOURCE_CHARS, empty=None, what="the source")
     if ruled_out is not None:
         _rule_out(p, item, ruled_out)
     item.updated_at = utcnow()

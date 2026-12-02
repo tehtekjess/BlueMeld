@@ -20,6 +20,7 @@ from ..core.locks import lock, lock_and_reload
 from ..core.models import Workspace
 from ..core.principal import Principal, org_of
 from ..core.scoping import not_found, require
+from ..core.written_text import checked_text
 from ..db import utcnow
 from ..realtime import publish
 from .models import SETTABLE_STATUSES, Requirement, RequirementAnswer, RequirementStatus
@@ -77,16 +78,6 @@ def ordered(db: Session, org_id: str) -> list[Requirement]:
     return live + closed[::-1]
 
 
-def _text(text: str, *, limit: int, empty: str | None, what: str) -> str:
-    """The text, trimmed; 422 when it is empty (and `empty` says how to fix it) or over `limit`."""
-    text = (text or "").strip()
-    if not text and empty:
-        raise HTTPException(HTTPStatus.UNPROCESSABLE_ENTITY, empty)
-    if len(text) > limit:
-        raise HTTPException(HTTPStatus.UNPROCESSABLE_ENTITY, f"Keep {what} to {limit} characters")
-    return text
-
-
 def open_count(db: Session, org_id: str) -> int:
     """How many requirements are on the list (open or answered)."""
     live = select(func.count()).where(Requirement.org_id == org_id, Requirement.status != RequirementStatus.CLOSED)
@@ -114,8 +105,8 @@ def create(db: Session, p: Principal, text: str, why: str) -> Requirement:
     Raises:
         HTTPException: 422 for an empty or long question, or a long reason; 409 when the list is full.
     """
-    text = _text(text, limit=MAX_REQUIREMENT_CHARS, empty="Write what needs to be known", what="the requirement")
-    why = _text(why, limit=MAX_WHY_CHARS, empty=None, what="why it matters")
+    text = checked_text(text, limit=MAX_REQUIREMENT_CHARS, empty="Write what needs to be known", what="the requirement")
+    why = checked_text(why, limit=MAX_WHY_CHARS, empty=None, what="why it matters")
     _check_room(db, p)
     r = Requirement(org_id=p.org_id, text=text, why=why, position=next_position(db, p.org_id), created_by=p.id)
     db.add(r)
@@ -132,9 +123,11 @@ def edit(db: Session, p: Principal, r: Requirement, *, text: str | None, why: st
         HTTPException: 422 for an empty or long question, or a long reason.
     """
     if text is not None:
-        r.text = _text(text, limit=MAX_REQUIREMENT_CHARS, empty="Write what needs to be known", what="the requirement")
+        r.text = checked_text(
+            text, limit=MAX_REQUIREMENT_CHARS, empty="Write what needs to be known", what="the requirement"
+        )
     if why is not None:
-        r.why = _text(why, limit=MAX_WHY_CHARS, empty=None, what="why it matters")
+        r.why = checked_text(why, limit=MAX_WHY_CHARS, empty=None, what="why it matters")
     r.updated_at = utcnow()
     audit(db, p, "requirement.edited", target_type="requirement", target_id=r.id)
     announce(db, p.org_id)
@@ -194,7 +187,7 @@ def answer(db: Session, p: Principal, r: Requirement, *, text: str, confidence: 
     lock_and_reload(db, r)  # a close committed meanwhile is seen
     if r.status == RequirementStatus.CLOSED:
         raise HTTPException(HTTPStatus.CONFLICT, "Open the requirement again before answering it")
-    text = _text(text, limit=MAX_ANSWER_CHARS, empty="Write the answer", what="the answer")
+    text = checked_text(text, limit=MAX_ANSWER_CHARS, empty="Write the answer", what="the answer")
     if confidence not in CONFIDENCE:
         raise HTTPException(HTTPStatus.UNPROCESSABLE_ENTITY, f"The confidence must be one of {', '.join(CONFIDENCE)}")
     now = utcnow()

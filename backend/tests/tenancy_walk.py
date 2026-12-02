@@ -23,6 +23,7 @@ from bluemeld.core.security import hash_password
 from bluemeld.environment.models import EnvService, System
 from bluemeld.linkchart.models import Campaign, Question
 from bluemeld.observables.models import Observable, ObservableRelation
+from bluemeld.plan.models import PlanKnown
 from bluemeld.reports.models import Review, ReviewGap, Version
 from bluemeld.requirements.models import Requirement
 from bluemeld.seed.defaults import seed_org_defaults
@@ -96,7 +97,7 @@ def blue1_ids(demo, db, client_for) -> dict[str, Any]:
     ian = client_for("ian")
     if not ian.ok("get", "/v1/requirements"):  # an older release seeded the demo before there were any
         ian.ok("post", "/v1/requirements", json={"text": "Blue one requirement"})
-    known = lee.ok("post", f"/v1/workspaces/{ws1.id}/plan/known", json={"kind": "fact", "text": "Blue one fact"})
+    lee.ok("post", f"/v1/workspaces/{ws1.id}/plan/known", json={"kind": "fact", "text": "Blue one fact"})
     db.expire_all()
     return {
         "ws_id": ws1.id,
@@ -139,7 +140,9 @@ def blue1_ids(demo, db, client_for) -> dict[str, Any]:
         "release_id": db.scalar(select(CopRelease.id).where(CopRelease.org_id == demo["org"].id)),
         "cop_id": db.scalar(select(CopSystem.id).where(CopSystem.org_id == demo["org"].id)),
         "req_id": db.scalar(select(Requirement.id).where(Requirement.org_id == demo["org"].id)),
-        "known_id": known["id"],
+        "known_id": db.scalar(
+            select(PlanKnown.id).where(PlanKnown.workspace_id == ws1.id, PlanKnown.text == "Blue one fact")
+        ),
         "key": "x_none",
         "org_id": demo["org"].id,
         "client_id": "cli_none",
