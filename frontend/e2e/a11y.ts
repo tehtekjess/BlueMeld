@@ -139,16 +139,16 @@ export async function scan(
   return found.map((v, i) => ({ ...v, known: candidates[i]![hits[i]!] ?? null }));
 }
 
-/** Switch the page's colour scheme, and wait for the colour transitions it starts to finish, so axe reads
- * the theme's colours and not ones part-way between the two. Only transitions: an animation such as a
- * spinner's never finishes. */
+/** Switch the page's colour scheme, and wait for the colour transitions it starts and any animation still running
+ * (a dialog fading in) to finish, so axe reads the settled colours and not ones part-way. An endless animation, such
+ * as a spinner's, never finishes, so it is not waited for. */
 async function switchTheme(page: Page, theme: Theme): Promise<void> {
   await page.emulateMedia({ colorScheme: theme });
   await page.evaluate(() =>
     Promise.all(
       document
         .getAnimations()
-        .filter((a) => a instanceof CSSTransition)
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
         .map((a) => a.finished.catch(() => a)),
     ),
   );
