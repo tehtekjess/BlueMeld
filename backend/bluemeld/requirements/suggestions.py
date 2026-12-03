@@ -88,9 +88,11 @@ def approve(db: Session, p: Principal, r: Requirement) -> None:
         HTTPException: 403 for anyone but Management; 409 when it is not waiting, or the list is full.
     """
     _require_decider(db, p)
-    check_room(db, p)  # holds the organization's row: after any add, approval or reorder under way
+    # The suggestion first, then the organization's row: a withdrawal or a decline holds the suggestion and reads
+    # the organization's row as it commits (core/principal.py), so the other order deadlocks with it.
     lock_and_reload(db, r)
     _require_waiting(r)
+    check_room(db, p)  # holds the organization's row: after any add, approval or reorder under way
     r.position = next_position(db, r.org_id)
     _decided(p, r, RequirementStatus.OPEN)
     audit(db, p, "requirement.approved", target_type="requirement", target_id=r.id)
