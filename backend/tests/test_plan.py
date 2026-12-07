@@ -62,9 +62,15 @@ def test_each_organization_sees_only_its_own_teams_waiting(demo, client_for, app
     other.person("hunter@other.test", [{"role": "investigator", "workspace_id": other.ws_id}]).ok(
         "put", f"/v1/workspaces/{other.ws_id}/plan/theory", json={"text": THEORY}
     )
-    blue1 = demo["ws"]["blue-1"].id  # the demo's Blue team 1 has a change waiting
+    mara = client_for("mara")
+    # what the demo's seed left waiting: Blue team 1's change, or nothing when an older release seeded the demo
+    seeded = mara.ok("get", "/v1/plans/waiting")["theory"]
+    assert other.ws_id not in seeded
+    blue2 = demo["ws"]["blue-2"].id
+    # Bob leads Blue team 2, so his theory is a suggestion
+    client_for("bob").ok("put", f"/v1/workspaces/{blue2}/plan/theory", json={"text": THEORY})
 
-    assert client_for("mara").ok("get", "/v1/plans/waiting") == {"theory": [blue1]}
+    assert mara.ok("get", "/v1/plans/waiting") == {"theory": sorted({*seeded, blue2})}
     assert other.mgmt.ok("get", "/v1/plans/waiting") == {"theory": [other.ws_id]}
 
 
