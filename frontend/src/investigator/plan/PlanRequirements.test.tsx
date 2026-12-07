@@ -92,6 +92,26 @@ describe("A team's plan, its requirements", () => {
     expect(within(dialog).queryByRole("button", { name: /Answer for/ })).not.toBeInTheDocument();
   });
 
+  it("says in a requirement's dialog where it stands for the team, as its line does", async () => {
+    openPlan();
+    const block = await requirementsBlock();
+
+    // open for the incident, but answered for the team by its own answer
+    await userEvent.click(within(block).getByRole("button", { name: /Is the actor still active/ }));
+    const answered = screen.getByRole("dialog", { name: "Requirement 2" });
+    expect(within(answered).getByText("Answered", { selector: ".badge" }).parentElement).toHaveTextContent(
+      `Answered for ${team.name}`,
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    await userEvent.click(within(block).getByRole("button", { name: /Which accounts and hosts are affected/ }));
+    const open = screen.getByRole("dialog", { name: "Requirement 4" });
+    expect(within(open).getByText("Open", { selector: ".badge" }).parentElement).toHaveTextContent(
+      `Open for ${team.name}`,
+    );
+  });
+
   it("keeps an open requirement up to date, and closes it once it leaves the list", async () => {
     let view = hunterView;
     const { reload } = openPlan(hunterView, { [`GET ${REQS}`]: () => view });

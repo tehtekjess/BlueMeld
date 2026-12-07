@@ -90,7 +90,7 @@ export function RequirementDialog({
           placeholder="One question the incident's decisions hang on"
         />
       </Field>
-      <Field label="Why it matters" hint="The decision it informs." htmlFor="req-why">
+      <Field label="Why it matters (optional)" hint="The decision it informs." htmlFor="req-why">
         <AutoTextarea
           id="req-why"
           minRows={2}

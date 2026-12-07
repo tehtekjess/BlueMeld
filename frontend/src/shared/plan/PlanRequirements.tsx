@@ -11,29 +11,18 @@ import {
   type RequirementsKey,
 } from "../requirements/data";
 import { RequirementDialog } from "../requirements/RequirementDialog";
-import { confidenceLabel, FULL_NOTE, statusBadge, statusLabel } from "../requirements/words";
+import { confidenceLabel, FULL_NOTE } from "../requirements/words";
 import type { PlanRequirement, PlanRequirements as PlanList } from "../types";
 import { Button } from "../ui/Button";
 import { QueryView } from "../ui/QueryView";
 import { PlanBlock } from "./PlanBlock";
 import { fullFor, PlanSuggestions } from "./PlanSuggestions";
 import { RequirementDetails, type Opened, type PlanTeam } from "./RequirementDetails";
+import { answeredHere, standingHere } from "./standing";
 import "./plan-requirements.css";
 
 /** The requirements the list shows before Show all. */
 const SHOWN = 7;
-
-/** Whether a requirement is answered for this team: by its own answer, or the incident's current one. */
-export function answeredHere(r: PlanRequirement): boolean {
-  return !!r.team_answer || r.status === "answered";
-}
-
-/** Where a requirement stands for this team, in words and as a badge: answered when the team has its own answer,
- * otherwise as the incident's status says ("Needs a fresh answer" for one opened again after an answer). */
-export function standingHere(r: PlanRequirement): { label: string; badge: string } {
-  if (r.team_answer) return { label: "Answered", badge: statusBadge("answered") };
-  return { label: statusLabel(r), badge: statusBadge(r.status) };
-}
 
 /** A space that doesn't break a line. */
 const NBSP = "\u00a0";

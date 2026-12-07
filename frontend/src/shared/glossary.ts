@@ -18,6 +18,9 @@ export const TERM_IDS = [
   "tactic",
   "hypothesis",
   "assessment",
+  "plan",
+  "working_theory",
+  "requirement",
   "technical_summary",
   "management_summary",
   "system",
@@ -308,6 +311,28 @@ const ENTRIES: Readonly<Record<TermId, EntryOf>> = {
     long:
       `The ${n.intel} releases it to the teams in numbered versions. Import a release on the Environment page to ` +
       "add its systems to your own map.",
+  }),
+  plan: (n) => ({
+    term: "Plan",
+    short: "Your team's first page: what it thinks is happening, what it knows, and what it is asked to find out.",
+    long:
+      "It holds the team's working theory, the requirements with their answers, and the facts and assumptions the " +
+      `team has written down. The ${n.intel} and ${n.management} read every team's plan and decide the changes ` +
+      "a team member suggests to its working theory.",
+  }),
+  working_theory: (n) => ({
+    term: "Working theory",
+    short: "The team's account of the whole incident so far, kept up to date as the answers come in.",
+    long:
+      "A hypothesis is a guess on one board; the working theory joins them up for the incident. Anyone on the " +
+      `team suggests a change, and ${n.management} or the ${n.intel} approves it; every earlier version is kept.`,
+  }),
+  requirement: (n) => ({
+    term: "Requirement",
+    short: `Something ${n.management} needs to know about the incident, such as whether data is leaving the network.`,
+    long:
+      `${n.management} keeps a short list of them, in order, with why each matters; anyone else suggests one. ` +
+      `${n.management} and the ${n.intel} answer each, for the incident or for one team, with how sure they are.`,
   }),
   intel_cell: (n) => ({
     term: n.intel,

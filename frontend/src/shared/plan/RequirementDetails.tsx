@@ -11,6 +11,7 @@ import type { PlanRequirement, PlanRequirements, RequirementAnswer, SuggestedReq
 import { Button } from "../ui/Button";
 import { Modal } from "../ui/Modal";
 import { fullFor } from "./PlanSuggestions";
+import { standingHere } from "./standing";
 
 /** The team whose plan it is. */
 export interface PlanTeam {
@@ -74,6 +75,7 @@ export function RequirementDetails({
   if (shown.kind === "suggestion")
     return <SuggestionDetails s={shown.s} adds={d.adds} full={fullFor(d)} changes={changes} onClose={onClose} />;
   const { r, n } = shown;
+  const standing = standingHere(r);
   return (
     <Modal
       title={`Requirement ${n}`}
@@ -92,6 +94,9 @@ export function RequirementDetails({
     >
       <div className="plan-details">
         <p className="plan-details-text">{r.text}</p>
+        <p className="plan-details-standing">
+          <span className={standing.badge}>{standing.label}</span> for {team.name}
+        </p>
         <Why why={r.why} />
         <Part title={`The answer for ${team.name}`}>
           <AnswerText a={r.team_answer} none={`Not answered for ${team.name} yet.`} />

@@ -187,7 +187,7 @@ describe("Requirements page", () => {
     const api = open(recorded, intel, { "PATCH /requirements/:id": first });
 
     await userEvent.click(within(await rowOf(first.text)).getByRole("button", { name: "Edit" }));
-    const why = screen.getByRole("textbox", { name: "Why it matters" });
+    const why = screen.getByRole("textbox", { name: "Why it matters (optional)" });
     await userEvent.clear(why);
     await userEvent.type(why, "The regulator's 72 hours");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
