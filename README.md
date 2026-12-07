@@ -53,6 +53,8 @@ It runs the same way for a cyber exercise and for a real incident. An exercise i
 | Concept | What it is |
 |---|---|
 | **Workspace** | A team's space: its boards, environment and reports. Shown as "Blue team" in the exercise labels. |
+| **Plan** | A team's first page: its **working theory** (what it thinks is happening, kept with its earlier versions), **what we know** (its facts and assumptions, each with a source), and what Management needs to know. Hypotheses, questions and investigation plans follow in 0.3.0. |
+| **Requirement** | One thing Management needs to know about the incident ("Is data leaving the network?"), in order, at most 20. Management adds them; anyone else suggests one for Management to approve. Management and the Intel cell answer each, for the incident or for one team. |
 | **Investigation (board)** | The working board: a stream of cards plus tabs for summary, events, TTP reports, observables, systems and evidence. |
 | **Card** | One item on the board: a note, excerpt, query, screenshot, file, event, hypothesis, check (a search that found nothing, or couldn't be run), a comment from the Intel cell, Management or Gold, coach output, or a BlueMeld status note. |
 | **Observable** | A typed value, such as an IPv4 address, domain, SHA-256 hash, JA3 fingerprint or `DOMAIN\user`. An **IOC** is an observable flagged as an indicator. Depending on the organization's IOC mode, either the team's flag counts at once or the Intel cell confirms it. |
@@ -86,6 +88,7 @@ The full behaviour of every screen is in [SPEC.md](SPEC.md).
 ### Investigator — `/app/`
 
 You work the boards in your workspace.
+- **Plan.** Your team's first page. The **working theory** says what the team thinks is happening; anyone on the team suggests a change, and Management or the Intel cell approves it. **What Management needs to know** lists the requirements in order, why each matters, and the answers for your team and for the incident; suggest one there. **What we know** holds the team's facts and assumptions, each with its source; rule an assumption out when it proves wrong.
 - **Find your way.** A **What's next** strip under the board's header shows the steps of a hunt (collect, tag, timeline, report, submit), which are done, and a button for the next one. Words with a dotted underline are BlueMeld's own: hover over one, or tab to it, to see what it means.
 - **Capture.** Paste logs or alerts into the composer, attach screenshots and files, and write notes and queries. **Add findings** (**F**) takes what a search or a tool found: say where it came from, paste it, and tick the values to tag and the events to make. The paste is saved as evidence, with its tags and events, in one go. A search that found nothing, or couldn't be run, is worth keeping too: **Log a check** (or **I found nothing** in Add findings) records what was looked for, where, over which time span, and why it couldn't be run, so nobody runs it again; the Summary tab, Management's live view and the coach all read the board's checks. Type `@coach` to ask the coach, if your organization has turned it on.
 - **Structure.**
@@ -98,7 +101,6 @@ You work the boards in your workspace.
 - **Report.** Select the events and cards that show one technique and press **Shift+T** (**Report as TTP**). The report fills itself from the selection. Fill or waive its gaps, then submit it to the Intel cell. Any member of the team can submit.
 - **Ask for help.** Send a platform question to the Gold team (**G**), or raise an action request (**A**) for containment.
 - **See the bigger picture.**
-  - What Management needs to know about the incident, and where each requirement stands (not the answers), above your boards.
   - The **List**, **Mind map** and **Network map** views.
   - The **Environment** page, for the systems, subnets and services your team knows about.
   - Bulletins from the Intel cell, and the **Actor briefs** it shares with the teams: what it knows of each threat actor, and the techniques to look for.
@@ -131,7 +133,8 @@ You see every workspace's boards and TTP reports. A board belongs to its team. Y
 - **Return** a report with feedback and questions, **Hold** it, or **Forward** it to an external stage.
 - Curate threat actors and team proposals, the IOC list, overlaps between teams, the COP, action requests (endorse, return or decline), questions addressed to the Intel cell, bulletins, and the coach's libraries and TTP templates. Pause the coach for everyone.
 - Ask several teams, or all of them, one question at once, and read their answers together.
-- Answer the **Requirements**, the few things Management needs to know about the incident, with how sure you are. Earlier answers are kept. A question to the teams can be filed under the requirement it helps answer.
+- Open every team's plan under **Plans**, which counts the teams whose working theory has a change waiting: write a team's working theory, or approve or decline the change a team member suggested, and add to what the team knows.
+- Answer the **Requirements**, the few things Management needs to know about the incident, with how sure you are: for the incident, or for one team. Earlier answers are kept. Suggest a requirement for Management to approve. A question to the teams can be filed under the requirement it helps answer.
 - Name a team's connected boards as a campaign on its mind map, and write the campaign's theory. The team sees that the Intel cell did.
 
 ### Intel lead — `/intel/`
@@ -149,7 +152,8 @@ An Intel lead can do everything an analyst can. Only the lead can:
 ### Management — `/management/`
 
 You read finished work and decide on it.
-- The **Dashboard** opens with **What we need to know**: your requirements, in order, with the Intel cell's current answers and how sure it is. Set them on the **Requirements** page (for example "Is data leaving the network?"), with the decision each informs. The Intel cell can set them too. The teams see what is asked, never the answers.
+- The **Dashboard** opens with **What we need to know**: your requirements, in order, with the Intel cell's current answers and how sure it is. Set them on the **Requirements** page (for example "Is data leaving the network?"), with the decision each informs. Anyone else suggests one, and it waits there for you to approve or decline. You and the Intel cell answer each, for the incident or for one team, and each team reads the answers on its plan.
+- Open every team's plan under **Plans**, which counts the teams whose working theory has a change waiting for you: approve or decline it, or write the working theory yourself.
 - The **Dashboard** groups the reports waiting for a decision by threat actor or by team.
 - On a report version you can **Accept** it, **Return** it with feedback and questions, or later **Request an update** on an accepted one. You can also bulk-accept by actor.
 - Replay a version or a threat actor's activity on the map, and view the common operating picture.
@@ -373,6 +377,8 @@ The deployment drill (`backend/scripts/deploy_drill.py`) runs these exact comman
 
 A focus on incident response is in too: Management's live view of every board (a setting), urgent action requests seen at once with recorded authority and no self-approval, an Intel cell that asks every team and writes campaigns, requirements, checks, card edit history, and retention that removes a board's coach transcripts with it. So is one deployment per incident: a firm's kit exported and imported from the command line or the Admin area, `create-org` that loads the kit, teams and people in one go, archiving the incident read-only, the close-out package, the customer's handover without credentials, sanitizing with a record of what was destroyed, and the operator's guide ([docs/user-guide.md](docs/user-guide.md)), whose commands an incident drill runs end to end.
 
+**The plan (0.2.0).** Each team's plan: its working theory, which team members suggest changes to and Management or the Intel cell approves; what it knows, as facts and assumptions; and the incident's requirements, with why each matters, suggestions waiting for Management's approval, and an answer for each team as well as the incident's. Management and the Intel cell open every team's plan.
+
 Of the hardening work, these are done: PII redaction, retention with legal hold, TLP export controls, TLP filtering of live updates, database migrations, a deployment drill (restarts, and a backup restored onto a fresh stack; see [Backups](#backups)), and a load test with fifty people at once.
 
 **Not done yet (hardening)**
@@ -390,6 +396,7 @@ Of the hardening work, these are done: PII redaction, retention with legal hold,
 - **Mutation testing** (mutmut for the backend, Stryker for the frontend), to measure how many seeded bugs the tests catch, starting with scoping, the pipeline and the gate.
 
 **Planned next**
+- **The rest of the plan (0.3.0).** Hypotheses by ATT&CK tactic, the questions under them with priorities, an investigation plan for each question (technical questions, sources, the queries or actions, and what each looks for), investigations linked to the questions they serve, a coach panel that reviews the plan on request, and CSV export.
 - **Subnets as TTP report targets.** A report can name a subnet ("the DMZ, 10.4.0.0/24, was scanned") instead of each system in it: the replay highlights the whole subnet, Management reads the subnet's name, and the STIX export carries the range. Today a system field takes systems only; picking a subnet adds the systems it holds at that moment.
 - **Readable descriptions for events from pasted JSON.** An event that Add findings or Make events reads from a JSON record (Kibana, Splunk JSON, NDJSON) takes the whole record as its description today, so the Events tab, the replay and Management's view show raw `{"@timestamp": …}` text. It should read as a sentence built from the record's fields, for example "DNS TXT query for sync.example from WKS-CORP-14 (svchost-helper.exe)", with the record itself kept on the evidence.
 - **Management's incident replay.** One Management page to step through everything reported in an incident: every accepted report, in order, on the network map, filtered by **Actor** (all, or one), **Team** (all, or one) and **From / To**. Today Management replays one report version or one threat actor's accepted reports (one tab per team in separate enclaves). This extends the actor replay to all actors and adds the filters. In separate enclaves there is no single map, so "all teams" shows one tab per team, or the Intel cell's common operating picture once one is built.

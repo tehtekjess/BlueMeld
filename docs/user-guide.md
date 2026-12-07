@@ -95,7 +95,7 @@ Prepare three files on the host:
   name,slug,code
   Incident team,ir,IR
   ```
-- **`users.csv`:** one row per person, with the columns `email,display_name,password,roles,tlp_clearance,executor_groups`. Roles are separated by `;`: `investigator@<team slug>`, `lead@<team slug>`, `intel`, `intel_lead`, `management`, `gold`, `admin`. Leave the password blank for people who sign in with single sign-on.
+- **`users.csv`:** one row per person, with the columns `email,display_name,password,roles,tlp_clearance,executor_groups`. Roles are separated by `;`: `investigator@<team slug>`, `lead@<team slug>`, `intel`, `intel_lead`, `management`, `gold`, `admin`. Leave the password blank for people who sign in with single sign-on. The IR lead needs `management`: it sets the requirements and approves changes to each team's working theory.
 
   ```csv
   email,display_name,password,roles,tlp_clearance,executor_groups
@@ -174,6 +174,8 @@ In Admin, **Organization**, set what belongs to this incident rather than to the
 - **Local accounts:** turn them off once single sign-on works for everyone (your own sign-in first).
 
 Then give the teams the customer's network: a team lead imports the asset list in the investigator app (**Environment**, **Import systems CSV**), or the Intel cell builds the common operating picture from the customer's asset list or network diagram (Intel console, **COP**, **Build from a CSV or diagram**) and releases it to the teams.
+
+Then start the plan. The IR lead, in Management, opens **Requirements** and writes what the incident has to answer (the kit may bring a starter list). Each team lands on its **Plan**: it writes what it knows as facts and assumptions, and suggests a working theory. The IR lead or the Intel cell approves it under **Plans**, which counts the teams with a change waiting.
 
 ### At the end: keep the kit
 
