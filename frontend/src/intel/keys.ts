@@ -50,6 +50,8 @@ export const ik = {
   requirements: ["intel", "requirements"] as const,
   /** The top of a team's plan (SPEC 2.21). */
   plan: (ws: string) => ["intel", "plan", ws] as const,
+  /** The teams whose working theory has a change waiting for approval. */
+  plansWaiting: ["intel", "plans", "waiting"] as const,
 
   iocs: (tab: string) => ["intel", "iocs", tab] as const,
   iocCounts: ["intel", "iocs", "counts"] as const,

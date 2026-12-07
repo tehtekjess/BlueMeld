@@ -7,6 +7,7 @@ import dashboard from "../test/fixtures/api/management-dashboard.json";
 import bulletinsSample from "../test/fixtures/api/management-bulletins.json";
 import investigationSample from "../test/fixtures/api/management-investigation.json";
 import teamsSample from "../test/fixtures/api/teams.json";
+import plansWaiting from "../test/fixtures/api/plans-waiting.json";
 import mgmtPlanSample from "../test/fixtures/api/management-workspace-plan.json";
 import mgmtRequirements from "../test/fixtures/api/management-workspace-plan-requirements.json";
 import userEvent from "@testing-library/user-event";
@@ -152,6 +153,17 @@ describe("Management portal: live updates", () => {
 });
 
 describe("Management portal: a team's plan", () => {
+  it("counts on Plans the teams whose working theory has a change waiting", async () => {
+    renderManagement("/", { "GET /plans/waiting": plansWaiting });
+    await waitFor(() => expect(link(/^Plans/)).toHaveTextContent(new RegExp(`^Plans${plansWaiting.theory.length}$`)));
+  });
+
+  it("shows no count on Plans when no change waits", async () => {
+    const api = renderManagement("/", { "GET /plans/waiting": { theory: [] } });
+    await waitFor(() => expect(api.called("GET /plans/waiting")).toHaveLength(1));
+    expect(link(/^Plans/)).toHaveTextContent(/^Plans$/);
+  });
+
   it("opens Plans on the first team's plan, and reloads it when the plan or the requirements change", async () => {
     const team = nth(teams, 0);
     const api = renderManagement("/plan", {

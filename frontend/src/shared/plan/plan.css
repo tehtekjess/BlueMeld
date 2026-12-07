@@ -359,8 +359,11 @@
   gap: 6px;
 }
 
-/* the team picker on the Intel console's and Management's plan: as wide as its longest name */
+/* the team picker on the Intel console's and Management's plan: as wide as its longest name, up to a point */
 .select.plan-team-pick {
   width: auto;
-  max-width: 100%;
+  max-width: min(100%, 260px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

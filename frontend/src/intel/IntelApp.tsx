@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useLabels } from "@shared/auth";
 import { AreaPlanPage } from "@shared/plan/AreaPlanPage";
+import { usePlansWaiting } from "@shared/plan/data";
 import { RequirementsPage } from "@shared/requirements/RequirementsPage";
 import { AppShell, type NavItem } from "@shared/shell";
 import { useLiveInvalidate } from "@shared/live";
@@ -51,11 +52,12 @@ export function IntelApp(): ReactElement {
   const queue = useReviewQueue();
   const raised = useActionRequests("raised");
   const asked = useQuestionList("open", "intel");
+  const plans = usePlansWaiting(ik.plansWaiting);
   useLiveInvalidate([INTEL_TOPICS.intel], [ik.all]);
   const waiting = (queue.data ?? []).filter((t) => WITH_INTEL.has(t.status) && !t.held).length;
   const nav: NavItem[] = [
     { to: "/", label: "Overview", icon: <Gauge size={15} />, end: true },
-    { to: "/plan", label: "Plans", icon: <ClipboardPen size={15} /> },
+    { to: "/plan", label: "Plans", icon: <ClipboardPen size={15} />, count: plans.data?.theory.length ?? 0 },
     { to: "/queue", label: "Queue", icon: <ClipboardList size={15} />, count: waiting },
     { to: "/investigations", label: labels.investigations || "Investigations", icon: <BookOpen size={15} /> },
     { to: "/actors", label: "Actors", icon: <Skull size={15} /> },
@@ -93,8 +95,14 @@ export function IntelApp(): ReactElement {
         <Route path="/libraries" element={<Libraries />} />
         <Route path="/questions" element={<Questions />} />
         <Route path="/requirements" element={<RequirementsPage listKey={ik.requirements} adds={false} />} />
-        <Route path="/plan" element={<AreaPlanPage planKey={ik.plan} listKey={ik.requirements} />} />
-        <Route path="/plan/:wsId" element={<AreaPlanPage planKey={ik.plan} listKey={ik.requirements} />} />
+        <Route
+          path="/plan"
+          element={<AreaPlanPage planKey={ik.plan} listKey={ik.requirements} waitingKey={ik.plansWaiting} />}
+        />
+        <Route
+          path="/plan/:wsId"
+          element={<AreaPlanPage planKey={ik.plan} listKey={ik.requirements} waitingKey={ik.plansWaiting} />}
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

@@ -111,6 +111,12 @@
   height: 32px;
 }
 
+/* a select's text sits in the middle of its height, so text drawn larger (Management's scale) keeps its descenders */
+.select {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
 .textarea {
   resize: vertical;
   min-height: 64px;

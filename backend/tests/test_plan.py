@@ -44,6 +44,37 @@ def _known(c: UserClient, org: SmallOrg, kind: str = "fact", text: str = "WKS-FI
     return c.post(f"/v1/workspaces/{org.ws_id}/plan/known", json={"kind": kind, "text": text, **more})
 
 
+# ---- what waits on the teams' plans ---------------------------------------------------------------------
+
+
+def test_management_and_the_intel_cell_see_which_teams_have_a_change_waiting(org, hunter):
+    assert org.mgmt.ok("get", "/v1/plans/waiting") == {"theory": []}
+    _theory(hunter, org)  # a suggestion: the hunter doesn't decide
+
+    for decider in (org.mgmt, org.intel_lead):
+        assert decider.ok("get", "/v1/plans/waiting") == {"theory": [org.ws_id]}  # this organization's teams only
+    org.mgmt.ok("post", f"/v1/workspaces/{org.ws_id}/plan/theory/suggestion/approve")
+    assert org.intel_lead.ok("get", "/v1/plans/waiting") == {"theory": []}
+
+
+def test_each_organization_sees_only_its_own_teams_waiting(demo, client_for, app, db):
+    other = SmallOrg(app, db)
+    other.person("hunter@other.test", [{"role": "investigator", "workspace_id": other.ws_id}]).ok(
+        "put", f"/v1/workspaces/{other.ws_id}/plan/theory", json={"text": THEORY}
+    )
+    blue1 = demo["ws"]["blue-1"].id  # the demo's Blue team 1 has a change waiting
+
+    assert client_for("mara").ok("get", "/v1/plans/waiting") == {"theory": [blue1]}
+    assert other.mgmt.ok("get", "/v1/plans/waiting") == {"theory": [other.ws_id]}
+
+
+def test_a_team_member_is_not_told_what_waits_for_a_decision(org, hunter):
+    r = hunter.get("/v1/plans/waiting")
+
+    assert r.status_code == HTTPStatus.FORBIDDEN
+    assert r.json()["detail"] == "Only Management and the Intel cell approve the working theory"
+
+
 # ---- the working theory ------------------------------------------------------------------------------
 
 

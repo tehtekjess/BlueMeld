@@ -102,15 +102,21 @@ test("a member suggests the working theory on the team's plan, and Management ap
   const mara = await as(browser, "mara");
   await mara.page.goto("/management/plan");
   await settle(mara.page, mara.watcher);
-  await mara.page.getByRole("combobox", { name: "Blue team" }).selectOption({ label: team.name });
+  // Plans counts the teams with a change waiting, and the picker marks this one
+  await expect(
+    mara.page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /^Plans \d+$/ }),
+  ).toBeVisible();
+  const picker = mara.page.getByRole("combobox", { name: "Blue team" });
+  await picker.selectOption({ label: `${team.name} · change waiting` });
   await mara.page.waitForURL(`**/management/plan/${team.id}`);
   await settle(mara.page, mara.watcher);
-  await expect(mara.page.getByText(`What ${team.name} thinks is happening`)).toBeVisible();
+  await expect(mara.page.getByRole("heading", { level: 1 })).toHaveText(`Plan · ${team.name}`);
   const block = theoryBlock(mara.page);
   await expect(block.getByText("Waiting for approval")).toBeVisible();
   await expect(block.getByText(theory)).toBeVisible();
   await clickForToast(block.getByRole("button", { name: "Approve" }), mara.page, "Change approved");
   await expect(block.getByText("Waiting for approval")).toHaveCount(0);
+  await expect(picker.getByRole("option", { name: team.name, exact: true })).toHaveCount(1); // no longer marked
 
   // the member's plan shows it as the working theory, without a reload
   await expect(theoryBlock(pat.page).locator(".plan-theory-text", { hasText: theory })).toBeVisible();
@@ -129,7 +135,7 @@ test("the Intel cell opens a team's plan from Plans, and the picker keeps it on 
   await picker.selectOption({ label: "Blue team 2" });
   await ian.page.waitForURL(/\/intel\/plan\/ws_[^/]+$/);
   await settle(ian.page, ian.watcher);
-  await expect(ian.page.getByText("What Blue team 2 thinks is happening")).toBeVisible();
+  await expect(ian.page.getByRole("heading", { level: 1 })).toHaveText("Plan · Blue team 2");
   // the Intel cell suggests requirements; Management adds them
   await expect(ian.page.getByRole("button", { name: "Suggest a requirement" })).toBeVisible();
   const teamPlan = ian.page.url();

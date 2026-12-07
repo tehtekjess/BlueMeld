@@ -29,6 +29,8 @@ export const mk = {
   requirements: ["mgmt", "requirements"] as const,
   /** The top of a team's plan (SPEC 2.21). */
   plan: (ws: string) => ["mgmt", "plan", ws] as const,
+  /** The teams whose working theory has a change waiting for approval. */
+  plansWaiting: ["mgmt", "plans", "waiting"] as const,
   versions: (state: string, actor?: string) => ["mgmt", "versions", state, actor || ""] as const,
   version: (id: string | undefined) => ["mgmt", "version", id] as const,
   inv: (id: string | undefined) => ["mgmt", "inv", id] as const,

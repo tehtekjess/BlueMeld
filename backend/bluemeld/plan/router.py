@@ -15,9 +15,15 @@ from ..requirements.views import PlanRequirementsOut, ser_for_plan, ser_suggesti
 from ..serialize import OkOut
 from . import service
 from .access import get_plan_workspace
-from .views import KnownOut, PlanTopOut, TheoryOut, names_of, ser_known, ser_theory, ser_top
+from .views import KnownOut, PlansWaitingOut, PlanTopOut, TheoryOut, names_of, ser_known, ser_theory, ser_top
 
 router = APIRouter(prefix="/v1", tags=["plan"])
+
+
+@router.get("/plans/waiting")
+def plans_waiting(p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> PlansWaitingOut:
+    """The teams whose working theory has a change waiting for approval: what Management and the Intel cell decide."""
+    return {"theory": service.teams_waiting(db, p)}
 
 
 @router.get("/workspaces/{ws_id}/plan")

@@ -9,7 +9,7 @@ import { useTeams } from "@shared/teams";
 import type { Team } from "@shared/types";
 import { Empty } from "@shared/ui/Empty";
 import { QueryView } from "@shared/ui/QueryView";
-import type { PlanKey } from "./data";
+import { usePlansWaiting, type PlanKey } from "./data";
 import { PlanRequirements } from "./PlanRequirements";
 import { PlanTop } from "./PlanTop";
 
@@ -37,22 +37,24 @@ interface AreaPlanPageProps {
   planKey: (wsId: string) => PlanKey;
   /** This area's requirements list. */
   listKey: RequirementsKey;
+  /** The teams with a change waiting, under this area's query keys. */
+  waitingKey: PlanKey;
 }
 
 /** `/plan` opens the team whose plan this browser opened last, else the first; `/plan/:wsId` is that team's plan. */
-export function AreaPlanPage({ planKey, listKey }: AreaPlanPageProps): ReactElement {
+export function AreaPlanPage(props: AreaPlanPageProps): ReactElement {
   const labels = useLabels();
   const noun = labels.workspaces.toLowerCase() || "teams";
   return (
     <div className="page plan-page">
       <QueryView query={useTeams()} errorTitle={`Could not load the ${noun}`}>
-        {(teams) => <TeamPlan teams={teams} planKey={planKey} listKey={listKey} />}
+        {(teams) => <TeamPlan teams={teams} {...props} />}
       </QueryView>
     </div>
   );
 }
 
-function TeamPlan({ teams, planKey, listKey }: AreaPlanPageProps & { teams: Team[] }): ReactElement {
+function TeamPlan({ teams, planKey, listKey, waitingKey }: AreaPlanPageProps & { teams: Team[] }): ReactElement {
   const { wsId } = useParams();
   const team = teams.find((t) => t.id === wsId);
   useEffect(() => {
@@ -66,7 +68,7 @@ function TeamPlan({ teams, planKey, listKey }: AreaPlanPageProps & { teams: Team
   }
   return (
     <>
-      <PlanHead team={team} teams={teams} />
+      <PlanHead team={team} teams={teams} waitingKey={waitingKey} />
       {team ? (
         // a team's own key, so an editor or a dialog left open doesn't carry over to the next team
         <PlanTop
@@ -82,37 +84,50 @@ function TeamPlan({ teams, planKey, listKey }: AreaPlanPageProps & { teams: Team
   );
 }
 
-/** The title, whose plan it is, and the team picker when there are several. */
-function PlanHead({ team, teams }: { team: Team | undefined; teams: Team[] }): ReactElement {
-  const labels = useLabels();
-  const navigate = useNavigate();
-  const one = labels.workspace || "Team";
+interface PlanHeadProps {
+  team: Team | undefined;
+  teams: Team[];
+  waitingKey: PlanKey;
+}
+
+/** The title with whose plan it is, and the team picker when there are several. */
+function PlanHead({ team, teams, waitingKey }: PlanHeadProps): ReactElement {
+  const one = (useLabels().workspace || "Team").toLowerCase();
   return (
     <div className="page-head">
       <div className="titles">
-        <h1>Plan</h1>
+        <h1>Plan{team && <span className="muted"> · {team.name}</span>}</h1>
         <div className="sub">
-          {team
-            ? `What ${team.name} thinks is happening, and what it knows. Its members work on the same plan.`
-            : `Choose a ${one.toLowerCase()} to open its plan.`}
+          {team ? `What this ${one} thinks is happening, and what it knows.` : `Choose a ${one} to open its plan.`}
         </div>
       </div>
-      {teams.length > 1 && (
-        <select
-          className="select plan-team-pick"
-          value={team?.id ?? ""}
-          onChange={(e) => void navigate(`/plan/${e.target.value}`)}
-          aria-label={one}
-        >
-          {!team && <option value="">Choose a {one.toLowerCase()}</option>}
-          {teams.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
-            </option>
-          ))}
-        </select>
-      )}
+      {teams.length > 1 && <TeamPicker team={team} teams={teams} waitingKey={waitingKey} />}
     </div>
+  );
+}
+
+/** Every team by name, marking each whose working theory has a change waiting for a decision; choosing one opens its
+ * plan. The whole name of the open one is its tooltip, as a long one is cut. */
+function TeamPicker({ team, teams, waitingKey }: PlanHeadProps): ReactElement {
+  const labels = useLabels();
+  const navigate = useNavigate();
+  const waiting = new Set(usePlansWaiting(waitingKey).data?.theory ?? []);
+  const one = labels.workspace || "Team";
+  return (
+    <select
+      className="select plan-team-pick"
+      value={team?.id ?? ""}
+      onChange={(e) => void navigate(`/plan/${e.target.value}`)}
+      aria-label={one}
+      title={team?.name}
+    >
+      {!team && <option value="">Choose a {one.toLowerCase()}</option>}
+      {teams.map((t) => (
+        <option key={t.id} value={t.id}>
+          {waiting.has(t.id) ? `${t.name} · change waiting` : t.name}
+        </option>
+      ))}
+    </select>
   );
 }
 

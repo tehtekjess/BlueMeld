@@ -1,10 +1,15 @@
 // A team's plan, its top: loading it and changing it (SPEC 2.21). The area that shows it gives the query key, under
-// its own prefix (`qk.plan(ws)`, and in later steps the Intel cell's and Management's), so its live topic reloads it.
+// its own prefix (`qk.plan(ws)`, `ik.plan(ws)`, `mk.plan(ws)`), so its live topic reloads it.
 import { useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { api } from "../api";
-import type { KnownKind, PlanKnown, PlanTheory, PlanTop } from "../types";
+import type { KnownKind, PlanKnown, PlansWaiting, PlanTheory, PlanTop } from "../types";
 
 export type PlanKey = readonly string[];
+
+/** The teams whose working theory has a change waiting for approval: for Management and the Intel cell, who decide. */
+export function usePlansWaiting(key: PlanKey): UseQueryResult<PlansWaiting> {
+  return useQuery({ queryKey: key, queryFn: () => api.get<PlansWaiting>("/plans/waiting") });
+}
 
 /** The team's working theory, the change waiting for approval, and what it knows. */
 export function usePlanTop(key: PlanKey, wsId: string): UseQueryResult<PlanTop> {

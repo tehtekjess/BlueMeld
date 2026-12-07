@@ -40,12 +40,19 @@ interface Open {
 function openPlans(url: string, { me = mara, plan = mgmtPlan, requirements = mgmtRequirements, routes }: Open = {}) {
   const api = mockApi({
     "GET /teams": teams,
+    "GET /plans/waiting": { theory: [] },
     [`GET ${PLAN}`]: plan,
     [`GET ${PLAN}/requirements`]: requirements,
     [`GET ${PLAN}/theory/versions`]: versions,
     ...routes,
   });
-  const page = <AreaPlanPage planKey={(ws) => ["area", "plan", ws]} listKey={["area", "requirements"]} />;
+  const page = (
+    <AreaPlanPage
+      planKey={(ws) => ["area", "plan", ws]}
+      listKey={["area", "requirements"]}
+      waitingKey={["area", "plans", "waiting"]}
+    />
+  );
   renderPage(
     <>
       <Routes>
@@ -60,6 +67,7 @@ function openPlans(url: string, { me = mara, plan = mgmtPlan, requirements = mgm
 }
 
 const address = () => screen.getByTestId("address").textContent;
+const heading = () => screen.getByRole("heading", { level: 1 });
 const picker = () => screen.getByRole("combobox", { name: "Blue team" });
 const loaded = () => screen.findByText(top.theory!.text, { selector: ".plan-theory-text" });
 const theoryBlock = () => screen.getByRole("button", { name: "Working theory" }).closest("section")!;
@@ -71,11 +79,10 @@ describe("A team's plan in Management and the Intel console", () => {
     await loaded();
     expect(address()).toBe(`/plan/${blue1.id}`);
     expect(api.called(`GET /workspaces/${blue1.id}/plan`)).toHaveLength(1);
-    expect(screen.getByRole("heading", { level: 1, name: "Plan" })).toBeInTheDocument();
-    expect(
-      screen.getByText(`What ${blue1.name} thinks is happening, and what it knows. Its members work on the same plan.`),
-    ).toBeInTheDocument();
+    expect(heading()).toHaveTextContent(`Plan · ${blue1.name}`);
+    expect(screen.getByText("What this blue team thinks is happening, and what it knows.")).toBeInTheDocument();
     expect(picker()).toHaveValue(blue1.id);
+    expect(picker()).toHaveAttribute("title", blue1.name); // the whole name, when the picker cuts it
     expect(
       within(picker())
         .getAllByRole("option")
@@ -85,6 +92,19 @@ describe("A team's plan in Management and the Intel console", () => {
     expect(await screen.findByRole("list", { name: "Requirements" })).toBeInTheDocument();
     const blocks = Array.from(document.querySelectorAll(".plan-block-title")).map((h) => h.textContent);
     expect(blocks).toEqual(["Working theory", "What Management needs to know", "What we know"]);
+  });
+
+  it("marks each team whose working theory has a change waiting for a decision", async () => {
+    openPlans(`/plan/${blue1.id}`, { routes: { "GET /plans/waiting": { theory: [blue2.id] } } });
+    await loaded();
+
+    await waitFor(() =>
+      expect(
+        within(picker())
+          .getAllByRole("option")
+          .map((o) => o.textContent),
+      ).toEqual([blue1.name, `${blue2.name} · change waiting`]),
+    );
   });
 
   it("opens the team whose plan this browser opened last", async () => {
@@ -138,7 +158,7 @@ describe("A team's plan in Management and the Intel console", () => {
     await loaded();
     // the editor opened on the first team's plan stays with it
     expect(screen.queryByRole("textbox", { name: "Working theory" })).not.toBeInTheDocument();
-    expect(screen.getByText(new RegExp(`^What ${blue2.name} thinks`))).toBeInTheDocument();
+    expect(heading()).toHaveTextContent(`Plan · ${blue2.name}`);
     expect(localStorage.getItem(LAST_TEAM)).toBe(blue2.id);
   });
 
@@ -154,7 +174,7 @@ describe("A team's plan in Management and the Intel console", () => {
     await userEvent.selectOptions(picker(), blue1.id);
 
     await waitFor(() => expect(address()).toBe(`/plan/${blue1.id}`));
-    expect(screen.getByText(new RegExp(`^What ${blue1.name} thinks`))).toBeInTheDocument();
+    expect(heading()).toHaveTextContent(`Plan · ${blue1.name}`);
     expect(screen.queryByRole("textbox", { name: "Working theory" })).not.toBeInTheDocument();
   });
 
@@ -173,7 +193,7 @@ describe("A team's plan in Management and the Intel console", () => {
     await loaded();
     expect(address()).toBe(`/plan/${blue1.id}`);
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-    expect(screen.getByText(new RegExp(`^What ${blue1.name} thinks`))).toBeInTheDocument();
+    expect(heading()).toHaveTextContent(`Plan · ${blue1.name}`);
   });
 
   it("says there are no teams yet, in the organization's words", async () => {

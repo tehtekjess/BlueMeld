@@ -90,6 +90,12 @@ export interface Workspace {
 }
 
 /** GET /teams: a team's name, report code, and colour slot (shared/teams.tsx). */
+/** What waits for Management or the Intel cell on the teams' plans (SPEC 2.21). */
+export interface PlansWaiting {
+  /** The teams whose working theory has a change waiting for approval. */
+  theory: string[];
+}
+
 export interface Team {
   id: string;
   name: string;

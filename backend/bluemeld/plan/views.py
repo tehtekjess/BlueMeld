@@ -22,6 +22,12 @@ class PlanPerson(TypedDict):
     name: str | None
 
 
+class PlansWaitingOut(TypedDict):
+    """What waits for Management or the Intel cell on the teams' plans."""
+
+    theory: list[str]  # the teams whose working theory has a change waiting for approval
+
+
 class TheoryOut(TypedDict):
     """A version of the working theory, or a change suggested to it."""
 

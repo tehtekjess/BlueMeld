@@ -396,6 +396,7 @@ POST   /v1/requirements/{req_id}/withdraw                         F F F F + F F 
 POST   /v1/requirements/{req_id}/withdraw #suggestion             F + F F F F F F F F F F U
 
 ## Plan
+GET    /v1/plans/waiting                                          F F + + + F F F F F F F U
 GET    /v1/workspaces/{ws_id}/plan                                + + + + + N N N N N N N U
 GET    /v1/workspaces/{ws_id}/plan/requirements                   + + + + + N N N N N N N U
 GET    /v1/workspaces/{ws_id}/plan/theory/versions                + + + + + N N N N N N N U

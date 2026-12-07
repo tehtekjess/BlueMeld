@@ -9,6 +9,7 @@ import questions from "../test/fixtures/api/intel-questions.json";
 import actionRequests from "../test/fixtures/api/management-action-requests.json";
 import meIntelLead from "../test/fixtures/api/me-intel-lead.json";
 import teamsSample from "../test/fixtures/api/teams.json";
+import plansWaiting from "../test/fixtures/api/plans-waiting.json";
 import intelPlanSample from "../test/fixtures/api/intel-workspace-plan.json";
 import intelRequirements from "../test/fixtures/api/intel-workspace-plan-requirements.json";
 import type { IntelTTPRow, Me, PlanTop, Team } from "@shared/types";
@@ -107,6 +108,17 @@ describe("Intel console: live updates", () => {
 });
 
 describe("Intel console: a team's plan", () => {
+  it("counts on Plans the teams whose working theory has a change waiting", async () => {
+    renderIntel("/", { "GET /plans/waiting": plansWaiting });
+    await waitFor(() => expect(link(/^Plans/)).toHaveTextContent(new RegExp(`^Plans${plansWaiting.theory.length}$`)));
+  });
+
+  it("shows no count on Plans when no change waits", async () => {
+    const api = renderIntel("/", { "GET /plans/waiting": { theory: [] } });
+    await waitFor(() => expect(api.called("GET /plans/waiting")).toHaveLength(1));
+    expect(link(/^Plans/)).toHaveTextContent(/^Plans$/);
+  });
+
   it("opens Plans on the first team's plan, and reloads it when the plan or the requirements change", async () => {
     const team = nth(teams, 0);
     const api = renderIntel("/plan", {

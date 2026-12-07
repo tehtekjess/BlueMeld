@@ -58,6 +58,21 @@ def waiting_suggestion(db: Session, ws_id: str) -> PlanTheory | None:
     return _in_state(db, ws_id, TheoryState.SUGGESTED)
 
 
+def teams_waiting(db: Session, p: Principal) -> list[str]:
+    """The teams (by id) whose working theory has a change waiting for approval, for those who decide it.
+
+    Raises:
+        HTTPException: 403 for anyone but Management and the Intel cell.
+    """
+    if not decides(p):
+        labels = org_of(db, p).labels()
+        require(False, f"Only {labels['management']} and the {labels['intel_cell']} approve the working theory")
+    rows = select(PlanTheory.workspace_id).where(
+        PlanTheory.org_id == p.org_id, PlanTheory.state == TheoryState.SUGGESTED
+    )
+    return sorted(set(db.scalars(rows).all()))
+
+
 def became_current(v: PlanTheory) -> datetime:
     """When a version became the working theory: when it was written, or for a suggestion, when it was
     approved."""

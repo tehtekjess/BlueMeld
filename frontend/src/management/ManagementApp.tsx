@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useLabels, useMe } from "@shared/auth";
 import { AreaPlanPage } from "@shared/plan/AreaPlanPage";
+import { usePlansWaiting } from "@shared/plan/data";
 import { RequirementsPage } from "@shared/requirements/RequirementsPage";
 import { AppShell, type NavItem } from "@shared/shell";
 import { useLiveInvalidate } from "@shared/live";
@@ -40,10 +41,11 @@ export function ManagementApp(): ReactElement {
   useLiveInvalidate(["mgmt"], [["mgmt"]]);
   const { data } = useDashboard();
   const bulletins = useBulletins();
+  const plans = usePlansWaiting(mk.plansWaiting);
   const unacked = (bulletins.data ?? []).filter((b) => !b.acknowledged).length;
   const nav: NavItem[] = [
     { to: "/", label: "Dashboard", icon: <Gauge size={15} />, end: true },
-    { to: "/plan", label: "Plans", icon: <ClipboardPen size={15} /> },
+    { to: "/plan", label: "Plans", icon: <ClipboardPen size={15} />, count: badge(plans.data?.theory.length) },
     {
       to: "/versions",
       label: "Reports",
@@ -85,8 +87,14 @@ export function ManagementApp(): ReactElement {
         <Route path="/bulletins" element={<BulletinsPage />} />
         <Route path="/actions" element={<ActionsPage />} />
         <Route path="/requirements" element={<RequirementsPage listKey={mk.requirements} adds />} />
-        <Route path="/plan" element={<AreaPlanPage planKey={mk.plan} listKey={mk.requirements} />} />
-        <Route path="/plan/:wsId" element={<AreaPlanPage planKey={mk.plan} listKey={mk.requirements} />} />
+        <Route
+          path="/plan"
+          element={<AreaPlanPage planKey={mk.plan} listKey={mk.requirements} waitingKey={mk.plansWaiting} />}
+        />
+        <Route
+          path="/plan/:wsId"
+          element={<AreaPlanPage planKey={mk.plan} listKey={mk.requirements} waitingKey={mk.plansWaiting} />}
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>
