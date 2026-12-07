@@ -31,6 +31,8 @@ export function TopNav({ nav }: { nav: NavItem[] }): ReactElement {
   const active = nav.findIndex((n) => matchPath({ path: n.to, end: !!n.end }, pathname) !== null);
   const shown = m ? fitTabs({ ...m, active }) : nav.map((_, i) => i);
   const hidden = nav.filter((_, i) => !shown.includes(i));
+  // More is measured with every link's count, the most it can carry, so the links beside it leave room for its count
+  const allCounts = nav.reduce((sum, n) => sum + (n.count ?? 0), 0);
   return (
     <nav className="topnav" aria-label="Main" ref={wrap}>
       {nav.map((n, i) => (shown.includes(i) ? <NavItemLink key={n.to} n={n} /> : null))}
@@ -46,6 +48,7 @@ export function TopNav({ nav }: { nav: NavItem[] }): ReactElement {
           ))}
           <span className="topnav-item">
             More <ChevronDown size={14} />
+            {allCounts > 0 && <span className="count">{allCounts}</span>}
           </span>
         </div>
       </div>

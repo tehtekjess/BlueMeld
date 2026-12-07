@@ -54,6 +54,23 @@ describe("The top navigation", () => {
     expect(screen.getByRole("link", { name: "Advisories 2" })).toHaveAttribute("href", "/w/1/bulletins");
   });
 
+  it("leaves room for the count More carries (regression: More with a count pushed the bar wider than its room)", () => {
+    narrowBar();
+    // a count widens what holds it by 25 px: two links fit beside a bare More, but not beside More with its count
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return this.querySelector(".count") ? 125 : 100;
+    });
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(310);
+    const nav = openAt("/w/1/plan");
+
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((a) => a.textContent),
+    ).toEqual(["Plan"]);
+    expect(within(nav).getByRole("button", { name: /^More: / })).toHaveTextContent("2");
+  });
+
   it("keeps the open page's link on the bar", () => {
     narrowBar();
     const nav = openAt("/w/1/attack");
