@@ -206,9 +206,13 @@ def reorder(db: Session, p: Principal, ids: Sequence[str]) -> None:
     Raises:
         HTTPException: 422 unless `ids` names each of them exactly once.
     """
-    lock(db, org_of(db, p))  # after any add, reopen or reorder under way
     rows = select(Requirement).where(Requirement.org_id == p.org_id, Requirement.status.in_(LIVE_STATUSES))
-    live = {r.id: r for r in db.scalars(rows).all()}
+    # The requirements first, by id, then the organization's row: answering or closing one holds it and reads the
+    # organization's row as it commits (core/principal.py), so the other order deadlocks with it.
+    for r in db.scalars(rows.order_by(Requirement.id)).all():
+        lock(db, r)
+    lock(db, org_of(db, p))  # after any add, approval, reopen or reorder under way
+    live = {r.id: r for r in db.scalars(rows).all()}  # read again: one added or closed meanwhile counts
     if len(ids) != len(set(ids)) or set(ids) != set(live):
         raise HTTPException(HTTPStatus.UNPROCESSABLE_ENTITY, "List every requirement that is not closed, once each")
     for n, req_id in enumerate(ids):

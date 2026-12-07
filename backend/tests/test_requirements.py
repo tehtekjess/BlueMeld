@@ -335,3 +335,47 @@ def test_an_answer_and_a_close_at_once_leave_it_closed(app, org, monkeypatch):
         (HTTPStatus.OK, None),
         (HTTPStatus.CONFLICT, "Open the requirement again before answering it"),
     }
+
+
+def _reorder_meets(app: Any, org: SmallOrg, monkeypatch: pytest.MonkeyPatch, change: Any, name: str) -> list[Any]:
+    """Three requirements, then a reorder that moves each of them and `change` (to the second) at the same instant;
+    their responses."""
+    a, b, c = (_add(org.mgmt, f"Question {n}?")["id"] for n in (1, 2, 3))
+    sends = [partial(tab(app, org.mgmt).put, "/v1/requirements/order", json={"ids": [b, c, a]}), change(b)]
+    with held_together(monkeypatch, [(service, "reorder"), (service, name)], len(sends)):
+        return [*at_once(sends), (a, b, c)]
+
+
+def test_a_reorder_and_an_answer_at_once_both_go_through(app, org, monkeypatch):
+    """Regression: a reorder took the organization's row, then the requirements; an answer holds its requirement and
+    reads the organization's row as it commits (core/principal.py), so on PostgreSQL one of the two was refused."""
+
+    def answer(req_id: str) -> Any:
+        return partial(
+            tab(app, org.intel_lead).post,
+            f"/v1/requirements/{req_id}/answer",
+            json={"text": "Yes.", "confidence": "low"},
+        )
+
+    reordered, answered, (a, b, c) = _reorder_meets(app, org, monkeypatch, answer, "answer")
+
+    assert outcomes([reordered, answered]) == [(HTTPStatus.OK, None), (HTTPStatus.OK, None)]
+    assert [r["id"] for r in org.mgmt.ok("get", "/v1/requirements")] == [b, c, a]
+    assert org.mgmt.ok("get", f"/v1/requirements/{b}")["status"] == "answered"
+
+
+def test_a_reorder_and_a_close_at_once_never_deadlock(app, org, monkeypatch):
+    """Regression: the same with a close. The reorder is refused only when the close came first: it then names a
+    requirement that is closed."""
+
+    def close(req_id: str) -> Any:
+        return partial(tab(app, org.mgmt).patch, f"/v1/requirements/{req_id}", json={"status": "closed"})
+
+    reordered, closed, (_, b, _) = _reorder_meets(app, org, monkeypatch, close, "set_status")
+
+    assert outcomes([closed]) == [(HTTPStatus.OK, None)]
+    assert outcomes([reordered])[0] in {
+        (HTTPStatus.OK, None),
+        (HTTPStatus.UNPROCESSABLE_ENTITY, "List every requirement that is not closed, once each"),
+    }
+    assert org.mgmt.ok("get", f"/v1/requirements/{b}")["status"] == "closed"
