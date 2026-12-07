@@ -48,6 +48,8 @@ export const ik = {
   questionList: (status: string, forKind: string) => ["intel", "questions", status, forKind] as const,
   questionPeople: (ws: string) => ["intel", "question-people", ws] as const,
   requirements: ["intel", "requirements"] as const,
+  /** The top of a team's plan (SPEC 2.21). */
+  plan: (ws: string) => ["intel", "plan", ws] as const,
 
   iocs: (tab: string) => ["intel", "iocs", tab] as const,
   iocCounts: ["intel", "iocs", "counts"] as const,

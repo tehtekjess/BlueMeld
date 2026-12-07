@@ -48,6 +48,8 @@ SAMPLES: list[tuple[str, str, str]] = [
     ("workspace-plan", "lee", "/v1/workspaces/{ws}/plan"),
     ("workspace-plan-versions", "lee", "/v1/workspaces/{ws}/plan/theory/versions"),
     ("management-workspace-plan", "mara", "/v1/workspaces/{ws}/plan"),
+    ("intel-workspace-plan", "ian", "/v1/workspaces/{ws}/plan"),
+    ("intel-workspace-plan-requirements", "ian", "/v1/workspaces/{ws}/plan/requirements"),
     ("workspace-environment", "lee", "/v1/workspaces/{ws}/environment"),
     ("workspace-cop-releases", "lee", "/v1/workspaces/{ws}/cop/releases"),
     ("workspace-bulletins", "lee", "/v1/workspaces/{ws}/bulletins"),

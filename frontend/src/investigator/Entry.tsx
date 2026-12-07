@@ -7,7 +7,8 @@ import { LoadError } from "@shared/ui/LoadError";
 import { queryFailed } from "@shared/ui/QueryState";
 import { useBoard } from "./data";
 
-/** /app/ (and any unknown path) → the workspace this browser opened last, else the user's first. */
+/** /app/ (and any unknown path) → the plan of the workspace this browser opened last, else of the user's first: a
+ * team's plan is its first page (SPEC 2.21). */
 export function Home(): ReactElement {
   const me = useMe();
   const last = (() => {
@@ -24,7 +25,7 @@ export function Home(): ReactElement {
         You are not a member of any {me.org.labels.workspace.toLowerCase() || "workspace"} yet.
       </div>
     );
-  return <Navigate to={`/w/${ws.id}`} replace />;
+  return <Navigate to={`/w/${ws.id}/plan`} replace />;
 }
 
 /** /app/i/:id → the board inside its workspace (links from other areas and notifications);

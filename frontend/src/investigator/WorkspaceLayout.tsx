@@ -161,7 +161,7 @@ function WorkspaceSwitcher({
               key={w.id}
               onClick={() => {
                 close();
-                void nav(`/w/${w.id}`);
+                void nav(`/w/${w.id}/plan`);
               }}
             >
               {w.name} <span className="faint small">{w.roles.join(", ")}</span>

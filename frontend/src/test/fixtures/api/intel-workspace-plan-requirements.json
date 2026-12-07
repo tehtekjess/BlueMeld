@@ -1,0 +1,80 @@
+{
+  "adds": false,
+  "answers": true,
+  "requirements": [
+    {
+      "answer": {
+        "at": "2026-12-07T02:07:55.731270Z",
+        "by": {
+          "id": "usr_01M9743W7N1Z615DE0JX6P7GRS",
+          "name": "Ian Walsh"
+        },
+        "confidence": "high",
+        "text": "Yes. About 412 MB of the finance share was archived on FS-01 and sent to 198.51.100.23 on 21 September. Nothing larger has left since the block.",
+        "workspace": null
+      },
+      "id": "req_01M9743XTH73H64524X7ZE9D0Q",
+      "status": "answered",
+      "team_answer": null,
+      "text": "Is data leaving the network?",
+      "why": "Whether the finance director must notify the regulator within 72 hours."
+    },
+    {
+      "answer": null,
+      "id": "req_01M9743XTNG4BQR9TRE8QHFPDW",
+      "status": "open",
+      "team_answer": {
+        "at": "2026-12-07T02:07:55.739046Z",
+        "by": {
+          "id": "usr_01M9743W7N1Z615DE0JX6P7GRS",
+          "name": "Ian Walsh"
+        },
+        "confidence": "medium",
+        "text": "On Blue team 1's hosts, yes: WKS-FIN-07 still calls 203.0.113.44 every 60 seconds. The other hosts it checked are quiet.",
+        "workspace": {
+          "id": "ws_01M9743VYY0X6EYBGCCYJK4YPN",
+          "name": "Blue team 1"
+        }
+      },
+      "text": "Is the actor still active?",
+      "why": "Whether to keep the finance network isolated over the weekend."
+    },
+    {
+      "answer": {
+        "at": "2026-12-07T02:07:55.737011Z",
+        "by": {
+          "id": "usr_01M9743W7N1Z615DE0JX6P7GRS",
+          "name": "Ian Walsh"
+        },
+        "confidence": "high",
+        "text": "A phishing email with a macro attachment (Invoice_4471.docm) opened on WKS-FIN-07.",
+        "workspace": null
+      },
+      "id": "req_01M9743XTRBN442RK9BWHPM9GK",
+      "status": "answered",
+      "team_answer": null,
+      "text": "How did they get in?",
+      "why": "Which control to fix first."
+    },
+    {
+      "answer": null,
+      "id": "req_01M9743XTTJXRK903DXGKF38K3",
+      "status": "open",
+      "team_answer": null,
+      "text": "Which accounts and hosts are affected?",
+      "why": "Which passwords to reset and which machines to rebuild."
+    }
+  ],
+  "suggestions": [
+    {
+      "at": "2026-12-07T02:07:55.740966Z",
+      "by": {
+        "id": "usr_01M9743W2NR85JEJG89H2WMDH3",
+        "name": "Lee Park"
+      },
+      "id": "req_01M9743XTWGGS8R3SP2D2JPD0P",
+      "text": "Did the actor reach the backup server?",
+      "why": "Whether the backups can be trusted to restore the finance share."
+    }
+  ]
+}

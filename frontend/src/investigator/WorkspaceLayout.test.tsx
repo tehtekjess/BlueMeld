@@ -46,6 +46,12 @@ function BulletinsProbe() {
   return <p>{q.data ? `Bulletins page of ${wsId}: ${q.data.length}` : "Bulletins page"}</p>;
 }
 
+/** Stands in for a team's plan, naming the team. */
+function PlanProbe() {
+  const { wsId = "" } = useParams();
+  return <p>Plan of {wsId}</p>;
+}
+
 /** An outlet page with something typed into it, and a link to the same page of the other team. */
 function DraftProbe() {
   const { wsId = "" } = useParams();
@@ -88,6 +94,7 @@ function layout(who: Me, url: string, routes: Record<string, unknown> = {}) {
     <Routes>
       <Route path="w/:wsId" element={<WorkspaceLayout />}>
         <Route index element={<BulletinsProbe />} />
+        <Route path="plan" element={<PlanProbe />} />
         <Route path="environment" element={<SystemsProbe />} />
         <Route path="draft" element={<DraftProbe />} />
         <Route path="bulletins" element={<BulletinsPage />} />
@@ -207,7 +214,7 @@ describe("workspace layout", () => {
     expect(screen.queryByRole("button", { name: `${nth(demo.workspaces, 0).name} ▾` })).not.toBeInTheDocument();
   });
 
-  it("switches to another of the user's teams from the menu", async () => {
+  it("switches to another of the user's teams from the menu, opening its plan", async () => {
     const api = layout(twoTeams, `/w/${first.id}`);
 
     await loaded(first.id);
@@ -215,7 +222,7 @@ describe("workspace layout", () => {
     expect(screen.getByText("Blue teams", { selector: ".menu-label" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: `${first.name} lead` })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: `${second.name} investigator` }));
-    expect(await loaded(second.id)).toBeInTheDocument();
+    expect(await screen.findByText(`Plan of ${second.id}`)).toBeInTheDocument(); // a team's plan is its first page
     expect(screen.getByRole("button", { name: `${second.name} ▾` })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: `${first.name} lead` })).not.toBeInTheDocument();
     expect(api.called(`GET /workspaces/${second.id}/bulletins`)).toHaveLength(1);

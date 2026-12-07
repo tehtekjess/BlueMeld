@@ -1,7 +1,18 @@
 import type { ReactElement } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import { FileText, FolderOpen, Gauge, Map as MapIcon, Megaphone, ShieldAlert, Target, Users } from "lucide-react";
+import {
+  ClipboardPen,
+  FileText,
+  FolderOpen,
+  Gauge,
+  Map as MapIcon,
+  Megaphone,
+  ShieldAlert,
+  Target,
+  Users,
+} from "lucide-react";
 import { useLabels, useMe } from "@shared/auth";
+import { AreaPlanPage } from "@shared/plan/AreaPlanPage";
 import { RequirementsPage } from "@shared/requirements/RequirementsPage";
 import { AppShell, type NavItem } from "@shared/shell";
 import { useLiveInvalidate } from "@shared/live";
@@ -32,6 +43,7 @@ export function ManagementApp(): ReactElement {
   const unacked = (bulletins.data ?? []).filter((b) => !b.acknowledged).length;
   const nav: NavItem[] = [
     { to: "/", label: "Dashboard", icon: <Gauge size={15} />, end: true },
+    { to: "/plan", label: "Plans", icon: <ClipboardPen size={15} /> },
     {
       to: "/versions",
       label: "Reports",
@@ -73,6 +85,8 @@ export function ManagementApp(): ReactElement {
         <Route path="/bulletins" element={<BulletinsPage />} />
         <Route path="/actions" element={<ActionsPage />} />
         <Route path="/requirements" element={<RequirementsPage listKey={mk.requirements} adds />} />
+        <Route path="/plan" element={<AreaPlanPage planKey={mk.plan} listKey={mk.requirements} />} />
+        <Route path="/plan/:wsId" element={<AreaPlanPage planKey={mk.plan} listKey={mk.requirements} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

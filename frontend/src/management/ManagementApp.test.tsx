@@ -6,13 +6,18 @@ import { ManagementApp } from "./ManagementApp";
 import dashboard from "../test/fixtures/api/management-dashboard.json";
 import bulletinsSample from "../test/fixtures/api/management-bulletins.json";
 import investigationSample from "../test/fixtures/api/management-investigation.json";
+import teamsSample from "../test/fixtures/api/teams.json";
+import mgmtPlanSample from "../test/fixtures/api/management-workspace-plan.json";
+import mgmtRequirements from "../test/fixtures/api/management-workspace-plan-requirements.json";
 import userEvent from "@testing-library/user-event";
-import type { Bulletin, ManagementInvestigation } from "@shared/types";
+import type { Bulletin, ManagementInvestigation, PlanTop, Team } from "@shared/types";
 
 const me = makeMe({ org_roles: ["management"], apps: ["management"], workspaces: [], roles: [] });
 const bulletins = bulletinsSample as unknown as Bulletin[];
 const managementInvestigation = investigationSample as unknown as ManagementInvestigation;
 const unacked = bulletins.filter((b) => !b.acknowledged);
+const teams = teamsSample as Team[];
+const mgmtPlan = mgmtPlanSample as unknown as PlanTop;
 /** A dashboard with nothing to decide: no report awaiting a decision, no request awaiting approval. */
 const quiet = { ...dashboard, awaiting_decision: [], action_requests_awaiting: 0 };
 
@@ -37,7 +42,7 @@ describe("Management portal: navigation", () => {
       within(nav())
         .getAllByRole("link")
         .map((a) => a.textContent.replace(/\d+$/, "")),
-    ).toEqual(["Dashboard", "Reports", "Requirements", "Actors", "COP", me.org.labels.bulletins, "Actions"]);
+    ).toEqual(["Dashboard", "Plans", "Reports", "Requirements", "Actors", "COP", me.org.labels.bulletins, "Actions"]);
   });
 
   it("adds every team's boards after Reports when Management reads them live", () => {
@@ -50,6 +55,7 @@ describe("Management portal: navigation", () => {
         .map((a) => a.textContent.replace(/\d+$/, "")),
     ).toEqual([
       "Dashboard",
+      "Plans",
       "Reports",
       "Investigations",
       "Requirements",
@@ -142,5 +148,30 @@ describe("Management portal: live updates", () => {
     act(() => FakeEventSource.instances.at(-1)!.emit("message", { topic: "mgmt", type: "bulletin" }));
 
     await waitFor(() => expect(api.called("GET /management/bulletins").length).toBeGreaterThan(before));
+  });
+});
+
+describe("Management portal: a team's plan", () => {
+  it("opens Plans on the first team's plan, and reloads it when the plan or the requirements change", async () => {
+    const team = nth(teams, 0);
+    const api = renderManagement("/plan", {
+      "GET /teams": teams,
+      "GET /workspaces/:ws/plan": mgmtPlan,
+      "GET /workspaces/:ws/plan/requirements": mgmtRequirements,
+    });
+    await screen.findByText(mgmtPlan.theory!.text, { selector: ".plan-theory-text" });
+    expect(link(/^Plans/)).toHaveAttribute("aria-current", "page");
+    await waitFor(() => expect(FakeEventSource.instances.at(-1)?.url).toContain("mgmt"));
+    const plan = `GET /workspaces/${team.id}/plan`;
+    const requirements = `GET /workspaces/${team.id}/plan/requirements`;
+    await waitFor(() => expect(api.called(requirements)).toHaveLength(1));
+    const before = api.called(plan).length;
+
+    act(() =>
+      FakeEventSource.instances.at(-1)!.emit("message", { topic: "mgmt", type: "plan", workspace_id: team.id }),
+    );
+    await waitFor(() => expect(api.called(plan).length).toBeGreaterThan(before));
+    act(() => FakeEventSource.instances.at(-1)!.emit("message", { topic: "mgmt", type: "requirements" }));
+    await waitFor(() => expect(api.called(requirements).length).toBeGreaterThan(1));
   });
 });

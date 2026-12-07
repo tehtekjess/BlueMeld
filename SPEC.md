@@ -2073,7 +2073,7 @@ Conventions used below:
 **Purpose:** Land the user in a workspace, and turn short board links into full ones.
 
 **Interactions:**
-- `/app/` (and any unknown `/app/…` path) opens the last workspace this browser visited, or else the first workspace the user belongs to (alphabetical), at its investigation list.
+- `/app/` (and any unknown `/app/…` path) opens the last workspace this browser visited, or else the first workspace the user belongs to (alphabetical), at its plan (`/app/w/{id}/plan`): a team's plan is its first page.
 - `/app/i/:invId` looks the investigation up and replaces the URL with `/app/w/{its workspace}/i/{id}`, keeping the query string (`?ttp=`, `?system=`). Links from other areas and notifications use this form.
 
 **States:**
@@ -2091,7 +2091,7 @@ Conventions used below:
 **Layout:** Top bar (above) with the workspace switcher after the brand and six navigation links; under the bar, the COP release banner (when there is one), then the page.
 
 **Interactions:**
-- Workspace switcher. With one workspace it is a plain badge with the workspace name. With several it is a button "{workspace name} ▾" that opens a menu headed **{Workspaces}** listing every workspace with the user's roles in it (e.g. "Blue team 1 lead"). Choosing one goes to that workspace's investigation list.
+- Workspace switcher. With one workspace it is a plain badge with the workspace name. With several it is a button "{workspace name} ▾" that opens a menu headed **{Workspaces}** listing every workspace with the user's roles in it (e.g. "Blue team 1 lead"). Choosing one goes to that workspace's plan.
 - Navigation links:
   - **Plan** → `/app/w/:wsId/plan`.
   - **{Investigations}** → `/app/w/:wsId` (active only on that exact page, not on a board).
@@ -2150,10 +2150,9 @@ A `requirements` message re-fetches only the requirements (What {Management} nee
 
 **Purpose:** Every investigation in the workspace, filterable, newest activity first (up to 1,000).
 
-**Layout:** What {Management} needs to know (when there is anything to show), a filter row (the status filter on the left, the search on the right), then a table.
+**Layout:** A filter row (the status filter on the left, the search on the right), then a table. What {Management} needs to know is on the team's plan, its first page.
 
 **Interactions:**
-- **What {Management} needs to know (N)**: the organization's requirements that are open or answered (2.19), in order, each with its text and where it stands for this {workspace}, as its plan says (2.21, Part 8): **Answered** when the {workspace} has its own answer, otherwise **Open**, **Answered**, or **Needs a fresh answer** (open again after an answer); never the answer. It reads the plan's requirements (`GET /workspaces/{id}/plan/requirements`). A button folds it to its title and opens it again; the browser remembers the choice (`bluemeld.requirements.collapsed`). Hidden while none is open or answered, or while they fail to load. It refreshes on `requirements` messages on the workspace's topic; those messages reload nothing else on the workspace's pages.
 - Status filter (segmented): **All**, **Draft**, **Open**, **Under review** (tooltip "Has a TTP report with the {Intel cell} or {Management}"), **Returned** (tooltip "Has a TTP report sent back to the team"), **Closed**. Each but All shows a count across all investigations, when it is not zero. Draft, Open and Closed match the investigation's own status. Under review and Returned match investigations with at least one TTP report in that state, whatever the board's status.
 - Search field (named **Search**, placeholder "Search title, summary, #"), on the right. Case-insensitive substring of the title, latest hypothesis or summary, or an exact number ("12" or "#12"). Filters as you type.
 - **Filters** button beside the search, with a count of the panel's filters in use. It opens a panel that drops from the search (closed by **Done**, Escape, or a press outside it; what was typed stays) holding the labelled fields below, and **Clear filters**. Filters in use show as chips under the row, named **Technique**, **Observable**, **Opened from** and **Opened to** (e.g. "Technique: T1059"), each with an × (aria "Remove the {name} filter") that removes it.
@@ -2178,7 +2177,7 @@ A `requirements` message re-fetches only the requirements (What {Management} nee
 
 **Live updates:** Re-fetched on any workspace message (new boards, edits, TTP report changes).
 
-<!-- src: investigator/space/ListView.tsx, investigator/space/TeamRequirements.tsx, shared/plan/PlanRequirements.tsx (standingHere), shared/requirements/data.ts (usePlanRequirements), investigator/space/list/ListFilterBar.tsx, investigator/space/list/listFilters.ts, investigator/space/list/InvestigationRow.tsx, investigator/space/list/useInvestigationsByValue.ts, investigator/data.ts, backend boards/routes/workspaces.py (list_investigations), boards/views.py (list_rows) -->
+<!-- src: investigator/space/ListView.tsx, investigator/space/list/ListFilterBar.tsx, investigator/space/list/listFilters.ts, investigator/space/list/InvestigationRow.tsx, investigator/space/list/useInvestigationsByValue.ts, investigator/data.ts, backend boards/routes/workspaces.py (list_investigations), boards/views.py (list_rows) -->
 
 ### New investigation dialog — from the investigation space (N or the button)
 
@@ -2567,13 +2566,13 @@ Actor replays (Intel and Management bundles) use the same player: across the COP
 
 <!-- src: investigator/cop/CopReleaseList.tsx, investigator/cop/releases.ts, backend cop/router.py (team_releases) -->
 
-### Plan — `/app/w/:wsId/plan`
+### Plan — `/app/w/:wsId/plan`, `/intel/plan/:wsId`, `/management/plan/:wsId`
 
-**Who:** Members. (The {Intel cell} and {Management} read and change a team's plan through the API (2.21); their own pages come with a later step.)
+**Who:** Members, in the investigator; the {Intel cell} and {Management}, for any {workspace}, under **Plans** in their own areas (2.21). Each sees the same plan, with what they may do on it.
 
 **Purpose:** The team's question-driven hunt, its top: what it thinks is happening (the working theory), what {Management} needs to know, and what it knows (facts and assumptions).
 
-**Layout:** Heading **Plan** with "What this {workspace} thinks is happening, and what it knows."; then three blocks, each a panel whose heading folds it to one line (remembered in this browser, `bluemeld.plan.fold.<block>`):
+**Layout:** Heading **Plan** with "What this {workspace} thinks is happening, and what it knows." (in the {Intel cell}'s and {Management}'s areas: "What {workspace name} thinks is happening, and what it knows. Its members work on the same plan.", and at the right, when there are several {workspaces}, a picker of every {workspace} by name, named {workspace}); then three blocks, each a panel whose heading folds it to one line (remembered in this browser, `bluemeld.plan.fold.<block>`):
 - **Working theory**, with who wrote it and when beside the heading, then **N earlier versions**, which opens **Versions of the working theory**: every version newest first, the current one marked **Current**, each with who wrote it and when and, for an approved suggestion, who approved it. The theory at the body size and a reading width (75 characters), cut to three lines with **Show more** / **Show less** only when the cut hides something. A change waiting for approval shows beside it (wider than 1100 px) or under it: **Waiting for approval**, "Suggested by {name, or you}, {when} · adds N words, removes N words · {Management} or the {Intel cell} decides", with **Approve** and **Decline** for someone who decides and **Withdraw** for whoever suggested it; then its words marked against the working theory, added ones underlined and removed ones struck through (no marks and no count when the texts are too long to compare quickly, past a million word pairs; two theories at the 4,000-character limit are well under it). Folded, it shows "…" and the passage from a few words before its first change, so the change is in view; **Show more** opens the whole.
 - **What {Management} needs to know**, with "N requirements · N answered · N suggested" beside the heading (the last part while any wait; nothing while there are none; when it wraps, each part stays whole) and **Suggest a requirement** ({Management}: **Add a requirement**, disabled at 20 with "The list is full at 20. Close a requirement to add or approve another." as its tooltip and under the list), which opens the dialog of the Requirements page (Part 10). Each requirement on the list, numbered in order, the first seven and **Show all N** / **Show the first seven**; the whole line is one button that opens it: its words, "Answered for {workspace name} · {confidence} confidence" (or "Answered for the incident · …", when only the incident's answer exists; "Not answered yet" when neither does) under them, and at the right where it stands for this {workspace}: **Answered** (green) when the {workspace} has its own answer, otherwise the incident's status as the Requirements page shows it (**Answered** green; **Needs a fresh answer** or **Open** amber); "N answered" counts the **Answered**. Then, under **Waiting for approval (N)**, the suggestions waiting, oldest first, the first three and **Show all N** / **Show the first three**: a dashed "+" for the number, the words, "Suggested by {name, or you}, … ago", and **Approve** and **Decline** ({Management}; **Approve** disabled with the same tooltip while the list is full) or **Withdraw** (whoever suggested it). None at all: "No requirements yet. {Management} sets them; anyone can suggest one."
   - A requirement opens **Requirement N**: its words, **Why it matters** ("Not given." when empty), **The answer for {workspace name}** (or "Not answered for {workspace name} yet."), **The incident's answer** (or "Not answered yet."), each answer with "{confidence} confidence · {name}, … ago"; **Answer for {workspace name}** / **Change the answer for {workspace name}** for {Management} and the {Intel cell}, which opens the answer dialog for that {workspace} alone, starting from its answer; and **Close**.
@@ -2589,9 +2588,11 @@ Actor replays (Intel and Management bundles) use the same player: across the COP
 
 **States:** Loading spinner. A failed load shows "Could not load the plan" (or "Could not load the requirements", in its block) with the error and **Try again**. Empty lists: "No facts yet. Add what the team has confirmed; its source can follow." / "No assumptions yet. Write down what the team takes for granted, so that it can be tested."
 
-**Live updates:** a `plan` message on the workspace topic re-fetches the working theory and what we know; a `requirements` message, the requirements.
+**In the {Intel cell}'s and {Management}'s areas:** **Plans** (after **Overview** / **Dashboard**) opens `/plan`, which goes to the plan of the {workspace} this browser opened there last, else of the first {workspace} (the first one added); the browser remembers the {workspace} (`bluemeld.plan.ws`). Choosing another in the picker opens its plan; anything left open (an editor, a dialog) stays with the first. Its {workspaces} come from `GET /teams`. With none: "No {workspaces} yet" and "Each {workspace} has a plan. It appears here once the admin adds one." A {workspace} that isn't in the incident: "Plan not found", "That {workspace} isn't in this incident." with **Open another {workspace}'s plan**, and the picker offers "Choose a {workspace}". The {workspaces} failing to load: "Could not load the {workspaces}" with **Try again**.
 
-<!-- src: investigator/plan/TeamPlanPage.tsx, shared/plan/ (PlanTop.tsx, WorkingTheory.tsx, ClampedText.tsx, useClamp.ts, wordDiff.ts, TheoryVersions.tsx, PlanRequirements.tsx, PlanSuggestions.tsx, RequirementDetails.tsx, WhatWeKnow.tsx, KnownRow.tsx, PlanBlock.tsx, bits.tsx, data.ts, useFold.ts, plan.css, plan-requirements.css), shared/requirements/ (data.ts, RequirementDialog.tsx, AnswerDialog.tsx, SuggestionsPanel.tsx), investigator/WorkspaceLayout.tsx -->
+**Live updates:** a `plan` message on the workspace topic re-fetches the working theory and what we know; a `requirements` message, the requirements. In the {Intel cell}'s and {Management}'s areas, every `intel` / `mgmt` message does (a `plan` one names its {workspace}).
+
+<!-- src: investigator/plan/TeamPlanPage.tsx, investigator/Entry.tsx, shared/plan/ (AreaPlanPage.tsx, PlanTop.tsx, WorkingTheory.tsx, ClampedText.tsx, useClamp.ts, wordDiff.ts, TheoryVersions.tsx, PlanRequirements.tsx, PlanSuggestions.tsx, RequirementDetails.tsx, WhatWeKnow.tsx, KnownRow.tsx, PlanBlock.tsx, bits.tsx, data.ts, useFold.ts, plan.css, plan-requirements.css), shared/requirements/ (data.ts, RequirementDialog.tsx, AnswerDialog.tsx, SuggestionsPanel.tsx), shared/teams.tsx (useTeams), investigator/WorkspaceLayout.tsx, intel/IntelApp.tsx, intel/keys.ts (plan), management/ManagementApp.tsx, management/data.ts (mk.plan) -->
 
 ### Bulletins — `/app/w/:wsId/bulletins`
 
@@ -4318,7 +4319,7 @@ The Intel bundle is served under `/intel/` (React Router `basename="/intel"`). E
 
 **Interactions:**
 - **BlueMeld {intel_cell}** brand: full page link to `/intel/`.
-- Nav links, in order: **Overview**, **Queue**, **{Investigations}**, **Actors**, **IOCs**, **Overlaps**, **COP**, **Versions**, **Actions**, **Requirements**, **Questions**, **{bulletins}**, **Libraries**. The active link is highlighted (Overview matches `/` exactly).
+- Nav links, in order: **Overview**, **Plans**, **Queue**, **{Investigations}**, **Actors**, **IOCs**, **Overlaps**, **COP**, **Versions**, **Actions**, **Requirements**, **Questions**, **{bulletins}**, **Libraries**. The active link is highlighted (Overview matches `/` exactly).
   - **Queue** shows a count: reports with status `submitted` or `intel_review` that are not held.
   - **Actions** shows a count: action requests with status `raised`.
   - **Questions** shows a count: open questions addressed to the Fusion cell (`for_kind=intel`).
@@ -5243,6 +5244,7 @@ The replay player's keys answer only in the topmost player, while the focus is n
 | Nav item | Path | Badge count |
 |---|---|---|
 | **Dashboard** | `/management/` | none |
+| **Plans** | `/management/plan`, then `/management/plan/:wsId` (a team's plan, Part 8) | none |
 | **Reports** | `/management/versions` | Versions awaiting a decision, from the dashboard payload. The dashboard's TLP chips do not filter it. |
 | **{Investigations}** (only when Management reads every board live, 3.12) | `/management/boards` | none |
 | **Requirements** | `/management/requirements` | none |

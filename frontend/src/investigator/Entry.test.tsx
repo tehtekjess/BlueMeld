@@ -76,34 +76,34 @@ describe("investigator entry: a board link", () => {
 });
 
 describe("investigator entry: home", () => {
-  it("opens the workspace this browser visited last", () => {
+  it("opens the plan of the workspace this browser visited last", () => {
     localStorage.setItem("bluemeld.ws", blue2.id);
 
     openAt("/");
 
-    expect(screen.getByTestId("landed")).toHaveTextContent(`/w/${blue2.id}`);
+    expect(screen.getByTestId("landed").textContent).toBe(`/w/${blue2.id}/plan`);
   });
 
-  it("opens the user's first workspace when the one visited last is no longer theirs", () => {
+  it("opens the plan of the user's first workspace when the one visited last is no longer theirs", () => {
     localStorage.setItem("bluemeld.ws", "ws_gone");
 
     openAt("/");
 
-    expect(screen.getByTestId("landed")).toHaveTextContent(`/w/${blue1.id}`);
+    expect(screen.getByTestId("landed").textContent).toBe(`/w/${blue1.id}/plan`);
   });
 
-  it("opens the first workspace on a first visit", () => {
+  it("opens the first workspace's plan on a first visit", () => {
     openAt("/");
 
-    expect(screen.getByTestId("landed")).toHaveTextContent(`/w/${blue1.id}`);
+    expect(screen.getByTestId("landed").textContent).toBe(`/w/${blue1.id}/plan`);
   });
 
-  it("sends an unknown path to the home workspace", () => {
+  it("sends an unknown path to the home workspace's plan", () => {
     localStorage.setItem("bluemeld.ws", blue2.id);
 
     openAt("/somewhere/else");
 
-    expect(screen.getByTestId("landed")).toHaveTextContent(`/w/${blue2.id}`);
+    expect(screen.getByTestId("landed").textContent).toBe(`/w/${blue2.id}/plan`);
   });
 
   it("tells a user with no workspace that they are not a member of any, in the organization's words", () => {

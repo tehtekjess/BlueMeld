@@ -1,0 +1,216 @@
+import { describe, expect, it, vi } from "vitest";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Route, Routes, useLocation } from "react-router-dom";
+import type { Me, PlanTop, Team } from "@shared/types";
+import { mockApi, nth, renderPage, reply } from "../../test/render";
+import meManagement from "../../test/fixtures/api/me-management.json";
+import meIntel from "../../test/fixtures/api/me-intel-lead.json";
+import teamsSample from "../../test/fixtures/api/teams.json";
+import mgmtPlan from "../../test/fixtures/api/management-workspace-plan.json";
+import mgmtRequirements from "../../test/fixtures/api/management-workspace-plan-requirements.json";
+import intelPlan from "../../test/fixtures/api/intel-workspace-plan.json";
+import intelRequirements from "../../test/fixtures/api/intel-workspace-plan-requirements.json";
+import versions from "../../test/fixtures/api/workspace-plan-versions.json";
+import { AreaPlanPage } from "./AreaPlanPage";
+
+const mara = meManagement as unknown as Me;
+const ian = meIntel as unknown as Me;
+const teams = teamsSample as Team[];
+const blue1 = nth(teams, 0);
+const blue2 = nth(teams, 1);
+const top = mgmtPlan as unknown as PlanTop;
+const PLAN = "/workspaces/:ws/plan";
+const LAST_TEAM = "bluemeld.plan.ws";
+
+/** The address the page is at. */
+function Address() {
+  const { pathname } = useLocation();
+  return <p data-testid="address">{pathname}</p>;
+}
+
+interface Open {
+  me?: Me;
+  plan?: unknown;
+  requirements?: unknown;
+  routes?: Record<string, unknown>;
+}
+
+/** The area's two routes, `/plan` and `/plan/:wsId`, as Management's or the Intel console's. */
+function openPlans(url: string, { me = mara, plan = mgmtPlan, requirements = mgmtRequirements, routes }: Open = {}) {
+  const api = mockApi({
+    "GET /teams": teams,
+    [`GET ${PLAN}`]: plan,
+    [`GET ${PLAN}/requirements`]: requirements,
+    [`GET ${PLAN}/theory/versions`]: versions,
+    ...routes,
+  });
+  const page = <AreaPlanPage planKey={(ws) => ["area", "plan", ws]} listKey={["area", "requirements"]} />;
+  renderPage(
+    <>
+      <Routes>
+        <Route path="/plan" element={page} />
+        <Route path="/plan/:wsId" element={page} />
+      </Routes>
+      <Address />
+    </>,
+    { me, path: "/*", url },
+  );
+  return api;
+}
+
+const address = () => screen.getByTestId("address").textContent;
+const picker = () => screen.getByRole("combobox", { name: "Blue team" });
+const loaded = () => screen.findByText(top.theory!.text, { selector: ".plan-theory-text" });
+const theoryBlock = () => screen.getByRole("button", { name: "Working theory" }).closest("section")!;
+
+describe("A team's plan in Management and the Intel console", () => {
+  it("opens the first team's plan, says whose it is, and offers every team", async () => {
+    const api = openPlans("/plan");
+
+    await loaded();
+    expect(address()).toBe(`/plan/${blue1.id}`);
+    expect(api.called(`GET /workspaces/${blue1.id}/plan`)).toHaveLength(1);
+    expect(screen.getByRole("heading", { level: 1, name: "Plan" })).toBeInTheDocument();
+    expect(
+      screen.getByText(`What ${blue1.name} thinks is happening, and what it knows. Its members work on the same plan.`),
+    ).toBeInTheDocument();
+    expect(picker()).toHaveValue(blue1.id);
+    expect(
+      within(picker())
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual([blue1.name, blue2.name]);
+    // the plan as the team sees it: the working theory, what Management needs to know, what we know
+    expect(await screen.findByRole("list", { name: "Requirements" })).toBeInTheDocument();
+    const blocks = Array.from(document.querySelectorAll(".plan-block-title")).map((h) => h.textContent);
+    expect(blocks).toEqual(["Working theory", "What Management needs to know", "What we know"]);
+  });
+
+  it("opens the team whose plan this browser opened last", async () => {
+    localStorage.setItem(LAST_TEAM, blue2.id);
+    const api = openPlans("/plan");
+
+    await loaded();
+    expect(address()).toBe(`/plan/${blue2.id}`);
+    expect(picker()).toHaveValue(blue2.id);
+    expect(api.called(`GET /workspaces/${blue1.id}/plan`)).toHaveLength(0);
+  });
+
+  it.each([
+    { case: "the team opened last is gone", stored: "ws_gone" },
+    { case: "the browser blocks storage", stored: null },
+  ])("opens the first team's plan when $case", async ({ stored }) => {
+    if (stored) localStorage.setItem(LAST_TEAM, stored);
+    else
+      vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+        throw new DOMException("Blocked", "SecurityError");
+      });
+    openPlans("/plan");
+
+    await loaded();
+    expect(address()).toBe(`/plan/${blue1.id}`);
+  });
+
+  it.each([
+    { who: "Management", me: mara, plan: mgmtPlan, requirements: mgmtRequirements, add: "Add a requirement" },
+    { who: "the Intel cell", me: ian, plan: intelPlan, requirements: intelRequirements, add: "Suggest a requirement" },
+  ])("lets $who decide on the working theory, and add or suggest a requirement", async (c) => {
+    openPlans(`/plan/${blue1.id}`, c);
+
+    await loaded();
+    expect(within(theoryBlock()).getByRole("button", { name: "Approve" })).toBeInTheDocument();
+    expect(within(theoryBlock()).getByRole("button", { name: "Decline" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: c.add })).toBeEnabled();
+  });
+
+  it("opens another team's plan from the picker, afresh, and remembers it", async () => {
+    const api = openPlans(`/plan/${blue1.id}`);
+    await loaded();
+    await userEvent.click(within(theoryBlock()).getByRole("button", { name: "Change" }));
+    expect(screen.getByRole("textbox", { name: "Working theory" })).toBeInTheDocument();
+
+    await userEvent.selectOptions(picker(), blue2.id);
+
+    await waitFor(() => expect(address()).toBe(`/plan/${blue2.id}`));
+    await waitFor(() => expect(api.called(`GET /workspaces/${blue2.id}/plan`)).toHaveLength(1));
+    expect(api.called(`GET /workspaces/${blue2.id}/plan/requirements`)).toHaveLength(1);
+    await loaded();
+    // the editor opened on the first team's plan stays with it
+    expect(screen.queryByRole("textbox", { name: "Working theory" })).not.toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`^What ${blue2.name} thinks`))).toBeInTheDocument();
+    expect(localStorage.getItem(LAST_TEAM)).toBe(blue2.id);
+  });
+
+  it("leaves an editor with its own team, also on going back to a team whose plan is loaded", async () => {
+    openPlans(`/plan/${blue1.id}`);
+    await loaded();
+    await userEvent.selectOptions(picker(), blue2.id);
+    await waitFor(() => expect(address()).toBe(`/plan/${blue2.id}`));
+    await loaded();
+    await userEvent.click(within(theoryBlock()).getByRole("button", { name: "Change" }));
+    expect(screen.getByRole("textbox", { name: "Working theory" })).toBeInTheDocument();
+
+    await userEvent.selectOptions(picker(), blue1.id);
+
+    await waitFor(() => expect(address()).toBe(`/plan/${blue1.id}`));
+    expect(screen.getByText(new RegExp(`^What ${blue1.name} thinks`))).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Working theory" })).not.toBeInTheDocument();
+  });
+
+  it("reaches the team picker first by keyboard", async () => {
+    openPlans(`/plan/${blue1.id}`);
+    await loaded();
+
+    await userEvent.tab();
+
+    expect(picker()).toHaveFocus();
+  });
+
+  it("shows no picker when the incident has one team", async () => {
+    openPlans("/plan", { routes: { "GET /teams": [blue1] } });
+
+    await loaded();
+    expect(address()).toBe(`/plan/${blue1.id}`);
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`^What ${blue1.name} thinks`))).toBeInTheDocument();
+  });
+
+  it("says there are no teams yet, in the organization's words", async () => {
+    const api = openPlans("/plan", { routes: { "GET /teams": [] } });
+
+    expect(await screen.findByText("No blue teams yet")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Each blue team has a plan\. It appears here once the admin adds one\./),
+    ).toBeInTheDocument();
+    expect(address()).toBe("/plan");
+    expect(api.calls.filter((c) => c.path.startsWith("/workspaces/"))).toEqual([]);
+  });
+
+  it("says a team that isn't in the incident has no plan here, and opens another", async () => {
+    openPlans("/plan/ws_gone");
+
+    expect(await screen.findByText("Plan not found")).toBeInTheDocument();
+    expect(screen.getByText("Choose a blue team to open its plan.")).toBeInTheDocument();
+    expect(picker()).toHaveValue("");
+    expect(within(picker()).getByRole("option", { name: "Choose a blue team" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("link", { name: "Open another blue team's plan" }));
+
+    await loaded();
+    expect(address()).toBe(`/plan/${blue1.id}`);
+  });
+
+  it("says why the teams didn't load, and tries again", async () => {
+    let down = true;
+    openPlans("/plan", {
+      routes: { "GET /teams": () => (down ? reply(500, { detail: "The server stopped." }) : teams) },
+    });
+
+    expect(await screen.findByText("Could not load the blue teams")).toBeInTheDocument();
+    down = false;
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await loaded();
+    expect(address()).toBe(`/plan/${blue1.id}`);
+  });
+});

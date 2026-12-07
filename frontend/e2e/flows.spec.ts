@@ -31,6 +31,15 @@ async function as(browser: Browser, who: Who) {
   return { context, page, watcher: new Watcher(page), api: context.request };
 }
 
+/** Open the team's investigations from the top navigation: a team lands on its plan (SPEC 2.21). */
+async function openInvestigations(page: Page): Promise<void> {
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Investigations", exact: true })
+    .click();
+  await page.waitForURL(/\/app\/w\/[^/?]+$/);
+}
+
 /** How long a toast may take to appear after its click (scaled for the engine). */
 const TOAST_WAIT_MS = 15_000;
 
@@ -62,7 +71,9 @@ test("a finding goes from a team's board through the Intel cell to an accepted v
   // ---- the team: capture, structure, report, submit -----------------------------------------
   const lee = await as(browser, "lee");
   await lee.page.goto("/app/");
-  await lee.page.waitForURL(/\/app\/w\/[^/?]+$/);
+  await lee.page.waitForURL(/\/app\/w\/[^/?]+\/plan$/); // a team's plan is its first page
+  await settle(lee.page, lee.watcher);
+  await openInvestigations(lee.page);
   await settle(lee.page, lee.watcher);
   await lee.page.keyboard.press("n");
   const create = dialog(lee.page, /^New /);
@@ -266,9 +277,13 @@ test("an admin adds a team and a user, who can then sign in and work in that tea
   const page = await context.newPage();
   const watcher = new Watcher(page);
   await page.goto("/app/");
-  await page.waitForURL(/\/app\/w\/[^/?]+$/);
+  await page.waitForURL(/\/app\/w\/[^/?]+\/plan$/);
   await settle(page, watcher);
   await expect(page.locator(".topbar")).toContainText(team);
+  // a new team's plan is empty, and says who writes it
+  await expect(page.getByRole("button", { name: "Suggest a working theory" })).toBeVisible();
+  await openInvestigations(page);
+  await settle(page, watcher);
   await page.keyboard.press("n");
   await dialog(page, /^New /).locator("input.input").first().fill("First board");
   await dialog(page, /^New /)

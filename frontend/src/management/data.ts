@@ -27,6 +27,8 @@ export const mk = {
   all: ["mgmt"] as const,
   dashboard: ["mgmt", "dashboard"] as const,
   requirements: ["mgmt", "requirements"] as const,
+  /** The top of a team's plan (SPEC 2.21). */
+  plan: (ws: string) => ["mgmt", "plan", ws] as const,
   versions: (state: string, actor?: string) => ["mgmt", "versions", state, actor || ""] as const,
   version: (id: string | undefined) => ["mgmt", "version", id] as const,
   inv: (id: string | undefined) => ["mgmt", "inv", id] as const,

@@ -13,7 +13,6 @@ import { InvestigationRow } from "./list/InvestigationRow";
 import { ListFilterBar } from "./list/ListFilterBar";
 import { filterInvestigations, statusCounts, type ListFilterValues } from "./list/listFilters";
 import { useInvestigationsByValue } from "./list/useInvestigationsByValue";
-import { TeamRequirements } from "./TeamRequirements";
 
 const NO_FILTERS: ListFilterValues = { status: "", text: "", technique: "", from: "", to: "" };
 
@@ -66,7 +65,6 @@ export function ListView({ wsId, onNew }: { wsId: string; onNew: () => void }): 
 
   return (
     <div className="page list-page">
-      <TeamRequirements wsId={wsId} />
       <ListFilterBar
         filters={filters}
         setFilter={(key, value) => setFilters((f) => ({ ...f, [key]: value }))}

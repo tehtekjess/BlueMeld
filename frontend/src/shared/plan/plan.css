@@ -358,3 +358,9 @@
 .plan-know-editor {
   gap: 6px;
 }
+
+/* the team picker on the Intel console's and Management's plan: as wide as its longest name */
+.select.plan-team-pick {
+  width: auto;
+  max-width: 100%;
+}

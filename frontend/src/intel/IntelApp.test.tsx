@@ -1,14 +1,17 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { FakeEventSource } from "../test/setup";
-import { mockApi, renderPage } from "../test/render";
+import { mockApi, nth, renderPage } from "../test/render";
 import { IntelApp } from "./IntelApp";
 import overview from "../test/fixtures/api/intel-overview.json";
 import queueSample from "../test/fixtures/api/intel-queue.json";
 import questions from "../test/fixtures/api/intel-questions.json";
 import actionRequests from "../test/fixtures/api/management-action-requests.json";
 import meIntelLead from "../test/fixtures/api/me-intel-lead.json";
-import type { IntelTTPRow, Me } from "@shared/types";
+import teamsSample from "../test/fixtures/api/teams.json";
+import intelPlanSample from "../test/fixtures/api/intel-workspace-plan.json";
+import intelRequirements from "../test/fixtures/api/intel-workspace-plan-requirements.json";
+import type { IntelTTPRow, Me, PlanTop, Team } from "@shared/types";
 
 const me = meIntelLead as unknown as Me;
 const queue = queueSample as unknown as IntelTTPRow[];
@@ -16,6 +19,8 @@ const withIntel = queue.filter((t) => t.status === "submitted" || t.status === "
 /** A report with the Intel cell that is on hold: the Queue's count leaves it out. */
 const held: IntelTTPRow = { ...withIntel[0]!, id: `${withIntel[0]!.id}_held`, held: true };
 const raised = actionRequests.slice(0, 2);
+const teams = teamsSample as Team[];
+const intelPlan = intelPlanSample as unknown as PlanTop;
 
 function renderIntel(url = "/", routes: Record<string, unknown> = {}) {
   const api = mockApi({
@@ -46,6 +51,7 @@ describe("Intel console: navigation", () => {
         .map((a) => a.textContent.replace(/\d+$/, "")),
     ).toEqual([
       "Overview",
+      "Plans",
       "Queue",
       me.org.labels.investigations,
       "Actors",
@@ -97,5 +103,30 @@ describe("Intel console: live updates", () => {
     act(() => FakeEventSource.instances.at(-1)!.emit("message", { topic: "intel", type: "ttp_report" }));
 
     await waitFor(() => expect(api.called("GET /intel/queue").length).toBeGreaterThan(before));
+  });
+});
+
+describe("Intel console: a team's plan", () => {
+  it("opens Plans on the first team's plan, and reloads it when the plan or the requirements change", async () => {
+    const team = nth(teams, 0);
+    const api = renderIntel("/plan", {
+      "GET /teams": teams,
+      "GET /workspaces/:ws/plan": intelPlan,
+      "GET /workspaces/:ws/plan/requirements": intelRequirements,
+    });
+    await screen.findByText(intelPlan.theory!.text, { selector: ".plan-theory-text" });
+    expect(link(/^Plans/)).toHaveAttribute("aria-current", "page");
+    await waitFor(() => expect(FakeEventSource.instances.at(-1)?.url).toContain("intel"));
+    const plan = `GET /workspaces/${team.id}/plan`;
+    const requirements = `GET /workspaces/${team.id}/plan/requirements`;
+    await waitFor(() => expect(api.called(requirements)).toHaveLength(1));
+    const before = api.called(plan).length;
+
+    act(() =>
+      FakeEventSource.instances.at(-1)!.emit("message", { topic: "intel", type: "plan", workspace_id: team.id }),
+    );
+    await waitFor(() => expect(api.called(plan).length).toBeGreaterThan(before));
+    act(() => FakeEventSource.instances.at(-1)!.emit("message", { topic: "intel", type: "requirements" }));
+    await waitFor(() => expect(api.called(requirements).length).toBeGreaterThan(1));
   });
 });

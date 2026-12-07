@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import {
   BookOpen,
   ClipboardList,
+  ClipboardPen,
   FileStack,
   FingerprintPattern,
   Gauge,
@@ -16,6 +17,7 @@ import {
   Target,
 } from "lucide-react";
 import { useLabels } from "@shared/auth";
+import { AreaPlanPage } from "@shared/plan/AreaPlanPage";
 import { RequirementsPage } from "@shared/requirements/RequirementsPage";
 import { AppShell, type NavItem } from "@shared/shell";
 import { useLiveInvalidate } from "@shared/live";
@@ -53,6 +55,7 @@ export function IntelApp(): ReactElement {
   const waiting = (queue.data ?? []).filter((t) => WITH_INTEL.has(t.status) && !t.held).length;
   const nav: NavItem[] = [
     { to: "/", label: "Overview", icon: <Gauge size={15} />, end: true },
+    { to: "/plan", label: "Plans", icon: <ClipboardPen size={15} /> },
     { to: "/queue", label: "Queue", icon: <ClipboardList size={15} />, count: waiting },
     { to: "/investigations", label: labels.investigations || "Investigations", icon: <BookOpen size={15} /> },
     { to: "/actors", label: "Actors", icon: <Skull size={15} /> },
@@ -90,6 +93,8 @@ export function IntelApp(): ReactElement {
         <Route path="/libraries" element={<Libraries />} />
         <Route path="/questions" element={<Questions />} />
         <Route path="/requirements" element={<RequirementsPage listKey={ik.requirements} adds={false} />} />
+        <Route path="/plan" element={<AreaPlanPage planKey={ik.plan} listKey={ik.requirements} />} />
+        <Route path="/plan/:wsId" element={<AreaPlanPage planKey={ik.plan} listKey={ik.requirements} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

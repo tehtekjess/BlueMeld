@@ -140,34 +140,6 @@
   padding: 10px 14px;
 }
 
-/* the team's list, above its boards */
-.req-team {
-  margin-bottom: 12px;
-}
-
-.req-team-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 8px 12px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-weight: 650;
-  text-align: left;
-  cursor: pointer;
-}
-
-.req-team-list {
-  margin: 0;
-  padding: 0 14px 10px 34px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
 @media (width <= 640px) {
   .req-main {
     flex-wrap: wrap;
