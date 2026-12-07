@@ -13,3 +13,9 @@ export function standingHere(r: PlanRequirement): { label: string; badge: string
   if (r.team_answer) return { label: "Answered", badge: statusBadge("answered") };
   return { label: statusLabel(r), badge: statusBadge(r.status) };
 }
+
+/** Whose answer that standing rests on, said after the badge: the team's own, else the incident's; none while open. */
+export function standingWhose(r: PlanRequirement, teamName: string): string {
+  if (r.team_answer) return `for ${teamName}`;
+  return r.status === "answered" ? "for the incident" : "";
+}

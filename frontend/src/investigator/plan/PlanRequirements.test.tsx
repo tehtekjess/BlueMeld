@@ -92,24 +92,24 @@ describe("A team's plan, its requirements", () => {
     expect(within(dialog).queryByRole("button", { name: /Answer for/ })).not.toBeInTheDocument();
   });
 
-  it("says in a requirement's dialog where it stands for the team, as its line does", async () => {
+  it("says in a requirement's dialog where it stands for the team, and whose answer that rests on", async () => {
     openPlan();
     const block = await requirementsBlock();
+    /** The words beside the badge in the dialog of the requirement whose line's name matches `line`. */
+    async function standing(line: RegExp, n: number, badge: string): Promise<string | null> {
+      await userEvent.click(within(block).getByRole("button", { name: line }));
+      const dialog = screen.getByRole("dialog", { name: `Requirement ${n}` });
+      const words = within(dialog).getByText(badge, { selector: ".badge" }).parentElement!.textContent;
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      return words;
+    }
 
-    // open for the incident, but answered for the team by its own answer
-    await userEvent.click(within(block).getByRole("button", { name: /Is the actor still active/ }));
-    const answered = screen.getByRole("dialog", { name: "Requirement 2" });
-    expect(within(answered).getByText("Answered", { selector: ".badge" }).parentElement).toHaveTextContent(
-      `Answered for ${team.name}`,
-    );
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-
-    await userEvent.click(within(block).getByRole("button", { name: /Which accounts and hosts are affected/ }));
-    const open = screen.getByRole("dialog", { name: "Requirement 4" });
-    expect(within(open).getByText("Open", { selector: ".badge" }).parentElement).toHaveTextContent(
-      `Open for ${team.name}`,
-    );
+    // answered for the incident, the team having none of its own (regression: it said "for Blue team 1")
+    expect(await standing(/Is data leaving the network/, 1, "Answered")).toBe("Answered for the incident");
+    // open for the incident, but answered by the team's own answer
+    expect(await standing(/Is the actor still active/, 2, "Answered")).toBe(`Answered for ${team.name}`);
+    expect(await standing(/Which accounts and hosts are affected/, 4, "Open")).toBe("Open");
   });
 
   it("keeps an open requirement up to date, and closes it once it leaves the list", async () => {
