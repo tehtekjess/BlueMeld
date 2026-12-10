@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useLabels } from "@shared/auth";
 import { AreaPlanPage } from "@shared/plan/AreaPlanPage";
-import { usePlansWaiting } from "@shared/plan/data";
+import { teamsWaiting, usePlansWaiting } from "@shared/plan/data";
 import { RequirementsPage } from "@shared/requirements/RequirementsPage";
 import { AppShell, type NavItem } from "@shared/shell";
 import { useLiveInvalidate } from "@shared/live";
@@ -57,7 +57,7 @@ export function IntelApp(): ReactElement {
   const waiting = (queue.data ?? []).filter((t) => WITH_INTEL.has(t.status) && !t.held).length;
   const nav: NavItem[] = [
     { to: "/", label: "Overview", icon: <Gauge size={15} />, end: true },
-    { to: "/plan", label: "Plans", icon: <ClipboardPen size={15} />, count: plans.data?.theory.length ?? 0 },
+    { to: "/plan", label: "Plans", icon: <ClipboardPen size={15} />, count: teamsWaiting(plans.data).size },
     { to: "/queue", label: "Queue", icon: <ClipboardList size={15} />, count: waiting },
     { to: "/investigations", label: labels.investigations || "Investigations", icon: <BookOpen size={15} /> },
     { to: "/actors", label: "Actors", icon: <Skull size={15} /> },

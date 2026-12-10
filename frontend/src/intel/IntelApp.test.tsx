@@ -9,9 +9,9 @@ import questions from "../test/fixtures/api/intel-questions.json";
 import actionRequests from "../test/fixtures/api/management-action-requests.json";
 import meIntelLead from "../test/fixtures/api/me-intel-lead.json";
 import teamsSample from "../test/fixtures/api/teams.json";
-import plansWaiting from "../test/fixtures/api/plans-waiting.json";
 import intelPlanSample from "../test/fixtures/api/intel-workspace-plan.json";
 import intelRequirements from "../test/fixtures/api/intel-workspace-plan-requirements.json";
+import { deciderPlanList, plansWaiting } from "../test/planList";
 import type { IntelTTPRow, Me, PlanTop, Team } from "@shared/types";
 
 const me = meIntelLead as unknown as Me;
@@ -109,12 +109,25 @@ describe("Intel console: live updates", () => {
 
 describe("Intel console: a team's plan", () => {
   it("counts on Plans the teams whose working theory has a change waiting", async () => {
-    renderIntel("/", { "GET /plans/waiting": plansWaiting });
-    await waitFor(() => expect(link(/^Plans/)).toHaveTextContent(new RegExp(`^Plans${plansWaiting.theory.length}$`)));
+    const waiting = plansWaiting();
+    renderIntel("/", { "GET /plans/waiting": waiting });
+    await waitFor(() => expect(link(/^Plans/)).toHaveTextContent(new RegExp(`^Plans${waiting.theory.length}$`)));
+  });
+
+  it("counts a team once on Plans, whether its theory or a hypothesis waits, or both", async () => {
+    renderIntel("/", {
+      "GET /plans/waiting": plansWaiting({ theory: ["ws_a", "ws_b"], hypotheses: ["ws_b", "ws_c"] }),
+    });
+    await waitFor(() => expect(link(/^Plans/)).toHaveTextContent(/^Plans3$/));
+  });
+
+  it("counts a team on Plans when only a hypothesis waits", async () => {
+    renderIntel("/", { "GET /plans/waiting": plansWaiting({ theory: [], hypotheses: ["ws_a"] }) });
+    await waitFor(() => expect(link(/^Plans/)).toHaveTextContent(/^Plans1$/));
   });
 
   it("shows no count on Plans when no change waits", async () => {
-    const api = renderIntel("/", { "GET /plans/waiting": { theory: [] } });
+    const api = renderIntel("/", { "GET /plans/waiting": plansWaiting({ theory: [] }) });
     await waitFor(() => expect(api.called("GET /plans/waiting")).toHaveLength(1));
     expect(link(/^Plans/)).toHaveTextContent(/^Plans$/);
   });
@@ -125,6 +138,7 @@ describe("Intel console: a team's plan", () => {
       "GET /teams": teams,
       "GET /workspaces/:ws/plan": intelPlan,
       "GET /workspaces/:ws/plan/requirements": intelRequirements,
+      "GET /workspaces/:ws/plan/list": deciderPlanList(),
     });
     await screen.findByText(intelPlan.theory!.text, { selector: ".plan-theory-text" });
     expect(link(/^Plans/)).toHaveAttribute("aria-current", "page");
@@ -138,6 +152,7 @@ describe("Intel console: a team's plan", () => {
       FakeEventSource.instances.at(-1)!.emit("message", { topic: "intel", type: "plan", workspace_id: team.id }),
     );
     await waitFor(() => expect(api.called(plan).length).toBeGreaterThan(before));
+    await waitFor(() => expect(api.called(`${plan}/list`).length).toBeGreaterThan(1)); // and its hypotheses
     act(() => FakeEventSource.instances.at(-1)!.emit("message", { topic: "intel", type: "requirements" }));
     await waitFor(() => expect(api.called(requirements).length).toBeGreaterThan(1));
   });

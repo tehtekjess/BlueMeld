@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useLabels, useMe } from "@shared/auth";
 import { AreaPlanPage } from "@shared/plan/AreaPlanPage";
-import { usePlansWaiting } from "@shared/plan/data";
+import { teamsWaiting, usePlansWaiting } from "@shared/plan/data";
 import { RequirementsPage } from "@shared/requirements/RequirementsPage";
 import { AppShell, type NavItem } from "@shared/shell";
 import { useLiveInvalidate } from "@shared/live";
@@ -45,7 +45,7 @@ export function ManagementApp(): ReactElement {
   const unacked = (bulletins.data ?? []).filter((b) => !b.acknowledged).length;
   const nav: NavItem[] = [
     { to: "/", label: "Dashboard", icon: <Gauge size={15} />, end: true },
-    { to: "/plan", label: "Plans", icon: <ClipboardPen size={15} />, count: badge(plans.data?.theory.length) },
+    { to: "/plan", label: "Plans", icon: <ClipboardPen size={15} />, count: badge(teamsWaiting(plans.data).size) },
     {
       to: "/versions",
       label: "Reports",

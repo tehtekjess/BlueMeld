@@ -27,9 +27,9 @@ export const mk = {
   all: ["mgmt"] as const,
   dashboard: ["mgmt", "dashboard"] as const,
   requirements: ["mgmt", "requirements"] as const,
-  /** The top of a team's plan (SPEC 2.21). */
+  /** A team's plan (SPEC 2.21). */
   plan: (ws: string) => ["mgmt", "plan", ws] as const,
-  /** The teams whose working theory has a change waiting for approval. */
+  /** The teams with something on their plan waiting for approval. */
   plansWaiting: ["mgmt", "plans", "waiting"] as const,
   versions: (state: string, actor?: string) => ["mgmt", "versions", state, actor || ""] as const,
   version: (id: string | undefined) => ["mgmt", "version", id] as const,

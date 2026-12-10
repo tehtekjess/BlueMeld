@@ -7,9 +7,9 @@ import dashboard from "../test/fixtures/api/management-dashboard.json";
 import bulletinsSample from "../test/fixtures/api/management-bulletins.json";
 import investigationSample from "../test/fixtures/api/management-investigation.json";
 import teamsSample from "../test/fixtures/api/teams.json";
-import plansWaiting from "../test/fixtures/api/plans-waiting.json";
 import mgmtPlanSample from "../test/fixtures/api/management-workspace-plan.json";
 import mgmtRequirements from "../test/fixtures/api/management-workspace-plan-requirements.json";
+import { deciderPlanList, plansWaiting } from "../test/planList";
 import userEvent from "@testing-library/user-event";
 import type { Bulletin, ManagementInvestigation, PlanTop, Team } from "@shared/types";
 
@@ -154,12 +154,25 @@ describe("Management portal: live updates", () => {
 
 describe("Management portal: a team's plan", () => {
   it("counts on Plans the teams whose working theory has a change waiting", async () => {
-    renderManagement("/", { "GET /plans/waiting": plansWaiting });
-    await waitFor(() => expect(link(/^Plans/)).toHaveTextContent(new RegExp(`^Plans${plansWaiting.theory.length}$`)));
+    const waiting = plansWaiting();
+    renderManagement("/", { "GET /plans/waiting": waiting });
+    await waitFor(() => expect(link(/^Plans/)).toHaveTextContent(new RegExp(`^Plans${waiting.theory.length}$`)));
+  });
+
+  it("counts a team once on Plans, whether its theory or a hypothesis waits, or both", async () => {
+    renderManagement("/", {
+      "GET /plans/waiting": plansWaiting({ theory: ["ws_a", "ws_b"], hypotheses: ["ws_b", "ws_c"] }),
+    });
+    await waitFor(() => expect(link(/^Plans/)).toHaveTextContent(/^Plans3$/));
+  });
+
+  it("counts a team on Plans when only a hypothesis waits", async () => {
+    renderManagement("/", { "GET /plans/waiting": plansWaiting({ theory: [], hypotheses: ["ws_a"] }) });
+    await waitFor(() => expect(link(/^Plans/)).toHaveTextContent(/^Plans1$/));
   });
 
   it("shows no count on Plans when no change waits", async () => {
-    const api = renderManagement("/", { "GET /plans/waiting": { theory: [] } });
+    const api = renderManagement("/", { "GET /plans/waiting": plansWaiting({ theory: [] }) });
     await waitFor(() => expect(api.called("GET /plans/waiting")).toHaveLength(1));
     expect(link(/^Plans/)).toHaveTextContent(/^Plans$/);
   });
@@ -170,6 +183,7 @@ describe("Management portal: a team's plan", () => {
       "GET /teams": teams,
       "GET /workspaces/:ws/plan": mgmtPlan,
       "GET /workspaces/:ws/plan/requirements": mgmtRequirements,
+      "GET /workspaces/:ws/plan/list": deciderPlanList(),
     });
     await screen.findByText(mgmtPlan.theory!.text, { selector: ".plan-theory-text" });
     expect(link(/^Plans/)).toHaveAttribute("aria-current", "page");
@@ -183,6 +197,7 @@ describe("Management portal: a team's plan", () => {
       FakeEventSource.instances.at(-1)!.emit("message", { topic: "mgmt", type: "plan", workspace_id: team.id }),
     );
     await waitFor(() => expect(api.called(plan).length).toBeGreaterThan(before));
+    await waitFor(() => expect(api.called(`${plan}/list`).length).toBeGreaterThan(1)); // and its hypotheses
     act(() => FakeEventSource.instances.at(-1)!.emit("message", { topic: "mgmt", type: "requirements" }));
     await waitFor(() => expect(api.called(requirements).length).toBeGreaterThan(1));
   });
