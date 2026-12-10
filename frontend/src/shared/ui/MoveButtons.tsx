@@ -46,7 +46,8 @@ interface MoveButtonProps {
   describedBy: string;
 }
 
-/** Move up or Move down, named and titled; at the end of the list it does nothing and says it is disabled. */
+/** Move up or Move down, named and titled; at the end of the list it does nothing and says it is disabled. Pressing it
+ * gives it the focus in every browser: Safari leaves the focus where it was when a button is clicked. */
 function MoveButton({ label, icon, end, onMove, describedBy }: MoveButtonProps): ReactElement {
   return (
     <Button
@@ -57,7 +58,10 @@ function MoveButton({ label, icon, end, onMove, describedBy }: MoveButtonProps):
       title={label}
       aria-disabled={end}
       aria-describedby={describedBy}
-      onClick={end ? undefined : onMove}
+      onClick={(e) => {
+        e.currentTarget.focus();
+        if (!end) onMove();
+      }}
     />
   );
 }
