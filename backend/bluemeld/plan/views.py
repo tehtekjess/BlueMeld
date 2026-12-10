@@ -3,7 +3,7 @@ knows (SPEC 2.21)."""
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from sqlalchemy.orm import Session
 
@@ -23,9 +23,10 @@ class PlanPerson(TypedDict):
 
 
 class PlansWaitingOut(TypedDict):
-    """What waits for Management or the Intel cell on the teams' plans."""
+    """What waits for Management or the Intel cell on the teams' plans: for each kind, the teams by id."""
 
     theory: list[str]  # the teams whose working theory has a change waiting for approval
+    hypotheses: list[str]  # the teams with a hypothesis, or a change to one, waiting for approval
 
 
 class TheoryOut(TypedDict):
@@ -71,7 +72,8 @@ class PlanTopOut(TypedDict):
     decides: bool
 
 
-def _person(names: dict[str, str], user_id: str | None) -> PlanPerson:
+def person(names: Mapping[str, str], user_id: str | None) -> PlanPerson:
+    """Someone the plan names: their id, and their name among `names`."""
     return {"id": user_id, "name": names.get(user_id or "")}
 
 
@@ -80,23 +82,23 @@ def ser_theory(names: dict[str, str], v: PlanTheory) -> TheoryOut:
         "id": v.id,
         "text": v.text,
         "state": v.state,
-        "by": _person(names, v.written_by),
+        "by": person(names, v.written_by),
         "at": iso(v.written_at),
-        "decided_by": _person(names, v.decided_by) if v.decided_by else None,
+        "decided_by": person(names, v.decided_by) if v.decided_by else None,
         "decided_at": iso(v.decided_at),
     }
 
 
 def ser_known(names: dict[str, str], k: PlanKnown) -> KnownOut:
     ruled_out: RuledOutOut | None = (
-        {"by": _person(names, k.ruled_out_by), "at": iso(k.ruled_out_at)} if k.ruled_out_at else None
+        {"by": person(names, k.ruled_out_by), "at": iso(k.ruled_out_at)} if k.ruled_out_at else None
     )
     return {
         "id": k.id,
         "kind": k.kind,
         "text": k.text,
         "source": k.source,
-        "by": _person(names, k.added_by),
+        "by": person(names, k.added_by),
         "at": iso(k.added_at),
         "updated_at": iso(k.updated_at),
         "ruled_out": ruled_out,

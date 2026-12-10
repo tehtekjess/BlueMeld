@@ -1,5 +1,5 @@
 """Plan routes: the top of a team's plan, its working theory, what the team knows, and the requirements as the
-team reads them (SPEC 2.21)."""
+team reads them (SPEC 2.21). What the plan lists under its top is in `routes/`."""
 
 from __future__ import annotations
 
@@ -13,17 +13,24 @@ from ..requirements import service as requirements
 from ..requirements import suggestions
 from ..requirements.views import PlanRequirementsOut, ser_for_plan, ser_suggestions
 from ..serialize import OkOut
-from . import service
+from . import service, suggested
 from .access import get_plan_workspace
+from .models import PlanHypothesis
+from .routes import hypotheses
 from .views import KnownOut, PlansWaitingOut, PlanTopOut, TheoryOut, names_of, ser_known, ser_theory, ser_top
 
 router = APIRouter(prefix="/v1", tags=["plan"])
+router.include_router(hypotheses.router)
 
 
 @router.get("/plans/waiting")
 def plans_waiting(p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> PlansWaitingOut:
-    """The teams whose working theory has a change waiting for approval: what Management and the Intel cell decide."""
-    return {"theory": service.teams_waiting(db, p)}
+    """The teams with something waiting for approval on their plan, by kind: what Management and the Intel cell
+    decide."""
+    return {
+        "theory": service.teams_waiting(db, p),
+        "hypotheses": suggested.teams_waiting(db, PlanHypothesis, p.org_id),
+    }
 
 
 @router.get("/workspaces/{ws_id}/plan")

@@ -283,6 +283,17 @@ REQUESTS: Final[Mapping[str, Req]] = {
     "PUT /v1/workspaces/{ws_id}/plan/theory": Req(json={"text": "Authz working theory"}),
     "POST /v1/workspaces/{ws_id}/plan/known": Req(json={"kind": "fact", "text": "Authz fact"}),
     "PATCH /v1/workspaces/{ws_id}/plan/known/{known_id}": Req(json={"text": "Authz fact, edited"}),
+    "POST /v1/workspaces/{ws_id}/plan/hypotheses": Req(json={"tactic": "impact", "text": "Authz hypothesis"}),
+    "PATCH /v1/workspaces/{ws_id}/plan/hypotheses/{hyp_id}": Req(json={"text": "Authz hypothesis, edited"}),
+    "PATCH /v1/workspaces/{ws_id}/plan/hypotheses/{hyp_id} #verdict": Req(json={"verdict": "supported"}),
+    # {hyp_id} is a hypothesis on the plan that Mara added; these act on one Lee suggested
+    **{
+        f"POST /v1/workspaces/{{ws_id}}/plan/hypotheses/{{hyp_id}}/{decision} #suggestion": Req(
+            path={"hyp_id": "hyp_suggested"}
+        )
+        for decision in ("approve", "decline", "withdraw")
+    },
+    "PUT /v1/workspaces/{ws_id}/plan/requirements/{req_id}/hypotheses": Req(json={"hypothesis_ids": ["{hyp_id}"]}),
     # administration
     "PUT /v1/admin/organization": Req(json={}),
     "PUT /v1/admin/pipeline": Req(json={"stages": "{admin_pipeline}"}),

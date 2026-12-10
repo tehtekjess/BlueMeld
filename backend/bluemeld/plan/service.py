@@ -32,9 +32,16 @@ MAX_SOURCE_CHARS: Final = 500
 
 
 def decides(p: Principal) -> bool:
-    """Whether the person writes the working theory directly and decides suggestions: Management or the Intel
-    cell. Anyone else on the team suggests."""
+    """Whether the person changes the plan directly (its working theory, its hypotheses) and decides suggestions:
+    Management or the Intel cell. Anyone else on the team suggests."""
     return p.is_intel or p.is_management
+
+
+def require_decider(db: Session, p: Principal, what: str) -> None:
+    """403 "Only {Management} and the {Intel cell} {what}" for anyone else."""
+    if not decides(p):
+        labels = org_of(db, p).labels()
+        require(False, f"Only {labels['management']} and the {labels['intel_cell']} {what}")
 
 
 # ---- the working theory ----------------------------------------------------------------------------------
@@ -64,9 +71,7 @@ def teams_waiting(db: Session, p: Principal) -> list[str]:
     Raises:
         HTTPException: 403 for anyone but Management and the Intel cell.
     """
-    if not decides(p):
-        labels = org_of(db, p).labels()
-        require(False, f"Only {labels['management']} and the {labels['intel_cell']} approve the working theory")
+    require_decider(db, p, "approve the working theory")
     rows = select(PlanTheory.workspace_id).where(
         PlanTheory.org_id == p.org_id, PlanTheory.state == TheoryState.SUGGESTED
     )
@@ -152,9 +157,7 @@ def decide(db: Session, p: Principal, ws: Workspace, *, approve: bool) -> PlanTh
     Raises:
         HTTPException: 403 for anyone but Management and the Intel cell; 409 when no change is waiting.
     """
-    if not decides(p):
-        labels = org_of(db, p).labels()
-        require(False, f"Only {labels['management']} and the {labels['intel_cell']} approve the working theory")
+    require_decider(db, p, "approve the working theory")
     lock(db, ws)
     waiting = waiting_suggestion(db, ws.id)
     if waiting is None:

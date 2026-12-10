@@ -48,13 +48,14 @@ def _known(c: UserClient, org: SmallOrg, kind: str = "fact", text: str = "WKS-FI
 
 
 def test_management_and_the_intel_cell_see_which_teams_have_a_change_waiting(org, hunter):
-    assert org.mgmt.ok("get", "/v1/plans/waiting") == {"theory": []}
+    assert org.mgmt.ok("get", "/v1/plans/waiting") == {"theory": [], "hypotheses": []}
     _theory(hunter, org)  # a suggestion: the hunter doesn't decide
 
     for decider in (org.mgmt, org.intel_lead):
-        assert decider.ok("get", "/v1/plans/waiting") == {"theory": [org.ws_id]}  # this organization's teams only
+        # this organization's teams only
+        assert decider.ok("get", "/v1/plans/waiting") == {"theory": [org.ws_id], "hypotheses": []}
     org.mgmt.ok("post", f"/v1/workspaces/{org.ws_id}/plan/theory/suggestion/approve")
-    assert org.intel_lead.ok("get", "/v1/plans/waiting") == {"theory": []}
+    assert org.intel_lead.ok("get", "/v1/plans/waiting") == {"theory": [], "hypotheses": []}
 
 
 def test_each_organization_sees_only_its_own_teams_waiting(demo, client_for, app, db):
@@ -63,15 +64,15 @@ def test_each_organization_sees_only_its_own_teams_waiting(demo, client_for, app
         "put", f"/v1/workspaces/{other.ws_id}/plan/theory", json={"text": THEORY}
     )
     mara = client_for("mara")
-    # what the demo's seed left waiting: Blue team 1's change, or nothing when an older release seeded the demo
-    seeded = mara.ok("get", "/v1/plans/waiting")["theory"]
-    assert other.ws_id not in seeded
+    # what the demo's seed left waiting on Blue team 1's plan, or nothing when an older release seeded the demo
+    seeded = mara.ok("get", "/v1/plans/waiting")
+    assert other.ws_id not in seeded["theory"]
     blue2 = demo["ws"]["blue-2"].id
     # Bob leads Blue team 2, so his theory is a suggestion
     client_for("bob").ok("put", f"/v1/workspaces/{blue2}/plan/theory", json={"text": THEORY})
 
-    assert mara.ok("get", "/v1/plans/waiting") == {"theory": sorted({*seeded, blue2})}
-    assert other.mgmt.ok("get", "/v1/plans/waiting") == {"theory": [other.ws_id]}
+    assert mara.ok("get", "/v1/plans/waiting") == {**seeded, "theory": sorted({*seeded["theory"], blue2})}
+    assert other.mgmt.ok("get", "/v1/plans/waiting") == {"theory": [other.ws_id], "hypotheses": []}
 
 
 def test_a_team_member_is_not_told_what_waits_for_a_decision(org, hunter):

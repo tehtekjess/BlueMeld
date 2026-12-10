@@ -34,7 +34,7 @@ from bluemeld.core.principal import CSRF_HEADER, SESSION_COOKIE
 from bluemeld.environment.models import EnvBaseline, EnvSubnet, System
 from bluemeld.linkchart.models import Question
 from bluemeld.observables.models import Observable
-from bluemeld.plan.models import PlanKnown
+from bluemeld.plan.models import PlanHypothesis, PlanKnown
 from bluemeld.reports.models import ReviewGap, Version
 from bluemeld.requirements.models import Requirement
 from bluemeld.ttp.models import ThreatActor, TTPReport
@@ -105,7 +105,8 @@ FIELD_POOLS: Final = {
     "release_id": "release_id",
     "review_id": "review_id",
     "remediation_id": "rem_id",
-    "requirement_id": "req_id",
+    **{name: "req_id" for name in ("requirement_id", "requirement_ids")},
+    "hypothesis_ids": "hyp_id",
 }
 
 # ---- the checks -------------------------------------------------------------------------------
@@ -264,6 +265,9 @@ def _demo_ids(db: Session, demo: Demo) -> dict[str, list[str]]:
         "question_id": ids(Question.id, order=[Question.created_at]),
         "req_id": ids(Requirement.id, order=[Requirement.position, Requirement.created_at]),
         "known_id": ids(PlanKnown.id, PlanKnown.workspace_id == ws1, order=[PlanKnown.text]),
+        "hyp_id": ids(
+            PlanHypothesis.id, PlanHypothesis.workspace_id == ws1, order=[PlanHypothesis.state, PlanHypothesis.text]
+        ),
         "gap_id": ids(ReviewGap.id, order=[ReviewGap.created_at]),
         "cop_id": ids(CopSystem.id, order=[CopSystem.label]),
         "attack_id": ids(Technique.attack_id, order=[Technique.attack_id]),

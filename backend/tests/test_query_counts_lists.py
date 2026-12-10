@@ -106,6 +106,24 @@ def test_a_workspaces_lists_run_the_same_queries_for_more_boards(demo, client_fo
     assert_same_queries(reads, add)
 
 
+def test_a_teams_plan_runs_the_same_queries_for_more_hypotheses(demo, client_for):
+    lee, ian, mara = client_for("lee"), client_for("ian"), client_for("mara")
+    ws = demo["ws"]["blue-1"].id
+    url = f"/v1/workspaces/{ws}/plan"
+    readers = {"the team's": lee, "the Intel cell's": ian, "Management's": mara}
+    reads = {who: get(c, f"{url}/list") for who, c in readers.items()}
+
+    def add(n: int) -> None:
+        req = mara.ok("post", "/v1/requirements", json={"text": f"What about {n}?"})["id"]
+        body = {"tactic": "impact", "text": f"Hypothesis {n}", "requirement_ids": [req]}
+        on_the_plan = ian.ok("post", f"{url}/hypotheses", json=body)
+        lee.ok("post", f"{url}/hypotheses", json=body)
+        lee.ok("patch", f"{url}/hypotheses/{on_the_plan['id']}", json={"why": "Because", "requirement_ids": []})
+        new_board(lee, ws, title=f"Reported {n}", host=f"WKS-PL-{n:02d}", ip=f"203.0.113.{70 + n}")
+
+    assert_same_queries(reads, add)
+
+
 @pytest.mark.regression
 def test_the_link_chart_runs_the_same_queries_for_more_reports(demo, client_for):
     """Regression: each TTP report on the chart read its technique with a query of its own."""

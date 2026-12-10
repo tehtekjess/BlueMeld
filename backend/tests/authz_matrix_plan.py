@@ -19,4 +19,16 @@ POST   /v1/workspaces/{ws_id}/plan/theory/suggestion/decline      F F + + + N N 
 POST   /v1/workspaces/{ws_id}/plan/known                          + + + + + N N N N N N N U
 PATCH  /v1/workspaces/{ws_id}/plan/known/{known_id}               + + + + + N N N N N N N U
 DELETE /v1/workspaces/{ws_id}/plan/known/{known_id}               + + + + + N N N N N N N U
+GET    /v1/workspaces/{ws_id}/plan/list                           + + + + + N N N N N N N U
+POST   /v1/workspaces/{ws_id}/plan/hypotheses                     + + + + + N N N N N N N U
+PATCH  /v1/workspaces/{ws_id}/plan/hypotheses/{hyp_id}            + + + + + N N N N N N N U
+PATCH  /v1/workspaces/{ws_id}/plan/hypotheses/{hyp_id} #verdict   F F + + + N N N N N N N U
+POST   /v1/workspaces/{ws_id}/plan/hypotheses/{hyp_id}/approve    F F + + + N N N N N N N U
+POST   /v1/workspaces/{ws_id}/plan/hypotheses/{hyp_id}/decline    F F + + + N N N N N N N U
+POST   /v1/workspaces/{ws_id}/plan/hypotheses/{hyp_id}/withdraw   F F F F + N N N N N N N U
+POST   /v1/workspaces/{ws_id}/plan/hypotheses/{hyp_id}/approve #suggestion   F F + + + N N N N N N N U
+POST   /v1/workspaces/{ws_id}/plan/hypotheses/{hyp_id}/decline #suggestion   F F + + + N N N N N N N U
+POST   /v1/workspaces/{ws_id}/plan/hypotheses/{hyp_id}/withdraw #suggestion  F + F F F N N N N N N N U
+PUT    /v1/workspaces/{ws_id}/plan/requirements/{req_id}/hypotheses          F F + + + N N N N N N N U
+DELETE /v1/workspaces/{ws_id}/plan/hypotheses/{hyp_id}            F F + + + N N N N N N N U
 """

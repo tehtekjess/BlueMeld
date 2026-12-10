@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import io
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from sqlalchemy import select
@@ -23,13 +23,12 @@ from bluemeld.core.security import hash_password
 from bluemeld.environment.models import EnvService, System
 from bluemeld.linkchart.models import Campaign, Question
 from bluemeld.observables.models import Observable, ObservableRelation
-from bluemeld.plan.models import PlanKnown
 from bluemeld.reports.models import Review, ReviewGap, Version
 from bluemeld.requirements.models import LIVE_STATUSES, Requirement
 from bluemeld.seed.defaults import seed_org_defaults
 from bluemeld.ttp.models import ActorBriefVersion, ThreatActor, TTPReport
 
-from conftest import inv_by_prefix
+from conftest import UserClient, inv_by_prefix
 
 # Strings that exist only in Blue team 1's data (the advisory released to every workspace
 # legitimately carries the C2 addresses, and INVOICE SPIDER is a curated actor every team sees,
@@ -48,6 +47,7 @@ BLUE1_MARKERS = [
     "billing@invoices-portal.example",
     "VPN sprayer",
     "BLUE1-T",
+    "Blue one hypothesis",
 ]
 
 SKIP = {
@@ -66,6 +66,16 @@ ORG_WIDE = {
     "/v1/observable-taxonomy",
     "/v1/observable-types",
 }
+
+
+def _plan_ids(client_for: Callable[[str], UserClient], ws_id: str) -> dict[str, str]:
+    """A fact Lee adds to Blue team 1's plan, and a hypothesis Mara does, so it is on the plan and not waiting."""
+    url = f"/v1/workspaces/{ws_id}/plan"
+    fact = client_for("lee").ok("post", f"{url}/known", json={"kind": "fact", "text": "Blue one fact"})
+    hypothesis = client_for("mara").ok(
+        "post", f"{url}/hypotheses", json={"tactic": "initial-access", "text": "Blue one hypothesis"}
+    )
+    return {"known_id": fact["id"], "hyp_id": hypothesis["id"]}
 
 
 def blue1_ids(demo, db, client_for) -> dict[str, Any]:
@@ -97,7 +107,6 @@ def blue1_ids(demo, db, client_for) -> dict[str, Any]:
     mara = client_for("mara")
     if not mara.ok("get", "/v1/requirements"):  # an older release seeded the demo before there were any
         mara.ok("post", "/v1/requirements", json={"text": "Blue one requirement"})
-    lee.ok("post", f"/v1/workspaces/{ws1.id}/plan/known", json={"kind": "fact", "text": "Blue one fact"})
     db.expire_all()
     return {
         "ws_id": ws1.id,
@@ -144,9 +153,7 @@ def blue1_ids(demo, db, client_for) -> dict[str, Any]:
             .where(Requirement.org_id == demo["org"].id, Requirement.status.in_(LIVE_STATUSES))
             .order_by(Requirement.position)
         ),
-        "known_id": db.scalar(
-            select(PlanKnown.id).where(PlanKnown.workspace_id == ws1.id, PlanKnown.text == "Blue one fact")
-        ),
+        **_plan_ids(client_for, ws1.id),
         "key": "x_none",
         "org_id": demo["org"].id,
         "client_id": "cli_none",
@@ -170,6 +177,9 @@ BODIES: dict[tuple[str, str], dict[str, object]] = {
     ("PUT", "/v1/workspaces/{ws_id}/plan/theory"): {"text": "cross-workspace write"},
     ("POST", "/v1/workspaces/{ws_id}/plan/known"): {"kind": "fact", "text": "cross-workspace write"},
     ("PATCH", "/v1/workspaces/{ws_id}/plan/known/{known_id}"): {"text": "cross-workspace write"},
+    ("POST", "/v1/workspaces/{ws_id}/plan/hypotheses"): {"tactic": "impact", "text": "cross-workspace write"},
+    ("PATCH", "/v1/workspaces/{ws_id}/plan/hypotheses/{hyp_id}"): {"text": "cross-workspace write"},
+    ("PUT", "/v1/workspaces/{ws_id}/plan/requirements/{req_id}/hypotheses"): {"hypothesis_ids": []},
     ("POST", "/v1/investigations/{inv_id}/observables"): {"type": "ip", "value": "10.9.9.9"},
     ("PATCH", "/v1/investigations/{inv_id}/observables/{obs_id}"): {"note": "overwritten"},
     ("PATCH", "/v1/observables/{obs_id}"): {"common": True},
@@ -287,6 +297,7 @@ def leaks(text: str, ids: Mapping[str, Any]) -> list[str]:
         "system_id",
         "ttp_id",
         "actor_id",
+        "hyp_id",
     ):
         if ids.get(k) and ids[k] in text:
             found.append(f"{k}={ids[k]}")

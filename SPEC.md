@@ -121,6 +121,7 @@ Rules:
 | Link chart, campaigns | Own workspaces | Every workspace's chart; its campaigns too (named and edited, 2.15), not its positions or suggestions | None | None | None | None |
 | Questions | Own workspaces | All workspaces | Those filed under a requirement: text, team, status, and when asked and answered (2.19) | None | None | None |
 | Requirements (2.19) | Text and status on the list; on the team's plan also why each matters, the incident's answer and the team's, and the suggestions waiting | Whole: reasons, answers (the incident's and each team's) and their history, filed questions, suggestions | Whole: reasons, answers (the incident's and each team's) and their history, filed questions, suggestions | None | None | None |
+| Teams' plans (2.21): the working theory, what we know, the hypotheses, and how many of the team's TTP reports fall under each tactic | Own workspaces | Every team's | Every team's | None | None | None |
 | Threat actors | Curated actors, plus actors proposed by own workspaces | All, including proposals | Curated actors | None (403; an executor-group member without the `gold` role gets an empty list) | Empty list | Curated actors, with `reports:read` (an empty list without it) |
 | Bulletins | Published bulletins delivered to own workspaces, within TLP clearance | All, including drafts | All published bulletins within TLP clearance | All published bulletins within TLP clearance | None | Published bulletins delivered to its workspaces, with `reports:read` |
 | COP | Releases delivered to own workspaces, within TLP clearance | Everything | Live COP map and releases within clearance | None | None | Releases delivered to its workspaces, with `systems:read` |
@@ -128,7 +129,7 @@ Rules:
 | Profile pictures (4.26) | Everyone's in the organization | Everyone's in the organization | Everyone's in the organization | Everyone's in the organization | Everyone's in the organization | None (403) |
 | Audit log | Own entries (`/admin/audit/mine`) | Own entries | Own entries | Own entries | Everything | Own entries |
 
-<!-- src: backend/bluemeld/core/scoping.py, backend/bluemeld/core/markings.py, backend/bluemeld/ttp/actors.py, backend/bluemeld/bulletins/router.py, backend/bluemeld/cop/router.py, backend/bluemeld/actions/access.py, backend/bluemeld/actions/routes/requests.py, backend/bluemeld/linkchart/router.py, backend/bluemeld/linkchart/questions.py, backend/bluemeld/requirements/service.py (require_reader), backend/bluemeld/admin/routes/audit_log.py -->
+<!-- src: backend/bluemeld/core/scoping.py, backend/bluemeld/core/markings.py, backend/bluemeld/ttp/actors.py, backend/bluemeld/bulletins/router.py, backend/bluemeld/cop/router.py, backend/bluemeld/actions/access.py, backend/bluemeld/actions/routes/requests.py, backend/bluemeld/linkchart/router.py, backend/bluemeld/linkchart/questions.py, backend/bluemeld/requirements/service.py (require_reader), backend/bluemeld/plan/access.py, backend/bluemeld/admin/routes/audit_log.py -->
 
 ### 1.3 Permissions matrix
 
@@ -317,12 +318,16 @@ Rules:
 | Add a requirement directly | No | No | No | No | Yes | No | No | No |
 | Edit, reorder, close or reopen a requirement | No | No | Yes | Yes | Yes | No | No | No |
 | Answer a requirement, for the incident or for a team | No | No | Yes | Yes | Yes | No | No | No |
-| Read a team's plan: the working theory and what we know (2.21) | Own | Own | Any workspace | Same | Any workspace | No | No | No |
-| See which teams' working theory has a change waiting (2.21) | No | No | Yes | Yes | Yes | No | No | No |
+| Read a team's plan: the working theory, what we know and the hypotheses (2.21) | Own | Own | Any workspace | Same | Any workspace | No | No | No |
+| See which teams' plans have something waiting for approval (2.21) | No | No | Yes | Yes | Yes | No | No | No |
 | Add, edit, rule out or remove a fact or assumption | Own | Own | Any workspace | Same | Any workspace | No | No | No |
 | Write the working theory | Suggests a change | Same | Directly, any workspace | Same | Directly, any workspace | No | No | No |
 | Approve or decline a suggested change to the working theory | No | No | Any workspace | Same | Any workspace | No | No | No |
 | Withdraw or replace a change one suggested to the working theory | Own | Own | No | No | No | No | No | No |
+| Add or change a hypothesis (its tactic, words, why, the requirements it supports) | Suggests it | Same | Directly, any workspace | Same | Directly, any workspace | No | No | No |
+| Say whether a hypothesis holds, remove one, or choose the hypotheses that support a requirement | No | No | Any workspace | Same | Any workspace | No | No | No |
+| Approve or decline a suggested hypothesis, or a change to one | No | No | Any workspace | Same | Any workspace | No | No | No |
+| Withdraw or reword a hypothesis, or a change to one, that one suggested | Own | Own | No | No | No | No | No | No |
 | COP map | No | No | Yes | Yes | Yes (TTP lines within clearance) | No | No | No |
 | COP systems, link candidates, link or unlink team systems, promote | No | No | Yes | Yes | No | No | No | No |
 | Create a COP system, build the COP from CSV or diagram | No | No | Yes | Yes | No | No | Yes | No |
@@ -791,13 +796,13 @@ At the end of an incident an admin archives its organization read-only, so the c
 <!-- src: backend/bluemeld/incident/archive.py, backend/bluemeld/core/principal.py (current_principal, writable_when_archived, _still_live_at_commit), backend/bluemeld/admin/routes/ (archive.py, and the routes marked writable_when_archived), backend/bluemeld/boards/routes/members.py (presence), backend/bluemeld/incident/commands.py, backend/bluemeld/worker.py (due_job_ids, publish_scheduled_bulletins, retention_sweep, _record_failure, _take_back), backend/bluemeld/app.py (bootstrap), backend/bluemeld/ttp/briefs.py (stored_or_empty), backend/bluemeld/core/me.py, backend/bluemeld/boards/views.py (permissions), frontend/src/shared/auth.tsx (AppRoot), frontend/src/shared/api.ts (ARCHIVED_EVENT) -->
 
 
-### 2.21 A team's plan: the working theory and what we know
+### 2.21 A team's plan: the working theory, what we know, and the hypotheses
 
-Each team (workspace) has a plan: the question-driven hunt it works from. This part stores the plan's top: the team's **working theory**, its account of what is happening, and **what we know**, its facts and assumptions. (Hypotheses by tactic, questions and investigation plans follow.)
+Each team (workspace) has a plan: the question-driven hunt it works from. Its top is the team's **working theory**, its account of what is happening, and **what we know**, its facts and assumptions; under it are the team's **hypotheses** by ATT&CK tactic. (Questions and investigation plans follow.)
 
 **Who reads and works on a plan:** the team's members (investigators and its lead), the {Intel cell} and {Management}, who read and change every team's plan in their organization. Anyone else gets 404 "The workspace was not found": another team, Gold, an executor, an admin alone, and every service account. `GET /workspaces/{id}/plan` returns the working theory, the change waiting for approval, how many earlier versions there are, the facts and the assumptions (each newest first), and `decides`: whether the reader writes the working theory directly.
 
-**What waits for a decision:** `GET /plans/waiting` returns `theory`, the {workspaces} of the organization (by id) whose working theory has a change waiting for approval, for {Management} and the {Intel cell}; anyone else gets 403 "Only {Management} and the {Intel cell} approve the working theory".
+**What waits for a decision:** `GET /plans/waiting` returns `theory`, the {workspaces} of the organization (by id) whose working theory has a change waiting for approval, and `hypotheses`, those with a hypothesis, or a change to one, waiting, for {Management} and the {Intel cell}; anyone else gets 403 "Only {Management} and the {Intel cell} approve the working theory".
 
 **The requirements on a plan:** `GET /workspaces/{id}/plan/requirements` (the same readers) returns the incident's requirements on the list (open and answered, in order), each with why it matters, the incident's answer and this team's (2.19); the suggestions waiting (as `GET /requirements/suggestions`); `adds`, whether the reader adds a requirement directly and decides suggestions ({Management}); and `answers`, whether the reader answers ({Management} and the {Intel cell}). Requirements are changed through their own routes (2.19).
 
@@ -819,11 +824,38 @@ Each team (workspace) has a plan: the question-driven hunt it works from. This p
 - **Adding:** `POST /workspaces/{id}/plan/known` (`kind`: `fact` or `assumption`, `text`, `source` optional) by anyone who reads the plan. Kind unknown: 422 "Choose whether it is a fact or an assumption"; text required ("Write the fact" / "Write the assumption", max 1,000: 422 "Keep the fact to 1000 characters"); source max 500 (422 "Keep the source to 500 characters"). Audit `plan.known_added`, with the kind.
 - **Changing:** `PATCH /workspaces/{id}/plan/known/{id}` (`text`, `source`, `ruled_out`) by anyone who reads the plan, with the same checks. `ruled_out: true` rules an assumption out (who and when), `false` takes that back; for a fact: 422 "Only an assumption is ruled out". Audit `plan.known_changed`.
 - **Removing:** `DELETE /workspaces/{id}/plan/known/{id}`. Audit `plan.known_removed`, with the kind. Another team's item through this team's plan: 404 "The fact or assumption was not found".
-- **Live updates:** every change publishes `plan` on the team's `ws:` topic, and on `intel` and `mgmt` with the team's `workspace_id`.
-- **At the same instant (4.22):** changes to a team's working theory are made one at a time per team (its row is held until the commit), so two suggestions sent at once leave one waiting and refuse the other with the 409 above.
-- Both tables carry the organization and the team, so the organization's export, handover and deletion cover them.
 
-<!-- src: backend/bluemeld/plan/, backend/bluemeld/seed/demo/plan.py -->
+**Hypotheses** (`plan_hypotheses`, `plan_hypothesis_requirements`): what the team thinks the actor did, each under one ATT&CK tactic. (A board's own hypotheses are apart from these.)
+
+`GET /workspaces/{id}/plan/list` returns the plan's lists, to everyone who reads the plan:
+- `hypotheses`: the ones on the plan, then those suggested and waiting, each oldest first. Each has its tactic (by its ATT&CK shortname), its words, why the team thinks so, its verdict, its state (`current` or `suggested`), the requirements on the list that it supports (in the list's order), who added or suggested it and when, when it last changed, who decided on its suggestion and when, and `change`: the change waiting for approval on it, which gives null for each field it would leave alone.
+- `tactics`: every tactic of the server's ATT&CK catalog, in the matrix's order, with how many of the team's TTP reports fall under it: the reports that are not withdrawn, under the tactic each carries, or, for a report with none of its own, under its technique's when that has exactly one. {Management} sees the counts too: they are numbers, and no report is named. A tactic that has left the catalog (an ATT&CK import, 4.20) and that a hypothesis, or a change to one, still names is listed last, under its shortname in words.
+- `decides`: whether the reader changes the plan directly.
+
+| From | To | Trigger | Who | Rules |
+|---|---|---|---|---|
+| (new) | `current` | `POST /workspaces/{id}/plan/hypotheses` (`tactic`, `text`, `why`, `requirement_ids`) | {Management} or Intel | A tactic of the catalog (422 "Choose a tactic from the ATT&CK matrix"); text required ("Write the hypothesis", max 1,000: 422 "Keep the hypothesis to 1000 characters"); why optional (max 2,000: 422 "Keep why you think so to 2000 characters"); each requirement on the list (422 "That requirement was not found", "That requirement is closed", "That requirement is waiting for approval"). Its verdict starts as `testing`. At most 100 on a team's plan: 409 "Keep to 100 hypotheses: remove one first". Audit `plan.hypothesis_added`. |
+| (new) | `suggested` | `POST /workspaces/{id}/plan/hypotheses` | Anyone else on the team | The same checks, but for the 100, which a suggestion doesn't count toward. At most 20 suggestions wait on a team's plan at once, changes included: 409 "20 suggestions are waiting for approval on this plan: {Management} or the {Intel cell} approves or declines them before more are suggested". Audit `plan.hypothesis_suggested`. |
+| `current` | `current` | `PATCH /workspaces/{id}/plan/hypotheses/{id}` (any of `tactic`, `text`, `why`, `requirement_ids`, `verdict`) | {Management} or Intel | The same checks; the verdict is `testing`, `supported` or `refuted` (422 "Choose whether the hypothesis is being tested, supported or refuted"), and a refuted one stays on the plan. One that changes nothing: 422 "The hypothesis already says that". A change waiting on it goes on waiting. Audit `plan.hypothesis_changed`, with the fields. |
+| `current` | (a change, `suggested`) | `PATCH /workspaces/{id}/plan/hypotheses/{id}` | Anyone else on the team | The same checks. The change is a row of its own (`changes_id` names the hypothesis) that records the fields it sets (`change_fields`): the ones that were sent and differ. It waits beside the hypothesis, which stays as it is. One change waits for a hypothesis at a time: someone else's is a 409 "{name}'s change to this hypothesis is waiting for approval. It has to be approved or declined first."; one's own is withdrawn and replaced. It counts toward the 20. A verdict from them: 403 "Only {Management} and the {Intel cell} say whether a hypothesis holds". Audit `plan.hypothesis_change_suggested`, with the change and its fields. |
+| `suggested` | `withdrawn`, and a new `suggested` | `PATCH /workspaces/{id}/plan/hypotheses/{id}` | Whoever suggested it | Rewording one's own suggestion makes a new row in its place, and the answer carries its id: nobody approves words they haven't seen. Anyone else: 409 "Approve the suggested hypothesis first". Audit `plan.hypothesis_suggested`, with the one it replaces. |
+| `suggested` | `current` | `POST /workspaces/{id}/plan/hypotheses/{id}/approve` | {Management} or Intel | A hypothesis of its own: within the 100 (409 as above); records who decided and when. Audit `plan.hypothesis_approved`. |
+| (a change, `suggested`) | `applied` | `POST /workspaces/{id}/plan/hypotheses/{id}/approve` (the change's id) | {Management} or Intel | Copies the fields the change sets into its hypothesis, and no others, so it never undoes an edit made while it waited; returns the hypothesis. Audit `plan.hypothesis_approved` on the hypothesis, with the change. |
+| `suggested` (of its own or a change) | `declined` | `POST /workspaces/{id}/plan/hypotheses/{id}/decline` | {Management} or Intel | The plan stays as it was. Audit `plan.hypothesis_declined`. |
+| `suggested` (of its own or a change) | `withdrawn` | `POST /workspaces/{id}/plan/hypotheses/{id}/withdraw` | Whoever suggested it | The plan stays as it was. Anyone else: 403 "Only the person who suggested it withdraws it". Audit `plan.hypothesis_withdrawn`. |
+| `current` | `removed` | `DELETE /workspaces/{id}/plan/hypotheses/{id}` | {Management} or Intel | Kept, and shown nowhere; a change waiting on it is declined. Anyone else: 403 "Only {Management} and the {Intel cell} take a hypothesis off the plan". Audit `plan.hypothesis_removed`, with the change declined. |
+
+- **Deciding:** anyone else on the team approving or declining: 403 "Only {Management} and the {Intel cell} approve or decline a suggested hypothesis". One that is not waiting (on the plan, or a change already approved): 409 "That suggestion is not waiting for approval", for withdrawing too. The checks of who decides come before the check of the state.
+- **What each route takes:** approving, declining and withdrawing take a suggestion or a change; every other route takes a hypothesis on the plan, and a suggestion is 409 "Approve the suggested hypothesis first". A change's own id elsewhere, one declined, withdrawn or removed, and another team's: 404 "The hypothesis was not found".
+- **The requirements it supports:** `PUT /workspaces/{id}/plan/requirements/{id}/hypotheses` (`hypothesis_ids`) chooses, from the requirement's side, which of the hypotheses on the team's plan support it: those, and no others; {Management} or Intel (403 "Only {Management} and the {Intel cell} choose which hypotheses support a requirement"). The requirement has to be on the list (422 as above). Audit `plan.requirement_hypotheses_set`, on the requirement. A requirement closed later stays tied to its hypotheses, isn't shown among them, and doesn't stop a change that names it from being approved; opened again, it shows again.
+
+**All of it:**
+
+- **Live updates:** every change publishes `plan` on the team's `ws:` topic, and on `intel` and `mgmt` with the team's `workspace_id`.
+- **At the same instant (4.22):** changes to a team's working theory and to its hypotheses are made one at a time per team (its row is held until the commit). Two changes to the theory suggested at once leave one waiting and refuse the other with the 409 above; of an approval and a withdrawal at once one is refused with "That suggestion is not waiting for approval"; an approval and a rewording at once never put the new words on the plan; a change approved as its hypothesis is edited keeps both; and neither the 20 nor the 100 is ever passed.
+- Every table carries the organization, so the organization's export, handover and deletion cover them.
+
+<!-- src: backend/bluemeld/plan/, backend/bluemeld/seed/demo/plan.py, backend/bluemeld/seed/demo/hypotheses.py -->
 ---
 
 ## 3. Organization settings and their effects
@@ -1431,7 +1463,7 @@ Each entry records organization, actor id and kind (`user`, `client`, `system`),
 - **COP:** `cop.built`, `cop.linked`, `cop.unlinked`, `cop.merged`, `cop.released`, `cop.imported`, `cop.marked_imported`, `cop.containment_propagated`.
 - **Mind map and questions:** `chart.layout_reset`, `chart.suggestion_accepted`, `chart.suggestion_dismissed`, `campaign.created`, `campaign.updated`, `campaign.closed`, `campaign.reopened`, `campaign.draft_requested`, `campaign.deleted`, `question.asked`, `question.answered`, `question.cant_answer`, `question.reopened`, `question.removed`, `question_bank.updated`, `data_sources.updated`.
 - **Requirements:** `requirement.created`, `requirement.edited`, `requirement.reordered`, `requirement.answered` (with the team, for a team's answer), `requirement.closed`, `requirement.reopened`, `requirement.suggested`, `requirement.approved`, `requirement.declined`, `requirement.withdrawn`.
-- **A team's plan:** `plan.theory_changed`, `plan.theory_suggested`, `plan.suggestion_approved`, `plan.suggestion_declined`, `plan.suggestion_withdrawn`, `plan.known_added`, `plan.known_changed`, `plan.known_removed`.
+- **A team's plan:** `plan.theory_changed`, `plan.theory_suggested`, `plan.suggestion_approved`, `plan.suggestion_declined`, `plan.suggestion_withdrawn`, `plan.known_added`, `plan.known_changed`, `plan.known_removed`, `plan.hypothesis_added`, `plan.hypothesis_suggested`, `plan.hypothesis_changed`, `plan.hypothesis_change_suggested`, `plan.hypothesis_approved`, `plan.hypothesis_declined`, `plan.hypothesis_withdrawn`, `plan.hypothesis_removed`, `plan.requirement_hypotheses_set`.
 - **Administration:** `organization.created`, `admin.organization.updated`, `admin.pipeline.updated`, `admin.action_types.updated`, `admin.user.created`, `admin.user.updated`, `admin.users.imported`, `admin.workspace.created`, `admin.workspace.updated`, `admin.workspaces.imported`, `admin.api_client.created`, `admin.api_client.updated`, `admin.api_client.rotated`, `admin.webhook.created`, `admin.webhook.updated`, `admin.webhook.deleted`, `admin.webhook.tested`, `admin.attack.imported`, `organization.exported`, `organization.closed_out`, `organization.handed_over`, `organization.kit_exported`, `organization.kit_imported`, `organization.archived`, `organization.unarchived`, `retention.removed`.
 
 The purge (4.25) writes no entry: it deletes the organization's audit log with the rest of its rows, and its record is the proof.
