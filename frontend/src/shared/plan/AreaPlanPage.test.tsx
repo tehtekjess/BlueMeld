@@ -41,7 +41,7 @@ interface Open {
 function openPlans(url: string, { me = mara, plan = mgmtPlan, requirements = mgmtRequirements, routes }: Open = {}) {
   const api = mockApi({
     "GET /teams": teams,
-    "GET /plans/waiting": plansWaiting({ theory: [] }),
+    "GET /plans/waiting": plansWaiting({ theory: [], hypotheses: [] }),
     [`GET ${PLAN}`]: plan,
     [`GET ${PLAN}/requirements`]: requirements,
     [`GET ${PLAN}/list`]: deciderPlanList(),
@@ -97,7 +97,7 @@ describe("A team's plan in Management and the Intel console", () => {
   });
 
   it.each([
-    { what: "its working theory", waiting: plansWaiting({ theory: [blue2.id] }) },
+    { what: "its working theory", waiting: plansWaiting({ theory: [blue2.id], hypotheses: [] }) },
     { what: "a hypothesis", waiting: plansWaiting({ theory: [], hypotheses: [blue2.id] }) },
     { what: "both", waiting: plansWaiting({ theory: [blue2.id], hypotheses: [blue2.id] }) },
   ])("marks a team once when a change to $what waits for a decision", async ({ waiting }) => {

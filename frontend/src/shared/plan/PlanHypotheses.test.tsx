@@ -203,7 +203,7 @@ describe("The hypotheses of a team's plan", () => {
   });
 
   it("folds a tactic to its heading, and opens it again, by keyboard", async () => {
-    const list = planList();
+    const list = planList({ tactics: planTactics({ "initial-access": 2 }) });
     const here = list.hypotheses.filter((h) => h.tactic === "initial-access").map((h) => h.text);
     openHypotheses({ list });
     await loaded();

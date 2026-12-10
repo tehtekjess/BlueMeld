@@ -9,10 +9,11 @@ import mgmtPlan from "../../test/fixtures/api/management-workspace-plan.json";
 import versions from "../../test/fixtures/api/workspace-plan-versions.json";
 import requirements from "../../test/fixtures/api/workspace-plan-requirements.json";
 import { held } from "../../test/held";
-import { emptyPlanList, planList } from "../../test/planList";
+import { ALICE, emptyPlanList, planList } from "../../test/planList";
 import { TeamPlanPage } from "./TeamPlanPage";
 
-const me = meInvestigator as unknown as Me;
+/** Someone on the team other than Lee, who made the suggestions the recordings hold. */
+const me = { ...meInvestigator, user: { ...meInvestigator.user, ...ALICE } } as unknown as Me;
 const wsId = nth(me.workspaces, 0).id;
 const top = plan as unknown as PlanTop;
 const PLAN = "/workspaces/:ws/plan";
@@ -47,7 +48,7 @@ describe("A team's plan, its top", () => {
     const theory = block("Working theory");
     expect(within(theory).getByText("Waiting for approval")).toBeInTheDocument();
     expect(within(theory).getByText(/Suggested by Lee Park/)).toBeInTheDocument();
-    expect(within(theory).queryByRole("button", { name: "Approve" })).not.toBeInTheDocument(); // Lee doesn't decide
+    expect(within(theory).queryByRole("button", { name: "Approve" })).not.toBeInTheDocument(); // a hunter doesn't decide
     expect(within(theory).getByRole("button", { name: "2 earlier versions" })).toBeInTheDocument();
     expect(within(screen.getByRole("list", { name: "Facts" })).getAllByRole("listitem")).toHaveLength(5);
     expect(screen.getByRole("button", { name: "Show all 6" })).toBeInTheDocument();

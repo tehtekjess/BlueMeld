@@ -7,10 +7,11 @@ import meInvestigator from "../../test/fixtures/api/me-investigator.json";
 import plan from "../../test/fixtures/api/workspace-plan.json";
 import teamView from "../../test/fixtures/api/workspace-plan-requirements.json";
 import mgmtView from "../../test/fixtures/api/management-workspace-plan-requirements.json";
-import { deciderPlanList, planList } from "../../test/planList";
+import { ALICE, deciderPlanList, planList } from "../../test/planList";
 import { TeamPlanPage } from "./TeamPlanPage";
 
-const me = meInvestigator as unknown as Me;
+/** Someone on the team other than Lee, who made the suggestions the recordings hold. */
+const me = { ...meInvestigator, user: { ...meInvestigator.user, ...ALICE } } as unknown as Me;
 const team = nth(me.workspaces, 0);
 const hunterView = teamView as unknown as PlanRequirements;
 const deciderView = mgmtView as unknown as PlanRequirements;
@@ -36,7 +37,7 @@ async function requirementsBlock(): Promise<HTMLElement> {
   return (await screen.findByRole("list", { name: "Requirements" })).closest("section")!;
 }
 
-/** A suggestion that Lee, the reader, made. */
+/** A suggestion that the reader made. */
 const own = { ...suggestion, by: { id: me.user.id, name: me.user.name } };
 
 describe("A team's plan, its requirements", () => {
