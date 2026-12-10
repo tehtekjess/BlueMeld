@@ -1,14 +1,24 @@
-"""What the tests of a team's plan share (test_plan_*.py): asking its routes about a small organization's team."""
+"""What the tests of a team's plan share (test_plan_*.py, test_races_plan*.py): asking its routes about a small
+organization's team. The first functions are about its hypotheses; those about its questions say so."""
 
 from __future__ import annotations
 
+from http import HTTPStatus
 from typing import Any, Final
+
+import pytest
+from sqlalchemy.orm import Session
+
+from bluemeld.core.models import Workspace
+from bluemeld.db import new_session
+from bluemeld.plan import suggested
 
 from conftest import UserClient
 from small_org import SmallOrg
 
 TACTIC: Final = "initial-access"
 TEXT: Final = "The actor got in through a phishing attachment"
+QUESTION: Final = "Did anyone else open the attachment?"
 
 
 def plan_url(org: SmallOrg, path: str = "") -> str:
@@ -81,3 +91,110 @@ def requirement(org: SmallOrg, text: str = "How did they get in?") -> str:
 def close_requirement(org: SmallOrg, req_id: str) -> None:
     """Management closes a requirement, which takes it off the list."""
     org.mgmt.ok("patch", f"/v1/requirements/{req_id}", json={"status": "closed"})
+
+
+# ---- its questions ----------------------------------------------------------------------------------------
+
+
+def done(response: Any) -> dict[str, Any]:
+    """What a request that has to succeed returned."""
+    assert response.status_code < HTTPStatus.BAD_REQUEST, response.text
+    return dict(response.json())
+
+
+def question_url(org: SmallOrg, pq_id: str, what: str = "") -> str:
+    """The address of a question on the team's plan, or of something done to it (`/move`)."""
+    return plan_url(org, f"/questions/{pq_id}{what}")
+
+
+def ask(c: UserClient, org: SmallOrg, text: str = QUESTION, **fields: Any) -> Any:
+    """`c`'s request to add (or suggest) a question: its response. `fields` name what it sits under."""
+    return c.post(plan_url(org, "/questions"), json={"text": text, **fields})
+
+
+def edit_question(c: UserClient, org: SmallOrg, pq_id: str, **fields: Any) -> Any:
+    """`c`'s request to change (or suggest a change to) a question: its response."""
+    return c.patch(question_url(org, pq_id), json=fields)
+
+
+def decide_question(c: UserClient, org: SmallOrg, pq_id: str, what: str) -> Any:
+    """`c`'s request to `approve`, `decline` or `withdraw` a suggested question or change: its response."""
+    return c.post(question_url(org, pq_id, f"/{what}"))
+
+
+def remove_question(c: UserClient, org: SmallOrg, pq_id: str) -> Any:
+    """`c`'s request to take a question off the plan: its response."""
+    return c.delete(question_url(org, pq_id))
+
+
+def move(c: UserClient, org: SmallOrg, pq_id: str, direction: str) -> Any:
+    """`c`'s request to move a question one place `up` or `down`: its response."""
+    return c.post(question_url(org, pq_id, "/move"), json={"direction": direction})
+
+
+def set_level(c: UserClient, org: SmallOrg, pq_id: str, level: str) -> Any:
+    """`c`'s request to give a question a priority: its response."""
+    return c.put(question_url(org, pq_id, "/level"), json={"level": level})
+
+
+def set_owner(c: UserClient, org: SmallOrg, pq_id: str, user_id: str | None) -> Any:
+    """`c`'s request to give a question an owner, or none: its response."""
+    return c.put(question_url(org, pq_id, "/owner"), json={"user_id": user_id})
+
+
+def answer(c: UserClient, org: SmallOrg, pq_id: str, text: str = "No, only j.moreno did.") -> Any:
+    """`c`'s request to answer a question: its response."""
+    return c.post(question_url(org, pq_id, "/answer"), json={"text": text})
+
+
+def reopen(c: UserClient, org: SmallOrg, pq_id: str, why: str = "Only one mailbox was searched.") -> Any:
+    """`c`'s request to say that a question is not actually answered: its response."""
+    return c.post(question_url(org, pq_id, "/reopen"), json={"why": why})
+
+
+def listed_question(c: UserClient, org: SmallOrg, pq_id: str) -> dict[str, Any]:
+    """One question on the team's plan, as `c` reads it in the list."""
+    (found,) = [q for q in plan_list(c, org)["questions"] if q["id"] == pq_id]
+    return dict(found)
+
+
+def order_of_work(c: UserClient, org: SmallOrg) -> list[tuple[str, str]]:
+    """The questions on the team's plan as they are listed: each one's level and words."""
+    return [(q["level"], q["text"]) for q in plan_list(c, org)["questions"] if q["state"] == "current"]
+
+
+# ---- either ------------------------------------------------------------------------------------------------
+
+
+def just_before_the_lock(monkeypatch: pytest.MonkeyPatch, kind: type[Any], row_id: str, **fields: Any) -> None:
+    """Make someone change a row after a route has read what it acts on, and before it takes the team's row."""
+    hold = suggested.hold
+
+    def changed_meanwhile(db: Session, ws: Workspace, *rows: suggested.SuggestedRow) -> None:
+        with new_session() as other:
+            for name, value in fields.items():
+                setattr(other.get_one(kind, row_id), name, value)
+            other.commit()
+        hold(db, ws, *rows)
+
+    monkeypatch.setattr(suggested, "hold", changed_meanwhile)
+
+
+def person(c: UserClient) -> dict[str, Any]:
+    """Someone as the plan names them."""
+    return {"id": c.me["user"]["id"], "name": c.me["user"]["name"]}
+
+
+def live_updates(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, str, Any]]:
+    """The live updates the plan sends from now on, as they are sent: each one's topic, kind and data."""
+    sent: list[tuple[str, str, Any]] = []
+    monkeypatch.setattr(
+        "bluemeld.plan.service.publish", lambda _db, topic, kind, **data: sent.append((topic, kind, data))
+    )
+    return sent
+
+
+def told(org: SmallOrg) -> list[tuple[str, str, Any]]:
+    """The live updates that tell the team, the Intel cell and Management that the team's plan changed."""
+    team = {"workspace_id": org.ws_id}
+    return [(f"ws:{org.ws_id}", "plan", {}), ("intel", "plan", team), ("mgmt", "plan", team)]

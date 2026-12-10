@@ -269,6 +269,11 @@ def build_world(app: FastAPI, demo: Demo, db: Session, client_for: Callable[[str
         f"/v1/workspaces/{ids['ws_id']}/plan/hypotheses",
         json={"tactic": "impact", "text": "Authz suggested hypothesis"},
     )["id"]
+    ids["pq_suggested"] = client_for("lee").ok(
+        "post",
+        f"/v1/workspaces/{ids['ws_id']}/plan/questions",
+        json={"text": "Authz suggested question?", "hypothesis_id": ids["hyp_id"]},
+    )["id"]
     _reports(ids, db)
     _management_objects(ids, db, mara)
     for draft in ("bul_draft", "bul_draft2"):

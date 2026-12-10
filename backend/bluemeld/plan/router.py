@@ -15,12 +15,13 @@ from ..requirements.views import PlanRequirementsOut, ser_for_plan, ser_suggesti
 from ..serialize import OkOut
 from . import service, suggested
 from .access import get_plan_workspace
-from .models import PlanHypothesis
-from .routes import hypotheses
+from .models import PlanHypothesis, PlanQuestion
+from .routes import hypotheses, questions
 from .views import KnownOut, PlansWaitingOut, PlanTopOut, TheoryOut, names_of, ser_known, ser_theory, ser_top
 
 router = APIRouter(prefix="/v1", tags=["plan"])
 router.include_router(hypotheses.router)
+router.include_router(questions.router)
 
 
 @router.get("/plans/waiting")
@@ -30,6 +31,7 @@ def plans_waiting(p: Principal = Depends(current_principal), db: Session = Depen
     return {
         "theory": service.teams_waiting(db, p),
         "hypotheses": suggested.teams_waiting(db, PlanHypothesis, p.org_id),
+        "questions": suggested.teams_waiting(db, PlanQuestion, p.org_id),
     }
 
 

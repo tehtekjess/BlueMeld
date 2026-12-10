@@ -3,13 +3,17 @@ as a requirement's loader lives with the requirements; `core/scoping.py` holds t
 
 from __future__ import annotations
 
+from typing import TypeVar
+
 from sqlalchemy.orm import Session
 
 from ..core.models import Workspace
 from ..core.principal import Principal
 from ..core.scoping import not_found
-from .models import PlanHypothesis
-from .suggested import SET_ASIDE_STATES
+from .models import PlanHypothesis, PlanQuestion
+from .suggested import SET_ASIDE_STATES, SuggestedRow
+
+RowT = TypeVar("RowT", bound=SuggestedRow)
 
 
 def get_plan_workspace(db: Session, p: Principal, ws_id: str) -> Workspace:
@@ -29,10 +33,20 @@ def _reads_plan(p: Principal, ws: Workspace) -> bool:
 
 
 def get_hypothesis(db: Session, ws: Workspace, hyp_id: str) -> PlanHypothesis:
-    """A hypothesis of this team, or a change suggested to one: on the plan, waiting, or approved. 404 for another
-    team's, and for one that was declined, withdrawn or removed. What a route may do with it is for the rules in
-    `suggested.py` to say (`require_current`, `require_waiting`)."""
-    h = db.get(PlanHypothesis, hyp_id)
-    if h is None or h.workspace_id != ws.id or h.state in SET_ASIDE_STATES:
-        raise not_found("The hypothesis was not found")
-    return h
+    """A hypothesis of this team, or a change suggested to one (see `_get`)."""
+    return _get(db, ws, PlanHypothesis, hyp_id)
+
+
+def get_question(db: Session, ws: Workspace, pq_id: str) -> PlanQuestion:
+    """A question of this team, or a change suggested to one (see `_get`)."""
+    return _get(db, ws, PlanQuestion, pq_id)
+
+
+def _get(db: Session, ws: Workspace, kind: type[RowT], row_id: str) -> RowT:
+    """A row of this team's plan: on the plan, waiting, or approved. 404 for another team's, and for one that was
+    declined, withdrawn or removed. What a route may do with it is for the rules in `suggested.py` to say
+    (`require_current`, `require_waiting`)."""
+    row = db.get(kind, row_id)
+    if row is None or row.workspace_id != ws.id or row.state in SET_ASIDE_STATES:
+        raise not_found(f"The {kind.noun} was not found")
+    return row

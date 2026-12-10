@@ -294,6 +294,20 @@ REQUESTS: Final[Mapping[str, Req]] = {
         for decision in ("approve", "decline", "withdraw")
     },
     "PUT /v1/workspaces/{ws_id}/plan/requirements/{req_id}/hypotheses": Req(json={"hypothesis_ids": ["{hyp_id}"]}),
+    "POST /v1/workspaces/{ws_id}/plan/questions": Req(json={"text": "Authz question?", "hypothesis_id": "{hyp_id}"}),
+    "PATCH /v1/workspaces/{ws_id}/plan/questions/{pq_id}": Req(json={"text": "Authz question, edited?"}),
+    "POST /v1/workspaces/{ws_id}/plan/questions/{pq_id}/move": Req(json={"direction": "up"}),
+    "PUT /v1/workspaces/{ws_id}/plan/questions/{pq_id}/level": Req(json={"level": "low"}),
+    "PUT /v1/workspaces/{ws_id}/plan/questions/{pq_id}/owner": Req(json={"user_id": "{user_id}"}),
+    "POST /v1/workspaces/{ws_id}/plan/questions/{pq_id}/answer": Req(json={"text": "Authz answer"}),
+    "POST /v1/workspaces/{ws_id}/plan/questions/{pq_id}/reopen": Req(json={"why": "Authz reason"}),
+    # {pq_id} is a question on the plan that Mara added; these act on one Lee suggested
+    **{
+        f"POST /v1/workspaces/{{ws_id}}/plan/questions/{{pq_id}}/{decision} #suggestion": Req(
+            path={"pq_id": "pq_suggested"}
+        )
+        for decision in ("approve", "decline", "withdraw")
+    },
     # administration
     "PUT /v1/admin/organization": Req(json={}),
     "PUT /v1/admin/pipeline": Req(json={"stages": "{admin_pipeline}"}),

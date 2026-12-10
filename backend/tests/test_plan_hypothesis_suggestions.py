@@ -413,8 +413,8 @@ def test_the_teams_with_a_hypothesis_waiting_are_listed_for_those_who_decide(org
 
     both = [c.ok("get", "/v1/plans/waiting") for c in (org.mgmt, org.intel_lead)]
 
-    assert nothing == {"theory": [], "hypotheses": []}
-    assert both == [{"theory": [], "hypotheses": sorted([org.ws_id, other_ws])}] * len(both)
+    assert nothing == {"theory": [], "hypotheses": [], "questions": []}
+    assert both == [{**nothing, "hypotheses": sorted([org.ws_id, other_ws])}] * len(both)
     for suggestion in mine:
         decided(org.mgmt, org, suggestion["id"], "approve")
     org.mgmt.ok("post", f"/v1/workspaces/{other_ws}/plan/hypotheses/{changed['change']['id']}/decline")

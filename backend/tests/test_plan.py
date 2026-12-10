@@ -48,14 +48,14 @@ def _known(c: UserClient, org: SmallOrg, kind: str = "fact", text: str = "WKS-FI
 
 
 def test_management_and_the_intel_cell_see_which_teams_have_a_change_waiting(org, hunter):
-    assert org.mgmt.ok("get", "/v1/plans/waiting") == {"theory": [], "hypotheses": []}
+    assert org.mgmt.ok("get", "/v1/plans/waiting") == {"theory": [], "hypotheses": [], "questions": []}
     _theory(hunter, org)  # a suggestion: the hunter doesn't decide
 
     for decider in (org.mgmt, org.intel_lead):
         # this organization's teams only
-        assert decider.ok("get", "/v1/plans/waiting") == {"theory": [org.ws_id], "hypotheses": []}
+        assert decider.ok("get", "/v1/plans/waiting") == {"theory": [org.ws_id], "hypotheses": [], "questions": []}
     org.mgmt.ok("post", f"/v1/workspaces/{org.ws_id}/plan/theory/suggestion/approve")
-    assert org.intel_lead.ok("get", "/v1/plans/waiting") == {"theory": [], "hypotheses": []}
+    assert org.intel_lead.ok("get", "/v1/plans/waiting") == {"theory": [], "hypotheses": [], "questions": []}
 
 
 def test_each_organization_sees_only_its_own_teams_waiting(demo, client_for, app, db):
@@ -72,7 +72,7 @@ def test_each_organization_sees_only_its_own_teams_waiting(demo, client_for, app
     client_for("bob").ok("put", f"/v1/workspaces/{blue2}/plan/theory", json={"text": THEORY})
 
     assert mara.ok("get", "/v1/plans/waiting") == {**seeded, "theory": sorted({*seeded["theory"], blue2})}
-    assert other.mgmt.ok("get", "/v1/plans/waiting") == {"theory": [other.ws_id], "hypotheses": []}
+    assert other.mgmt.ok("get", "/v1/plans/waiting") == {"theory": [other.ws_id], "hypotheses": [], "questions": []}
 
 
 def test_a_team_member_is_not_told_what_waits_for_a_decision(org, hunter):

@@ -33,11 +33,13 @@ from plan_kit import (
     edit,
     edited,
     listed,
+    live_updates,
     plan_list,
     plan_url,
     remove,
     requirement,
     set_supporting,
+    told,
 )
 from small_org import PASSWORD, SmallOrg, another_org
 
@@ -430,16 +432,7 @@ def test_each_change_to_the_hypotheses_is_audited(org, db):
 
 def test_every_change_reaches_the_team_the_intel_cell_and_management(org, hunter, monkeypatch):
     req_id, h, waiting = requirement(org), added(org.mgmt, org), added(hunter, org, "Suggested")
-    sent: list[tuple[str, str, Any]] = []
-    monkeypatch.setattr(
-        "bluemeld.plan.service.publish", lambda _db, topic, kind, **data: sent.append((topic, kind, data))
-    )
-    told = [
-        (f"ws:{org.ws_id}", "plan", {}),
-        ("intel", "plan", {"workspace_id": org.ws_id}),
-        ("mgmt", "plan", {"workspace_id": org.ws_id}),
-    ]
-
+    sent = live_updates(monkeypatch)
     changes: list[Callable[[], Any]] = [
         partial(added, org.mgmt, org, "Another"),
         partial(edited, org.mgmt, org, h["id"], why="Because"),
@@ -451,4 +444,4 @@ def test_every_change_reaches_the_team_the_intel_cell_and_management(org, hunter
     for change in changes:
         sent.clear()
         change()
-        assert sent == told
+        assert sent == told(org)

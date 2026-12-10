@@ -1,5 +1,5 @@
 """What a team's plan lists under its top, in one response (`GET /workspaces/{ws_id}/plan/list`, SPEC 2.21): its
-hypotheses, and the ATT&CK tactics they sit under. It runs as many queries however long the plan is."""
+hypotheses, the ATT&CK tactics they sit under, and its questions. It runs as many queries however long the plan is."""
 
 from __future__ import annotations
 
@@ -16,9 +16,10 @@ from ..boards.models import Tactic, Technique
 from ..core.models import Workspace
 from ..core.principal import Principal
 from ..ttp.models import TTPReport, TTPStatus
-from . import service, suggested
+from . import question_order, service, suggested
 from .hypothesis_views import PlanHypothesisOut, ser_hypotheses
-from .models import PlanHypothesis
+from .models import PlanHypothesis, PlanQuestion
+from .question_views import PlanQuestionOut, ser_questions
 from .suggested import ItemState
 
 
@@ -34,8 +35,11 @@ class PlanListOut(TypedDict):
     """What a team's plan lists under its top."""
 
     hypotheses: list[PlanHypothesisOut]  # the ones on the plan, then those suggested, each oldest first
+    # the ones on the plan in the order they are worked, then those suggested, oldest first
+    questions: list[PlanQuestionOut]
     tactics: list[PlanTacticOut]  # every tactic, in the matrix's order
     decides: bool  # whether the reader changes the plan directly, and approves what others suggest
+    orders: bool  # whether the reader sets a question's priority and its owner
 
 
 def ttp_report_counts(db: Session, ws_id: str) -> Counter[str]:
@@ -69,9 +73,12 @@ def ser_plan_list(db: Session, p: Principal, ws: Workspace) -> PlanListOut:
     """What the team's plan lists under its top."""
     rows = suggested.shown(db, PlanHypothesis, ws.id)
     hypotheses = [h for h in rows if h.state == ItemState.CURRENT] + [h for h in rows if suggested.is_waiting_new(h)]
+    questions = question_order.listed(suggested.shown(db, PlanQuestion, ws.id))
     return {
         "hypotheses": ser_hypotheses(db, hypotheses),
+        "questions": ser_questions(db, questions),
         # a change names a tactic only when it sets one
         "tactics": _ser_tactics(db, {h.tactic for h in rows if h.tactic}, ttp_report_counts(db, ws.id)),
         "decides": service.decides(p),
+        "orders": service.orders(p, ws),
     }

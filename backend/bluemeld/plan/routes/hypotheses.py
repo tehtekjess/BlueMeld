@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Annotated
-
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from ...core.principal import Principal, current_principal
@@ -17,17 +15,15 @@ from ..access import get_hypothesis, get_plan_workspace
 from ..hypothesis_views import PlanHypothesisOut, ser_hypotheses
 from ..models import PlanHypothesis
 from ..plan_list import PlanListOut, ser_plan_list
+from .fields import RowId
 
 router = APIRouter()
-
-# The id of a row, as a list in a request names it.
-RowId = Annotated[str, Field(min_length=1)]
 
 
 @router.get("/workspaces/{ws_id}/plan/list")
 def plan_list(ws_id: str, p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> PlanListOut:
-    """What the team's plan lists under its top: the hypotheses on it and those suggested, and every ATT&CK tactic with
-    how many of the team's TTP reports fall under it."""
+    """What the team's plan lists under its top: the hypotheses and the questions on it and those suggested, and every
+    ATT&CK tactic with how many of the team's TTP reports fall under it."""
     ws = get_plan_workspace(db, p, ws_id)
     return ser_plan_list(db, p, ws)
 
@@ -88,7 +84,8 @@ def edit_hypothesis(
 def remove_hypothesis(
     ws_id: str, hyp_id: str, p: Principal = Depends(current_principal), db: Session = Depends(get_db)
 ) -> OkOut:
-    """Take a hypothesis off the team's plan (Management and the Intel cell); a change waiting on it is declined."""
+    """Take a hypothesis that has no questions off the team's plan (Management and the Intel cell); what waits on it
+    is declined."""
     ws = get_plan_workspace(db, p, ws_id)
     hypotheses.remove(db, p, ws, get_hypothesis(db, ws, hyp_id))
     db.commit()

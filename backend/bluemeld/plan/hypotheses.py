@@ -25,7 +25,7 @@ from ..core.scoping import not_found
 from ..core.written_text import checked_text
 from ..db import utcnow
 from ..requirements.models import Requirement
-from . import service, suggested, supports
+from . import question_parents, service, suggested, supports
 from .models import VERDICTS, PlanHypothesis
 from .suggested import ItemState
 
@@ -140,9 +140,9 @@ def _supports_changed(db: Session, h: PlanHypothesis, req_ids: Sequence[str] | N
     return None if wanted == have else wanted
 
 
-def _check_space(db: Session, ws: Workspace) -> None:
+def _check_not_full(db: Session, ws: Workspace) -> None:
     """409 when the plan holds as many hypotheses as it may. Call it with the team's row held."""
-    suggested.check_space(db, PlanHypothesis, ws.id, most=MAX_CURRENT)
+    suggested.check_not_full(db, PlanHypothesis, ws.id, most=MAX_CURRENT)
 
 
 # ---- adding and changing --------------------------------------------------------------------------------
@@ -162,7 +162,7 @@ def add(db: Session, p: Principal, ws: Workspace, new: NewHypothesis) -> PlanHyp
     suggested.hold(db, ws)
     h = PlanHypothesis(org_id=ws.org_id, workspace_id=ws.id, tactic=new.tactic, text=words, why=why, created_by=p.id)
     if service.decides(p):
-        _check_space(db, ws)
+        _check_not_full(db, ws)
         suggested.add(db, p, h)
     else:
         suggested.suggest(db, p, h)
@@ -237,7 +237,7 @@ def approve(db: Session, p: Principal, ws: Workspace, h: PlanHypothesis) -> Plan
             full.
     """
     service.require_decider(db, p, "approve or decline a suggested hypothesis")
-    approved = suggested.approve(db, p, ws, h, join=lambda _new: _check_space(db, ws), apply=partial(_apply, db))
+    approved = suggested.approve(db, p, ws, h, join=lambda _new: _check_not_full(db, ws), apply=partial(_apply, db))
     service.announce(db, ws.id)
     return approved
 
@@ -273,15 +273,17 @@ def withdraw(db: Session, p: Principal, ws: Workspace, h: PlanHypothesis) -> Non
 
 
 def remove(db: Session, p: Principal, ws: Workspace, h: PlanHypothesis) -> None:
-    """Take a hypothesis off the plan; a change waiting on it is declined.
+    """Take a hypothesis off the plan. What waits on it is declined: a change to it, and a suggestion that would put a
+    question under it.
 
     Raises:
         HTTPException: 403 for anyone but Management and the Intel cell; 404 when it is not on the plan; 409 for a
-            suggestion.
+            suggestion, or while questions on the plan sit under it.
     """
     service.require_decider(db, p, "take a hypothesis off the plan")
     suggested.hold_current(db, ws, h)
-    suggested.remove(db, p, h)
+    question_parents.require_none_under(db, h)
+    suggested.remove(db, p, h, also=question_parents.waiting_under(db, h))
     service.announce(db, ws.id)
 
 

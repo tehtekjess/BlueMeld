@@ -32,8 +32,8 @@ MAX_SOURCE_CHARS: Final = 500
 
 
 def decides(p: Principal) -> bool:
-    """Whether the person changes the plan directly (its working theory, its hypotheses) and decides suggestions:
-    Management or the Intel cell. Anyone else on the team suggests."""
+    """Whether the person changes the plan directly (its working theory, its hypotheses, its questions) and decides
+    suggestions: Management or the Intel cell. Anyone else on the team suggests."""
     return p.is_intel or p.is_management
 
 
@@ -42,6 +42,19 @@ def require_decider(db: Session, p: Principal, what: str) -> None:
     if not decides(p):
         labels = org_of(db, p).labels()
         require(False, f"Only {labels['management']} and the {labels['intel_cell']} {what}")
+
+
+def orders(p: Principal, ws: Workspace) -> bool:
+    """Whether the person sets the order of the team's questions, and who owns each: those who decide, and the team's
+    lead."""
+    return decides(p) or p.is_lead(ws.id)
+
+
+def require_orderer(db: Session, p: Principal, ws: Workspace, what: str) -> None:
+    """403 "Only {Management}, the {Intel cell} and the team's lead {what}" for anyone else."""
+    if not orders(p, ws):
+        labels = org_of(db, p).labels()
+        require(False, f"Only {labels['management']}, the {labels['intel_cell']} and the team's lead {what}")
 
 
 # ---- the working theory ----------------------------------------------------------------------------------

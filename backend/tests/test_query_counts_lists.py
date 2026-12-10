@@ -124,6 +124,33 @@ def test_a_teams_plan_runs_the_same_queries_for_more_hypotheses(demo, client_for
     assert_same_queries(reads, add)
 
 
+def test_a_teams_plan_runs_the_same_queries_for_more_questions(demo, client_for):
+    lee, ian, mara, admin = client_for("lee"), client_for("ian"), client_for("mara"), client_for("admin")
+    ws = demo["ws"]["blue-1"].id
+    url = f"/v1/workspaces/{ws}/plan"
+    readers = {"the team's": lee, "the Intel cell's": ian, "Management's": mara}
+    reads = {who: get(c, f"{url}/list") for who, c in readers.items()}
+    reads["who can own one"] = get(mara, f"{url}/people")
+    hyp = ian.ok("post", f"{url}/hypotheses", json={"tactic": "impact", "text": "Hypothesis"})["id"]
+
+    def add(n: int) -> None:
+        person = {"display_name": f"Owner {n}", "email": f"owner{n}@demo.test"}
+        roles = [{"role": "investigator", "workspace_id": ws}]
+        owner = admin.ok("post", "/v1/admin/users", json={**person, "roles": roles})["id"]
+        req = mara.ok("post", "/v1/requirements", json={"text": f"What about {n}?"})["id"]
+        asked = [
+            ian.ok("post", f"{url}/questions", json={"text": f"Question {n}?", **under})["id"]
+            for under in ({"hypothesis_id": hyp}, {"requirement_id": req})
+        ]
+        ian.ok("put", f"{url}/questions/{asked[0]}/owner", json={"user_id": owner})
+        ian.ok("post", f"{url}/questions/{asked[0]}/answer", json={"text": "Yes"})
+        lee.ok("post", f"{url}/questions/{asked[0]}/reopen", json={"why": "Not all of it was searched"})
+        lee.ok("post", f"{url}/questions", json={"text": f"Suggested {n}?", "requirement_id": req})
+        lee.ok("patch", f"{url}/questions/{asked[1]}", json={"hypothesis_id": hyp})
+
+    assert_same_queries(reads, add)
+
+
 @pytest.mark.regression
 def test_the_link_chart_runs_the_same_queries_for_more_reports(demo, client_for):
     """Regression: each TTP report on the chart read its technique with a query of its own."""

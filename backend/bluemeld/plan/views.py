@@ -15,6 +15,7 @@ from ..core.principal import Principal
 from ..serialize import iso, names_for
 from . import service
 from .models import KnownKind, PlanKnown, PlanTheory
+from .suggested import SuggestedRow
 
 
 class PlanPerson(TypedDict):
@@ -27,6 +28,7 @@ class PlansWaitingOut(TypedDict):
 
     theory: list[str]  # the teams whose working theory has a change waiting for approval
     hypotheses: list[str]  # the teams with a hypothesis, or a change to one, waiting for approval
+    questions: list[str]  # the teams with a question, or a change to one, waiting for approval
 
 
 class TheoryOut(TypedDict):
@@ -72,9 +74,34 @@ class PlanTopOut(TypedDict):
     decides: bool
 
 
+class PlanItemOut(TypedDict):
+    """What every row a plan lists shows: where it stands, who added or suggested it, and who decided on it."""
+
+    id: str
+    state: str
+    by: PlanPerson
+    at: str | None
+    updated_at: str | None
+    decided_by: PlanPerson | None
+    decided_at: str | None
+
+
 def person(names: Mapping[str, str], user_id: str | None) -> PlanPerson:
     """Someone the plan names: their id, and their name among `names`."""
     return {"id": user_id, "name": names.get(user_id or "")}
+
+
+def ser_item(names: Mapping[str, str], row: SuggestedRow) -> PlanItemOut:
+    """What every row a plan lists shows."""
+    return {
+        "id": row.id,
+        "state": row.state,
+        "by": person(names, row.created_by),
+        "at": iso(row.created_at),
+        "updated_at": iso(row.updated_at),
+        "decided_by": person(names, row.decided_by) if row.decided_by else None,
+        "decided_at": iso(row.decided_at),
+    }
 
 
 def ser_theory(names: dict[str, str], v: PlanTheory) -> TheoryOut:

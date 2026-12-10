@@ -19,7 +19,7 @@ from bluemeld.core.models import AckTarget
 from bluemeld.environment.models import EnvRowKind
 from bluemeld.integrations.models import WEBHOOK_EVENTS
 from bluemeld.observables.internal_names import SETTING as INTERNAL_DOMAINS
-from bluemeld.plan.models import PlanHypothesis
+from bluemeld.plan.models import PlanHypothesis, PlanQuestion
 from bluemeld.plan.suggested import Act
 from bluemeld.ttp.constants import SuggestionAction
 
@@ -113,7 +113,7 @@ WORKED_OUT: Final[dict[tuple[str, str], frozenset[str]]] = {
     ),
     ("linkchart/questions.py", "action"): frozenset({"question.answered", "question.cant_answer"}),
     ("plan/suggested.py", "f'plan.{row.noun}_{act}'"): frozenset(
-        f"plan.{kind.noun}_{act}" for kind in (PlanHypothesis,) for act in Act
+        f"plan.{kind.noun}_{act}" for kind in (PlanHypothesis, PlanQuestion) for act in Act
     ),
     ("reports/pipeline/decisions.py", "'ttp_report.held' if held else 'ttp_report.unheld'"): frozenset(
         {"ttp_report.held", "ttp_report.unheld"}

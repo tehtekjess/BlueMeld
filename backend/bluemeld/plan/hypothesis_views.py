@@ -14,7 +14,7 @@ from ..serialize import iso, names_for
 from . import suggested, supports
 from .hypotheses import HypothesisField
 from .models import PlanHypothesis
-from .views import PlanPerson, person
+from .views import PlanItemOut, PlanPerson, person, ser_item
 
 
 class PlanHypothesisChangeOut(TypedDict):
@@ -29,22 +29,15 @@ class PlanHypothesisChangeOut(TypedDict):
     at: str | None
 
 
-class PlanHypothesisOut(TypedDict):
+class PlanHypothesisOut(PlanItemOut):
     """A hypothesis on a team's plan, or suggested and waiting for approval."""
 
-    id: str
     tactic: str
     text: str
     why: str
     verdict: str
-    state: str
     # the requirements on the list that it would help answer, in the list's order
     requirement_ids: list[str]
-    by: PlanPerson
-    at: str | None
-    updated_at: str | None
-    decided_by: PlanPerson | None
-    decided_at: str | None
     change: PlanHypothesisChangeOut | None
 
 
@@ -72,18 +65,12 @@ def _ser_change(change: PlanHypothesis, beside: _Beside) -> PlanHypothesisChange
 
 def _ser_hypothesis(h: PlanHypothesis, change: PlanHypothesis | None, beside: _Beside) -> PlanHypothesisOut:
     return {
-        "id": h.id,
+        **ser_item(beside.names, h),
         "tactic": h.tactic,
         "text": h.text,
         "why": h.why,
         "verdict": h.verdict,
-        "state": h.state,
         "requirement_ids": beside.supports.get(h.id, []),
-        "by": person(beside.names, h.created_by),
-        "at": iso(h.created_at),
-        "updated_at": iso(h.updated_at),
-        "decided_by": person(beside.names, h.decided_by) if h.decided_by else None,
-        "decided_at": iso(h.decided_at),
         "change": _ser_change(change, beside) if change else None,
     }
 

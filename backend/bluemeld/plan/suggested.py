@@ -188,7 +188,7 @@ def check_room(db: Session, p: Principal, ws_id: str) -> None:
         )
 
 
-def check_space(db: Session, kind: type[SuggestedRow], ws_id: str, *, most: int) -> None:
+def check_not_full(db: Session, kind: type[SuggestedRow], ws_id: str, *, most: int) -> None:
     """409 when the team's plan holds `most` rows of this kind, as many as it may. Call it with the team's row held."""
     if current_count(db, kind, ws_id) >= most:
         raise HTTPException(HTTPStatus.CONFLICT, f"Keep to {most} {kind.nouns}: remove one first")
