@@ -95,6 +95,8 @@ export interface PlansWaiting {
   theory: string[];
   /** The teams with a hypothesis, or a change to one, waiting for approval. */
   hypotheses: string[];
+  /** The teams with a question, or a change to one, waiting for approval. */
+  questions: string[];
 }
 
 /** GET /teams: a team's name, report code, and colour slot (shared/teams.tsx). */
@@ -1771,6 +1773,55 @@ export interface PlanHypothesis {
   change: PlanHypothesisChange | null;
 }
 
+/** How soon a question on a plan is worked. */
+export type PlanLevel = "high" | "medium" | "low";
+
+/** Where a question on a plan stands: reopened when someone said it was not actually answered. */
+export type PlanQuestionStatus = "open" | "answered" | "reopened";
+
+/** A change suggested to a question, waiting for approval: what it would set, null for what it leaves alone. One that
+ * moves the question sets one of the two ids. */
+export interface PlanQuestionChange {
+  id: string;
+  text: string | null;
+  hypothesis_id: string | null;
+  requirement_id: string | null;
+  by: PlanPerson;
+  at: string | null;
+}
+
+/** A question on a team's plan (SPEC 2.21), under a hypothesis or straight under a requirement. Not a question one
+ * team asks another (SPEC 2.14). */
+export interface PlanQuestion {
+  id: string;
+  text: string;
+  /** What it sits under: a hypothesis, or a requirement; the other is null. */
+  hypothesis_id: string | null;
+  /** `on_list` is false once the requirement has closed. */
+  requirement: { id: string; text: string; on_list: boolean } | null;
+  level: PlanLevel;
+  state: PlanItemState;
+  status: PlanQuestionStatus;
+  owner: PlanPerson | null;
+  /** The current answer; kept, as the earlier one, while the question is reopened. */
+  answer: { text: string; by: PlanPerson; at: string | null } | null;
+  /** Why it was reopened; null unless it is. */
+  reopened: { why: string; by: PlanPerson; at: string | null } | null;
+  by: PlanPerson;
+  at: string | null;
+  updated_at: string | null;
+  decided_by: PlanPerson | null;
+  decided_at: string | null;
+  /** The change waiting for approval, if one is. */
+  change: PlanQuestionChange | null;
+}
+
+/** Someone who can own a question (GET /workspaces/{id}/plan/people): on the team, or in the Intel cell. */
+export interface PlanOwner {
+  id: string;
+  name: string;
+}
+
 /** An ATT&CK tactic on a team's plan, with how many of the team's TTP reports fall under it. */
 export interface PlanTactic {
   /** The tactic's shortname ("initial-access"). */
@@ -1783,10 +1834,15 @@ export interface PlanTactic {
 export interface PlanList {
   /** The ones on the plan, then those suggested, each oldest first. */
   hypotheses: PlanHypothesis[];
+  /** The ones on the plan in the order they are worked (by level, then place), then those suggested, oldest first. */
+  questions: PlanQuestion[];
   /** Every tactic, in the matrix's order. */
   tactics: PlanTactic[];
-  /** Adds and changes hypotheses directly, and approves what others suggest: Management and the Intel cell. */
+  /** Adds and changes hypotheses and questions directly, answers questions, and approves what others suggest:
+   * Management and the Intel cell. */
   decides: boolean;
+  /** Sets a question's priority and owner: those who decide, and the team's leads. */
+  orders: boolean;
 }
 
 /** A published actor brief as a team reads it (GET /actor-briefs): its text and techniques, nothing that names
