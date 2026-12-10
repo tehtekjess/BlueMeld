@@ -89,13 +89,15 @@ export interface Workspace {
   coach_mode: string | null;
 }
 
-/** GET /teams: a team's name, report code, and colour slot (shared/teams.tsx). */
-/** What waits for Management or the Intel cell on the teams' plans (SPEC 2.21). */
+/** What waits for Management or the Intel cell on the teams' plans (SPEC 2.21): for each kind, the teams by id. */
 export interface PlansWaiting {
   /** The teams whose working theory has a change waiting for approval. */
   theory: string[];
+  /** The teams with a hypothesis, or a change to one, waiting for approval. */
+  hypotheses: string[];
 }
 
+/** GET /teams: a team's name, report code, and colour slot (shared/teams.tsx). */
 export interface Team {
   id: string;
   name: string;
@@ -1729,6 +1731,61 @@ export interface PlanTop {
   earlier: number;
   facts: PlanKnown[];
   assumptions: PlanKnown[];
+  decides: boolean;
+}
+
+/** Where a hypothesis on a team's plan stands: on the plan, or suggested and waiting for approval (SPEC 2.21). */
+export type PlanItemState = "current" | "suggested";
+
+/** What testing has shown of a hypothesis so far. A refuted one stays on the plan. */
+export type HypothesisVerdict = "testing" | "supported" | "refuted";
+
+/** A change suggested to a hypothesis, waiting for approval: what it would set, null for what it leaves alone. */
+export interface PlanHypothesisChange {
+  id: string;
+  tactic: string | null;
+  text: string | null;
+  why: string | null;
+  requirement_ids: string[] | null;
+  by: PlanPerson;
+  at: string | null;
+}
+
+/** What a team thinks the actor did at one stage (SPEC 2.21). Not a board's own hypothesis. */
+export interface PlanHypothesis {
+  id: string;
+  /** The ATT&CK tactic, by its shortname ("initial-access"). */
+  tactic: string;
+  text: string;
+  why: string;
+  verdict: HypothesisVerdict;
+  state: PlanItemState;
+  /** The requirements on the list that it would help answer. */
+  requirement_ids: string[];
+  by: PlanPerson;
+  at: string | null;
+  updated_at: string | null;
+  decided_by: PlanPerson | null;
+  decided_at: string | null;
+  /** The change waiting for approval, if one is. */
+  change: PlanHypothesisChange | null;
+}
+
+/** An ATT&CK tactic on a team's plan, with how many of the team's TTP reports fall under it. */
+export interface PlanTactic {
+  /** The tactic's shortname ("initial-access"). */
+  id: string;
+  name: string;
+  ttp_reports: number;
+}
+
+/** What a team's plan lists under its top (GET /workspaces/{id}/plan/list). */
+export interface PlanList {
+  /** The ones on the plan, then those suggested, each oldest first. */
+  hypotheses: PlanHypothesis[];
+  /** Every tactic, in the matrix's order. */
+  tactics: PlanTactic[];
+  /** Adds and changes hypotheses directly, and approves what others suggest: Management and the Intel cell. */
   decides: boolean;
 }
 
