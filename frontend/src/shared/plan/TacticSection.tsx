@@ -1,44 +1,61 @@
 import { useId, type ReactElement } from "react";
-import { ChevronDown, ChevronRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { plural } from "../format";
+import type { PlanQuestion } from "../types";
 import { Button } from "../ui/Button";
+import { GroupHead } from "./GroupHead";
 import { addLabel, hypothesesCount, waitingWords, type TacticGroup } from "./hypotheses";
-import { HypothesisRow, type HypothesisList } from "./HypothesisRow";
+import { HypothesisRow } from "./HypothesisRow";
+import type { PlanRows } from "./planRows";
+import { answeredWords } from "./questions";
 
-interface TacticSectionProps {
+export interface TacticSectionProps {
+  /** The tactic, with the hypotheses that show under it. */
   g: TacticGroup;
-  plan: HypothesisList;
+  /** The questions that show under each hypothesis, by its id. */
+  under: ReadonlyMap<string, readonly PlanQuestion[]>;
+  plan: PlanRows;
   folded: boolean;
   /** Fold it to its heading, or open it; none for the tactic shown alone, which stays open. */
   onFold?: () => void;
-  /** Add a hypothesis under this tactic, or suggest one; none while only what waits is shown. */
-  onAdd?: () => void;
+  /** Only what waits for approval shows. */
+  onlyWaiting: boolean;
 }
 
-/** One tactic's hypotheses under a heading that folds them away. */
-export function TacticSection({ g, plan, folded, onFold, onAdd }: TacticSectionProps): ReactElement {
+/** One tactic's hypotheses, each with its questions, under a heading that folds them away. */
+export function TacticSection(props: TacticSectionProps): ReactElement {
+  const { g, under, plan, folded, onlyWaiting } = props;
   const headingId = useId();
   return (
     <section className="plan-group" aria-labelledby={headingId}>
-      <div className="plan-group-head">
-        <h3 id={headingId} className="plan-group-title">
-          {onFold ? <FoldButton name={g.name} folded={folded} onFold={onFold} /> : g.name}
-        </h3>
-        <span className="plan-meta plan-group-summary">{folded ? countsOf(g) : (g.gloss ?? countsOf(g))}</span>
-        {g.waiting > 0 && <span className="badge badge-accent">{waitingWords(g)}</span>}
-        {!folded && onAdd && <AddUnder name={g.name} decides={plan.decides} onAdd={onAdd} />}
-      </div>
-      {!folded && <Rows g={g} plan={plan} />}
+      <TacticHead id={headingId} {...props} />
+      {!folded && g.hypotheses.length === 0 && <p className="plan-none plan-pad">{noneLine(g)}</p>}
+      {!folded &&
+        g.hypotheses.map((h) => (
+          <HypothesisRow key={h.id} h={h} questions={under.get(h.id) ?? []} plan={plan} onlyWaiting={onlyWaiting} />
+        ))}
     </section>
   );
 }
 
-function FoldButton({ name, folded, onFold }: { name: string; folded: boolean; onFold: () => void }): ReactElement {
+type TacticHeadProps = Omit<TacticSectionProps, "under"> & { id: string };
+
+/** Folded, what the tactic holds; open, what it covers and how many of its questions are answered, with a button that
+ * adds a hypothesis. What waits shows either way. */
+function TacticHead({ id, g, plan, folded, onFold, onlyWaiting }: TacticHeadProps): ReactElement {
+  const counts = folded || g.gloss === undefined;
   return (
-    <button type="button" className="plan-fold" aria-expanded={!folded} onClick={onFold}>
-      {folded ? <ChevronRight size={16} aria-hidden /> : <ChevronDown size={16} aria-hidden />}
-      {name}
-    </button>
+    <GroupHead id={id} name={g.name} folded={folded} onFold={onFold} summary={counts ? countsOf(g) : g.gloss}>
+      {!counts && <span className="plan-meta">{answeredWords(g)}</span>}
+      {g.waiting > 0 && <span className="badge badge-accent">{waitingWords(g)}</span>}
+      {!folded && !onlyWaiting && (
+        <AddUnder
+          name={g.name}
+          decides={plan.reader.decides}
+          onAdd={() => plan.open({ kind: "hypothesis", tactic: g.id })}
+        />
+      )}
+    </GroupHead>
   );
 }
 
@@ -52,22 +69,10 @@ function AddUnder({ name, decides, onAdd }: { name: string; decides: boolean; on
   );
 }
 
-function Rows({ g, plan }: { g: TacticGroup; plan: HypothesisList }): ReactElement {
-  if (g.hypotheses.length === 0) return <p className="plan-none plan-pad">{noneLine(g)}</p>;
-  return (
-    <>
-      {g.hypotheses.map((h) => (
-        <HypothesisRow key={h.id} h={h} plan={plan} />
-      ))}
-    </>
-  );
-}
-
-/** "2 hypotheses · 1 TTP report". */
+/** "2 hypotheses · 1 of 4 questions answered · 1 TTP report". */
 function countsOf(g: TacticGroup): string {
-  const counts = [hypothesesCount(g.current)];
-  if (g.ttpReports) counts.push(plural(g.ttpReports, "TTP report"));
-  return counts.join(" · ");
+  const reports = g.ttpReports ? plural(g.ttpReports, "TTP report") : "";
+  return [hypothesesCount(g.current), answeredWords(g), reports].filter(Boolean).join(" · ");
 }
 
 /** A tactic shown alone with nothing under it: what would go there, or that its TTP reports call for one. */

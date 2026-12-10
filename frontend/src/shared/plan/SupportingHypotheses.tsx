@@ -1,4 +1,5 @@
-// The hypotheses that support a requirement, in its details on a team's plan (SPEC 2.21), and choosing which do.
+// What on a team's plan would help answer a requirement, in its details (SPEC 2.21): how much there is, the hypotheses,
+// and choosing which of them.
 import { useState, type ReactElement } from "react";
 import { Pencil } from "lucide-react";
 import { toast } from "../toast";
@@ -10,6 +11,7 @@ import { QueryView } from "../ui/QueryView";
 import { useSubmit } from "../ui/useSubmit";
 import { sameIds, tacticGroups, tacticNameIn } from "./hypotheses";
 import { useHypothesisChanges, usePlanList, type PlanSource } from "./listData";
+import { answeredWords, questionCounts, servingRequirement, servingWords } from "./questions";
 import { VerdictBadge } from "./VerdictBadge";
 
 /** The hypotheses shown before Show all. */
@@ -27,8 +29,8 @@ interface SupportingHypothesesProps {
   onChange: () => void;
 }
 
-/** The hypotheses that support the requirement, each with its tactic and what testing has shown; and, for someone
- * who decides, a button to change which do. */
+/** How much on the plan would help answer the requirement; its hypotheses, each with its tactic, how many of its
+ * questions are answered and what testing has shown; and, for someone who decides, a button to change which they are. */
 export function SupportingHypotheses({ source, requirementId, onChange }: SupportingHypothesesProps): ReactElement {
   const list = usePlanList(source.planKey, source.team.id);
   return (
@@ -36,8 +38,10 @@ export function SupportingHypotheses({ source, requirementId, onChange }: Suppor
       {(l) => {
         const all = onThePlan(l);
         const supporting = all.filter((h) => h.requirement_ids.includes(requirementId));
+        const serving = servingRequirement(l, requirementId);
         return (
           <div className="col plan-support">
+            {serving.questions > 0 && <p className="plan-meta">{servingWords(serving).join(" · ")}</p>}
             {supporting.length === 0 ? (
               <p className="plan-none">
                 {all.length ? "No hypothesis would help answer it yet." : "The plan has no hypotheses yet."}
@@ -61,6 +65,8 @@ export function SupportingHypotheses({ source, requirementId, onChange }: Suppor
 function SupportList({ hypotheses, list }: { hypotheses: readonly PlanHypothesis[]; list: PlanList }): ReactElement {
   const [all, setAll] = useState(false);
   const groups = tacticGroups(list);
+  const askedOf = (h: PlanHypothesis): string =>
+    answeredWords(questionCounts(list.questions.filter((q) => q.hypothesis_id === h.id)));
   return (
     <>
       <ul className="plan-support-list" aria-label="Hypotheses that would help answer it">
@@ -68,7 +74,9 @@ function SupportList({ hypotheses, list }: { hypotheses: readonly PlanHypothesis
           <li key={h.id} className="plan-support-item">
             <div className="plan-support-main">
               <div>{h.text}</div>
-              <div className="plan-meta">{tacticNameIn(groups, h.tactic)}</div>
+              <div className="plan-meta">
+                {[tacticNameIn(groups, h.tactic), askedOf(h)].filter(Boolean).join(" · ")}
+              </div>
             </div>
             <VerdictBadge verdict={h.verdict} />
           </li>

@@ -7,7 +7,17 @@ import meInvestigator from "../../test/fixtures/api/me-investigator.json";
 import plan from "../../test/fixtures/api/workspace-plan.json";
 import teamView from "../../test/fixtures/api/workspace-plan-requirements.json";
 import mgmtView from "../../test/fixtures/api/management-workspace-plan-requirements.json";
-import { deciderPlanList, planList, QUINN } from "../../test/planList";
+import {
+  answered,
+  deciderPlanList,
+  hypothesis,
+  planList,
+  question,
+  QUINN,
+  requirementIds,
+  underRequirement,
+} from "../../test/planList";
+import { held } from "../../test/held";
 import { TeamPlanPage } from "./TeamPlanPage";
 
 /** Someone on the team other than Lee, who made the suggestions the recordings hold. */
@@ -42,7 +52,7 @@ const own = { ...suggestion, by: { id: me.user.id, name: me.user.name } };
 
 describe("A team's plan, its requirements", () => {
   it("lists each requirement in order with where it stands for the team, and the suggestions waiting", async () => {
-    openPlan();
+    openPlan(hunterView, { "GET /workspaces/:ws/plan/list": planList({ hypotheses: [] }) });
 
     const block = await requirementsBlock();
     const count = within(block).getByText("4 requirements · 3 answered · 1 suggested");
@@ -50,13 +60,38 @@ describe("A team's plan, its requirements", () => {
     expect(count.textContent).toBe("4 requirements · 3 answered · 1 suggested");
     const row = within(block).getByText(teamAnswered.text).closest("li")!;
     expect(within(row).getByText("Answered")).toBeInTheDocument();
-    expect(within(row).getByText(`Answered for ${team.name} · Medium confidence`)).toBeInTheDocument();
+    expect(
+      within(row).getByText(`Answered for ${team.name} · Medium confidence · Nothing on the plan for it yet`),
+    ).toBeInTheDocument();
     const open = within(block).getByText("Which accounts and hosts are affected?").closest("li")!;
     expect(within(open).getByText("Open")).toBeInTheDocument();
-    expect(within(open).getByText("Not answered yet")).toBeInTheDocument();
+    expect(within(open).getByText("Not answered yet · Nothing on the plan for it yet")).toBeInTheDocument();
     const waiting = within(block).getByRole("list", { name: "Suggested requirements" });
     expect(within(waiting).getByText(suggestion.text)).toBeInTheDocument();
     expect(within(waiting).getByText(/^Suggested by Lee Park, /)).toBeInTheDocument();
+  });
+
+  it("counts on each requirement's line what on the plan would help answer it, once the plan's list has loaded", async () => {
+    const h = hypothesis({ requirement_ids: requirementIds(1) });
+    const list = planList({
+      hypotheses: [h, hypothesis({ requirement_ids: requirementIds(1) })],
+      questions: [
+        question({ hypothesis_id: h.id, ...answered() }),
+        question({ hypothesis_id: h.id }),
+        question(underRequirement(1)),
+        question(underRequirement(2)),
+      ],
+    });
+    const slow = held(list);
+    openPlan(hunterView, { "GET /workspaces/:ws/plan/list": slow.handler });
+
+    const block = await requirementsBlock();
+    const line = (n: number) => within(block).getByText(`Requirement ${n}:`).closest("button")!;
+    expect(line(1)).not.toHaveTextContent(/on the plan|hypothes/); // not known yet, so not said
+    slow.release(0);
+    await waitFor(() => expect(line(1)).toHaveTextContent(/· 2 hypotheses · 1 of 3 questions answered/));
+    expect(line(2)).toHaveTextContent(/· 0 of 1 question answered/);
+    expect(line(3)).toHaveTextContent(/· Nothing on the plan for it yet/);
   });
 
   it("says a requirement opened again needs a fresh answer, unless the team has its own", async () => {

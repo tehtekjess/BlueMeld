@@ -1,23 +1,23 @@
-// Which tactics on a team's plan are folded to their heading.
+// Which groups of a team's plan are folded to their heading: its tactics, and the questions asked under a requirement.
 import { useState } from "react";
 
-/** A plan with more hypotheses than this opens with every tactic folded, so that all of them are in view. */
-const FOLD_ABOVE = 30;
+/** The group of the questions asked straight under a requirement: no tactic's name, so it folds beside them. */
+export const UNDER_REQUIREMENTS = "under-requirements";
 
 export interface TacticFolds {
   folded: ReadonlySet<string>;
   toggle: (id: string) => void;
-  /** There are tactics enough to fold together. */
+  /** There are groups enough to fold together. */
   several: boolean;
   allFolded: boolean;
-  /** Fold every tactic, or open them all once they are folded. */
+  /** Fold every group, or open them all once they are folded. */
   toggleAll: () => void;
 }
 
-/** The folds of the tactics shown (by id), of a plan that has `hypotheses` hypotheses as it opens. */
-export function useTacticFolds(tactics: readonly string[], hypotheses: number): TacticFolds {
-  const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set(hypotheses > FOLD_ABOVE ? tactics : []));
-  const allFolded = tactics.every((id) => folded.has(id));
+/** The folds of the groups shown, by id. A long plan opens with every one folded, so that all of them are in view. */
+export function useTacticFolds(groups: readonly string[], long: boolean): TacticFolds {
+  const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set(long ? groups : []));
+  const allFolded = groups.every((id) => folded.has(id));
   return {
     folded,
     toggle: (id) => {
@@ -25,8 +25,8 @@ export function useTacticFolds(tactics: readonly string[], hypotheses: number): 
       if (!next.delete(id)) next.add(id);
       setFolded(next);
     },
-    several: tactics.length > 1,
+    several: groups.length > 1,
     allFolded,
-    toggleAll: () => setFolded(new Set(allFolded ? [] : tactics)),
+    toggleAll: () => setFolded(new Set(allFolded ? [] : groups)),
   };
 }

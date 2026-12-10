@@ -6,12 +6,15 @@ import { latestToast, mockApi, nth, renderPage, reply } from "../../test/render"
 import { held } from "../../test/held";
 import recordedRequirements from "../../test/fixtures/api/workspace-plan-requirements.json";
 import {
+  answered,
   deciderPlanList,
   emptyPlanList,
   heaviestPlanList,
   hypothesis,
   planList,
+  question,
   requirementIds,
+  underRequirement,
 } from "../../test/planList";
 import { PlanRequirements } from "./PlanRequirements";
 import { AT, hunter, PLAN, source } from "./planTestKit";
@@ -60,6 +63,36 @@ describe("The hypotheses that support a requirement", () => {
     ]);
     // a hunter reads them
     expect(details().queryByRole("button", { name: "Choose hypotheses" })).not.toBeInTheDocument();
+  });
+
+  it("counts what would help answer it, and each hypothesis's own questions", async () => {
+    await openSecond(
+      planList({
+        hypotheses,
+        questions: [
+          question({ hypothesis_id: tasks.id, ...answered() }),
+          question({ hypothesis_id: tasks.id }),
+          question({ hypothesis_id: phish.id }), // it would help answer another
+          question({ hypothesis_id: idea.id, state: "suggested" }),
+          question(underRequirement(2)),
+        ],
+      }),
+    );
+
+    expect(await supporting()).toEqual([
+      "It keeps a taskPersistence · 1 of 2 questions answeredTesting",
+      "It is still in controlCommand and controlSupported",
+    ]);
+    expect(details().getByText("2 hypotheses · 1 of 3 questions answered")).toBeInTheDocument();
+  });
+
+  it("counts the questions straight under it when no hypothesis would help", async () => {
+    await openSecond(
+      planList({ hypotheses: [phish], questions: [question({ ...underRequirement(2), ...answered() })] }),
+    );
+
+    expect(await details().findByText("1 of 1 question answered")).toBeInTheDocument();
+    expect(details().getByText("No hypothesis would help answer it yet.")).toBeInTheDocument();
   });
 
   it("shows the first five of many, and all of them on request, under the answers", async () => {

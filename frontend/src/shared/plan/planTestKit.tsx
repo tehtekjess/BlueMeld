@@ -1,17 +1,18 @@
-// Mounting the part of a team's plan under its top, for its tests: the page's button and the hypotheses by tactic, as
-// a hunter on the team or as someone who decides.
+// Mounting the part of a team's plan under its top, for its tests: the page's button, and the hypotheses and questions,
+// as a hunter who leads the team, as a hunter who doesn't, or as someone who decides.
 import { act, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { Me, PlanList } from "@shared/types";
 import { mockApi, nth, renderPage } from "../../test/render";
 import meInvestigator from "../../test/fixtures/api/me-investigator.json";
 import meManagement from "../../test/fixtures/api/me-management.json";
 import requirements from "../../test/fixtures/api/workspace-plan-requirements.json";
 import { planList } from "../../test/planList";
-import { AddHypothesis } from "./AddHypothesis";
+import { AddToPlan } from "./AddToPlan";
 import type { PlanSource } from "./listData";
-import { PlanHypotheses } from "./PlanHypotheses";
+import { PlanLists } from "./PlanLists";
 
-/** Lee, a hunter on the team. */
+/** Lee, a hunter who leads the team. */
 export const hunter = meInvestigator as unknown as Me;
 /** Mara, who decides. */
 export const decider = meManagement as unknown as Me;
@@ -28,6 +29,9 @@ export const source: PlanSource = {
 export const PLAN = "/workspaces/:ws/plan";
 export const AT = `/workspaces/${team.id}/plan`;
 
+/** The list's heading, which names it. */
+export const LIST = "Hypotheses and questions";
+
 interface Open {
   /** The plan's list, or a route that answers with it. */
   list?: unknown;
@@ -37,25 +41,53 @@ interface Open {
 }
 
 /** The mocked API, and `reload`, which loads the plan again as a live update does. */
-type Opened = ReturnType<typeof mockApi> & { reload: () => Promise<void> };
+type Opened = ReturnType<typeof mockApi> & { reload: () => Promise<void>; unmount: () => void };
 
-/** The plan's hypotheses and its button. The reader is the hunter, or Mara when the list says they decide. */
-export function openHypotheses({ list = planList(), me, routes, pollMs }: Open = {}): Opened {
+/** The plan's lists and its button. The reader is the hunter, or Mara when the list says they decide. */
+export function openLists({ list = planList(), me, routes, pollMs }: Open = {}): Opened {
   const decides = (list as Partial<PlanList>).decides === true; // a route's own `list` says it with `me`
   const api = mockApi({ [`GET ${PLAN}/list`]: list, [`GET ${PLAN}/requirements`]: requirements, ...routes });
-  const { client } = renderPage(
+  const { client, unmount } = renderPage(
     <>
-      <AddHypothesis source={source} />
-      <PlanHypotheses source={source} pollMs={pollMs} />
+      <AddToPlan source={source} />
+      <PlanLists source={source} pollMs={pollMs} />
     </>,
     { me: me ?? (decides ? decider : hunter) },
   );
-  return { ...api, reload: () => act(() => client.invalidateQueries()) };
+  return { ...api, unmount, reload: () => act(() => client.invalidateQueries()) };
 }
 
 /** The plan once it has loaded. */
 export async function loaded(): Promise<void> {
-  await screen.findByRole("heading", { name: "Hypotheses" });
+  await screen.findByRole("heading", { name: LIST });
+}
+
+/** The page's one primary button, a menu. */
+export function addButton(): HTMLElement {
+  return screen.getByRole("button", { name: /^(Add to|Suggest for) the plan$/ });
+}
+
+/** The actions of the menu that `opener` opens, once it is open. */
+function actionsOf(opener: HTMLElement): HTMLElement[] {
+  const box = opener.parentElement;
+  return box ? within(box).getAllByRole("button").slice(1) : [];
+}
+
+async function pickFrom(opener: HTMLElement, label: string): Promise<void> {
+  await userEvent.click(opener);
+  const action = actionsOf(opener).find((a) => a.textContent === label);
+  if (!action) throw new Error(`The menu doesn't offer "${label}"`);
+  await userEvent.click(action);
+}
+
+/** Pick from the page's Add menu: "Add a hypothesis", "Suggest a question". */
+export async function pickAdd(label: string): Promise<void> {
+  await pickFrom(addButton(), label);
+}
+
+/** The list arranged by priority. */
+export async function byPriority(): Promise<void> {
+  await userEvent.click(screen.getByRole("tab", { name: "By priority" }));
 }
 
 /** A tactic's cell in the strip. */
@@ -66,6 +98,33 @@ export function cell(name: string): HTMLElement {
 /** A tactic's group in the list. */
 export function group(name: string): HTMLElement {
   return screen.getByRole("region", { name });
+}
+
+/** A question's row. */
+export function asked(text: string): HTMLElement {
+  const row = screen.getByText(text, { selector: ".plan-q-text" }).closest("li");
+  if (!row) throw new Error(`"${text}" is in no row`);
+  return row;
+}
+
+/** The words of the questions listed, in order. */
+export function questionsListed(inside: HTMLElement = document.body): (string | null)[] {
+  return Array.from(inside.querySelectorAll(".plan-q-text")).map((el) => el.textContent);
+}
+
+function menuOf(text: string): HTMLElement {
+  return within(asked(text)).getByRole("button", { name: "More actions" });
+}
+
+/** Open a question's menu, and what it offers, in order. */
+export async function openMenu(text: string): Promise<(string | null)[]> {
+  await userEvent.click(menuOf(text));
+  return actionsOf(menuOf(text)).map((a) => a.textContent);
+}
+
+/** Pick from a question's menu: "Edit the question", "Priority: High". */
+export async function pick(text: string, label: string): Promise<void> {
+  await pickFrom(menuOf(text), label);
 }
 
 /** A hypothesis's row. */

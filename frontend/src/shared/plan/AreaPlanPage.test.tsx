@@ -14,6 +14,8 @@ import intelRequirements from "../../test/fixtures/api/intel-workspace-plan-requ
 import versions from "../../test/fixtures/api/workspace-plan-versions.json";
 import { deciderPlanList, plansWaiting } from "../../test/planList";
 import { AreaPlanPage } from "./AreaPlanPage";
+import { waits } from "./hypotheses";
+import { addButton, LIST, pickAdd } from "./planTestKit";
 
 const mara = meManagement as unknown as Me;
 const ian = meIntel as unknown as Me;
@@ -41,7 +43,7 @@ interface Open {
 function openPlans(url: string, { me = mara, plan = mgmtPlan, requirements = mgmtRequirements, routes }: Open = {}) {
   const api = mockApi({
     "GET /teams": teams,
-    "GET /plans/waiting": plansWaiting({ theory: [], hypotheses: [] }),
+    "GET /plans/waiting": plansWaiting({ theory: [], hypotheses: [], questions: [] }),
     [`GET ${PLAN}`]: plan,
     [`GET ${PLAN}/requirements`]: requirements,
     [`GET ${PLAN}/list`]: deciderPlanList(),
@@ -97,9 +99,10 @@ describe("A team's plan in Management and the Intel console", () => {
   });
 
   it.each([
-    { what: "its working theory", waiting: plansWaiting({ theory: [blue2.id], hypotheses: [] }) },
-    { what: "a hypothesis", waiting: plansWaiting({ theory: [], hypotheses: [blue2.id] }) },
-    { what: "both", waiting: plansWaiting({ theory: [blue2.id], hypotheses: [blue2.id] }) },
+    { what: "its working theory", waiting: { theory: [blue2.id], hypotheses: [], questions: [] } },
+    { what: "a hypothesis", waiting: { theory: [], hypotheses: [blue2.id], questions: [] } },
+    { what: "a question", waiting: { theory: [], hypotheses: [], questions: [blue2.id] } },
+    { what: "each of them", waiting: { theory: [blue2.id], hypotheses: [blue2.id], questions: [blue2.id] } },
   ])("marks a team once when a change to $what waits for a decision", async ({ waiting }) => {
     openPlans(`/plan/${blue1.id}`, { routes: { "GET /plans/waiting": waiting } });
     await loaded();
@@ -157,31 +160,33 @@ describe("A team's plan in Management and the Intel console", () => {
     openPlans(`/plan/${blue1.id}`, c);
 
     await loaded();
-    expect(await screen.findByRole("heading", { level: 2, name: "Hypotheses" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: LIST })).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
       "Working theory",
       "What Management needs to know",
       "What we know",
       "Tactics",
-      "Hypotheses",
+      LIST,
     ]);
-    expect(screen.getByRole("button", { name: "Add a hypothesis" })).toHaveClass("btn-primary");
-    const list = within(screen.getByRole("region", { name: "Hypotheses" }));
-    const waiting = deciderPlanList().hypotheses.filter((h) => h.state === "suggested" || h.change);
+    expect(addButton()).toHaveClass("btn-primary");
+    const list = within(screen.getByRole("region", { name: LIST }));
+    const { hypotheses, questions } = deciderPlanList();
+    const waiting = [...hypotheses, ...questions].filter(waits);
     expect(list.getAllByRole("button", { name: "Approve" })).toHaveLength(waiting.length);
   });
 
   it("leaves a hypothesis being written with its own team", async () => {
     openPlans(`/plan/${blue1.id}`);
     await loaded();
-    await userEvent.click(await screen.findByRole("button", { name: "Add a hypothesis" }));
+    await screen.findByRole("button", { name: "Add to the plan" });
+    await pickAdd("Add a hypothesis");
     expect(screen.getByRole("dialog", { name: "Add a hypothesis" })).toBeInTheDocument();
 
     await userEvent.selectOptions(picker(), blue2.id);
 
     await waitFor(() => expect(address()).toBe(`/plan/${blue2.id}`));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(await screen.findByRole("button", { name: "Add a hypothesis" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Add to the plan" })).toBeInTheDocument();
   });
 
   it("opens another team's plan from the picker, afresh, and remembers it", async () => {
@@ -244,7 +249,7 @@ describe("A team's plan in Management and the Intel console", () => {
       screen.getByText(/Each blue team has a plan\. It appears here once the admin adds one\./),
     ).toBeInTheDocument();
     expect(address()).toBe("/plan");
-    expect(screen.queryByRole("button", { name: "Add a hypothesis" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add to the plan" })).not.toBeInTheDocument();
     expect(api.calls.filter((c) => c.path.startsWith("/workspaces/"))).toEqual([]);
   });
 

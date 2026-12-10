@@ -2,11 +2,11 @@ import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { toast } from "../toast";
 import type { PlanKnown } from "../types";
+import { ActionMenu } from "../ui/ActionMenu";
 import { AutoTextarea } from "../ui/AutoTextarea";
 import { Button } from "../ui/Button";
 import { Confirm } from "../ui/Confirm";
 import { Field } from "../ui/Field";
-import { Menu } from "../ui/Menu";
 import { cx } from "../ui/cx";
 import { useSubmit } from "../ui/useSubmit";
 import { byWhen } from "./bits";
@@ -122,42 +122,30 @@ function KnownActions({ item, changes, describedBy, onEdit, onRemove }: KnownAct
     await changes.editKnown(item.id, { ruled_out: !item.ruled_out });
     toast(item.ruled_out ? "No longer ruled out" : "Assumption ruled out");
   });
-  const pick = (close: () => void, act: () => void) => () => {
-    close();
-    act();
+  const ruleOutAction = {
+    label: item.ruled_out ? "It is not ruled out" : "Rule it out",
+    onPick: () => void ruleOut.submit(),
   };
   return (
-    <Menu
-      align="right"
+    <ActionMenu
+      button={{
+        icon: <MoreHorizontal size={15} />,
+        label: "More actions",
+        describedBy,
+        size: "sm",
+        variant: "ghost",
+      }}
       placement="fixed"
-      trigger={(open, isOpen) => (
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={<MoreHorizontal size={15} />}
-          aria-label="More actions"
-          aria-describedby={describedBy}
-          aria-expanded={isOpen}
-          onClick={open}
-        />
-      )}
-    >
-      {(close) => (
-        <>
-          <button type="button" onClick={pick(close, onEdit)}>
-            Edit
-          </button>
-          {item.kind === "assumption" && (
-            <button type="button" onClick={pick(close, () => void ruleOut.submit())}>
-              {item.ruled_out ? "It is not ruled out" : "Rule it out"}
-            </button>
-          )}
-          <button type="button" onClick={pick(close, onRemove)}>
-            Remove…
-          </button>
-        </>
-      )}
-    </Menu>
+      groups={[
+        {
+          actions: [
+            { label: "Edit", onPick: onEdit },
+            ...(item.kind === "assumption" ? [ruleOutAction] : []),
+            { label: "Remove…", onPick: onRemove },
+          ],
+        },
+      ]}
+    />
   );
 }
 

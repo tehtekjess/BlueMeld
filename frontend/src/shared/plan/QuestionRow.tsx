@@ -1,0 +1,128 @@
+// One question on a team's plan (SPEC 2.21): its words, its priority, status, owner and when it last changed, in
+// columns that line up down the list; then its answer, and what waits for approval on it.
+import { useId, type ReactElement, type ReactNode } from "react";
+import { ago, fmtTime } from "../format";
+import type { PlanQuestion } from "../types";
+import { cx } from "../ui/cx";
+import { PriorityTag, StatusBadge } from "./badges";
+import { byWhen, type DecisionWords } from "./bits";
+import { ClampedText } from "./ClampedText";
+import { placeOf, type Place, type PlanRows } from "./planRows";
+import { QuestionMenu } from "./QuestionMenu";
+import { SuggestedQuestionChange } from "./SuggestedQuestionChange";
+import { Suggestion } from "./Suggestion";
+
+/** What the toasts say of a suggested question; those of a suggested change are `bits`'s own. */
+const QUESTION_WORDS: DecisionWords = {
+  approved: "Question approved: it is on the plan",
+  declined: "Question declined",
+  withdrawn: "Your question withdrawn",
+};
+
+export interface QuestionRowProps {
+  q: PlanQuestion;
+  plan: PlanRows;
+  /** Say what it sits under, where the list around it doesn't. */
+  placed?: boolean;
+  /** Its Move up and Move down, given the id of its words; null for a row that has none in a list whose rows do. */
+  move?: ((textId: string) => ReactNode) | null;
+}
+
+export function QuestionRow({ q, plan, placed, move }: QuestionRowProps): ReactElement {
+  const textId = useId();
+  const suggested = q.state === "suggested";
+  const place = placed ? placeOf(q, plan) : null;
+  return (
+    <li className={cx("plan-q", suggested && "suggested")} data-keeps-focus={q.id}>
+      {place && <Crumb place={place} />}
+      {move !== undefined && <div className="plan-q-move">{move?.(textId)}</div>}
+      <div id={textId} className="plan-q-main plan-q-text" tabIndex={-1}>
+        {q.text}
+      </div>
+      <Cells q={q} />
+      <div className="plan-q-actions">
+        <QuestionMenu q={q} plan={plan} textId={textId} />
+      </div>
+      <Notes q={q} plan={plan} textId={textId} />
+    </li>
+  );
+}
+
+/** What it sits under, on one line over the row; the whole of it is its tooltip. */
+function Crumb({ place }: { place: Place }): ReactElement {
+  return (
+    <div className="plan-crumb" title={`${place.head}: ${place.text}`}>
+      {place.closed ? <span className="badge">{place.head}</span> : `${place.head} ›`} {place.text}
+    </div>
+  );
+}
+
+/** Its columns. Each says what it is for someone who can't see the heading over it. */
+function Cells({ q }: { q: PlanQuestion }): ReactElement {
+  return (
+    <>
+      <div className="plan-q-pri">
+        <span className="sr-only">Priority: </span>
+        <PriorityTag level={q.level} />
+      </div>
+      <div className="plan-q-status">
+        {q.state === "current" && (
+          <>
+            <span className="sr-only">Status: </span>
+            <StatusBadge status={q.status} />
+          </>
+        )}
+      </div>
+      <div className={cx("plan-q-owner", !q.owner && "muted")}>
+        <span className="sr-only">Owner: </span>
+        {q.owner ? (q.owner.name ?? "Someone") : "Nobody"}
+      </div>
+      <div className="plan-q-updated" title={fmtTime(q.updated_at)}>
+        <span className="sr-only">Updated: </span>
+        {ago(q.updated_at)}
+      </div>
+    </>
+  );
+}
+
+interface NotesProps {
+  q: PlanQuestion;
+  plan: PlanRows;
+  textId: string;
+}
+
+/** Under its words, across the row: why it was reopened, its answer (the earlier one, while it is reopened), and what
+ * waits for approval. */
+function Notes({ q, plan, textId }: NotesProps): ReactElement | null {
+  if (!q.answer && !q.reopened && !q.change && q.state === "current") return null;
+  return (
+    <div className="plan-q-notes">
+      {q.reopened && <Note label="Not actually answered" said={{ ...q.reopened, text: q.reopened.why }} />}
+      {q.answer && <Note label={q.reopened ? "Earlier answer" : "Answer"} said={q.answer} />}
+      <WhatWaits q={q} plan={plan} textId={textId} />
+    </div>
+  );
+}
+
+/** What someone said of it, cut to three lines with Show more. */
+function Note({ label, said }: { label: string; said: NonNullable<PlanQuestion["answer"]> }): ReactElement {
+  return (
+    <ClampedText text={said.text} className="plan-q-note">
+      <span className="plan-q-label">{label}:</span> {said.text}{" "}
+      <span className="plan-meta">{byWhen(said.by, said.at)}</span>
+    </ClampedText>
+  );
+}
+
+/** What waits for approval: the question itself, or a change to it. */
+function WhatWaits({ q, plan, textId }: NotesProps): ReactElement | null {
+  const shared = { decides: plan.reader.decides, changes: plan.questionChanges, textId };
+  if (q.state === "suggested") return <Suggestion item={q} said={QUESTION_WORDS} {...shared} />;
+  if (!q.change) return null;
+  return (
+    <div className="plan-suggestion">
+      <Suggestion item={q.change} {...shared} />
+      <SuggestedQuestionChange q={q} change={q.change} plan={plan} />
+    </div>
+  );
+}

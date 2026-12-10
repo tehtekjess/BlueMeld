@@ -1,0 +1,230 @@
+/* The questions on a team's plan (shared/plan/QuestionRow.tsx): a row each, whose columns line up down the list under
+   the names of the columns. At 860px a row stacks: its words, then the columns on a line of their own under them. */
+
+.plan-q-list {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* one across the whole width, under its heading */
+.plan-q-list.flat {
+  --plan-q-start: var(--plan-start);
+
+  border-top: 1px solid var(--border);
+}
+
+.plan-q {
+  display: grid;
+  grid-template:
+    "crumb crumb crumb crumb crumb crumb" auto
+    "main pri status owner updated actions" auto
+    "notes notes notes notes notes notes" auto / minmax(0, 1fr) 84px 88px 104px 80px 26px;
+  align-items: start;
+  column-gap: 12px;
+  padding: 10px 12px 10px var(--plan-q-start, 12px);
+  scroll-margin: 48px 0 12px;
+}
+
+.plan-q + .plan-q {
+  border-top: 1px solid var(--border);
+}
+
+/* one that waits for approval, as a hypothesis that does */
+.plan-q.suggested {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* ---- the names of the columns ---- */
+.plan-cols {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.76em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.plan-cols-first {
+  padding: 8px 12px 8px 34px;
+}
+
+.plan-cols > .plan-q {
+  padding-block: 8px;
+}
+
+.plan-cols .plan-q > span {
+  min-height: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* ---- by priority: room for Move up and Move down ---- */
+.plan-by-priority > .plan-cols {
+  --plan-q-start: 12px;
+}
+
+.plan-by-priority.has-move .plan-q {
+  grid-template:
+    ". crumb crumb crumb crumb crumb crumb" auto
+    "move main pri status owner updated actions" auto
+    ". notes notes notes notes notes notes" auto / 54px minmax(0, 1fr) 84px 88px 104px 80px 26px;
+}
+
+/* ---- a row's columns ---- */
+.plan-q-move {
+  grid-area: move;
+}
+
+.plan-q-main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.plan-q-pri {
+  grid-area: pri;
+}
+
+.plan-q-status {
+  grid-area: status;
+}
+
+.plan-q-owner {
+  grid-area: owner;
+  color: var(--text-2);
+  font-size: 0.86em;
+}
+
+.plan-q-updated {
+  grid-area: updated;
+  color: var(--muted);
+  font-size: 0.86em;
+}
+
+.plan-q-owner.muted {
+  color: var(--muted);
+}
+
+/* each in line with the first line of the words */
+.plan-q > .plan-q-pri,
+.plan-q > .plan-q-status,
+.plan-q > .plan-q-owner,
+.plan-q > .plan-q-updated {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 1.4rem;
+  overflow-wrap: anywhere;
+}
+
+.plan-q-actions {
+  grid-area: actions;
+}
+
+/* the buttons of a row are taller than a line of its words */
+.plan-q-actions,
+.plan-move {
+  display: flex;
+  margin: -3px 0;
+}
+
+.plan-q-text {
+  font-weight: 550;
+  line-height: 1.4rem;
+  overflow-wrap: anywhere;
+}
+
+.plan-crumb {
+  grid-area: crumb;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.82em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-crumb .badge {
+  margin-right: 4px;
+}
+
+.plan-pri {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-2);
+  font-size: 0.86em;
+  font-weight: 600;
+}
+
+.plan-q-none {
+  align-self: start;
+  padding: 12px 12px 12px var(--plan-q-start, 12px);
+}
+
+/* ---- under its words: its answer, and what waits for approval ---- */
+.plan-q-notes {
+  display: flex;
+  grid-area: notes;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin-top: 4px;
+}
+
+.plan-q-note {
+  max-width: 110ch;
+  color: var(--text-2);
+  font-size: 0.93em;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.plan-q-note.clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.plan-q-label {
+  font-weight: 600;
+}
+
+@media (width <= 1100px) {
+  .plan-hyp {
+    --plan-q-start: var(--plan-start);
+  }
+
+  .plan-cols.with-first {
+    --plan-q-start: 34px;
+  }
+}
+
+@media (width <= 860px) {
+  .plan-cols,
+  .plan-cols.with-first {
+    display: none;
+  }
+
+  .plan-q {
+    grid-template:
+      "crumb crumb crumb crumb crumb" auto
+      "main main main main actions" auto
+      "pri status owner updated updated" auto
+      "notes notes notes notes notes" auto / auto auto auto minmax(0, 1fr) 26px;
+  }
+
+  .plan-by-priority.has-move .plan-q {
+    grid-template:
+      ". crumb crumb crumb crumb crumb" auto
+      "move main main main main actions" auto
+      ". pri status owner updated updated" auto
+      ". notes notes notes notes notes" auto / 54px auto auto auto minmax(0, 1fr) 26px;
+  }
+}

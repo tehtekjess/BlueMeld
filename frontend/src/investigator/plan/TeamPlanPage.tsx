@@ -1,9 +1,9 @@
 // The team's plan in the investigator (SPEC 2.21, 8): its working theory, what Management needs to know, what it knows,
-// and its hypotheses by tactic. Questions follow in later steps.
+// and its hypotheses and questions.
 import type { ReactElement } from "react";
 import { useParams } from "react-router-dom";
 import { useLabels, useMe } from "@shared/auth";
-import { AddHypothesis } from "@shared/plan/AddHypothesis";
+import { AddToPlan } from "@shared/plan/AddToPlan";
 import type { PlanSource } from "@shared/plan/listData";
 import { TeamPlan } from "@shared/plan/TeamPlan";
 import { qk } from "../data";
@@ -22,7 +22,7 @@ export function TeamPlanPage(): ReactElement {
             What this {labels.workspace.toLowerCase() || "team"} thinks is happening, and what it knows.
           </div>
         </div>
-        <AddHypothesis source={source} />
+        <AddToPlan source={source} />
       </div>
       <TeamPlan source={source} />
     </div>

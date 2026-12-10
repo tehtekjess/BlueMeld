@@ -43,7 +43,8 @@ export function SuggestedChange({ h, change, groups, places }: SuggestedChangePr
   );
 }
 
-function Line({ name, children }: { name: string; children: ReactNode }): ReactElement {
+/** A field a change sets, and what it does to it. */
+export function Line({ name, children }: { name: string; children: ReactNode }): ReactElement {
   return (
     <>
       <dt>{name}</dt>

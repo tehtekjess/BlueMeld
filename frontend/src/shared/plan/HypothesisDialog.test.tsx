@@ -5,8 +5,20 @@ import type { PlanHypothesis, PlanRequirements } from "@shared/types";
 import { latestToast, nth, reply } from "../../test/render";
 import { held } from "../../test/held";
 import recordedRequirements from "../../test/fixtures/api/workspace-plan-requirements.json";
-import { change, deciderPlanList, hypothesis, LEE, planList, planTactics, requirementIds } from "../../test/planList";
-import { AT, decider, group, hunter, loaded, openHypotheses, PLAN, row } from "./planTestKit";
+import {
+  answered,
+  change,
+  deciderPlanList,
+  hypothesis,
+  LEE,
+  planList,
+  planTactics,
+  question,
+  questionChange,
+  requirementIds,
+  underRequirement,
+} from "../../test/planList";
+import { addButton, AT, decider, group, hunter, loaded, openLists, pickAdd, PLAN, row } from "./planTestKit";
 
 const requirements = recordedRequirements as unknown as PlanRequirements;
 const ADD = `POST ${PLAN}/hypotheses`;
@@ -24,10 +36,10 @@ const gone = () => waitFor(() => expect(screen.queryByRole("dialog")).not.toBeIn
 
 describe("Adding a hypothesis", () => {
   it("adds one at once for someone who decides: its words, tactic, why and requirements", async () => {
-    const api = openHypotheses({ list: deciderPlanList(), routes: { [ADD]: hypothesis() } });
+    const api = openLists({ list: deciderPlanList(), routes: { [ADD]: hypothesis() } });
     await loaded();
 
-    await userEvent.click(button("Add a hypothesis"));
+    await pickAdd("Add a hypothesis");
     expect(words()).toHaveFocus();
     expect(button("Add")).toBeDisabled(); // nothing written yet
     await userEvent.type(words(), "  The actor wipes disks  ");
@@ -48,14 +60,14 @@ describe("Adding a hypothesis", () => {
     ]);
     await gone();
     expect(api.called(`GET ${AT}/list`)).toHaveLength(2); // the plan loads again
-    expect(button("Add a hypothesis")).toHaveFocus();
+    expect(addButton()).toHaveFocus();
   });
 
   it("sends a hunter's for approval, saying who approves it", async () => {
-    const api = openHypotheses({ routes: { [ADD]: hypothesis({ state: "suggested" }) } });
+    const api = openLists({ routes: { [ADD]: hypothesis({ state: "suggested" }) } });
     await loaded();
 
-    await userEvent.click(button("Suggest a hypothesis"));
+    await pickAdd("Suggest a hypothesis");
     expect(
       dialog("Suggest a hypothesis").getByText("Management or the Fusion cell approves it before it joins the plan."),
     ).toBeInTheDocument();
@@ -74,7 +86,7 @@ describe("Adding a hypothesis", () => {
   });
 
   it("starts under the tactic whose button was pressed", async () => {
-    openHypotheses();
+    openLists();
     await loaded();
 
     await userEvent.click(
@@ -87,22 +99,22 @@ describe("Adding a hypothesis", () => {
   });
 
   it("offers every tactic the server lists, one BlueMeld has no words for by its name alone", async () => {
-    openHypotheses({ list: planList({ tactics: [{ id: "new-tactic", name: "New Tactic", ttp_reports: 0 }] }) });
+    openLists({ list: planList({ tactics: [{ id: "new-tactic", name: "New Tactic", ttp_reports: 0 }] }) });
     await loaded();
 
-    await userEvent.click(button("Suggest a hypothesis"));
+    await pickAdd("Suggest a hypothesis");
 
     expect(within(tactic()).getByRole("option", { name: "Choose a tactic" })).toBeInTheDocument();
     expect(within(tactic()).getByRole("option", { name: "New Tactic" })).toBeInTheDocument();
   });
 
   it("keeps what was written when it is refused, and says why", async () => {
-    openHypotheses({
+    openLists({
       routes: { [ADD]: reply(409, { detail: "20 suggestions are waiting for approval on this plan" }) },
     });
     await loaded();
 
-    await userEvent.click(button("Suggest a hypothesis"));
+    await pickAdd("Suggest a hypothesis");
     await userEvent.type(words(), "The actor wipes disks");
     await userEvent.selectOptions(tactic(), "impact");
     await userEvent.type(why(), "One was wiped.");
@@ -121,9 +133,9 @@ describe("Adding a hypothesis", () => {
 
   it("sends once however often its button is pressed, and shows that it is working", async () => {
     const slow = held(hypothesis());
-    openHypotheses({ list: deciderPlanList(), routes: { [ADD]: slow.handler } });
+    openLists({ list: deciderPlanList(), routes: { [ADD]: slow.handler } });
     await loaded();
-    await userEvent.click(button("Add a hypothesis"));
+    await pickAdd("Add a hypothesis");
     await userEvent.type(words(), "The actor wipes disks");
     await userEvent.selectOptions(tactic(), "impact");
 
@@ -136,14 +148,14 @@ describe("Adding a hypothesis", () => {
   });
 
   it("sends nothing when it is cancelled, by its button or Escape, and gives the focus back", async () => {
-    const api = openHypotheses();
+    const api = openLists();
     await loaded();
     for (const leave of [() => userEvent.click(button("Cancel")), () => userEvent.keyboard("{Escape}")]) {
-      await userEvent.click(button("Suggest a hypothesis"));
+      await pickAdd("Suggest a hypothesis");
       await userEvent.type(words(), "Never mind");
       await leave();
       await gone();
-      expect(button("Suggest a hypothesis")).toHaveFocus();
+      expect(addButton()).toHaveFocus();
     }
     expect(api.called(`POST ${AT}/hypotheses`)).toHaveLength(0);
   });
@@ -154,11 +166,11 @@ describe("Adding a hypothesis", () => {
       id: `req_${i + 1}`,
       text: `Is host ${i + 1} clean?`,
     }));
-    const api = openHypotheses({
+    const api = openLists({
       routes: { [`GET ${PLAN}/requirements`]: { ...requirements, requirements: twenty }, [ADD]: hypothesis() },
     });
     await loaded();
-    await userEvent.click(button("Suggest a hypothesis"));
+    await pickAdd("Suggest a hypothesis");
 
     await userEvent.type(screen.getByRole("searchbox", { name: "Find a requirement" }), "host 17");
     await userEvent.click(screen.getByRole("checkbox", { name: "17. Is host 17 clean?" }));
@@ -171,10 +183,10 @@ describe("Adding a hypothesis", () => {
   });
 
   it("says when there are no requirements to tick", async () => {
-    openHypotheses({ routes: { [`GET ${PLAN}/requirements`]: { ...requirements, requirements: [] } } });
+    openLists({ routes: { [`GET ${PLAN}/requirements`]: { ...requirements, requirements: [] } } });
     await loaded();
 
-    await userEvent.click(button("Suggest a hypothesis"));
+    await pickAdd("Suggest a hypothesis");
 
     expect(screen.getByText("There are no requirements yet.")).toBeInTheDocument();
   });
@@ -182,9 +194,9 @@ describe("Adding a hypothesis", () => {
   it("says why the requirements didn't load, in their place, and is still of use", async () => {
     let down = true;
     const answer = () => (down ? reply(500, { detail: "The server stopped." }) : requirements);
-    openHypotheses({ routes: { [`GET ${PLAN}/requirements`]: answer } });
+    openLists({ routes: { [`GET ${PLAN}/requirements`]: answer } });
     await loaded();
-    await userEvent.click(button("Suggest a hypothesis"));
+    await pickAdd("Suggest a hypothesis");
 
     expect(await screen.findByText("Could not load the requirements")).toBeInTheDocument();
     await userEvent.type(words(), "The actor wipes disks");
@@ -200,7 +212,7 @@ describe("Adding a hypothesis", () => {
 /** Open the dialog on the only hypothesis of a plan, from its row. */
 async function edit(h: PlanHypothesis, decides: boolean, routes: Record<string, unknown> = {}) {
   const list = decides ? deciderPlanList({ hypotheses: [h] }) : planList({ hypotheses: [h] });
-  const api = openHypotheses({ list, routes: { [EDIT]: h, ...routes } });
+  const api = openLists({ list, routes: { [EDIT]: h, ...routes } });
   await loaded();
   await userEvent.click(within(row(h.text)).getByRole("button", { name: /^(Edit|Suggest a change)/ }));
   return api;
@@ -350,7 +362,7 @@ describe("Changing a hypothesis", () => {
 
   it("keeps what is being written as the plan changes under it", async () => {
     let list = deciderPlanList({ hypotheses: [onPlan] });
-    const api = openHypotheses({ list: () => list, me: hunter, routes: { [EDIT]: onPlan } });
+    const api = openLists({ list: () => list, me: hunter, routes: { [EDIT]: onPlan } });
     await loaded();
     await userEvent.click(within(row(onPlan.text)).getByRole("button", { name: "Edit the hypothesis" }));
     await userEvent.type(why(), " Twice.");
@@ -371,7 +383,7 @@ describe("A hypothesis that changes while its dialog is open", () => {
   it("becomes a change to it once the hunter's own suggestion is approved", async () => {
     const own = hypothesis({ id: "phy_own", text: "The actor hides", state: "suggested", by: LEE });
     let list = planList({ hypotheses: [own] });
-    const api = openHypotheses({ list: () => list, routes: { [EDIT]: own } });
+    const api = openLists({ list: () => list, routes: { [EDIT]: own } });
     await loaded();
     await userEvent.click(button("Edit your suggestion"));
     await userEvent.type(words(), " well");
@@ -388,7 +400,7 @@ describe("A hypothesis that changes while its dialog is open", () => {
 
   it("names the change that came in meanwhile before it is removed", async () => {
     let list = deciderPlanList({ hypotheses: [onPlan] });
-    const api = openHypotheses({ list: () => list, me: decider });
+    const api = openLists({ list: () => list, me: decider });
     await loaded();
     await userEvent.click(button("Edit the hypothesis"));
 
@@ -402,7 +414,7 @@ describe("A hypothesis that changes while its dialog is open", () => {
 
   it("keeps what was written, and says why it can't be saved, when someone removed it", async () => {
     let list = deciderPlanList({ hypotheses: [onPlan] });
-    const api = openHypotheses({
+    const api = openLists({
       list: () => list,
       me: decider,
       routes: { [EDIT]: reply(404, { detail: "The hypothesis was not found" }) },
@@ -446,6 +458,53 @@ describe("Removing a hypothesis", () => {
         "It is removed from the plan for the whole team. Alice Hunter's change to it, waiting for approval, is declined.",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("can't be pressed while questions sit under it, and says what to do first", async () => {
+    let list = deciderPlanList({
+      hypotheses: [onPlan],
+      questions: [question({ hypothesis_id: onPlan.id }), question({ hypothesis_id: onPlan.id, ...answered() })],
+    });
+    const api = openLists({ list: () => list, me: decider, routes: { [REMOVE]: { ok: true } } });
+    await loaded();
+    await userEvent.click(within(row(onPlan.text)).getByRole("button", { name: "Edit the hypothesis" }));
+
+    const remove = button("Remove from the plan…");
+    expect(remove).toHaveAttribute("aria-disabled", "true");
+    expect(remove).toHaveAccessibleDescription("To remove it, move or remove its 2 questions first.");
+    await userEvent.click(remove);
+    expect(dialog("Edit the hypothesis").getByText(/^To remove it, move or remove/)).toBeInTheDocument();
+
+    // someone removes them meanwhile: now it can
+    list = deciderPlanList({ hypotheses: [onPlan] });
+    await api.reload();
+    await waitFor(() => expect(button("Remove from the plan…")).not.toHaveAttribute("aria-disabled"));
+    await userEvent.click(button("Remove from the plan…"));
+    await userEvent.click(dialog("Remove this hypothesis?").getByRole("button", { name: "Remove" }));
+    await waitFor(() => expect(api.called(`DELETE ${AT}/hypotheses/${onPlan.id}`)).toHaveLength(1));
+  });
+
+  it.each([
+    {
+      n: 1,
+      says: "It is removed from the plan for the whole team. The question suggested under it is declined.",
+    },
+    {
+      n: 2,
+      says: "It is removed from the plan for the whole team. The 2 questions suggested under it are declined.",
+    },
+  ])("says that the questions suggested under it are declined: $n", async ({ n, says }) => {
+    const suggested = [
+      question({ hypothesis_id: onPlan.id, state: "suggested" }),
+      question({ ...underRequirement(1), change: questionChange({ hypothesis_id: onPlan.id }) }), // one to move here
+    ];
+    openLists({ list: deciderPlanList({ hypotheses: [onPlan], questions: suggested.slice(0, n) }) });
+    await loaded();
+    await userEvent.click(within(row(onPlan.text)).getByRole("button", { name: "Edit the hypothesis" }));
+
+    await userEvent.click(button("Remove from the plan…"));
+
+    expect(dialog("Remove this hypothesis?").getByText(says)).toBeInTheDocument();
   });
 
   it("goes back to the form, with what was written, when it is cancelled", async () => {

@@ -9,7 +9,7 @@ import { useTeams } from "@shared/teams";
 import type { Team } from "@shared/types";
 import { Empty } from "@shared/ui/Empty";
 import { QueryView } from "@shared/ui/QueryView";
-import { AddHypothesis } from "./AddHypothesis";
+import { AddToPlan } from "./AddToPlan";
 import { teamsWaiting, usePlansWaiting, type PlanKey } from "./data";
 import type { PlanSource } from "./listData";
 import { TeamPlan } from "./TeamPlan";
@@ -80,7 +80,7 @@ function PlanOfTeam({ teams, planKey, listKey, waitingKey }: AreaPlanPageProps &
   return (
     <>
       <PlanHead team={team} teams={teams} waitingKey={waitingKey}>
-        {source && <AddHypothesis key={source.team.id} source={source} />}
+        {source && <AddToPlan key={source.team.id} source={source} />}
       </PlanHead>
       {source ? <TeamPlan key={source.team.id} source={source} pollMs={REPORT_COUNTS_POLL_MS} /> : <TeamGone />}
     </>

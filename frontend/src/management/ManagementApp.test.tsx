@@ -159,22 +159,30 @@ describe("Management portal: a team's plan", () => {
     await waitFor(() => expect(link(/^Plans/)).toHaveTextContent(new RegExp(`^Plans${waiting.theory.length}$`)));
   });
 
-  it("counts a team once on Plans, whether its theory or a hypothesis waits, or both", async () => {
+  it("counts a team once on Plans, whatever waits on its plan, and however much", async () => {
     renderManagement("/", {
-      "GET /plans/waiting": plansWaiting({ theory: ["ws_a", "ws_b"], hypotheses: ["ws_b", "ws_c"] }),
+      "GET /plans/waiting": { theory: ["ws_a", "ws_b"], hypotheses: ["ws_b", "ws_c"], questions: ["ws_b", "ws_d"] },
     });
-    await waitFor(() => expect(link(/^Plans/)).toHaveTextContent(/^Plans3$/));
+    await waitFor(() => expect(link(/^Plans/)).toHaveTextContent(/^Plans4$/));
   });
 
-  it("counts a team on Plans when only a hypothesis waits", async () => {
-    renderManagement("/", { "GET /plans/waiting": plansWaiting({ theory: [], hypotheses: ["ws_a"] }) });
+  it.each([
+    { what: "a hypothesis", waiting: { theory: [], hypotheses: ["ws_a"], questions: [] } },
+    { what: "a question", waiting: { theory: [], hypotheses: [], questions: ["ws_a"] } },
+  ])("counts a team on Plans when only $what waits", async ({ waiting }) => {
+    renderManagement("/", { "GET /plans/waiting": waiting });
     await waitFor(() => expect(link(/^Plans/)).toHaveTextContent(/^Plans1$/));
   });
 
-  it("shows no count on Plans when no change waits", async () => {
-    const api = renderManagement("/", { "GET /plans/waiting": plansWaiting({ theory: [] }) });
-    await waitFor(() => expect(api.called("GET /plans/waiting")).toHaveLength(1));
-    expect(link(/^Plans/)).toHaveTextContent(/^Plans$/);
+  it("shows no count on Plans once nothing waits", async () => {
+    let waiting = { theory: ["ws_a"], hypotheses: [] as string[], questions: ["ws_a"] };
+    const api = renderManagement("/", { "GET /plans/waiting": () => waiting });
+    await waitFor(() => expect(link(/^Plans/)).toHaveTextContent(/^Plans1$/));
+    waiting = { theory: [], hypotheses: [], questions: [] };
+    await waitFor(() => expect(FakeEventSource.instances.at(-1)?.url).toContain("mgmt"));
+    act(() => FakeEventSource.instances.at(-1)!.emit("message", { topic: "mgmt", type: "plan" }));
+    await waitFor(() => expect(api.called("GET /plans/waiting")).toHaveLength(2));
+    await waitFor(() => expect(link(/^Plans/)).toHaveTextContent(/^Plans$/));
   });
 
   it("opens Plans on the first team's plan, and reloads it when the plan or the requirements change", async () => {

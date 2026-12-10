@@ -3,6 +3,7 @@ import { TriangleAlert } from "lucide-react";
 import { plural } from "../format";
 import { cx } from "../ui/cx";
 import { hypothesesCount, waitingWords, type TacticGroup } from "./hypotheses";
+import { answeredWords } from "./questions";
 import "./plan-tactics.css";
 
 interface TacticStripProps {
@@ -13,8 +14,8 @@ interface TacticStripProps {
   onChoose: (id: string | undefined) => void;
 }
 
-/** Every ATT&CK tactic as a cell that says what the plan holds under it: its hypotheses, what waits for approval, and
- * the TTP reports filed under it, marked where no hypothesis expects them. Choosing a cell shows that tactic alone,
+/** Every ATT&CK tactic as a cell that says what the plan holds under it: its hypotheses, how many of their questions are
+ * answered, what waits for approval, and the TTP reports filed under it, marked where no hypothesis expects them. Choosing a cell shows that tactic alone,
  * and choosing it again shows them all. */
 export function TacticStrip({ groups, chosen, onChoose }: TacticStripProps): ReactElement {
   const planned = groups.filter((g) => g.current > 0).length;
@@ -44,28 +45,31 @@ export function TacticStrip({ groups, chosen, onChoose }: TacticStripProps): Rea
   );
 }
 
-/** The lines of a cell under its name: its hypotheses, what waits, and its TTP reports (empty for none). */
-function linesOf(g: TacticGroup): { state: string; waiting: string; reports: string } {
+/** The lines of a cell under its name: its hypotheses, how many of their questions are answered, what waits, and its
+ * TTP reports (empty for none). */
+function linesOf(g: TacticGroup): { state: string; progress: string; waiting: string; reports: string } {
   return {
     state: g.current ? hypothesesCount(g.current) : "No hypothesis yet",
+    progress: answeredWords(g),
     waiting: waitingWords(g),
     reports: g.ttpReports ? plural(g.ttpReports, "TTP report") : "",
   };
 }
 
 function TacticCell({ g, active, onChoose }: { g: TacticGroup; active: boolean; onChoose: () => void }): ReactElement {
-  const { state, waiting, reports } = linesOf(g);
+  const { state, progress, waiting, reports } = linesOf(g);
   return (
     <button
       type="button"
       className={cx("plan-tactic", g.current === 0 && "is-blank", g.unexpected && "is-unexpected", active && "active")}
       aria-pressed={active}
-      aria-label={`${g.name}: ${[state, waiting, reports].filter(Boolean).join(", ")}`}
+      aria-label={`${g.name}: ${[state, progress, waiting, reports].filter(Boolean).join(", ")}`}
       title={g.gloss}
       onClick={onChoose}
     >
       <span className="plan-tactic-name">{g.name}</span>
       <span className="plan-tactic-state">{state}</span>
+      {progress && <span className="plan-tactic-state">{progress}</span>}
       {waiting && <span className="plan-tactic-waiting">{waiting}</span>}
       {reports && (
         <span className={cx("plan-tactic-ttp", g.unexpected && "unexpected")}>

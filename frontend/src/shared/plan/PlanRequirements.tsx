@@ -7,12 +7,13 @@ import { plural } from "../format";
 import { usePlanRequirements, useRequirementChanges, type RequirementChanges } from "../requirements/data";
 import { RequirementDialog } from "../requirements/RequirementDialog";
 import { confidenceLabel, FULL_NOTE } from "../requirements/words";
-import type { PlanRequirement, PlanRequirements as RequirementsHere } from "../types";
+import type { PlanList, PlanRequirement, PlanRequirements as RequirementsHere } from "../types";
 import { Button } from "../ui/Button";
 import { QueryView } from "../ui/QueryView";
-import type { PlanSource } from "./listData";
+import { usePlanList, type PlanSource } from "./listData";
 import { PlanBlock } from "./PlanBlock";
 import { fullFor, PlanSuggestions } from "./PlanSuggestions";
+import { servingRequirement, servingWords } from "./questions";
 import { RequirementDetails, type Opened } from "./RequirementDetails";
 import { answeredHere, standingHere } from "./standing";
 import "./plan-requirements.css";
@@ -23,12 +24,17 @@ const SHOWN = 7;
 /** A space that doesn't break a line. */
 const NBSP = "\u00a0";
 
-/** "4 requirements · 2 answered · 1 suggested"; each part, and the dot after it, stays on one line. */
+/** "4 requirements · 2 answered · 1 suggested". */
 function summaryOf(d: RequirementsHere): string {
   const answered = d.requirements.filter(answeredHere).length;
   const said = [plural(d.requirements.length, "requirement"), `${answered} answered`];
   if (d.suggestions.length) said.push(`${d.suggestions.length} suggested`);
-  return said.map((part) => part.replaceAll(" ", NBSP)).join(`${NBSP}· `);
+  return unbroken(said);
+}
+
+/** Parts of a line with a dot between them; each part, and the dot after it, stays on one line. */
+function unbroken(parts: readonly string[]): string {
+  return parts.map((part) => part.replaceAll(" ", NBSP)).join(`${NBSP}· `);
 }
 
 /** What Management needs to know, on a team's plan: each requirement in order with where it stands for the team,
@@ -38,6 +44,7 @@ export function PlanRequirements({ source }: { source: PlanSource }): ReactEleme
   const { listKey, team } = source;
   const labels = useLabels();
   const q = usePlanRequirements(listKey, team.id);
+  const list = usePlanList(source.planKey, team.id).data;
   const changes = useRequirementChanges(listKey);
   const [adding, setAdding] = useState(false);
   const [opened, setOpened] = useState<Opened | null>(null);
@@ -52,7 +59,9 @@ export function PlanRequirements({ source }: { source: PlanSource }): ReactEleme
         actions={d && <AddButton d={d} onClick={() => setAdding(true)} />}
       >
         <QueryView query={q} errorTitle="Could not load the requirements">
-          {(data) => <RequirementLists d={data} teamName={team.name} changes={changes} onOpen={setOpened} />}
+          {(data) => (
+            <RequirementLists d={data} list={list} teamName={team.name} changes={changes} onOpen={setOpened} />
+          )}
         </QueryView>
       </PlanBlock>
       {adding && d && (
@@ -82,6 +91,8 @@ function AddButton({ d, onClick }: { d: RequirementsHere; onClick: () => void })
 
 interface ListsProps {
   d: RequirementsHere;
+  /** What the plan lists; none until it has loaded. */
+  list: PlanList | undefined;
   teamName: string;
   changes: RequirementChanges;
   onOpen: (o: Opened) => void;
@@ -89,7 +100,7 @@ interface ListsProps {
 
 /** The requirements in order, folded after the first few, then the suggestions waiting; with neither, who sets
  * them. While Management's list is full, it says so. */
-function RequirementLists({ d, teamName, changes, onOpen }: ListsProps): ReactElement {
+function RequirementLists({ d, list, teamName, changes, onOpen }: ListsProps): ReactElement {
   const labels = useLabels();
   const [all, setAll] = useState(false);
   const reqs = d.requirements;
@@ -104,7 +115,7 @@ function RequirementLists({ d, teamName, changes, onOpen }: ListsProps): ReactEl
               key={r.id}
               r={r}
               n={i + 1}
-              teamName={teamName}
+              meta={[answerMeta(r, teamName), ...servedBy(r, list)]}
               onOpen={() => onOpen({ kind: "requirement", id: r.id })}
             />
           ))}
@@ -129,15 +140,24 @@ function answerMeta(r: PlanRequirement, teamName: string): string {
   return a.confidence ? `${whose} · ${confidenceLabel(a.confidence)}` : whose;
 }
 
+/** What on this plan would help answer it: "2 hypotheses" and "1 of 4 questions answered"; nothing until the plan's
+ * list has loaded. */
+function servedBy(r: PlanRequirement, list: PlanList | undefined): string[] {
+  if (!list) return [];
+  const words = servingWords(servingRequirement(list, r.id));
+  return words.length ? words : ["Nothing on the plan for it yet"];
+}
+
 /** One requirement: its place, what it asks, where it stands for this team; the whole line opens its details. */
 interface RequirementLineProps {
   r: PlanRequirement;
   n: number;
-  teamName: string;
+  /** The line under its words, in parts. */
+  meta: readonly string[];
   onOpen: () => void;
 }
 
-function RequirementLine({ r, n, teamName, onOpen }: RequirementLineProps): ReactElement {
+function RequirementLine({ r, n, meta, onOpen }: RequirementLineProps): ReactElement {
   const standing = standingHere(r);
   return (
     <li className="plan-req">
@@ -150,7 +170,7 @@ function RequirementLine({ r, n, teamName, onOpen }: RequirementLineProps): Reac
             <span className="sr-only">Requirement {n}: </span>
             {r.text}
           </span>
-          <span className="plan-meta">{answerMeta(r, teamName)}</span>
+          <span className="plan-meta">{meta.join(" · ")}</span>
         </span>
         <span className={standing.badge}>{standing.label}</span>
       </button>

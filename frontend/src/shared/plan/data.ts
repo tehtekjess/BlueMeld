@@ -13,7 +13,7 @@ export function usePlansWaiting(key: PlanKey): UseQueryResult<PlansWaiting> {
 
 /** The teams (by id) with something waiting on their plan, each once however many kinds of thing wait there. */
 export function teamsWaiting(waiting: PlansWaiting | undefined): ReadonlySet<string> {
-  return new Set(waiting ? [...waiting.theory, ...waiting.hypotheses] : []);
+  return new Set(waiting ? [...waiting.theory, ...waiting.hypotheses, ...waiting.questions] : []);
 }
 
 /** The team's working theory, the change waiting for approval, and what it knows. */

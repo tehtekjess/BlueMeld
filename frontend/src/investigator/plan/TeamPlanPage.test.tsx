@@ -10,6 +10,7 @@ import versions from "../../test/fixtures/api/workspace-plan-versions.json";
 import requirements from "../../test/fixtures/api/workspace-plan-requirements.json";
 import { held } from "../../test/held";
 import { emptyPlanList, planList, QUINN } from "../../test/planList";
+import { addButton, LIST, pickAdd } from "@shared/plan/planTestKit";
 import { TeamPlanPage } from "./TeamPlanPage";
 
 /** Someone on the team other than Lee, who made the suggestions the recordings hold. */
@@ -256,10 +257,10 @@ describe("A team's plan, its top", () => {
 
     await loaded();
     expect(await screen.findByRole("region", { name: "Tactics" })).toBeInTheDocument();
-    const list = within(screen.getByRole("region", { name: "Hypotheses" }));
+    const list = within(screen.getByRole("region", { name: LIST }));
     expect(list.getAllByRole("article")).toHaveLength(planList().hypotheses.length);
     expect(list.queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Suggest a hypothesis" }));
+    await pickAdd("Suggest a hypothesis");
     expect(screen.getByRole("dialog", { name: "Suggest a hypothesis" })).toBeInTheDocument();
   });
 
@@ -270,27 +271,25 @@ describe("A team's plan, its top", () => {
     });
 
     expect(await screen.findByText("No hypotheses yet")).toBeInTheDocument();
-    expect(Array.from(document.querySelectorAll(".btn-primary")).map((b) => b.textContent)).toEqual([
-      "Suggest a hypothesis",
-    ]);
+    expect(Array.from(document.querySelectorAll(".btn-primary"))).toEqual([addButton()]);
   });
 
   it("puts the hypotheses in once the top is in place, so that nothing is pushed down the page", async () => {
     const slow = held(top);
     openPlan({ [`GET ${PLAN}`]: slow.handler });
 
-    await screen.findByRole("button", { name: "Suggest a hypothesis" }); // the list is there
-    expect(screen.queryByRole("region", { name: "Hypotheses" })).not.toBeInTheDocument();
+    await screen.findByRole("button", { name: "Suggest for the plan" }); // the list is there
+    expect(screen.queryByRole("region", { name: LIST })).not.toBeInTheDocument();
     slow.release(0);
     await loaded();
-    expect(await screen.findByRole("region", { name: "Hypotheses" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: LIST })).toBeInTheDocument();
   });
 
   it("still lists the hypotheses when the top can't be loaded", async () => {
     openPlan({ [`GET ${PLAN}`]: reply(500, { detail: "The server could not answer." }) });
 
     expect(await screen.findByText("Could not load the plan")).toBeInTheDocument();
-    expect(await screen.findByRole("region", { name: "Hypotheses" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: LIST })).toBeInTheDocument();
   });
 
   it("says when the plan can't be loaded, and tries again", async () => {

@@ -1,28 +1,19 @@
-// One hypothesis on a team's plan (SPEC 2.21): its words, why, what testing has shown, the requirements it supports,
-// and what waits for approval on it.
+// One hypothesis on a team's plan (SPEC 2.21): its words, why, what testing has shown and the requirements it would help
+// answer; its questions, beside it on a wide screen; and what waits for approval on it.
 import { useId, type ReactElement } from "react";
-import { Pencil } from "lucide-react";
-import { useMe } from "../auth";
-import type { PlanHypothesis, PlanPerson, PlanRequirement } from "../types";
+import { Pencil, Plus } from "lucide-react";
+import type { PlanHypothesis, PlanHypothesisChange, PlanQuestion, PlanRequirement } from "../types";
 import { Button } from "../ui/Button";
 import { cx } from "../ui/cx";
-import { ApproveButtons, SuggestionHead, WithdrawButton, type DecisionWords } from "./bits";
+import type { DecisionWords } from "./bits";
 import { ClampedText } from "./ClampedText";
-import type { TacticGroup } from "./hypotheses";
-import type { HypothesisChanges } from "./listData";
+import { addLabel } from "./hypotheses";
+import { placesOf, type PlanRows } from "./planRows";
+import { QuestionRow } from "./QuestionRow";
+import { underHypothesis, type Reader } from "./questions";
 import { SuggestedChange } from "./SuggestedChange";
+import { Suggestion, type SuggestionProps } from "./Suggestion";
 import { VerdictBadge } from "./VerdictBadge";
-
-/** What each hypothesis on the list reads from the plan around it. */
-export interface HypothesisList {
-  /** Changes the plan at once, and approves what others suggest. */
-  decides: boolean;
-  groups: readonly TacticGroup[];
-  /** The requirements on the list, in order; null when they couldn't be loaded. */
-  requirements: readonly PlanRequirement[] | null;
-  changes: HypothesisChanges;
-  onEdit: (h: PlanHypothesis) => void;
-}
 
 /** What the toasts say of a suggested hypothesis; those of a suggested change are `bits`'s own. */
 const HYPOTHESIS_WORDS: DecisionWords = {
@@ -31,44 +22,100 @@ const HYPOTHESIS_WORDS: DecisionWords = {
   withdrawn: "Your hypothesis withdrawn",
 };
 
-interface HypothesisRowProps {
+export interface HypothesisRowProps {
   h: PlanHypothesis;
-  plan: HypothesisList;
+  /** The questions that show under it. */
+  questions: readonly PlanQuestion[];
+  plan: PlanRows;
+  /** Only what waits for approval shows. */
+  onlyWaiting: boolean;
 }
 
-export function HypothesisRow({ h, plan }: HypothesisRowProps): ReactElement {
+export function HypothesisRow({ h, questions, plan, onlyWaiting }: HypothesisRowProps): ReactElement {
   const textId = useId();
   const suggested = h.state === "suggested";
   return (
     <article className={cx("plan-hyp", suggested && "suggested")} aria-labelledby={textId} data-keeps-focus={h.id}>
-      <div className="plan-hyp-head">
-        <h4 id={textId} className={cx("plan-hyp-text", h.verdict === "refuted" && "refuted")} tabIndex={-1}>
-          {h.text}
-        </h4>
-        {!suggested && <VerdictBadge verdict={h.verdict} />}
-        <EditButton h={h} plan={plan} textId={textId} />
-      </div>
-      {h.why && <ClampedText text={`Why: ${h.why}`} className="plan-hyp-why" />}
-      <RequirementChips ids={h.requirement_ids} requirements={plan.requirements ?? []} />
-      {suggested && <Suggestion item={h} plan={plan} textId={textId} said={HYPOTHESIS_WORDS} />}
-      {h.change && (
-        <div className="plan-suggestion">
-          <Suggestion item={h.change} plan={plan} textId={textId} />
-          <SuggestedChange
-            h={h}
-            change={h.change}
-            groups={plan.groups}
-            places={plan.requirements && placesOf(plan.requirements)}
-          />
+      <div className="plan-hyp-cell">
+        <div className="plan-hyp-head">
+          <h4 id={textId} className={cx("plan-hyp-text", h.verdict === "refuted" && "refuted")} tabIndex={-1}>
+            {h.text}
+          </h4>
+          <EditButton h={h} plan={plan} textId={textId} />
         </div>
-      )}
+        {h.why && <ClampedText text={`Why: ${h.why}`} className="plan-hyp-why" />}
+        <HypothesisFoot h={h} plan={plan} textId={textId} adds={!suggested && !onlyWaiting} />
+        {suggested && <Suggestion item={h} said={HYPOTHESIS_WORDS} {...decisions(plan, textId)} />}
+      </div>
+      {!suggested && <Questions h={h} questions={questions} plan={plan} onlyWaiting={onlyWaiting} />}
+      {h.change && <WaitingChange h={h} change={h.change} plan={plan} textId={textId} />}
     </article>
   );
 }
 
-/** Each requirement's place on the list, by id. */
-function placesOf(requirements: readonly PlanRequirement[]): ReadonlyMap<string, number> {
-  return new Map(requirements.map((r, i) => [r.id, i + 1]));
+/** What deciding on a suggestion takes: who reads it, how it is done, and the words it is about. */
+function decisions(
+  { reader, changes }: PlanRows,
+  textId: string,
+): Pick<SuggestionProps, "decides" | "changes" | "textId"> {
+  return { decides: reader.decides, changes, textId };
+}
+
+/** Its questions; in place of them, when none shows, that there are none or that none waits. */
+function Questions({ h, questions, plan, onlyWaiting }: HypothesisRowProps): ReactElement {
+  if (questions.length > 0)
+    return (
+      <ul className="plan-q-list" aria-label={`Questions about: ${h.text}`}>
+        {questions.map((q) => (
+          <QuestionRow key={q.id} q={q} plan={plan} />
+        ))}
+      </ul>
+    );
+  const some = onlyWaiting && underHypothesis(plan.list.questions, h.id).current > 0;
+  return <p className="plan-none plan-q-none">{some ? "None of its questions is waiting." : "No questions yet."}</p>;
+}
+
+interface PartProps {
+  h: PlanHypothesis;
+  plan: PlanRows;
+  textId: string;
+}
+
+/** What testing has shown, the requirements it would help answer, and (with `adds`) a button that puts a question
+ * under it. */
+function HypothesisFoot({ h, plan, textId, adds }: PartProps & { adds: boolean }): ReactElement {
+  return (
+    <div className="plan-hyp-foot">
+      {h.state === "current" && <VerdictBadge verdict={h.verdict} />}
+      <RequirementChips ids={h.requirement_ids} requirements={plan.requirements ?? []} />
+      {adds && (
+        <Button
+          size="sm"
+          variant="ghost"
+          icon={<Plus size={14} />}
+          aria-describedby={textId}
+          onClick={() => plan.open({ kind: "question", under: { kind: "hypothesis", id: h.id } })}
+        >
+          {addLabel(plan.reader.decides, "a question")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** A change to it that waits for approval. */
+function WaitingChange({ h, change, plan, textId }: PartProps & { change: PlanHypothesisChange }): ReactElement {
+  return (
+    <div className="plan-suggestion plan-hyp-change">
+      <Suggestion item={change} {...decisions(plan, textId)} />
+      <SuggestedChange
+        h={h}
+        change={change}
+        groups={plan.groups}
+        places={plan.requirements && placesOf(plan.requirements)}
+      />
+    </div>
+  );
 }
 
 /** The requirements it supports, by their place on the list; each one's words are its tooltip. */
@@ -89,15 +136,15 @@ function RequirementChips({ ids, requirements }: { ids: readonly string[]; requi
 
 /** What the reader's pencil on a hypothesis is called; none when they can't change it, or someone else's change waits
  * (one waits at a time, and it shows under the hypothesis). */
-function editLabel(h: PlanHypothesis, decides: boolean, userId: string): string | null {
-  if (h.state === "suggested") return !decides && h.by.id === userId ? "Edit your suggestion" : null;
+function editLabel(h: PlanHypothesis, { decides, id }: Reader): string | null {
+  if (h.state === "suggested") return !decides && h.by.id === id ? "Edit your suggestion" : null;
   if (decides) return "Edit the hypothesis";
-  return h.change === null || h.change.by.id === userId ? "Suggest a change to the hypothesis" : null;
+  return h.change === null || h.change.by.id === id ? "Suggest a change to the hypothesis" : null;
 }
 
 /** The pencil that opens the dialog: to edit it, suggest a change to it, or write one's own suggestion again. */
-function EditButton({ h, plan, textId }: HypothesisRowProps & { textId: string }): ReactElement {
-  const label = editLabel(h, plan.decides, useMe().user.id);
+function EditButton({ h, plan, textId }: PartProps): ReactElement {
+  const label = editLabel(h, plan.reader);
   return (
     <span className="plan-hyp-edit">
       {label && (
@@ -108,39 +155,9 @@ function EditButton({ h, plan, textId }: HypothesisRowProps & { textId: string }
           aria-label={label}
           aria-describedby={textId}
           title={label}
-          onClick={() => plan.onEdit(h)}
+          onClick={() => plan.open({ kind: "hypothesis", h })}
         />
       )}
     </span>
-  );
-}
-
-interface SuggestionProps {
-  /** The suggested hypothesis, or the suggested change. */
-  item: { id: string; by: PlanPerson; at: string | null };
-  plan: HypothesisList;
-  textId: string;
-  said?: DecisionWords;
-}
-
-/** Who suggested it and who decides, then Approve and Decline for someone who decides, or Withdraw for whoever
- * suggested it. */
-function Suggestion({ item, plan, textId, said }: SuggestionProps): ReactElement {
-  const mine = item.by.id === useMe().user.id;
-  const { changes, decides } = plan;
-  return (
-    <SuggestionHead who={mine ? "you" : (item.by.name ?? "someone")} at={item.at} decides={decides}>
-      {decides && (
-        <ApproveButtons
-          onApprove={() => changes.approve(item.id)}
-          onDecline={() => changes.decline(item.id)}
-          said={said}
-          describedBy={textId}
-        />
-      )}
-      {mine && !decides && (
-        <WithdrawButton onWithdraw={() => changes.withdraw(item.id)} said={said} describedBy={textId} />
-      )}
-    </SuggestionHead>
   );
 }
