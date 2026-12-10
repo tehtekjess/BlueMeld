@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
+from functools import partial
 from http import HTTPStatus
 from typing import Final
 
@@ -20,7 +21,7 @@ from ..boards.models import Tactic
 from ..core.audit import audit
 from ..core.models import Workspace
 from ..core.principal import Principal
-from ..core.scoping import not_found, require
+from ..core.scoping import not_found
 from ..core.written_text import checked_text
 from ..db import utcnow
 from ..requirements.models import Requirement
@@ -139,10 +140,9 @@ def _supports_changed(db: Session, h: PlanHypothesis, req_ids: Sequence[str] | N
     return None if wanted == have else wanted
 
 
-def _check_room(db: Session, ws: Workspace) -> None:
+def _check_space(db: Session, ws: Workspace) -> None:
     """409 when the plan holds as many hypotheses as it may. Call it with the team's row held."""
-    if suggested.current_count(db, PlanHypothesis, ws.id) >= MAX_CURRENT:
-        raise HTTPException(HTTPStatus.CONFLICT, f"Keep to {MAX_CURRENT} hypotheses: remove one first")
+    suggested.check_space(db, PlanHypothesis, ws.id, most=MAX_CURRENT)
 
 
 # ---- adding and changing --------------------------------------------------------------------------------
@@ -162,22 +162,13 @@ def add(db: Session, p: Principal, ws: Workspace, new: NewHypothesis) -> PlanHyp
     suggested.hold(db, ws)
     h = PlanHypothesis(org_id=ws.org_id, workspace_id=ws.id, tactic=new.tactic, text=words, why=why, created_by=p.id)
     if service.decides(p):
-        _check_room(db, ws)
-        _store(db, h, ItemState.CURRENT, set(new.requirement_ids))
-        audit(db, p, "plan.hypothesis_added", target_type="plan_hypothesis", target_id=h.id, workspace_id=ws.id)
+        _check_space(db, ws)
+        suggested.add(db, p, h)
     else:
-        suggested.check_room(db, p, ws.id)
-        _store(db, h, ItemState.SUGGESTED, set(new.requirement_ids))
-        audit(db, p, "plan.hypothesis_suggested", target_type="plan_hypothesis", target_id=h.id, workspace_id=ws.id)
+        suggested.suggest(db, p, h)
+    supports.set_tied(db, h, set(new.requirement_ids))
     service.announce(db, ws.id)
     return h
-
-
-def _store(db: Session, h: PlanHypothesis, state: ItemState, req_ids: set[str]) -> None:
-    h.state = state
-    db.add(h)
-    db.flush()  # the requirements it supports refer to it
-    supports.set_tied(db, h, req_ids)
 
 
 def edit(db: Session, p: Principal, ws: Workspace, h: PlanHypothesis, *, wanted: Edit) -> PlanHypothesis:
@@ -195,7 +186,7 @@ def edit(db: Session, p: Principal, ws: Workspace, h: PlanHypothesis, *, wanted:
     if wanted.verdict is not None:
         service.require_decider(db, p, "say whether a hypothesis holds")
     suggested.hold(db, ws, h)
-    if suggested.is_waiting_new(h) and h.created_by == p.id and wanted.verdict is None:
+    if suggested.is_own_waiting(p, h) and wanted.verdict is None:
         return _suggest_again(db, p, h, _difference(db, h, wanted))
     suggested.require_current(h)
     difference = _difference(db, h, wanted)
@@ -212,52 +203,21 @@ def _change(db: Session, p: Principal, h: PlanHypothesis, difference: _Differenc
         setattr(h, name, value)
     if difference.supports is not None:
         supports.set_tied(db, h, difference.supports)
-    h.updated_at = utcnow()
-    audit(
-        db,
-        p,
-        "plan.hypothesis_changed",
-        target_type="plan_hypothesis",
-        target_id=h.id,
-        workspace_id=h.workspace_id,
-        fields=difference.fields(),
-    )
+    suggested.changed(db, p, h, difference.fields())
 
 
 def _suggest_change(db: Session, p: Principal, h: PlanHypothesis, difference: _Difference) -> None:
-    fields = difference.fields()
-    change = suggested.suggest_change(db, p, h, fields=fields, values=difference.values)
+    change = suggested.suggest_change(db, p, h, fields=difference.fields(), values=difference.values)
     if difference.supports is not None:
         supports.set_tied(db, change, difference.supports)
-    audit(
-        db,
-        p,
-        "plan.hypothesis_change_suggested",
-        target_type="plan_hypothesis",
-        target_id=h.id,
-        workspace_id=h.workspace_id,
-        change=change.id,
-        fields=fields,
-    )
 
 
 def _suggest_again(db: Session, p: Principal, old: PlanHypothesis, difference: _Difference) -> PlanHypothesis:
-    """Suggest a hypothesis again in other words: a row of its own takes the waiting one's place, so nobody approves
-    words they haven't seen."""
-    suggested.settle(p, old, ItemState.WITHDRAWN)
+    """Suggest a hypothesis again in other words, in the place of the waiting one."""
     said: dict[str, str] = {"tactic": old.tactic, "text": old.text, "why": old.why, **difference.values}
     new = PlanHypothesis(org_id=old.org_id, workspace_id=old.workspace_id, created_by=p.id, **said)
-    ties = difference.supports if difference.supports is not None else supports.tied(db, old.id)
-    _store(db, new, ItemState.SUGGESTED, ties)
-    audit(
-        db,
-        p,
-        "plan.hypothesis_suggested",
-        target_type="plan_hypothesis",
-        target_id=new.id,
-        workspace_id=old.workspace_id,
-        replaces=old.id,
-    )
+    suggested.suggest_again(db, p, old, new)
+    supports.set_tied(db, new, difference.supports if difference.supports is not None else supports.tied(db, old.id))
     service.announce(db, old.workspace_id)
     return new
 
@@ -277,45 +237,18 @@ def approve(db: Session, p: Principal, ws: Workspace, h: PlanHypothesis) -> Plan
             full.
     """
     service.require_decider(db, p, "approve or decline a suggested hypothesis")
-    suggested.hold(db, ws, h)
-    suggested.require_waiting(h)
-    if h.changes_id is None:
-        _check_room(db, ws)
-        suggested.settle(p, h, ItemState.CURRENT)
-        approved = h
-    else:
-        approved = _apply(db, h, h.changes_id)
-        suggested.settle(p, h, ItemState.APPLIED)
-    audit(
-        db,
-        p,
-        "plan.hypothesis_approved",
-        target_type="plan_hypothesis",
-        target_id=approved.id,
-        workspace_id=ws.id,
-        **_as_change(h),
-    )
+    approved = suggested.approve(db, p, ws, h, join=lambda _new: _check_space(db, ws), apply=partial(_apply, db))
     service.announce(db, ws.id)
     return approved
 
 
-def _as_change(h: PlanHypothesis) -> dict[str, object]:
-    """What the audit keeps of a suggested change: its own id, and the fields it sets."""
-    return {"change": h.id, "fields": h.change_fields} if h.changes_id else {}
-
-
-def _apply(db: Session, change: PlanHypothesis, target_id: str) -> PlanHypothesis:
-    """Make an approved change to the hypothesis it names: the fields it sets, and no others."""
-    target = db.get(PlanHypothesis, target_id)
-    if target is None:
-        raise not_found("The hypothesis was not found")
+def _apply(db: Session, change: PlanHypothesis, target: PlanHypothesis) -> None:
+    """Make an approved change to the hypothesis it names."""
     for name in change.change_fields:
         if name == HypothesisField.REQUIREMENTS:
             supports.set_tied(db, target, supports.tied(db, change.id))
         else:
             setattr(target, name, getattr(change, name))
-    target.updated_at = utcnow()
-    return target
 
 
 def decline(db: Session, p: Principal, ws: Workspace, h: PlanHypothesis) -> None:
@@ -325,18 +258,7 @@ def decline(db: Session, p: Principal, ws: Workspace, h: PlanHypothesis) -> None
         HTTPException: 403 for anyone but Management and the Intel cell; 409 when it is not waiting.
     """
     service.require_decider(db, p, "approve or decline a suggested hypothesis")
-    suggested.hold(db, ws, h)
-    suggested.require_waiting(h)
-    suggested.settle(p, h, ItemState.DECLINED)
-    audit(
-        db,
-        p,
-        "plan.hypothesis_declined",
-        target_type="plan_hypothesis",
-        target_id=h.changes_id or h.id,
-        workspace_id=ws.id,
-        **_as_change(h),
-    )
+    suggested.decline(db, p, ws, h)
     service.announce(db, ws.id)
 
 
@@ -346,19 +268,7 @@ def withdraw(db: Session, p: Principal, ws: Workspace, h: PlanHypothesis) -> Non
     Raises:
         HTTPException: 403 when someone else made it; 409 when it is not waiting.
     """
-    require(h.created_by == p.id, "Only the person who suggested it withdraws it")
-    suggested.hold(db, ws, h)
-    suggested.require_waiting(h)
-    suggested.settle(p, h, ItemState.WITHDRAWN)
-    audit(
-        db,
-        p,
-        "plan.hypothesis_withdrawn",
-        target_type="plan_hypothesis",
-        target_id=h.changes_id or h.id,
-        workspace_id=ws.id,
-        **_as_change(h),
-    )
+    suggested.withdraw(db, p, ws, h)
     service.announce(db, ws.id)
 
 
@@ -370,21 +280,8 @@ def remove(db: Session, p: Principal, ws: Workspace, h: PlanHypothesis) -> None:
             suggestion.
     """
     service.require_decider(db, p, "take a hypothesis off the plan")
-    suggested.hold(db, ws, h)
-    suggested.require_current(h)
-    waiting = suggested.waiting_changes(db, PlanHypothesis, [h.id]).values()
-    for change in waiting:
-        suggested.settle(p, change, ItemState.DECLINED)
-    suggested.settle(p, h, ItemState.REMOVED)
-    audit(
-        db,
-        p,
-        "plan.hypothesis_removed",
-        target_type="plan_hypothesis",
-        target_id=h.id,
-        workspace_id=ws.id,
-        declined=[change.id for change in waiting],
-    )
+    suggested.hold_current(db, ws, h)
+    suggested.remove(db, p, h)
     service.announce(db, ws.id)
 
 

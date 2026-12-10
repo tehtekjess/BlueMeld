@@ -89,6 +89,7 @@ class PlanHypothesis(SuggestedRow):
 
     __tablename__ = "plan_hypotheses"
     noun: ClassVar[str] = "hypothesis"
+    nouns: ClassVar[str] = "hypotheses"
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("phy"))
     tactic: Mapped[str] = mapped_column(String(60), default="")  # its shortname: initial-access

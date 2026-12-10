@@ -10,7 +10,7 @@ Nothing here commits."""
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from enum import StrEnum
 from http import HTTPStatus
@@ -20,10 +20,11 @@ from fastapi import HTTPException
 from sqlalchemy import ForeignKey, String, func, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
+from ..core.audit import audit
 from ..core.locks import lock, lock_and_reload
 from ..core.models import Workspace
 from ..core.principal import Principal, org_of
-from ..core.scoping import not_found
+from ..core.scoping import not_found, require
 from ..db import Base, JSONType, UTCDateTime, utcnow
 from ..serialize import names_for
 
@@ -43,6 +44,19 @@ class ItemState(StrEnum):
     REMOVED = "removed"
 
 
+class Act(StrEnum):
+    """What is done with a row, as its audit entry names it: `plan.hypothesis_added`."""
+
+    ADDED = "added"
+    SUGGESTED = "suggested"
+    CHANGED = "changed"
+    CHANGE_SUGGESTED = "change_suggested"
+    APPROVED = "approved"
+    DECLINED = "declined"
+    WITHDRAWN = "withdrawn"
+    REMOVED = "removed"
+
+
 # The states a row is kept in and shown nowhere.
 SET_ASIDE_STATES: Final = (ItemState.DECLINED, ItemState.WITHDRAWN, ItemState.REMOVED)
 # The states of what a plan shows: what is on it, and what waits.
@@ -53,8 +67,9 @@ class SuggestedRow(Base):
     """A row a team's plan lists: what suggesting and approving it keeps."""
 
     __abstract__ = True
-    # what a message calls one
+    # what a message calls one, and several
     noun: ClassVar[str]
+    nouns: ClassVar[str]
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
     org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
@@ -126,9 +141,20 @@ def hold(db: Session, ws: Workspace, *rows: SuggestedRow) -> None:
         lock_and_reload(db, row)
 
 
+def hold_current(db: Session, ws: Workspace, row: SuggestedRow) -> None:
+    """Take the team's row and a row on its plan (`hold`); refuse one that is not on it (`require_current`)."""
+    hold(db, ws, row)
+    require_current(row)
+
+
 def is_waiting_new(row: SuggestedRow) -> bool:
     """Whether the row is a suggestion of its own waiting for approval, and not a change to another."""
     return row.state == ItemState.SUGGESTED and row.changes_id is None
+
+
+def is_own_waiting(p: Principal, row: SuggestedRow) -> bool:
+    """Whether the row is a suggestion of its own that the person made and that is still waiting."""
+    return is_waiting_new(row) and row.created_by == p.id
 
 
 def require_waiting(row: SuggestedRow) -> None:
@@ -162,7 +188,62 @@ def check_room(db: Session, p: Principal, ws_id: str) -> None:
         )
 
 
-# ---- changing one ---------------------------------------------------------------------------------------
+def check_space(db: Session, kind: type[SuggestedRow], ws_id: str, *, most: int) -> None:
+    """409 when the team's plan holds `most` rows of this kind, as many as it may. Call it with the team's row held."""
+    if current_count(db, kind, ws_id) >= most:
+        raise HTTPException(HTTPStatus.CONFLICT, f"Keep to {most} {kind.nouns}: remove one first")
+
+
+# ---- adding and changing one ------------------------------------------------------------------------------
+
+
+def record(db: Session, p: Principal, row: SuggestedRow, act: Act, **detail: object) -> None:
+    """Audit what was done with a row. A change is recorded on the row it would change, with its own id and the fields
+    it sets."""
+    change = {"change": row.id, "fields": row.change_fields} if row.changes_id else {}
+    audit(
+        db,
+        p,
+        f"plan.{row.noun}_{act}",
+        target_type=f"plan_{row.noun}",
+        target_id=row.changes_id or row.id,
+        workspace_id=row.workspace_id,
+        **change,
+        **detail,
+    )
+
+
+def _store(db: Session, row: SuggestedRow, state: ItemState) -> None:
+    row.state = state
+    db.add(row)
+    db.flush()
+
+
+def add(db: Session, p: Principal, row: SuggestedRow) -> None:
+    """Put a new row on the team's plan. Call it with the team's row held, as every function here that stores one."""
+    _store(db, row, ItemState.CURRENT)
+    record(db, p, row, Act.ADDED)
+
+
+def suggest(db: Session, p: Principal, row: SuggestedRow) -> None:
+    """Suggest a new row, for Management or the Intel cell to approve; 409 when as many suggestions as may wait are."""
+    check_room(db, p, row.workspace_id)
+    _store(db, row, ItemState.SUGGESTED)
+    record(db, p, row, Act.SUGGESTED)
+
+
+def suggest_again(db: Session, p: Principal, old: RowT, new: RowT) -> None:
+    """Suggest a row again in other words: `new` takes the waiting one's place, so nobody approves words they haven't
+    seen."""
+    settle(p, old, ItemState.WITHDRAWN)
+    _store(db, new, ItemState.SUGGESTED)
+    record(db, p, new, Act.SUGGESTED, replaces=old.id)
+
+
+def changed(db: Session, p: Principal, row: SuggestedRow, fields: Sequence[str]) -> None:
+    """Record a change made to a row on the plan, and the fields it set."""
+    row.updated_at = utcnow()
+    record(db, p, row, Act.CHANGED, fields=list(fields))
 
 
 def settle(p: Principal, row: SuggestedRow, state: ItemState) -> None:
@@ -195,14 +276,13 @@ def suggest_change(
     change = type(target)(
         org_id=target.org_id,
         workspace_id=target.workspace_id,
-        state=ItemState.SUGGESTED,
         changes_id=target.id,
         change_fields=list(fields),
         created_by=p.id,
         **values,
     )
-    db.add(change)
-    db.flush()
+    _store(db, change, ItemState.SUGGESTED)
+    record(db, p, change, Act.CHANGE_SUGGESTED)
     return change
 
 
@@ -219,3 +299,87 @@ def _make_way(db: Session, p: Principal, target: SuggestedRow) -> None:
         HTTPStatus.CONFLICT,
         f"{who}'s change to this {target.noun} is waiting for approval. It has to be approved or declined first.",
     )
+
+
+# ---- deciding -------------------------------------------------------------------------------------------
+
+
+def approve(
+    db: Session,
+    p: Principal,
+    ws: Workspace,
+    row: RowT,
+    *,
+    join: Callable[[RowT], None],
+    apply: Callable[[RowT, RowT], None],
+) -> RowT:
+    """Approve a suggestion: a new row goes on the plan; a change is made to the row it names, the fields it sets and
+    no others.
+
+    Args:
+        db: The request's session.
+        p: Who approves it.
+        ws: The team.
+        row: The suggestion.
+        join: Checks that the new row it is given may go on the plan, and gives it its place there.
+        apply: Makes the change it is given first to the row it is given second.
+
+    Returns:
+        The row that is on the plan.
+
+    Raises:
+        HTTPException: 409 when it is not waiting; and what `join` and `apply` refuse.
+    """
+    target = _changed_by(db, row)
+    hold(db, ws, *{row, target})
+    require_waiting(row)
+    if target is row:
+        join(row)
+        settle(p, row, ItemState.CURRENT)
+    else:
+        apply(row, target)
+        target.updated_at = utcnow()
+        settle(p, row, ItemState.APPLIED)
+    record(db, p, row, Act.APPROVED)
+    return target
+
+
+def _changed_by(db: Session, suggestion: RowT) -> RowT:
+    """The row that approving a suggestion changes: the one a change names, or a new row itself."""
+    if suggestion.changes_id is None:
+        return suggestion
+    target = db.get(type(suggestion), suggestion.changes_id)
+    if target is None:
+        raise not_found(f"The {suggestion.noun} was not found")
+    return target
+
+
+def decline(db: Session, p: Principal, ws: Workspace, row: SuggestedRow) -> None:
+    """Decline a suggestion, a new row or a change; the plan stays as it is. 409 when it is not waiting."""
+    hold(db, ws, row)
+    require_waiting(row)
+    settle(p, row, ItemState.DECLINED)
+    record(db, p, row, Act.DECLINED)
+
+
+def withdraw(db: Session, p: Principal, ws: Workspace, row: SuggestedRow) -> None:
+    """Withdraw a suggestion the person made, a new row or a change; the plan stays as it is.
+
+    Raises:
+        HTTPException: 403 when someone else made it; 409 when it is not waiting.
+    """
+    require(row.created_by == p.id, "Only the person who suggested it withdraws it")
+    hold(db, ws, row)
+    require_waiting(row)
+    settle(p, row, ItemState.WITHDRAWN)
+    record(db, p, row, Act.WITHDRAWN)
+
+
+def remove(db: Session, p: Principal, row: RowT, *, also: Sequence[SuggestedRow] = ()) -> None:
+    """Take a row off the plan. A change waiting on it is declined, and so are the other suggestions (`also`) that mean
+    nothing without it. Call it with the team's row and this one held."""
+    declined: list[SuggestedRow] = [*waiting_changes(db, type(row), [row.id]).values(), *also]
+    for suggestion in declined:
+        settle(p, suggestion, ItemState.DECLINED)
+    settle(p, row, ItemState.REMOVED)
+    record(db, p, row, Act.REMOVED, declined=[suggestion.id for suggestion in declined])
