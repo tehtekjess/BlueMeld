@@ -4,13 +4,13 @@ import {
   changedFields,
   changeShown,
   draftOf,
-  ownChange,
   sameIds,
   tacticGroups,
   tacticNameIn,
   type HypothesisDraft,
   waitingWords,
 } from "./hypotheses";
+import { ownChange } from "./suggestForm";
 import { tacticGloss, tacticName } from "./tactics";
 
 describe("The plan by tactic", () => {

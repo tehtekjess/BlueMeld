@@ -1,10 +1,19 @@
 // The plan's hypotheses, apart from any screen: grouped by tactic, and what an edit of one changes (SPEC 2.21).
 import { plural } from "../format";
-import type { HypothesisVerdict, PlanHypothesis, PlanHypothesisChange, PlanList, PlanTactic } from "../types";
+import type {
+  HypothesisVerdict,
+  PlanHypothesis,
+  PlanHypothesisChange,
+  PlanItemState,
+  PlanList,
+  PlanQuestion,
+  PlanTactic,
+} from "../types";
+import { questionCounts, type QuestionCounts } from "./questions";
 import { tacticGloss, tacticName } from "./tactics";
 
 /** One tactic of the matrix, with what the plan holds under it. */
-export interface TacticGroup {
+export interface TacticGroup extends QuestionCounts {
   /** The tactic's shortname ("initial-access"). */
   id: string;
   name: string;
@@ -12,20 +21,29 @@ export interface TacticGroup {
   gloss: string | undefined;
   /** Those on the plan, then those suggested, each oldest first. */
   hypotheses: readonly PlanHypothesis[];
-  /** How many are on the plan. */
+  /** How many hypotheses are on the plan. */
   current: number;
-  /** How many are suggested and wait for approval. */
+  /** How much is suggested and waits for approval, the questions under its hypotheses included. */
   suggested: number;
-  /** How many wait for approval: suggested, or with a change suggested. */
+  /** How much waits for approval: what is suggested, and changes suggested to what is on the plan. */
   waiting: number;
   ttpReports: number;
   /** TTP reports were filed under it, but no hypothesis on the plan expects it. */
   unexpected: boolean;
 }
 
-/** Whether something about it waits for approval: the hypothesis itself, or a change to it. */
-export function waits(h: PlanHypothesis): boolean {
-  return h.state === "suggested" || h.change !== null;
+/** Whether something about a hypothesis or a question waits for approval: the thing itself, or a change to it. */
+export function waits(item: { state: PlanItemState; change: object | null }): boolean {
+  return item.state === "suggested" || item.change !== null;
+}
+
+/** The questions under each hypothesis, by its id, in the order given. */
+export function byHypothesis(questions: readonly PlanQuestion[]): ReadonlyMap<string, readonly PlanQuestion[]> {
+  const under = new Map<string, PlanQuestion[]>();
+  for (const q of questions) {
+    if (q.hypothesis_id !== null) under.set(q.hypothesis_id, [...(under.get(q.hypothesis_id) ?? []), q]);
+  }
+  return under;
 }
 
 /** The server's tactics, then any other that a hypothesis is under (one the catalog no longer holds), so that every
@@ -36,26 +54,38 @@ function tacticsOf(list: PlanList): PlanTactic[] {
   return [...list.tactics, ...[...others].map((id) => ({ id, name: id, ttp_reports: 0 }))];
 }
 
-/** Every tactic in the matrix's order, with its hypotheses. */
+/** Every tactic in the matrix's order, with its hypotheses, and counts of the questions under them. */
 export function tacticGroups(list: PlanList): TacticGroup[] {
+  const under = byHypothesis(list.questions);
   return tacticsOf(list).map((t) => {
     const hypotheses = list.hypotheses.filter((h) => h.tactic === t.id);
     const current = hypotheses.filter((h) => h.state === "current").length;
+    const asked = hypotheses.flatMap((h) => under.get(h.id) ?? []);
     return {
       id: t.id,
       name: tacticName(t),
       gloss: tacticGloss(t.id),
       hypotheses,
       current,
-      suggested: hypotheses.length - current,
-      waiting: hypotheses.filter(waits).length,
+      ...questionCounts(asked),
+      ...waitingCounts([...hypotheses, ...asked]),
       ttpReports: t.ttp_reports,
       unexpected: current === 0 && t.ttp_reports > 0,
     };
   });
 }
 
-/** What waits under a tactic: "1 suggested", "2 changes waiting", or "3 waiting" for some of each; empty for nothing. */
+/** How much of what is listed is suggested, and how much waits for approval in all. */
+export function waitingCounts(
+  items: readonly { state: PlanItemState; change: object | null }[],
+): Pick<TacticGroup, "suggested" | "waiting"> {
+  return {
+    suggested: items.filter((x) => x.state === "suggested").length,
+    waiting: items.filter(waits).length,
+  };
+}
+
+/** What waits in one group of the list: "1 suggested", "2 changes waiting", or "3 waiting" for some of each; empty for nothing. */
 export function waitingWords(g: Pick<TacticGroup, "suggested" | "waiting">): string {
   if (g.waiting === 0) return "";
   if (g.suggested === g.waiting) return `${g.suggested} suggested`;
@@ -72,9 +102,9 @@ export function tacticNameIn(groups: readonly TacticGroup[], id: string): string
   return groups.find((g) => g.id === id)?.name ?? tacticName({ id, name: id });
 }
 
-/** "Add a hypothesis" for someone who decides, "Suggest a hypothesis" for anyone else. */
-export function addLabel(decides: boolean): string {
-  return decides ? "Add a hypothesis" : "Suggest a hypothesis";
+/** "Add a hypothesis" for someone who decides, "Suggest a hypothesis" for anyone else; and so for "a question". */
+export function addLabel(decides: boolean, what = "a hypothesis"): string {
+  return `${decides ? "Add" : "Suggest"} ${what}`;
 }
 
 /** What a hypothesis is written with. */
@@ -88,11 +118,6 @@ export interface HypothesisDraft {
 
 /** What an edit sends: the fields it changes. */
 export type HypothesisPatch = Partial<HypothesisDraft>;
-
-/** The reader's own change to it that waits for approval, if one does: an editor opens on it. */
-export function ownChange(h: PlanHypothesis, userId: string): PlanHypothesisChange | null {
-  return h.change?.by.id === userId ? h.change : null;
-}
 
 /** What an editor opens on: the hypothesis, with the reader's own waiting change made. */
 export function draftOf(h: PlanHypothesis, own: PlanHypothesisChange | null): HypothesisDraft {

@@ -10,6 +10,8 @@ import type {
   PlanHypothesisChange,
   PlanList,
   PlanPerson,
+  PlanQuestion,
+  PlanQuestionChange,
   PlanRequirements,
   PlansWaiting,
   PlanTactic,
@@ -86,36 +88,133 @@ export function change(o: Partial<PlanHypothesisChange> = {}): PlanHypothesisCha
   };
 }
 
+/** A question on the plan, as `o` says: under no hypothesis, unless it says which. */
+export function question(o: Partial<PlanQuestion> = {}): PlanQuestion {
+  const at = hoursAgo(3);
+  return {
+    id: `pqn_made_${++made}`,
+    text: "Where else did the actor sign in?",
+    hypothesis_id: null,
+    requirement: null,
+    level: "medium",
+    state: "current",
+    status: "open",
+    owner: null,
+    answer: null,
+    reopened: null,
+    by: MARA,
+    at,
+    updated_at: at,
+    decided_by: null,
+    decided_at: null,
+    change: null,
+    ...o,
+  };
+}
+
+/** What makes a question answered, with the words of its answer. */
+export function answered(text = "No."): Pick<PlanQuestion, "status" | "answer"> {
+  return { status: "answered", answer: { text, by: MARA, at: hoursAgo(2) } };
+}
+
+/** What makes an answered question reopened, and why it was. */
+export function reopened(why = "Only one server was searched."): Pick<PlanQuestion, "status" | "answer" | "reopened"> {
+  return { ...answered(), status: "reopened", reopened: { why, by: ALICE, at: hoursAgo(1) } };
+}
+
+/** What a question under the requirement at this place on the list sits under; `on_list: false` once it closed. */
+export function underRequirement(place: number, onList = true): Pick<PlanQuestion, "requirement"> {
+  const r = listed[place - 1];
+  if (!r) throw new Error(`No requirement ${place}: the recording has ${listed.length}`);
+  return { requirement: { id: r.id, text: r.text, on_list: onList } };
+}
+
+/** A change to a question waiting for approval, which sets what `o` says and leaves the rest alone. */
+export function questionChange(o: Partial<PlanQuestionChange> = {}): PlanQuestionChange {
+  return {
+    id: `pqn_made_${++made}`,
+    text: null,
+    hypothesis_id: null,
+    requirement_id: null,
+    by: ALICE,
+    at: hoursAgo(1),
+    ...o,
+  };
+}
+
 /** Every tactic in the matrix's order, with the TTP reports filed under some of them. */
 export function planTactics(reports: Readonly<Record<string, number>> = {}): PlanTactic[] {
   return tactics.map((t) => ({ id: t.shortname, name: t.name, ttp_reports: reports[t.shortname] ?? 0 }));
 }
 
-/** The demo's plan as Lee, a hunter on the team, reads it, with what `o` changes: a hypothesis or two under most
- * tactics, one refuted, one that Lee suggested, and one with a change suggested. */
+/** With hypotheses of its own, a plan has no questions but those it gives: the recorded ones sit under others. */
+function withChanges(list: PlanList, o: Partial<PlanList>): PlanList {
+  return { ...list, ...(o.hypotheses && { questions: [] }), ...o };
+}
+
+/** The demo's plan as Lee reads it, a hunter who leads the team (so `orders`), with what `o` changes: a hypothesis or
+ * two under most tactics, one refuted, one that Lee suggested, and one with a change suggested; thirteen questions, one
+ * of them reopened, one under a requirement, and one with a change Lee suggested; and one that Alice suggested. */
 export function planList(o: Partial<PlanList> = {}): PlanList {
-  return { ...(recordedList as PlanList), ...o };
+  return withChanges(recordedList as PlanList, o);
 }
 
 /** The same plan as Management or the Intel cell reads it, who decide, with what `o` changes. */
 export function deciderPlanList(o: Partial<PlanList> = {}): PlanList {
-  return { ...(recordedDeciderList as PlanList), ...o };
+  return withChanges(recordedDeciderList as PlanList, o);
 }
 
-/** A plan nobody has written a hypothesis on. */
+/** A plan nobody has written anything on. */
 export function emptyPlanList(o: Partial<PlanList> = {}): PlanList {
-  return planList({ hypotheses: [], tactics: planTactics(), ...o });
+  return planList({ hypotheses: [], questions: [], tactics: planTactics(), ...o });
 }
 
 const MAX_HYPOTHESES = 100;
-const MAX_WAITING = 20;
+const MAX_QUESTIONS = 300;
+/** Of the twenty that may wait at once: hypotheses suggested, changes to hypotheses, questions, and changes to them. */
+const WAITING_OF_EACH = 5;
+/** The last of the questions sit straight under a requirement. */
+const UNDER_REQUIREMENTS = 12;
 /** Words with nowhere to break. */
 export const UNBROKEN = "x".repeat(80);
 const LONG =
   "The actor used the finance share's service account to read every folder the payroll team can open, built one " +
   "archive a night under C:\\ProgramData\\Package Cache, and moved each to a server it controls before morning";
 
-/** The most the limits allow: a hypothesis under every tactic, 100 in all, 20 things waiting, the longest words. */
+/** The questions of the heaviest plan, in the order they are worked: every status, the longest words and answers. */
+function heaviestQuestions(hypotheses: readonly PlanHypothesis[]): PlanQuestion[] {
+  const levels = ["high", "medium", "low"] as const;
+  const questions = Array.from({ length: MAX_QUESTIONS }, (_, i) =>
+    question({
+      id: `pqn_heavy_${i}`,
+      text: i % 9 === 0 ? `${LONG}? (${i + 1}) ${UNBROKEN}` : `Question ${i + 1}: was host group ${i} reached?`,
+      level: levels[Math.floor((i * levels.length) / MAX_QUESTIONS)],
+      owner: i % 4 ? { id: ALICE.id, name: i % 8 === 1 ? `Alexandria ${UNBROKEN}` : ALICE.name } : null,
+      ...(i % 3 === 1 && answered(i % 2 ? `${LONG}. `.repeat(20).trim() : "No.")),
+      ...(i % 3 === 2 && reopened(`${LONG}. ${UNBROKEN}`)),
+      ...(i >= MAX_QUESTIONS - UNDER_REQUIREMENTS
+        ? underRequirement(1 + (i % 4), i % 2 === 0)
+        : { hypothesis_id: hypotheses[i % hypotheses.length]!.id }),
+      ...(i < WAITING_OF_EACH && {
+        change: questionChange({ text: `${LONG}, or so they say?`, hypothesis_id: hypotheses[i + 1]!.id }),
+      }),
+    }),
+  );
+  const suggested = Array.from({ length: WAITING_OF_EACH }, (_, i) =>
+    question({
+      id: `pqn_new_${i}`,
+      text: `${LONG}?`,
+      hypothesis_id: hypotheses[i]!.id,
+      level: levels[i % levels.length],
+      state: "suggested",
+      by: ALICE,
+    }),
+  );
+  return [...questions, ...suggested];
+}
+
+/** The most the limits allow: a hypothesis under every tactic, 100 in all, 300 questions, 20 things waiting, the
+ * longest words. */
 export function heaviestPlanList(o: Partial<PlanList> = {}): PlanList {
   const all = planTactics();
   const hypotheses = Array.from({ length: MAX_HYPOTHESES }, (_, i) =>
@@ -127,7 +226,7 @@ export function heaviestPlanList(o: Partial<PlanList> = {}): PlanList {
       verdict: (["testing", "supported", "refuted"] as const)[i % 3],
       requirement_ids: i % 2 ? requirementIds(1, 2, 3, 4) : [],
       change:
-        i < MAX_WAITING / 2
+        i < WAITING_OF_EACH
           ? change({
               text: `${LONG}, or so the logs say`,
               tactic: "impact",
@@ -137,14 +236,22 @@ export function heaviestPlanList(o: Partial<PlanList> = {}): PlanList {
           : null,
     }),
   );
-  const suggested = Array.from({ length: MAX_WAITING / 2 }, (_, i) =>
+  const suggested = Array.from({ length: WAITING_OF_EACH }, (_, i) =>
     hypothesis({ id: `phy_new_${i}`, tactic: all[i]!.id, text: LONG, state: "suggested", by: ALICE }),
   );
   return planList({
     hypotheses: [...hypotheses, ...suggested],
+    questions: heaviestQuestions(hypotheses),
     tactics: all.map((t, i) => ({ ...t, ttp_reports: i * 11 })),
     ...o,
   });
+}
+
+/** The first question on `list` that `test` picks; fails the test when there is none. */
+export function questionWith(list: PlanList, test: (q: PlanQuestion) => boolean): PlanQuestion {
+  const q = list.questions.find(test);
+  if (!q) throw new Error("The plan has no such question");
+  return q;
 }
 
 /** The first hypothesis on `list` that `test` picks; fails the test when there is none. */

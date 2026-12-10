@@ -1,4 +1,5 @@
-import { useState, type ReactElement } from "react";
+import { useId, useState, type ReactElement } from "react";
+import { plural } from "../format";
 import { toast } from "../toast";
 import type { HypothesisVerdict, PlanHypothesis, PlanList } from "../types";
 import { AutoTextarea } from "../ui/AutoTextarea";
@@ -9,21 +10,18 @@ import { FilterChecklist } from "../ui/FilterChecklist";
 import { Modal } from "../ui/Modal";
 import { QueryState } from "../ui/QueryState";
 import { Seg } from "../ui/Seg";
-import { useDecider } from "./bits";
+import { FootNote } from "./FootNote";
 import { tacticGroups, type TacticGroup } from "./hypotheses";
 import type { HypothesisChanges } from "./listData";
-import {
-  useHypothesisForm,
-  type HypothesisForm,
-  type HypothesisFormOptions,
-  type HypothesisMode,
-} from "./useHypothesisForm";
+import { underHypothesis } from "./questions";
+import type { FormMode } from "./suggestForm";
+import { useHypothesisForm, type HypothesisForm, type HypothesisFormOptions } from "./useHypothesisForm";
 import { VERDICTS, verdictLabel } from "./verdicts";
 
 /** The text boxes grow to this many lines, then scroll, so the dialog's buttons stay in view. */
 const MAX_ROWS = 8;
 
-const WORDS: Readonly<Record<HypothesisMode, { title: string; button: string }>> = {
+const WORDS: Readonly<Record<FormMode, { title: string; button: string }>> = {
   add: { title: "Add a hypothesis", button: "Add" },
   suggest: { title: "Suggest a hypothesis", button: "Send for approval" },
   edit: { title: "Edit the hypothesis", button: "Save" },
@@ -33,15 +31,23 @@ const WORDS: Readonly<Record<HypothesisMode, { title: string; button: string }>>
 
 /** Adding a hypothesis, or changing one: what the team thinks the actor did, under which tactic, why it thinks so,
  * and the requirements it would help answer. Someone who decides also says what testing has shown, and takes one off
- * the plan: the confirmation takes the form's place, and what was written is still there when it is cancelled. */
+ * the plan, once no question sits under it: the confirmation takes the form's place, and what was written is still
+ * there when it is cancelled. */
 export function HypothesisDialog(props: HypothesisFormOptions): ReactElement {
   const { list, onClose } = props;
   const form = useHypothesisForm(props);
   const [removing, setRemoving] = useState(false);
   const words = WORDS[form.mode];
+  const under = underHypothesis(list.questions, form.now?.id ?? "");
   if (removing && form.now)
     return (
-      <RemoveHypothesis h={form.now} changes={form.changes} onRemoved={onClose} onClose={() => setRemoving(false)} />
+      <RemoveHypothesis
+        h={form.now}
+        waiting={under.waiting}
+        changes={form.changes}
+        onRemoved={onClose}
+        onClose={() => setRemoving(false)}
+      />
     );
   return (
     <Modal
@@ -49,12 +55,11 @@ export function HypothesisDialog(props: HypothesisFormOptions): ReactElement {
       onClose={onClose}
       footer={
         <>
-          {form.mode === "edit" && (
-            <Button variant="ghost" onClick={() => setRemoving(true)}>
-              Remove from the plan…
-            </Button>
+          {form.mode === "edit" ? (
+            <RemoveFoot form={form} questions={under.current} onRemove={() => setRemoving(true)} />
+          ) : (
+            <FootNote form={form} />
           )}
-          <FootNote form={form} />
           <Button onClick={onClose}>Cancel</Button>
           <Button variant="primary" busy={form.busy} disabled={!form.ready} onClick={() => void form.submit()}>
             {words.button}
@@ -67,19 +72,28 @@ export function HypothesisDialog(props: HypothesisFormOptions): ReactElement {
   );
 }
 
-/** What sending it does, for someone whose hypotheses are approved by others; and why it can't be sent when it only
- * says again what the plan says. */
-function FootNote({ form }: { form: HypothesisForm }): ReactElement {
-  const decider = useDecider();
-  return <span className="plan-meta grow">{footNote(form, decider)}</span>;
-}
-
-function footNote({ mode, replaces, unchanged }: HypothesisForm, decider: string): string {
-  if (unchanged && replaces) return "The plan says this already. Withdraw your change to take it back.";
-  if (mode === "add" || mode === "edit") return "";
-  if (replaces) return `It replaces your change that is waiting. ${decider} approves it.`;
-  if (mode === "rewrite") return `It replaces your suggestion. ${decider} approves it.`;
-  return `${decider} approves it before it ${mode === "suggest" ? "joins" : "changes"} the plan.`;
+/** Remove from the plan…; while questions on the plan sit under it, disabled, with what to do first. */
+function RemoveFoot({ form, questions, onRemove }: { form: HypothesisForm; questions: number; onRemove: () => void }) {
+  const whyId = useId();
+  if (questions === 0)
+    return (
+      <>
+        <Button variant="ghost" onClick={onRemove}>
+          Remove from the plan…
+        </Button>
+        <FootNote form={form} />
+      </>
+    );
+  return (
+    <>
+      <Button variant="ghost" aria-disabled aria-describedby={whyId}>
+        Remove from the plan…
+      </Button>
+      <span className="plan-meta grow" id={whyId}>
+        To remove it, move or remove its {plural(questions, "question")} first.
+      </span>
+    </>
+  );
 }
 
 function HypothesisFields({ form, list }: { form: HypothesisForm; list: PlanList }): ReactElement {
@@ -154,13 +168,15 @@ function RequirementsField({ form }: { form: HypothesisForm }): ReactElement {
 
 interface RemoveHypothesisProps {
   h: PlanHypothesis;
+  /** How many suggestions would put a question under it: they are declined with it. */
+  waiting: number;
   changes: HypothesisChanges;
   onRemoved: () => void;
   onClose: () => void;
 }
 
 /** Asks before a hypothesis comes off the plan, saying that it does for everyone. */
-function RemoveHypothesis({ h, changes, onRemoved, onClose }: RemoveHypothesisProps): ReactElement {
+function RemoveHypothesis({ h, waiting, changes, onRemoved, onClose }: RemoveHypothesisProps): ReactElement {
   return (
     <Confirm
       title="Remove this hypothesis?"
@@ -168,8 +184,7 @@ function RemoveHypothesis({ h, changes, onRemoved, onClose }: RemoveHypothesisPr
         <>
           <p className="plan-details-answer">{h.text}</p>
           <p className="plan-meta">
-            It is removed from the plan for the whole team.
-            {h.change && ` ${h.change.by.name ?? "Someone"}'s change to it, waiting for approval, is declined.`}
+            {["It is removed from the plan for the whole team.", ...declinedWith(h, waiting)].join(" ")}
           </p>
         </>
       }
@@ -183,4 +198,13 @@ function RemoveHypothesis({ h, changes, onRemoved, onClose }: RemoveHypothesisPr
       onClose={onClose}
     />
   );
+}
+
+/** What is declined when a hypothesis is removed: the change that waits on it, and the questions suggested under it. */
+function declinedWith(h: PlanHypothesis, waiting: number): string[] {
+  const said: string[] = [];
+  if (h.change) said.push(`${h.change.by.name ?? "Someone"}'s change to it, waiting for approval, is declined.`);
+  if (waiting === 1) said.push("The question suggested under it is declined.");
+  if (waiting > 1) said.push(`The ${waiting} questions suggested under it are declined.`);
+  return said;
 }

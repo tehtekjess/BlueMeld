@@ -4,24 +4,15 @@ import { useState } from "react";
 import { useMe } from "../auth";
 import { usePlanRequirements } from "../requirements/data";
 import { toast } from "../toast";
-import type { PlanHypothesis, PlanList, PlanRequirements } from "../types";
+import type { PlanHypothesis, PlanHypothesisChange, PlanList, PlanRequirements } from "../types";
 import type { QueryLike } from "../ui/QueryState";
 import { useSubmit } from "../ui/useSubmit";
-import { changedFields, draftOf, ownChange, type HypothesisDraft, type HypothesisPatch } from "./hypotheses";
+import { changedFields, draftOf, type HypothesisDraft, type HypothesisPatch } from "./hypotheses";
 import { useHypothesisChanges, type HypothesisChanges, type PlanSource } from "./listData";
-
-/** What the dialog does: add one or suggest one; edit one on the plan or suggest a change to it; or write one's own
- * suggestion again. */
-export type HypothesisMode = "add" | "suggest" | "edit" | "change" | "rewrite";
-
-function modeOf(editing: PlanHypothesis | undefined, decides: boolean): HypothesisMode {
-  if (!editing) return decides ? "add" : "suggest";
-  if (editing.state === "suggested") return "rewrite";
-  return decides ? "edit" : "change";
-}
+import { modeOf, ownChange, sendsNothing, stillWaits, type FormFoot, type FormMode } from "./suggestForm";
 
 /** What the toast says once it is sent. */
-const DONE: Readonly<Record<HypothesisMode, string>> = {
+const DONE: Readonly<Record<FormMode, string>> = {
   add: "Hypothesis added",
   suggest: "Hypothesis sent for approval",
   edit: "Hypothesis saved",
@@ -39,8 +30,7 @@ export interface HypothesisFormOptions {
   onClose: () => void;
 }
 
-export interface HypothesisForm {
-  mode: HypothesisMode;
+export interface HypothesisForm extends FormFoot {
   /** The hypothesis being changed as the plan has it now, or as it last was; none for a new one. */
   now: PlanHypothesis | undefined;
   draft: HypothesisDraft;
@@ -48,10 +38,6 @@ export interface HypothesisForm {
   set: (d: HypothesisPatch) => void;
   requirements: QueryLike<PlanRequirements>;
   changes: HypothesisChanges;
-  /** It replaces the reader's own change that waits for approval. */
-  replaces: boolean;
-  /** It would change nothing: it says what the plan already says. */
-  unchanged: boolean;
   /** It has what it needs, and something to send. */
   ready: boolean;
   busy: boolean;
@@ -63,10 +49,6 @@ function onTheList(d: HypothesisDraft, requirements: PlanRequirements | undefine
   if (!requirements) return d;
   const listed = new Set(requirements.requirements.map((r) => r.id));
   return { ...d, requirement_ids: d.requirement_ids.filter((id) => listed.has(id)) };
-}
-
-function isEmpty(patch: HypothesisPatch): boolean {
-  return Object.keys(patch).length === 0;
 }
 
 /** The form's state: what is written, compared with what it opened on and with what the plan says. */
@@ -83,10 +65,10 @@ export function useHypothesisForm({ source, list, tactic, editing, onClose }: Hy
   );
   const [draft, setDraft] = useState(start);
   const listed = (d: HypothesisDraft): HypothesisDraft => onTheList(d, requirements.data);
-  const edited = !isEmpty(changedFields(listed(start), listed(draft)));
+  const edited = !sendsNothing(changedFields(listed(start), listed(draft)));
   // what is sent of an edit: what differs from the hypothesis itself, the reader's waiting change included
   const patch = editing ? changedFields(listed(draftOf(editing, null)), listed(draft)) : {};
-  const unchanged = editing !== undefined && edited && isEmpty(patch);
+  const unchanged = editing !== undefined && edited && sendsNothing(patch);
   const ready = draft.text.trim() !== "" && draft.tactic !== "" && edited && !unchanged;
   const { submit, busy } = useSubmit(
     async () => {
@@ -112,13 +94,8 @@ export function useHypothesisForm({ source, list, tactic, editing, onClose }: Hy
   };
 }
 
-/** Whether the reader's own change, which waited as the form opened, waits still. */
-function stillWaits(own: ReturnType<typeof ownChange>, now: PlanHypothesis | undefined): boolean {
-  return own !== null && now?.change?.id === own.id;
-}
-
 /** The reader's own change to the hypothesis, waiting for approval as the form opens. */
-function useOwnChange(editing: PlanHypothesis | undefined): ReturnType<typeof ownChange> {
+function useOwnChange(editing: PlanHypothesis | undefined): PlanHypothesisChange | null {
   const me = useMe().user.id;
   const [own] = useState(() => (editing ? ownChange(editing, me) : null));
   return own;
