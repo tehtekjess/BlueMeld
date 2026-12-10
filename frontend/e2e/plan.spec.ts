@@ -93,7 +93,7 @@ test("the plan's dialogs, editors and menus pass axe in both themes", async ({
   await page.getByRole("button", { name: /earlier versions?$/ }).click();
   found.push(...(await scanThemes(page, where, known)));
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Suggest a change" }).click();
+  await page.getByRole("button", { name: "Suggest a change", exact: true }).click();
   found.push(...(await scanThemes(page, where, known)));
   await page.getByRole("button", { name: "Cancel" }).click();
   const assumption = page.getByRole("list", { name: "Assumptions" }).getByRole("listitem").first();
