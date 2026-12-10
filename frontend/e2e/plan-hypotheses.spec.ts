@@ -100,12 +100,18 @@ async function openAt(who: Person, path: string): Promise<void> {
   await who.page.goto(path);
   await settle(who.page, who.watcher);
   await expect(who.page.getByRole("heading", { level: 1 })).toContainText("Plan");
-  await expect(who.page.getByRole("region", { name: "Hypotheses" })).toBeVisible();
+  await expect(who.page.getByRole("region", { name: "Hypotheses and questions" })).toBeVisible();
 }
 
-/** The plan's page-head button: Add a hypothesis, or Suggest a hypothesis. */
-function mainAction(page: Page, label: "Add a hypothesis" | "Suggest a hypothesis"): Locator {
+/** The plan's page-head button, a menu: "Add to the plan", or "Suggest for the plan" for someone who doesn't decide. */
+function mainAction(page: Page, label: "Add to the plan" | "Suggest for the plan"): Locator {
   return page.locator(".page-head").getByRole("button", { name: label, exact: true });
+}
+
+/** Open the page's menu and choose its Add a hypothesis, or Suggest a hypothesis. */
+async function startHypothesis(page: Page, label: "Add a hypothesis" | "Suggest a hypothesis"): Promise<void> {
+  await mainAction(page, label === "Add a hypothesis" ? "Add to the plan" : "Suggest for the plan").click();
+  await page.locator(".page-head .menu").getByRole("button", { name: label, exact: true }).click();
 }
 
 /** One hypothesis, by its words. */
@@ -217,7 +223,7 @@ test("a hunter suggests a hypothesis and Management approves it; the hunter sugg
   const pat = await asPat(browser, team);
   await openAt(pat, `/app/w/${team.id}/plan`);
   await expect(pat.page.getByText("No hypotheses yet", { exact: true })).toBeVisible();
-  await mainAction(pat.page, "Suggest a hypothesis").click();
+  await startHypothesis(pat.page, "Suggest a hypothesis");
   const suggest = pat.page.getByRole("dialog", { name: "Suggest a hypothesis" });
   await wordsField(pat.page).fill(words);
   await suggest
@@ -276,7 +282,9 @@ test("a hunter suggests a hypothesis and Management approves it; the hunter sugg
   await expect(ians.locator("ins")).toContainText("attachment");
   await clickForToast(ians.getByRole("button", { name: "Approve" }), ian.page, "Change approved");
   await expect(hypothesis(ian.page, changed)).toBeVisible();
-  await expect(ian.page.getByRole("region", { name: "Hypotheses" }).getByText("Waiting for approval")).toHaveCount(0);
+  await expect(
+    ian.page.getByRole("region", { name: "Hypotheses and questions" }).getByText("Waiting for approval"),
+  ).toHaveCount(0);
 
   // Mara sees the new words and marks it supported
   const supported = hypothesis(mara.page, changed);
@@ -302,7 +310,7 @@ test("whoever suggested a hypothesis withdraws it, and so a change to one on the
 
   const pat = await asPat(browser, team);
   await openAt(pat, `/app/w/${team.id}/plan`);
-  await mainAction(pat.page, "Suggest a hypothesis").click();
+  await startHypothesis(pat.page, "Suggest a hypothesis");
   await wordsField(pat.page).fill(suggested);
   await pat.page
     .getByRole("combobox", { name: "Tactic" })
@@ -323,7 +331,9 @@ test("whoever suggested a hypothesis withdraws it, and so a change to one on the
   );
   await expect(hypothesis(pat.page, suggested)).toHaveCount(0);
   await expect(hypothesis(mara.page, suggested)).toHaveCount(0);
-  await expect(pat.page.getByRole("region", { name: "Hypotheses" }).getByText("1 hypothesis")).toBeVisible();
+  await expect(
+    pat.page.getByRole("region", { name: "Hypotheses and questions" }).getByText("1 hypothesis"),
+  ).toBeVisible();
 
   // a change to the one on the plan, withdrawn: the hypothesis says what it said
   await hypothesis(pat.page, onPlan).getByRole("button", { name: "Suggest a change to the hypothesis" }).click();
@@ -466,7 +476,7 @@ test("a tactic is chosen and chosen again, and a tactic is folded, by keyboard",
   await openAt(mara, `/management/plan/${team.id}`);
   const page = mara.page;
   const cell = page.getByRole("region", { name: "Tactics" }).getByRole("button", { name: /^Persistence:/ });
-  const only = page.getByRole("button", { name: "Only Persistence: show every hypothesis" });
+  const only = page.getByRole("button", { name: "Only Persistence: show the whole plan" });
 
   // choose it: that tactic alone; choose it again: all of them
   await cell.focus();
@@ -486,7 +496,7 @@ test("a tactic is chosen and chosen again, and a tactic is folded, by keyboard",
   await only.focus();
   await page.keyboard.press("Enter");
   await expect(hypothesis(page, archive)).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Hypotheses" })).toBeFocused();
+  await expect(page.getByRole("heading", { level: 2, name: "Hypotheses and questions" })).toBeFocused();
 
   // fold one tactic, and open it again
   const fold = page
@@ -528,7 +538,7 @@ test("a hypothesis one person adds shows for the others on the same plan without
   const words = `The actor reached the file servers over SMB (${team.name})`;
 
   // Pat suggests it: it waits on both of the others' plans, and the tactic's cell counts it
-  await mainAction(pat.page, "Suggest a hypothesis").click();
+  await startHypothesis(pat.page, "Suggest a hypothesis");
   await wordsField(pat.page).fill(words);
   await pat.page
     .getByRole("combobox", { name: "Tactic" })
@@ -556,7 +566,7 @@ test("a hypothesis one person adds shows for the others on the same plan without
 
   // Mara adds one of her own, and the others see it too
   const hers = `The actor moved on with a service account (${team.name})`;
-  await mainAction(mara.page, "Add a hypothesis").click();
+  await startHypothesis(mara.page, "Add a hypothesis");
   await wordsField(mara.page).fill(hers);
   await mara.page
     .getByRole("combobox", { name: "Tactic" })
@@ -578,10 +588,12 @@ test("the plan with its hypotheses holds at every width, the strip's cells wrapp
   const me = (await (await context.request.get("/v1/me")).json()) as { workspaces: { id: string }[] };
   await page.goto(`/app/w/${me.workspaces[0]!.id}/plan`);
   await settle(page, watcher);
-  await expect(page.getByRole("region", { name: "Hypotheses" }).getByRole("article").first()).toBeVisible();
-  const action = mainAction(page, "Suggest a hypothesis");
+  await expect(
+    page.getByRole("region", { name: "Hypotheses and questions" }).getByRole("article").first(),
+  ).toBeVisible();
+  const action = mainAction(page, "Suggest for the plan");
 
-  const found = await atEveryWidth(page, () => planProblems(page, action, "Suggest a hypothesis"));
+  const found = await atEveryWidth(page, () => planProblems(page, action, "Suggest for the plan"));
 
   expect(found).toEqual([]);
   watcher.expectNone();
@@ -646,25 +658,25 @@ test("the heaviest plan holds at every width: as it opens, every tactic unfolded
   await fillTeam(mara, pat, team);
   await openAt(mara, `/management/plan/${team.id}`);
   const page = mara.page;
-  const regions = page.getByRole("region", { name: "Hypotheses" });
+  const regions = page.getByRole("region", { name: "Hypotheses and questions" });
   await expect(regions.getByText("20 waiting for approval")).toBeVisible();
   await expect(page.getByRole("region", { name: "Tactics" }).getByRole("button")).toHaveCount(14);
-  const action = mainAction(page, "Add a hypothesis");
+  const action = mainAction(page, "Add to the plan");
 
   // as it opens: more than 30, so every tactic is folded
   await expect(regions.getByRole("article")).toHaveCount(0);
-  const folded = await atEveryWidth(page, () => planProblems(page, action, "Add a hypothesis"));
+  const folded = await atEveryWidth(page, () => planProblems(page, action, "Add to the plan"));
 
   await page.getByRole("button", { name: "Open every tactic" }).click();
   await expect(regions.getByRole("article")).toHaveCount(120);
-  const unfolded = await atEveryWidth(page, () => planProblems(page, action, "Add a hypothesis"));
+  const unfolded = await atEveryWidth(page, () => planProblems(page, action, "Add to the plan"));
 
   // what waits alone, its buttons in view without unfolding anything
   await page.getByRole("button", { name: "Fold every tactic" }).click();
   await page.getByRole("button", { name: /^20 waiting for approval/ }).click();
   await expect(regions.getByRole("article")).toHaveCount(20);
   await expect(regions.getByRole("button", { name: "Approve" })).toHaveCount(20);
-  const waiting = await atEveryWidth(page, () => planProblems(page, action, "Add a hypothesis"));
+  const waiting = await atEveryWidth(page, () => planProblems(page, action, "Add to the plan"));
 
   expect(folded).toEqual([]);
   expect(unfolded).toEqual([]);
@@ -684,13 +696,15 @@ test("the hypotheses and their dialogs pass axe in both themes, for a hunter", a
   const me = (await (await context.request.get("/v1/me")).json()) as { workspaces: { id: string }[] };
   await page.goto(`/app/w/${me.workspaces[0]!.id}/plan`);
   await settle(page, watcher);
-  await expect(page.getByRole("region", { name: "Hypotheses" }).getByRole("article").first()).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Hypotheses and questions" }).getByRole("article").first(),
+  ).toBeVisible();
   const known = loadKnown();
   const where = { user: "lee", browser: browserName };
   const found = [];
 
   found.push(...(await scanThemes(page, where, known))); // the page: the strip, folds, a suggestion and a change waiting
-  await mainAction(page, "Suggest a hypothesis").click();
+  await startHypothesis(page, "Suggest a hypothesis");
   found.push(...(await scanThemes(page, where, known)));
   await page.keyboard.press("Escape");
   await hypothesis(page, "scheduled tasks").getByRole("button", { name: "Suggest a change to the hypothesis" }).click();
@@ -710,18 +724,29 @@ test("the hypothesis dialogs, the choice of supporting hypotheses and the remove
   page,
   context,
   watcher,
+  browser,
   browserName,
 }, info) => {
+  allow(120_000);
+  // a team made for it: the demo's hypotheses all have questions now, and one with a question can't be removed
+  const team = await newTeam(browser);
   await signIn(context, "mara");
-  const teams = (await (await context.request.get("/v1/teams")).json()) as { id: string; name: string }[];
-  await page.goto(`/management/plan/${teams.find((t) => t.name === "Blue team 1")!.id}`);
+  const mara: Person = { page, watcher, send: await sendFrom(context) };
+  await addHypothesis(mara, team, {
+    tactic: "persistence",
+    text: "The actor keeps a way back in through scheduled tasks",
+  });
+  await addHypothesis(mara, team, { tactic: "collection", text: "The actor staged finance documents on FS-01" });
+  await page.goto(`/management/plan/${team.id}`);
   await settle(page, watcher);
-  await expect(page.getByRole("region", { name: "Hypotheses" }).getByRole("article").first()).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Hypotheses and questions" }).getByRole("article").first(),
+  ).toBeVisible();
   const known = loadKnown();
   const where = { user: "mara", browser: browserName };
   const found = [];
 
-  await mainAction(page, "Add a hypothesis").click();
+  await startHypothesis(page, "Add a hypothesis");
   found.push(...(await scanThemes(page, where, known))); // adding
   await page.keyboard.press("Escape");
   await hypothesis(page, "scheduled tasks").getByRole("button", { name: "Edit the hypothesis" }).click();
