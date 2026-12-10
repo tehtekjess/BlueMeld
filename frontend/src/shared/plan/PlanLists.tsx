@@ -15,7 +15,7 @@ import { PlanByTactic } from "./PlanByTactic";
 import { PlanDialogs, type PlanDialog } from "./PlanDialogs";
 import { LIST_TITLE_ID, PlanListHead } from "./PlanListHead";
 import { usePlanRows, type PlanRows } from "./planRows";
-import { isLong, shownOf, type Narrowed, type PlanView, type Shown } from "./planShown";
+import { isLong, shownOf, waitingCount, type Narrowed, type PlanView, type Shown } from "./planShown";
 import { TacticStrip } from "./TacticStrip";
 import { useFocusKept } from "./useFocusKept";
 import { UNDER_REQUIREMENTS, useTacticFolds, type TacticFolds } from "./useTacticFolds";
@@ -57,7 +57,7 @@ function Lists({ list, requirements, source }: ListsProps): ReactElement {
   const plan = usePlanRows({ list, requirements, source, open: setDialog });
   const view = useListView(plan);
   const { shown, narrow, title } = view;
-  const keepFocus = useFocusKept(title);
+  const keepsFocus = useFocusKept(title);
   return (
     <>
       <TacticStrip
@@ -65,7 +65,7 @@ function Lists({ list, requirements, source }: ListsProps): ReactElement {
         chosen={shown.narrowed?.tactic}
         onChoose={(tactic) => narrow(tactic === undefined ? null : { tactic })}
       />
-      <section className="plan-lists" aria-labelledby={LIST_TITLE_ID} onFocus={keepFocus}>
+      <section className="plan-lists" aria-labelledby={LIST_TITLE_ID} {...keepsFocus}>
         <PlanListHead
           list={list}
           shown={shown}
@@ -103,6 +103,8 @@ interface ListView {
 function useListView({ list, groups }: PlanRows): ListView {
   const [view, setView] = useState<PlanView>("tactic");
   const [narrowed, setNarrowed] = useState<Narrowed>(null);
+  // the last thing waiting was decided: what is suggested later doesn't narrow the list again by itself
+  if (narrowed === "waiting" && waitingCount(list) === 0) setNarrowed(null);
   const folds = useTacticFolds(groupIds(shownOf(list, groups, null)), isLong(list));
   const title = useRef<HTMLHeadingElement | null>(null);
   const shown = shownOf(list, groups, narrowed);

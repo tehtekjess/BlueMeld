@@ -40,8 +40,13 @@ interface Open {
   pollMs?: number;
 }
 
-/** The mocked API, and `reload`, which loads the plan again as a live update does. */
-type Opened = ReturnType<typeof mockApi> & { reload: () => Promise<void>; unmount: () => void };
+/** The mocked API; `reload`, which loads the plan again as a live update does; and `startReload`, which doesn't wait for
+ * it to be loaded. */
+type Opened = ReturnType<typeof mockApi> & {
+  reload: () => Promise<void>;
+  startReload: () => void;
+  unmount: () => void;
+};
 
 /** The plan's lists and its button. The reader is the hunter, or Mara when the list says they decide. */
 export function openLists({ list = planList(), me, routes, pollMs }: Open = {}): Opened {
@@ -54,7 +59,12 @@ export function openLists({ list = planList(), me, routes, pollMs }: Open = {}):
     </>,
     { me: me ?? (decides ? decider : hunter) },
   );
-  return { ...api, unmount, reload: () => act(() => client.invalidateQueries()) };
+  return {
+    ...api,
+    unmount,
+    reload: () => act(() => client.invalidateQueries()),
+    startReload: () => void client.invalidateQueries(),
+  };
 }
 
 /** The plan once it has loaded. */

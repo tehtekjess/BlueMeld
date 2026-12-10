@@ -97,17 +97,25 @@ function Notes({ q, plan, textId }: NotesProps): ReactElement | null {
   if (!q.answer && !q.reopened && !q.change && q.state === "current") return null;
   return (
     <div className="plan-q-notes">
-      {q.reopened && <Note label="Not actually answered" said={{ ...q.reopened, text: q.reopened.why }} />}
-      {q.answer && <Note label={q.reopened ? "Earlier answer" : "Answer"} said={q.answer} />}
+      {q.reopened && (
+        <Note label="Not actually answered" said={{ ...q.reopened, text: q.reopened.why }} textId={textId} />
+      )}
+      {q.answer && <Note label={q.reopened ? "Earlier answer" : "Answer"} said={q.answer} textId={textId} />}
       <WhatWaits q={q} plan={plan} textId={textId} />
     </div>
   );
 }
 
+interface NoteProps {
+  label: string;
+  said: NonNullable<PlanQuestion["answer"]>;
+  textId: string;
+}
+
 /** What someone said of it, cut to three lines with Show more. */
-function Note({ label, said }: { label: string; said: NonNullable<PlanQuestion["answer"]> }): ReactElement {
+function Note({ label, said, textId }: NoteProps): ReactElement {
   return (
-    <ClampedText text={said.text} className="plan-q-note">
+    <ClampedText text={said.text} className="plan-q-note" describedBy={textId}>
       <span className="plan-q-label">{label}:</span> {said.text}{" "}
       <span className="plan-meta">{byWhen(said.by, said.at)}</span>
     </ClampedText>

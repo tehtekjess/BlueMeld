@@ -242,6 +242,19 @@ describe("Choosing who owns a question", () => {
     expect(api.called(`PUT ${AT_Q}/owner`).map((c) => c.body)).toEqual([{ user_id: null }]);
   });
 
+  it("has nothing to save when someone else changed the owner while it was open", async () => {
+    const q = { ...open, owner: { id: alice.id, name: alice.name } };
+    const other = people.find((p) => p.id !== alice.id)!;
+    const { become } = await openOn({ q, routes });
+    await pick(q.text, "Change the owner");
+    expect(await screen.findByRole("combobox", { name: "Owner" })).toHaveValue(alice.id);
+
+    await become({ ...q, owner: other });
+
+    await waitFor(() => expect(owner()).toHaveValue(other.id));
+    expect(button("Save")).toBeDisabled();
+  });
+
   it("names an owner who has left, until another is chosen", async () => {
     await openOn({ q: { ...open, owner: { id: "usr_left", name: "Pat Planner" } }, routes });
     await pick(open.text, "Change the owner");

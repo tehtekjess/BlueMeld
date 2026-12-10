@@ -39,11 +39,16 @@ function placeFor({ parts }: Had, fallback: HTMLElement | null): HTMLElement | n
   return part?.querySelector<HTMLElement>("[tabindex='-1']") ?? fallback;
 }
 
-/** Give the result to the list as its `onFocus`. When the control in it that had the focus last is gone and nothing
- * else has the focus, it goes to the same control of a row that was drawn again elsewhere (a question moved to another
- * priority); or to the heading of the question it was on, the hypothesis that was under, or `fallback`, the page
- * staying where it is. */
-export function useFocusKept(fallback: RefObject<HTMLElement | null>): (e: FocusEvent<HTMLElement>) => void {
+interface FocusKept {
+  onFocus: (e: FocusEvent<HTMLElement>) => void;
+  onBlur: (e: FocusEvent<HTMLElement>) => void;
+}
+
+/** Spread the result on the list. When the control in it that had the focus last is gone and nothing else has the
+ * focus, it goes to the same control of a row that was drawn again elsewhere (a question moved to another priority);
+ * or to the heading of the question it was on, the hypothesis that was under, or `fallback`, the page staying where it
+ * is. Someone who took the focus off the list, by pressing an empty part of the page, has let it go. */
+export function useFocusKept(fallback: RefObject<HTMLElement | null>): FocusKept {
   const had = useRef<Had | null>(null);
   useEffect(() => {
     const last = had.current;
@@ -53,7 +58,13 @@ export function useFocusKept(fallback: RefObject<HTMLElement | null>): (e: Focus
     if (same) same.focus();
     else placeFor(last, fallback.current)?.focus({ preventScroll: true });
   });
-  return useCallback((e) => {
+  const onFocus = useCallback((e: FocusEvent<HTMLElement>) => {
     had.current = { control: e.target, name: e.target.getAttribute("aria-label"), parts: partsAround(e.target) };
   }, []);
+  const onBlur = useCallback((e: FocusEvent<HTMLElement>) => {
+    // a control that is going away, or a window that isn't in front any more, leaves the focus where it was
+    const letGo = e.relatedTarget === null && e.target.isConnected && document.activeElement !== e.target;
+    if (letGo) had.current = null;
+  }, []);
+  return { onFocus, onBlur };
 }

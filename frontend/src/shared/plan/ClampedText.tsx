@@ -10,6 +10,7 @@ export function ClampedText({
   className,
   children,
   excerpt,
+  describedBy,
 }: {
   text: string;
   className: string;
@@ -17,6 +18,8 @@ export function ClampedText({
   children?: ReactNode;
   /** What the folded view shows in place of the start of the text. */
   excerpt?: ReactNode;
+  /** The id of what the text is about, which describes the button where a page has several. */
+  describedBy?: string;
 }): ReactElement {
   const ref = useRef<HTMLParagraphElement | null>(null);
   const [whole, setWhole] = useState(false);
@@ -28,7 +31,14 @@ export function ClampedText({
         {whole ? (children ?? text) : folded}
       </p>
       {(hides || whole || excerpt !== undefined) && (
-        <Button size="sm" variant="ghost" className="plan-more" aria-expanded={whole} onClick={() => setWhole(!whole)}>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="plan-more"
+          aria-expanded={whole}
+          aria-describedby={describedBy}
+          onClick={() => setWhole(!whole)}
+        >
           {whole ? "Show less" : "Show more"}
         </Button>
       )}

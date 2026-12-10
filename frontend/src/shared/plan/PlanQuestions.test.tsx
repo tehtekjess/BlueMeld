@@ -1,5 +1,5 @@
 // The questions on a team's plan, by tactic (SPEC 2.21): each row, what waits on one, and its menu.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { PlanList, PlanQuestion } from "@shared/types";
@@ -175,14 +175,28 @@ describe("A question on a team's plan", () => {
     expect(asked("Whose?")).toHaveTextContent("Owner: Someone");
   });
 
-  it("shows a long answer and a long word whole, on request", async () => {
-    const long = "One server after another. ".repeat(40).trim();
-    openLists({
-      list: withQuestions([question({ ...under, text: `Is ${UNBROKEN} clean?`, ...answered(`${long}\n${UNBROKEN}`) })]),
-    });
-    await loaded();
+  it("cuts a long answer, and shows it whole on request, saying whose question it is", async () => {
+    const tall = vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(400); // past three lines
+    try {
+      const long = "One server after another. ".repeat(40).trim();
+      const text = `Is ${UNBROKEN} clean?`;
+      openLists({ list: withQuestions([question({ ...under, text, ...answered(`${long}\n${UNBROKEN}`) })]) });
+      await loaded();
+      const here = within(asked(text));
+      const answer = () => here.getByText(/One server after another/);
+      expect(answer()).toHaveClass("clamped");
 
-    expect(asked(`Is ${UNBROKEN} clean?`)).toHaveTextContent(`${long} ${UNBROKEN}`);
+      const more = here.getByRole("button", { name: "Show more" });
+      expect(more).toHaveAccessibleDescription(text);
+      await userEvent.click(more);
+
+      expect(answer()).not.toHaveClass("clamped");
+      expect(answer()).toHaveTextContent(`${long} ${UNBROKEN}`);
+      await userEvent.click(here.getByRole("button", { name: "Show less" }));
+      expect(answer()).toHaveClass("clamped");
+    } finally {
+      tall.mockRestore();
+    }
   });
 });
 
@@ -382,6 +396,12 @@ describe("A question that waits for approval", () => {
 
     await waitFor(() => expect(questionsListed()).toEqual(["Old?", "New?"]));
     expect(screen.queryByRole("button", { name: /waiting/ })).not.toBeInTheDocument();
+
+    // what is suggested later waits beside the rest: the list isn't narrowed again unasked
+    list = decided([question({ ...under, text: "Old?" }), { ...waiting, id: "pqn_later", text: "Later?" }]);
+    await reload();
+    await waitFor(() => expect(questionsListed()).toEqual(["Old?", "Later?"]));
+    expect(screen.getByRole("button", { name: /^1 waiting for approval/ })).toBeInTheDocument();
   });
 });
 

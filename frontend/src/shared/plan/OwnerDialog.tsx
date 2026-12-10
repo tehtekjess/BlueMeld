@@ -15,7 +15,8 @@ export function OwnerDialog({ q, source, onClose }: QuestionDialogProps): ReactE
   const people = usePlanPeople(planKey, team.id);
   const changes = useQuestionChanges(planKey, team.id);
   const was = q.owner?.id ?? null;
-  const [chosen, setChosen] = useState(was);
+  const [picked, setPicked] = useState<string | null>(); // undefined until one is picked: the owner may change meanwhile
+  const chosen = picked === undefined ? was : picked;
   const ready = chosen !== was;
   const save = useSubmit(
     async () => {
@@ -40,7 +41,7 @@ export function OwnerDialog({ q, source, onClose }: QuestionDialogProps): ReactE
     >
       <p className="plan-details-text">{q.text}</p>
       <QueryView query={people} errorTitle="Could not load who can own it">
-        {(list) => <OwnerField people={list} owner={q.owner} chosen={chosen} onChoose={setChosen} />}
+        {(list) => <OwnerField people={list} owner={q.owner} chosen={chosen} onChoose={setPicked} />}
       </QueryView>
     </Modal>
   );

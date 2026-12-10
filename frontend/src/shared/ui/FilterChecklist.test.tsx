@@ -113,6 +113,26 @@ describe("A list to tick", () => {
     expect(screen.getByText("1 of 3 chosen")).toBeInTheDocument();
   });
 
+  it("leaves the one chosen in its own place, however long the list, when one is chosen of them all", async () => {
+    const onChange = vi.fn();
+    renderPage(
+      <FilterChecklist
+        legend="Under"
+        items={items(12, (i) => (i < 6 ? "Collection" : "Impact"))}
+        chosen={new Set(["r9"])}
+        onChange={onChange}
+        find="Find"
+        none="None"
+        one
+      />,
+    );
+
+    expect(screen.queryByRole("group", { name: "Chosen" })).not.toBeInTheDocument();
+    const impact = within(screen.getByRole("group", { name: "Impact" }));
+    expect(impact.getByRole("radio", { name: "Requirement 9" })).toBeChecked();
+    expect(impact.getAllByRole("radio")).toHaveLength(6);
+  });
+
   it("unticks an item ticked before", async () => {
     const onChange = vi.fn();
     renderPage(

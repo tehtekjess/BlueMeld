@@ -3,6 +3,7 @@
 import { plural } from "../format";
 import type { PlanLevel, PlanList, PlanQuestion, PlanQuestionChange, PlanQuestionStatus } from "../types";
 import type { MoveBy } from "../ui/MoveButtons";
+import { mayWriteAgain } from "./suggestForm";
 
 /** The priorities, the questions worked first first. */
 export const LEVELS = ["high", "medium", "low"] as const satisfies readonly PlanLevel[];
@@ -199,19 +200,12 @@ export interface Reader {
   orders: boolean;
 }
 
-/** Whether the reader may write it again: one on the plan, for someone who decides; a change to it, unless someone
- * else's waits (one waits at a time); or a suggestion of their own. */
-function mayEdit(q: PlanQuestion, reader: Reader): boolean {
-  if (q.state === "suggested") return !reader.decides && q.by.id === reader.id;
-  return reader.decides || q.change === null || q.change.by.id === reader.id;
-}
-
 /** What the reader may do with a question, in the order the menu offers it; nothing is offered that the server would
  * refuse them. */
 export function questionActs(q: PlanQuestion, reader: Reader): QuestionAct[] {
   const current = q.state === "current";
   const may: Readonly<Record<QuestionAct, boolean>> = {
-    edit: mayEdit(q, reader),
+    edit: mayWriteAgain(q, reader),
     answer: current && reader.decides,
     reopen: current && q.status === "answered",
     owner: current && reader.orders,

@@ -3,6 +3,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type FocusEvent,
   type ReactElement,
   type ReactNode,
   type RefObject,
@@ -71,8 +72,8 @@ function useFixedPlacement(
   return pos;
 }
 
-/** A dropdown menu anchored to a trigger. It closes on a press outside it, and on Escape as the topmost
- * escape layer, so that Escape doesn't also reach the drawer, dialog or page under it; Escape pressed on
+/** A dropdown menu anchored to a trigger. It closes on a press outside it, when the focus goes elsewhere, and on Escape
+ * as the topmost escape layer, so that Escape doesn't also reach the drawer, dialog or page under it; Escape pressed on
  * one of its items gives the focus back to the trigger. With `placement="fixed"` it opens fixed to the
  * viewport (`align` is then ignored) and closes on any scroll or resize; it stays next to its trigger in the
  * page, so Tab still goes from the trigger to its items. */
@@ -100,12 +101,15 @@ export function Menu({
     if (fromItem) triggerControl(ref.current)?.focus();
   }, open);
   useOutsidePress([ref], close, { active: open });
+  const closeOnLeave = (e: FocusEvent): void => {
+    if (e.relatedTarget instanceof Node && !ref.current?.contains(e.relatedTarget)) close();
+  };
   const pos = useFixedPlacement(open && fixed, { wrapper: ref, menu: menuRef }, close);
   const style = fixed
     ? { left: pos.left, top: pos.top, minWidth: width }
     : { top: "calc(100% + 4px)", [align]: 0, minWidth: width };
   return (
-    <span ref={ref} style={{ position: "relative", display: "inline-flex" }}>
+    <span ref={ref} style={{ position: "relative", display: "inline-flex" }} onBlur={closeOnLeave}>
       {trigger(() => setOpen((o) => !o), open)}
       {open && (
         <div ref={menuRef} className={cx("menu", fixed && "menu-fixed")} style={style}>

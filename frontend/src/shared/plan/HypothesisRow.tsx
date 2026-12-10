@@ -12,6 +12,7 @@ import { placesOf, type PlanRows } from "./planRows";
 import { QuestionRow } from "./QuestionRow";
 import { underHypothesis, type Reader } from "./questions";
 import { SuggestedChange } from "./SuggestedChange";
+import { mayWriteAgain } from "./suggestForm";
 import { Suggestion, type SuggestionProps } from "./Suggestion";
 import { VerdictBadge } from "./VerdictBadge";
 
@@ -136,10 +137,10 @@ function RequirementChips({ ids, requirements }: { ids: readonly string[]; requi
 
 /** What the reader's pencil on a hypothesis is called; none when they can't change it, or someone else's change waits
  * (one waits at a time, and it shows under the hypothesis). */
-function editLabel(h: PlanHypothesis, { decides, id }: Reader): string | null {
-  if (h.state === "suggested") return !decides && h.by.id === id ? "Edit your suggestion" : null;
-  if (decides) return "Edit the hypothesis";
-  return h.change === null || h.change.by.id === id ? "Suggest a change to the hypothesis" : null;
+function editLabel(h: PlanHypothesis, reader: Reader): string | null {
+  if (!mayWriteAgain(h, reader)) return null;
+  if (h.state === "suggested") return "Edit your suggestion";
+  return reader.decides ? "Edit the hypothesis" : "Suggest a change to the hypothesis";
 }
 
 /** The pencil that opens the dialog: to edit it, suggest a change to it, or write one's own suggestion again. */

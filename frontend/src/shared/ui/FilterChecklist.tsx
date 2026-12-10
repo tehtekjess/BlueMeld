@@ -36,11 +36,12 @@ export interface FilterChecklistProps {
 
 /** Items to tick in a box of a set height, grouped under headings, with a filter once the list is long: twenty items
  * or a hundred take the same room as eight. In a long list, what was ticked when it opened comes first, under Chosen,
- * and stays there while it is changed, so nothing jumps. With `one`, they are choices of which one is made. */
+ * and stays there while it is changed, so nothing jumps. With `one`, they are choices of which one is made, each in its
+ * own place. */
 export function FilterChecklist(props: FilterChecklistProps): ReactElement {
   const { legend, items, chosen, onChange, find, none, legendHidden, one } = props;
   const [query, setQuery] = useState("");
-  const [pinned] = useState(() => new Set(items.length > LONG ? chosen : []));
+  const [pinned] = useState(() => new Set(items.length > LONG && !one ? chosen : []));
   const legendId = useId();
   const radioName = useId();
   const q = query.trim().toLowerCase();

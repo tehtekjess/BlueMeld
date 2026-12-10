@@ -13,6 +13,20 @@ export function modeOf(editing: { state: PlanItemState } | undefined, decides: b
   return decides ? "edit" : "change";
 }
 
+/** What waits on a row of the plan, as far as who may write it again goes. */
+interface Writable {
+  state: PlanItemState;
+  by: PlanPerson;
+  change: { by: PlanPerson } | null;
+}
+
+/** Whether the reader may write it again: one on the plan, for someone who decides; a change to it, unless someone
+ * else's waits (one waits at a time, and it shows under it); or a suggestion of their own. */
+export function mayWriteAgain(item: Writable, reader: { id: string; decides: boolean }): boolean {
+  if (item.state === "suggested") return !reader.decides && item.by.id === reader.id;
+  return reader.decides || item.change === null || item.change.by.id === reader.id;
+}
+
 /** The reader's own change that waits for approval on it, if one does: an editor opens on it. */
 export function ownChange<C extends { by: PlanPerson }>(item: { change: C | null }, userId: string): C | null {
   return item.change?.by.id === userId ? item.change : null;

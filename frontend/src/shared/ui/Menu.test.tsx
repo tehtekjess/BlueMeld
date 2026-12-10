@@ -90,6 +90,28 @@ describe("Menu", () => {
     expect(item()).toBeInTheDocument();
   });
 
+  it("closes when the focus leaves it for something else, and not when it moves inside it", async () => {
+    render(
+      <>
+        <Actions />
+        <button>Next</button>
+      </>,
+    );
+    trigger().focus();
+    await userEvent.keyboard("{Enter}");
+
+    await userEvent.tab();
+    expect(item()).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(trigger()).toHaveFocus();
+    expect(item()).toBeInTheDocument();
+    await userEvent.tab();
+    await userEvent.tab();
+
+    expect(screen.getByRole("button", { name: "Next" })).toHaveFocus();
+    expect(item()).not.toBeInTheDocument();
+  });
+
   it("runs an item and closes", () => {
     const onChoose = vi.fn();
     render(<Actions onChoose={onChoose} />);

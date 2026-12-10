@@ -48,7 +48,8 @@ const questions = [h1, h2, m1, l1];
 
 const orders = (o: Partial<PlanList> = {}) => deciderPlanList({ hypotheses: [h], questions, ...o });
 
-/** A server that moves questions as it is told, and answers the list in that order. */
+/** A server that moves questions as it is told, and answers the list in that order. (It moves them by the page's own
+ * rule, so it can't show that the page takes the server's order: the tests of that script what it answers.) */
 function ordering(start: PlanList): { list: () => PlanList; routes: Record<string, unknown> } {
   let list = start;
   return {
@@ -308,6 +309,67 @@ describe("Moving a question", () => {
     await waitFor(() => expect(button("Medium one?", "Move up")).toHaveFocus());
   });
 
+  it("takes the order the server has once the move is made, whatever it showed meanwhile", async () => {
+    let list = orders();
+    const move = () => {
+      list = orders({ questions: [h2, { ...l1, level: "high" }, h1, m1] }); // someone else moved Low one? too
+      return h1;
+    };
+    openLists({ list: () => list, me: decider, routes: { [`POST ${Q}/move`]: move } });
+    await loaded();
+    await byPriority();
+
+    await userEvent.click(button("High one?", "Move down"));
+
+    await waitFor(() => expect(questionsListed(group("High"))).toEqual(["High two?", "Low one?", "High one?"]));
+  });
+
+  it("isn't put back by a list that was loading as it moved, and loads the list once after quick moves", async () => {
+    const start = orders({ questions: [h1, h2, { ...m1, level: "high" }] });
+    let slow: ReturnType<typeof held> | null = null;
+    const list = (call: ApiCall) => (slow ? slow.handler(call) : start);
+    const posts = held(h1);
+    const api = openLists({ list, me: decider, routes: { [`POST ${Q}/move`]: posts.handler } });
+    await loaded();
+    await byPriority();
+    const order = () => questionsListed(group("High"));
+    const reads = () => api.called(`GET ${AT}/list`).length;
+
+    slow = held(start); // a live update: the list is loading, as it was
+    api.startReload();
+    await waitFor(() => expect(slow!.waiting()).toBe(1));
+    const before = reads();
+    await userEvent.click(button("High one?", "Move down"));
+    await userEvent.click(button("High one?", "Move down"));
+    expect(order()).toEqual(["High two?", "Medium one?", "High one?"]);
+    slow.release(0);
+
+    // the second move waits for the first, so the server makes them in order
+    await waitFor(() => expect(posts.calls).toHaveLength(1));
+    expect(order()).toEqual(["High two?", "Medium one?", "High one?"]);
+    posts.release(0);
+    await waitFor(() => expect(posts.calls).toHaveLength(2));
+    expect(reads()).toBe(before); // not while a move is still to be made
+    posts.release(1);
+    await waitFor(() => expect(reads()).toBe(before + 1));
+    expect(order()).toEqual(["High two?", "Medium one?", "High one?"]);
+  });
+
+  it("puts the order back as it was when the server can't be reached at all", async () => {
+    let down = false;
+    const list = () => (down ? reply(500, { detail: "The server stopped." }) : orders());
+    const move = () => reply(500, { detail: "The server stopped." });
+    openLists({ list, me: decider, routes: { [`POST ${Q}/move`]: move } });
+    await loaded();
+    await byPriority();
+    down = true;
+
+    await userEvent.click(button("High one?", "Move down"));
+
+    await waitFor(() => expect(latestToast()).toHaveTextContent("The server stopped."));
+    await waitFor(() => expect(questionsListed(group("High"))).toEqual(["High one?", "High two?"]));
+  });
+
   it("leaves the focus where the person put it meanwhile", async () => {
     const slow = held(m1);
     openLists({ list: orders(), routes: { [`POST ${Q}/move`]: slow.handler } });
@@ -339,6 +401,22 @@ describe("Moving a question", () => {
     await waitFor(() =>
       expect(within(asked("Medium one?")).getByRole("button", { name: "More actions" })).toHaveFocus(),
     );
+  });
+
+  it("doesn't take back a focus the person let go of, when a row they used is drawn again elsewhere", async () => {
+    let list = orders();
+    const { reload } = openLists({ list: () => list, me: decider });
+    await loaded();
+    await byPriority();
+    const used = button("Medium one?", "Move up");
+    used.focus();
+    used.blur(); // a press on an empty part of the page
+
+    list = orders({ questions: [h1, h2, l1, { ...m1, level: "low" }] });
+    await reload();
+
+    await waitFor(() => expect(questionsListed(group("Low"))).toEqual(["Low one?", "Medium one?"]));
+    expect(document.body).toHaveFocus();
   });
 
   it("follows the order as someone else changes it", async () => {
