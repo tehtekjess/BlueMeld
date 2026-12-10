@@ -274,4 +274,20 @@ describe("A team's plan in Management and the Intel console", () => {
     await loaded();
     expect(address()).toBe(`/plan/${blue1.id}`);
   });
+
+  it("reads what the plan lists again every half minute, as no message tells of a report drafted", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const api = openPlans(`/plan/${blue1.id}`);
+      await loaded();
+      const reads = () => api.called(`GET /workspaces/${blue1.id}/plan/list`).length;
+      const before = reads();
+
+      await vi.advanceTimersByTimeAsync(30_500);
+
+      await waitFor(() => expect(reads()).toBe(before + 1));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

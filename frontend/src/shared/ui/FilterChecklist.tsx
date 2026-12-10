@@ -1,8 +1,8 @@
 import { useId, useState, type ReactElement } from "react";
 import { useEscapeLayer } from "./escapeLayer";
 
-/** A list longer than this gets a box that filters it. */
-const FILTER_ABOVE = 7;
+/** A list longer than this gets a box that filters it, and shows first what was ticked when it opened. */
+const LONG = 7;
 
 /** The headings over what was ticked when the list opened, and over the rest when they have no heading of their own. */
 const CHOSEN = "Chosen";
@@ -33,15 +33,16 @@ export interface FilterChecklistProps {
 }
 
 /** Items to tick in a box of a set height, grouped under headings, with a filter once the list is long: twenty items
- * or a hundred take the same room as eight. What was ticked when the list opened comes first, under Chosen, and
- * stays there while it is changed, so nothing jumps. */
+ * or a hundred take the same room as eight. In a long list, what was ticked when it opened comes first, under Chosen,
+ * and stays there while it is changed, so nothing jumps. */
 export function FilterChecklist(props: FilterChecklistProps): ReactElement {
   const { legend, items, chosen, onChange, find, none, legendHidden } = props;
   const [query, setQuery] = useState("");
-  const [pinned] = useState(() => new Set(chosen));
+  const [pinned] = useState(() => new Set(items.length > LONG ? chosen : []));
   const legendId = useId();
   const q = query.trim().toLowerCase();
   const shown = q ? items.filter((i) => i.label.toLowerCase().includes(q)) : items;
+  const ticked = items.filter((i) => chosen.has(i.id)).length;
   const flip = (id: string): void => {
     const next = new Set(chosen);
     if (!next.delete(id)) next.add(id);
@@ -54,11 +55,11 @@ export function FilterChecklist(props: FilterChecklistProps): ReactElement {
         <span id={legendId} className={legendHidden ? "sr-only" : "label"}>
           {legend}
         </span>
-        <span className="checklist-note">{chosen.size ? `${chosen.size} chosen` : "None chosen"}</span>
+        <span className="checklist-note">{ticked ? `${ticked} of ${items.length} chosen` : "None chosen"}</span>
         {q && <span className="checklist-note">{`${shown.length} of ${items.length} shown`}</span>}
       </div>
       <div className="checklist-frame">
-        {items.length > FILTER_ABOVE && <FindBox find={find} query={query} onQuery={setQuery} />}
+        {items.length > LONG && <FindBox find={find} query={query} onQuery={setQuery} />}
         <div className="checklist-box">
           {shown.length === 0 && (
             <p className="checklist-none">{items.length ? `Nothing matches “${query.trim()}”.` : none}</p>

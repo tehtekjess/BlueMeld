@@ -41,7 +41,7 @@ type Opened = ReturnType<typeof mockApi> & { reload: () => Promise<void> };
 
 /** The plan's hypotheses and its button. The reader is the hunter, or Mara when the list says they decide. */
 export function openHypotheses({ list = planList(), me, routes, pollMs }: Open = {}): Opened {
-  const decides = (list as Partial<PlanList>).decides === true;
+  const decides = (list as Partial<PlanList>).decides === true; // a route's own `list` says it with `me`
   const api = mockApi({ [`GET ${PLAN}/list`]: list, [`GET ${PLAN}/requirements`]: requirements, ...routes });
   const { client } = renderPage(
     <>

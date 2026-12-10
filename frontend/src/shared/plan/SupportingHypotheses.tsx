@@ -40,14 +40,14 @@ export function SupportingHypotheses({ source, requirementId, onChange }: Suppor
           <div className="col plan-support">
             {supporting.length === 0 ? (
               <p className="plan-none">
-                {all.length ? "No hypothesis supports it yet." : "The plan has no hypotheses yet."}
+                {all.length ? "No hypothesis would help answer it yet." : "The plan has no hypotheses yet."}
               </p>
             ) : (
               <SupportList hypotheses={supporting} list={l} />
             )}
             {l.decides && all.length > 0 && (
               <Button size="sm" variant="ghost" icon={<Pencil size={13} />} onClick={onChange}>
-                Change which support it
+                Choose hypotheses
               </Button>
             )}
           </div>
@@ -57,13 +57,13 @@ export function SupportingHypotheses({ source, requirementId, onChange }: Suppor
   );
 }
 
-/** The first few, so that the answers stay in view under them, and Show all. */
+/** The first few, and Show all. */
 function SupportList({ hypotheses, list }: { hypotheses: readonly PlanHypothesis[]; list: PlanList }): ReactElement {
   const [all, setAll] = useState(false);
   const groups = tacticGroups(list);
   return (
     <>
-      <ul className="plan-support-list" aria-label="Hypotheses that support it">
+      <ul className="plan-support-list" aria-label="Hypotheses that would help answer it">
         {(all ? hypotheses : hypotheses.slice(0, SHOWN)).map((h) => (
           <li key={h.id} className="plan-support-item">
             <div className="plan-support-main">
@@ -91,28 +91,34 @@ interface SupportDialogProps {
   onClose: () => void;
 }
 
-/** Choosing which of the plan's hypotheses support a requirement, from all of them under their tactics. */
+/** Choosing which of the plan's hypotheses support a requirement, from all of them under their tactics. What others tie
+ * or untie meanwhile shows; only what the person ticks or unticks here is theirs. */
 export function SupportDialog({ source, r, n, onClose }: SupportDialogProps): ReactElement {
   const list = usePlanList(source.planKey, source.team.id);
   const changes = useHypothesisChanges(source.planKey, source.team.id);
   const groups = list.data ? tacticGroups(list.data) : [];
   const items = list.data ? onThePlan(list.data) : [];
   const supporting = items.filter((h) => h.requirement_ids.includes(r.id)).map((h) => h.id);
-  const [chosen, setChosen] = useState<ReadonlySet<string>>(() => new Set(supporting));
+  const [touched, setTouched] = useState<ReadonlyMap<string, boolean>>(() => new Map());
   // one taken off the plan since the dialog opened can't be unticked, so it isn't sent
-  const ids = items.map((h) => h.id).filter((id) => chosen.has(id));
+  const ids = items.map((h) => h.id).filter((id) => touched.get(id) ?? supporting.includes(id));
+  const chosen = new Set(ids);
+  const choose = (next: ReadonlySet<string>): void => {
+    const flipped = items.filter((h) => next.has(h.id) !== chosen.has(h.id));
+    setTouched(new Map([...touched, ...flipped.map((h) => [h.id, next.has(h.id)] as const)]));
+  };
   const ready = !sameIds(ids, supporting);
   const save = useSubmit(
     async () => {
       await changes.support(r.id, ids);
-      toast("Supporting hypotheses saved");
+      toast("Hypotheses saved");
       onClose();
     },
     { ready },
   );
   return (
     <Modal
-      title={`Hypotheses that support requirement ${n}`}
+      title={`Hypotheses for requirement ${n}`}
       onClose={onClose}
       footer={
         <>
@@ -126,11 +132,11 @@ export function SupportDialog({ source, r, n, onClose }: SupportDialogProps): Re
       <div className="checklist-form">
         <p className="plan-details-text">{r.text}</p>
         <FilterChecklist
-          legend="Hypotheses that support it"
+          legend="Hypotheses that would help answer it"
           legendHidden
           items={items.map((h) => ({ id: h.id, label: h.text, group: tacticNameIn(groups, h.tactic) }))}
           chosen={chosen}
-          onChange={setChosen}
+          onChange={choose}
           find="Find a hypothesis"
           none="The plan has no hypotheses yet."
         />

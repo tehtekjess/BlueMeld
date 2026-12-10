@@ -1,6 +1,6 @@
 // What a team thinks the actor did, under the top of its plan (SPEC 2.21): every ATT&CK tactic as a cell, then the
 // hypotheses by tactic in the matrix's order.
-import { useRef, useState, type ReactElement, type Ref } from "react";
+import { useRef, useState, type ReactElement, type RefObject } from "react";
 import { ListTree, Plus, X } from "lucide-react";
 import { usePlanRequirements } from "../requirements/data";
 import type { PlanHypothesis, PlanList, PlanRequirement } from "../types";
@@ -8,12 +8,13 @@ import { Button } from "../ui/Button";
 import { Empty } from "../ui/Empty";
 import { Loading } from "../ui/Loading";
 import { QueryView } from "../ui/QueryView";
-import { addLabel, hypothesesCount, tacticGroups, type TacticGroup } from "./hypotheses";
+import { addLabel, hypothesesCount, tacticGroups, waits, type TacticGroup } from "./hypotheses";
 import { HypothesisDialog } from "./HypothesisDialog";
 import type { HypothesisList } from "./HypothesisRow";
 import { useHypothesisChanges, usePlanList, type PlanSource } from "./listData";
 import { TacticSection } from "./TacticSection";
 import { TacticStrip } from "./TacticStrip";
+import { useFocusKept } from "./useFocusKept";
 import { useTacticFolds, type TacticFolds } from "./useTacticFolds";
 import "./plan-list.css";
 
@@ -30,7 +31,7 @@ export function PlanHypotheses({ source, pollMs }: PlanHypothesesProps): ReactEl
   if (requirements.isPending && !list.isError) return <Loading />;
   return (
     <QueryView query={list} errorTitle="Could not load the hypotheses">
-      {(l) => <Hypotheses list={l} requirements={requirements.data?.requirements ?? []} source={source} />}
+      {(l) => <Hypotheses list={l} requirements={requirements.data?.requirements ?? null} source={source} />}
     </QueryView>
   );
 }
@@ -42,25 +43,48 @@ interface Editing {
   h?: PlanHypothesis;
 }
 
+/** What the list is narrowed to, if anything: one tactic, by its shortname, or what waits for approval. */
+type Narrowed = { tactic: string } | "waiting" | null;
+
+/** The groups shown, and what to call the narrowing. A narrowing that has nothing left to show is over: the last thing
+ * waiting was decided, or the tactic has left the list. */
+interface Shown {
+  groups: readonly TacticGroup[];
+  narrowed: { tactic?: string; label: string } | null;
+}
+
+function shownOf(groups: readonly TacticGroup[], narrowed: Narrowed): Shown {
+  const all = { groups: groups.filter((g) => g.hypotheses.length > 0), narrowed: null };
+  if (narrowed === null) return all;
+  if (narrowed === "waiting") {
+    const waiting = groups
+      .map((g) => ({ ...g, hypotheses: g.hypotheses.filter(waits) }))
+      .filter((g) => g.hypotheses.length > 0);
+    return waiting.length ? { groups: waiting, narrowed: { label: "what is waiting" } } : all;
+  }
+  const only = groups.find((g) => g.id === narrowed.tactic);
+  return only ? { groups: [only], narrowed: { tactic: only.id, label: only.name } } : all;
+}
+
 interface HypothesesProps {
   list: PlanList;
-  requirements: readonly PlanRequirement[];
+  requirements: readonly PlanRequirement[] | null;
   source: PlanSource;
 }
 
 function Hypotheses({ list, requirements, source }: HypothesesProps): ReactElement {
   const groups = tacticGroups(list);
-  const planned = groups.filter((g) => g.hypotheses.length > 0);
-  const [chosen, setChosen] = useState<string>();
+  const [narrowed, setNarrowed] = useState<Narrowed>(null);
+  const shown = shownOf(groups, narrowed);
   const [editing, setEditing] = useState<Editing | null>(null);
   const folds = useTacticFolds(
-    planned.map((g) => g.id),
+    groups.filter((g) => g.hypotheses.length > 0).map((g) => g.id),
     list.hypotheses.length,
   );
   const title = useRef<HTMLHeadingElement | null>(null);
-  const only = groups.find((g) => g.id === chosen);
-  const showAll = (): void => {
-    setChosen(undefined);
+  const keepFocus = useFocusKept(title);
+  const narrow = (to: Narrowed): void => {
+    setNarrowed(to);
     title.current?.focus(); // the button pressed goes away
   };
   const plan: HypothesisList = {
@@ -72,19 +96,23 @@ function Hypotheses({ list, requirements, source }: HypothesesProps): ReactEleme
   };
   return (
     <>
-      <TacticStrip groups={groups} chosen={only?.id} onChoose={setChosen} />
-      <section className="plan-hypotheses" aria-labelledby="plan-hypotheses-title">
-        <ListHead groups={groups} only={only} folds={folds} onShowAll={showAll} titleRef={title} />
+      <TacticStrip
+        groups={groups}
+        chosen={shown.narrowed?.tactic}
+        onChoose={(tactic) => setNarrowed(tactic === undefined ? null : { tactic })}
+      />
+      <section className="plan-hypotheses" aria-labelledby="plan-hypotheses-title" onFocus={keepFocus}>
+        <ListHead groups={groups} shown={shown} folds={folds} onNarrow={narrow} titleRef={title} />
         <div className="panel plan-list">
-          {only || planned.length > 0 ? (
-            (only ? [only] : planned).map((g) => (
+          {shown.groups.length > 0 ? (
+            shown.groups.map((g) => (
               <TacticSection
                 key={g.id}
                 g={g}
                 plan={plan}
-                folded={!only && folds.folded.has(g.id)}
-                onFold={only ? undefined : () => folds.toggle(g.id)}
-                onAdd={() => setEditing({ tactic: g.id })}
+                folded={!shown.narrowed && folds.folded.has(g.id)}
+                onFold={shown.narrowed ? undefined : () => folds.toggle(g.id)}
+                onAdd={narrowed === "waiting" ? undefined : () => setEditing({ tactic: g.id })}
               />
             ))
           ) : (
@@ -107,30 +135,41 @@ function Hypotheses({ list, requirements, source }: HypothesesProps): ReactEleme
 
 interface ListHeadProps {
   groups: readonly TacticGroup[];
-  /** The tactic shown alone, if one is. */
-  only: TacticGroup | undefined;
+  shown: Shown;
   folds: TacticFolds;
-  onShowAll: () => void;
-  titleRef: Ref<HTMLHeadingElement>;
+  onNarrow: (to: Narrowed) => void;
+  titleRef: RefObject<HTMLHeadingElement | null>;
 }
 
-/** The list's heading, how many hypotheses there are and how many wait, the tactic shown alone (a button that shows
- * them all again), and a button that folds or opens every tactic. */
-function ListHead({ groups, only, folds, onShowAll, titleRef }: ListHeadProps): ReactElement {
+/** The list's heading, how many hypotheses it shows and how many wait (a button that shows those alone), what it is
+ * narrowed to (a button that shows them all again), and a button that folds or opens every tactic. */
+function ListHead({ groups, shown, folds, onNarrow, titleRef }: ListHeadProps): ReactElement {
+  const { narrowed } = shown;
+  const waiting = sumOf(groups, (g) => g.waiting);
   return (
     <div className="plan-section-head plan-list-head">
       <h2 id="plan-hypotheses-title" ref={titleRef} tabIndex={-1}>
         Hypotheses
       </h2>
-      <span className="plan-meta">{summaryOf(groups)}</span>
+      <span className="plan-meta">{countOf(groups, shown)}</span>
+      {waiting > 0 && !narrowed && (
+        <button
+          type="button"
+          className="plan-link-button plan-meta-link"
+          aria-label={`${waiting} waiting for approval: show only these`}
+          onClick={() => onNarrow("waiting")}
+        >
+          {waiting} waiting for approval
+        </button>
+      )}
       <span className="spacer" />
-      {only && (
-        <Button size="sm" aria-label={`Only ${only.name}: show every tactic`} onClick={onShowAll}>
-          Only {only.name}
+      {narrowed && (
+        <Button size="sm" aria-label={`Only ${narrowed.label}: show every hypothesis`} onClick={() => onNarrow(null)}>
+          Only {narrowed.label}
           <X size={13} aria-hidden />
         </Button>
       )}
-      {!only && folds.several && (
+      {!narrowed && folds.several && (
         <Button size="sm" variant="ghost" onClick={folds.toggleAll}>
           {folds.allFolded ? "Open every tactic" : "Fold every tactic"}
         </Button>
@@ -139,13 +178,18 @@ function ListHead({ groups, only, folds, onShowAll, titleRef }: ListHeadProps): 
   );
 }
 
-/** "12 hypotheses · 2 waiting for approval"; nothing while there are none. */
-function summaryOf(groups: readonly TacticGroup[]): string {
-  const sum = (of: (g: TacticGroup) => number): number => groups.reduce((n, g) => n + of(g), 0);
-  const current = sum((g) => g.current);
-  const waiting = sum((g) => g.waiting);
-  const said = [current && hypothesesCount(current), waiting && `${waiting} waiting for approval`];
-  return said.filter(Boolean).join(" · ");
+function sumOf(groups: readonly TacticGroup[], of: (g: TacticGroup) => number): number {
+  return groups.reduce((n, g) => n + of(g), 0);
+}
+
+/** "12 hypotheses", those suggested left out; "3 of 12 hypotheses" while the list is narrowed; nothing while there are
+ * none. */
+function countOf(groups: readonly TacticGroup[], { groups: shown, narrowed }: Shown): string {
+  const all = sumOf(groups, (g) => g.current);
+  if (all === 0) return "";
+  if (!narrowed) return hypothesesCount(all);
+  const some = sumOf(shown, (g) => g.hypotheses.filter((h) => h.state === "current").length);
+  return `${some} of ${hypothesesCount(all)}`;
 }
 
 function NoHypotheses({ decides, onAdd }: { decides: boolean; onAdd: () => void }): ReactElement {

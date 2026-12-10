@@ -14,6 +14,8 @@ export interface TacticGroup {
   hypotheses: readonly PlanHypothesis[];
   /** How many are on the plan. */
   current: number;
+  /** How many are suggested and wait for approval. */
+  suggested: number;
   /** How many wait for approval: suggested, or with a change suggested. */
   waiting: number;
   ttpReports: number;
@@ -45,11 +47,19 @@ export function tacticGroups(list: PlanList): TacticGroup[] {
       gloss: tacticGloss(t.id),
       hypotheses,
       current,
+      suggested: hypotheses.length - current,
       waiting: hypotheses.filter(waits).length,
       ttpReports: t.ttp_reports,
       unexpected: current === 0 && t.ttp_reports > 0,
     };
   });
+}
+
+/** What waits under a tactic: "1 suggested", "2 changes waiting", or "3 waiting" for some of each; empty for nothing. */
+export function waitingWords(g: Pick<TacticGroup, "suggested" | "waiting">): string {
+  if (g.waiting === 0) return "";
+  if (g.suggested === g.waiting) return `${g.suggested} suggested`;
+  return g.suggested === 0 ? `${plural(g.waiting, "change")} waiting` : `${g.waiting} waiting`;
 }
 
 /** "2 hypotheses", "1 hypothesis". */
@@ -122,32 +132,40 @@ export interface ChangeShown {
   /** The places on the list of the requirements it adds, and of those it takes away. */
   added: number[];
   removed: number[];
+  /** It sets other requirements, and which can't be said: the list couldn't be loaded. */
+  unnamed: boolean;
   /** It would change nothing: the hypothesis says this already. */
   nothing: boolean;
 }
 
 /** A suggested change against the hypothesis as it is now, which may have been edited since it was suggested.
- * `places` gives each requirement's place on the list; one that is no longer on it isn't shown. */
+ * `places` gives each requirement's place on the list (null when it couldn't be loaded); one that is no longer on it
+ * isn't shown. */
 export function changeShown(
   h: PlanHypothesis,
   c: PlanHypothesisChange,
-  places: ReadonlyMap<string, number>,
+  places: ReadonlyMap<string, number> | null,
 ): ChangeShown {
   const differs = (before: string, after: string | null): string | null => (after === before ? null : after);
   const after = c.requirement_ids ?? h.requirement_ids;
+  const ties = {
+    added: after.filter((id) => !h.requirement_ids.includes(id)),
+    removed: h.requirement_ids.filter((id) => !after.includes(id)),
+  };
   const placesOf = (ids: readonly string[]): number[] =>
     ids
-      .map((id) => places.get(id))
+      .map((id) => places?.get(id))
       .filter((n) => n !== undefined)
       .sort((a, b) => a - b);
   const shown = {
     text: differs(h.text, c.text),
     tactic: differs(h.tactic, c.tactic),
     why: differs(h.why, c.why),
-    added: placesOf(after.filter((id) => !h.requirement_ids.includes(id))),
-    removed: placesOf(h.requirement_ids.filter((id) => !after.includes(id))),
+    added: placesOf(ties.added),
+    removed: placesOf(ties.removed),
   };
-  const fields = [shown.text, shown.tactic, shown.why];
-  const nothing = fields.every((f) => f === null) && shown.added.length === 0 && shown.removed.length === 0;
-  return { ...shown, nothing };
+  const unnamed = places === null && ties.added.length + ties.removed.length > 0;
+  const reties = unnamed || shown.added.length + shown.removed.length > 0;
+  const nothing = !reties && [shown.text, shown.tactic, shown.why].every((f) => f === null);
+  return { ...shown, unnamed, nothing };
 }

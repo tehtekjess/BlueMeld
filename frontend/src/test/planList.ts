@@ -25,6 +25,8 @@ const reader = (meInvestigator as unknown as Me).user;
 
 /** The hunter who reads the team's recordings. */
 export const LEE: PlanPerson = { id: reader.id, name: reader.name };
+/** Someone on the team who made nothing that the recordings hold. */
+export const QUINN: PlanPerson = { id: "usr_quinn", name: "Quinn Avery" };
 /** Someone else on the team. */
 export const ALICE: PlanPerson = { id: "usr_alice", name: "Alice Hunter" };
 /** Someone who decides. */

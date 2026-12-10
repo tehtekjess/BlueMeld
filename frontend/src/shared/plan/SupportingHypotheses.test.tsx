@@ -44,9 +44,9 @@ async function openSecond(list: unknown, routes: Record<string, unknown> = {}) {
 }
 
 const details = () => within(screen.getByRole("dialog", { name: "Requirement 2" }));
-const chooser = () => within(screen.getByRole("dialog", { name: "Hypotheses that support requirement 2" }));
+const chooser = () => within(screen.getByRole("dialog", { name: "Hypotheses for requirement 2" }));
 const supporting = async () =>
-  within(await details().findByRole("list", { name: "Hypotheses that support it" }))
+  within(await details().findByRole("list", { name: "Hypotheses that would help answer it" }))
     .getAllByRole("listitem")
     .map((i) => i.textContent);
 
@@ -59,16 +59,24 @@ describe("The hypotheses that support a requirement", () => {
       "It is still in controlCommand and controlSupported",
     ]);
     // a hunter reads them
-    expect(details().queryByRole("button", { name: /support/ })).not.toBeInTheDocument();
+    expect(details().queryByRole("button", { name: "Choose hypotheses" })).not.toBeInTheDocument();
   });
 
-  it("shows the first five of many, and all of them on request, the answers under them", async () => {
+  it("shows the first five of many, and all of them on request, under the answers", async () => {
     const list = heaviestPlanList();
     const all = list.hypotheses.filter((h) => h.requirement_ids.includes(second.id));
     await openSecond(list);
 
     expect(await supporting()).toHaveLength(5);
-    expect(details().getByText(second.team_answer!.text)).toBeInTheDocument();
+    const parts = details()
+      .getAllByRole("heading", { level: 3 })
+      .map((h) => h.textContent);
+    expect(parts).toEqual([
+      "The answer for Blue team 1",
+      "The incident's answer",
+      "Why it matters",
+      "Hypotheses that would help answer it",
+    ]);
     await userEvent.click(details().getByRole("button", { name: `Show all ${all.length}` }));
     expect(await supporting()).toHaveLength(all.length);
     await userEvent.click(details().getByRole("button", { name: "Show the first five" }));
@@ -79,7 +87,7 @@ describe("The hypotheses that support a requirement", () => {
     {
       case: "none supports it",
       list: deciderPlanList({ hypotheses: [phish] }),
-      says: "No hypothesis supports it yet.",
+      says: "No hypothesis would help answer it yet.",
     },
     { case: "the plan has none", list: emptyPlanList({ decides: true }), says: "The plan has no hypotheses yet." },
     {
@@ -93,7 +101,7 @@ describe("The hypotheses that support a requirement", () => {
     expect(await details().findByText(says)).toBeInTheDocument();
     // there is nothing to choose from on a plan with none
     const any = list.hypotheses.some((h) => h.state === "current");
-    expect(details().queryAllByRole("button", { name: "Change which support it" })).toHaveLength(any ? 1 : 0);
+    expect(details().queryAllByRole("button", { name: "Choose hypotheses" })).toHaveLength(any ? 1 : 0);
   });
 
   it("says why they didn't load, and tries again, the rest of the details shown meanwhile", async () => {
@@ -118,7 +126,7 @@ describe("The hypotheses that support a requirement", () => {
 });
 
 describe("Choosing the hypotheses that support a requirement", () => {
-  const choose = () => userEvent.click(details().getByRole("button", { name: "Change which support it" }));
+  const choose = () => userEvent.click(details().getByRole("button", { name: "Choose hypotheses" }));
   const tick = (text: string) => chooser().getByRole("checkbox", { name: text });
 
   it("offers all those on the plan, and saves which do, for someone who decides", async () => {
@@ -138,14 +146,14 @@ describe("Choosing the hypotheses that support a requirement", () => {
       chooser()
         .getAllByRole("checkbox")
         .map((c) => (c as HTMLInputElement).checked),
-    ).toEqual([true, true, false]); // those that do come first
+    ).toEqual([false, true, true]); // in the plan's order: Initial access, Persistence, Command and control
     expect(chooser().queryByRole("checkbox", { name: idea.text })).not.toBeInTheDocument();
     expect(chooser().getByRole("button", { name: "Save" })).toBeDisabled();
     await userEvent.click(tick(tasks.text));
     await userEvent.click(tick(phish.text));
     await userEvent.click(chooser().getByRole("button", { name: "Save" }));
 
-    await waitFor(() => expect(latestToast()).toHaveTextContent("Supporting hypotheses saved"));
+    await waitFor(() => expect(latestToast()).toHaveTextContent("Hypotheses saved"));
     const [call, ...more] = api.calls.filter((c) => c.method === "PUT");
     expect(more).toEqual([]);
     expect(call!.path).toBe(`${AT}/requirements/${second.id}/hypotheses`);
@@ -181,6 +189,41 @@ describe("Choosing the hypotheses that support a requirement", () => {
     await waitFor(() => expect(latestToast()).toHaveTextContent("The hypothesis was not found"));
     expect(tick(phish.text)).toBeChecked();
     expect(chooser().getByRole("button", { name: "Save" })).toBeEnabled();
+  });
+
+  it("keeps what someone else ties or unties meanwhile, and sends with it what was ticked here", async () => {
+    let list = deciderPlanList({ hypotheses });
+    const api = await openSecond(() => list, { [SUPPORT]: { ok: true } });
+    await supporting();
+    await choose();
+    await userEvent.click(tick(phish.text));
+
+    // the suggested one is approved, tied to this requirement, and one that was tied no longer is
+    const approved = { ...idea, state: "current" as const };
+    list = deciderPlanList({ hypotheses: [{ ...tasks, requirement_ids: [] }, control, phish, approved] });
+    await api.reload();
+    await waitFor(() => expect(tick(idea.text)).toBeChecked());
+    expect(tick(tasks.text)).not.toBeChecked();
+    await userEvent.click(chooser().getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(api.calls.filter((c) => c.method === "PUT")).toHaveLength(1));
+    const [call] = api.calls.filter((c) => c.method === "PUT");
+    expect(new Set((call!.body as { hypothesis_ids: string[] }).hypothesis_ids)).toEqual(
+      new Set([phish.id, control.id, idea.id]),
+    );
+  });
+
+  it("has nothing to save when only someone else has changed which do", async () => {
+    let list = deciderPlanList({ hypotheses });
+    const api = await openSecond(() => list);
+    await supporting();
+    await choose();
+
+    list = deciderPlanList({ hypotheses: [{ ...tasks, requirement_ids: [] }, control, phish, idea] });
+    await api.reload();
+
+    await waitFor(() => expect(tick(tasks.text)).not.toBeChecked());
+    expect(chooser().getByRole("button", { name: "Save" })).toBeDisabled();
   });
 
   it("leaves out a hypothesis taken off the plan while it was open, which it no longer lists", async () => {

@@ -27,7 +27,7 @@ const WORDS: Readonly<Record<HypothesisMode, { title: string; button: string }>>
   add: { title: "Add a hypothesis", button: "Add" },
   suggest: { title: "Suggest a hypothesis", button: "Send for approval" },
   edit: { title: "Edit the hypothesis", button: "Save" },
-  change: { title: "Suggest a change", button: "Send for approval" },
+  change: { title: "Suggest a change to the hypothesis", button: "Send for approval" },
   rewrite: { title: "Edit your suggestion", button: "Send for approval" },
 };
 
@@ -35,13 +35,13 @@ const WORDS: Readonly<Record<HypothesisMode, { title: string; button: string }>>
  * and the requirements it would help answer. Someone who decides also says what testing has shown, and takes one off
  * the plan: the confirmation takes the form's place, and what was written is still there when it is cancelled. */
 export function HypothesisDialog(props: HypothesisFormOptions): ReactElement {
-  const { editing, list, onClose } = props;
+  const { list, onClose } = props;
   const form = useHypothesisForm(props);
   const [removing, setRemoving] = useState(false);
   const words = WORDS[form.mode];
-  if (removing && editing)
+  if (removing && form.now)
     return (
-      <RemoveHypothesis h={editing} changes={form.changes} onRemoved={onClose} onClose={() => setRemoving(false)} />
+      <RemoveHypothesis h={form.now} changes={form.changes} onRemoved={onClose} onClose={() => setRemoving(false)} />
     );
   return (
     <Modal

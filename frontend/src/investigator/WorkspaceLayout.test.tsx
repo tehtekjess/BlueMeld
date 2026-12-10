@@ -324,7 +324,7 @@ describe("workspace live updates", () => {
     { change: "the plan changed", m: { type: "plan" }, calls: 2 },
     { change: "a card posted", m: { type: "investigation", what: "card" }, calls: 1 },
     { change: "a board's evidence", m: { type: "investigation", what: "evidence" }, calls: 1 },
-    { change: "the requirements", m: { type: "requirements" }, calls: 1 },
+    { change: "the requirements, which the hypotheses name", m: { type: "requirements" }, calls: 2 },
   ])("after $change, fetches what the plan lists $calls time(s) in all", async ({ m, calls }) => {
     const api = layout(me, "/w/ws_1/plan-list", { "GET /workspaces/:ws/plan/list": planList() });
 

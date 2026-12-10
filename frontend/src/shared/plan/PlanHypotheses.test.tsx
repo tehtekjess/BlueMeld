@@ -19,7 +19,7 @@ import {
   UNBROKEN,
 } from "../../test/planList";
 import { tacticGroups } from "./hypotheses";
-import { AT, cell, group, listed, loaded, openHypotheses, PLAN, row } from "./planTestKit";
+import { AT, cell, decider, group, listed, loaded, openHypotheses, PLAN, row } from "./planTestKit";
 
 const changed = (list: PlanList): PlanHypothesis => oneWith(list, (h) => h.change !== null);
 const suggested = (list: PlanList): PlanHypothesis => oneWith(list, (h) => h.state === "suggested");
@@ -42,9 +42,11 @@ describe("The tactics of a team's plan", () => {
     expect(strip.getAllByRole("button").map((b) => b.getAttribute("aria-label")!.split(":")[0])).toEqual(
       tacticGroups(list).map((g) => g.name),
     );
-    expect(cell("Initial access")).toHaveAccessibleName("Initial access: 2 hypotheses, 1 waiting, 2 TTP reports");
+    expect(cell("Initial access")).toHaveAccessibleName(
+      "Initial access: 2 hypotheses, 1 change waiting, 2 TTP reports",
+    );
     expect(cell("Initial access")).toHaveAttribute("title", "How the actor got in");
-    expect(cell("Impact")).toHaveAccessibleName("Impact: No hypothesis yet, 1 waiting");
+    expect(cell("Impact")).toHaveAccessibleName("Impact: No hypothesis yet, 1 suggested");
     expect(strip.getByText("1 of 14 have a hypothesis")).toBeInTheDocument();
   });
 
@@ -60,7 +62,7 @@ describe("The tactics of a team's plan", () => {
     expect(cell("Execution")).toHaveClass("is-unexpected");
     expect(cell("Impact")).toHaveClass("is-unexpected");
     expect(cell("Persistence")).not.toHaveClass("is-unexpected");
-    expect(screen.getByText("2 have TTP reports but no hypothesis")).toBeInTheDocument();
+    expect(screen.getByText("2 tactics have TTP reports but no hypothesis")).toBeInTheDocument();
   });
 
   it("shows a tactic the server lists that BlueMeld has no words for", async () => {
@@ -87,6 +89,7 @@ describe("The tactics of a team's plan", () => {
     await userEvent.click(cell("Initial access"));
     expect(cell("Initial access")).toHaveAttribute("aria-pressed", "true");
     expect(listed()).toEqual(here);
+    expect(screen.getByText(`${here.length} of 8 hypotheses`)).toBeInTheDocument();
     // it can't be folded while it is alone, so it has no fold button
     expect(within(group("Initial access")).queryByRole("button", { expanded: true })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Fold every tactic" })).not.toBeInTheDocument();
@@ -105,7 +108,7 @@ describe("The tactics of a team's plan", () => {
     expect(cell("Initial access")).toHaveAttribute("aria-pressed", "false");
     expect(listed()).toEqual(listed(group("Exfiltration")));
 
-    await userEvent.click(screen.getByRole("button", { name: "Only Exfiltration: show every tactic" }));
+    await userEvent.click(screen.getByRole("button", { name: "Only Exfiltration: show every hypothesis" }));
 
     expect(listed()).toEqual(all);
     expect(screen.getByRole("heading", { name: "Hypotheses" })).toHaveFocus(); // the button pressed is gone
@@ -171,7 +174,8 @@ describe("The hypotheses of a team's plan", () => {
     expect(listed()).toEqual(groups.flatMap((g) => g.hypotheses.map((h) => h.text)));
     for (const g of groups) expect(listed(group(g.name))).toEqual(g.hypotheses.map((h) => h.text));
     const current = list.hypotheses.filter((h) => h.state === "current").length;
-    expect(screen.getByText(`${current} hypotheses · 2 waiting for approval`)).toBeInTheDocument();
+    expect(screen.getByText(`${current} hypotheses`)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^2 waiting for approval/ })).toBeInTheDocument();
   });
 
   it("shows a hypothesis's words, why, what testing has shown and the requirements it supports", async () => {
@@ -187,7 +191,9 @@ describe("The hypotheses of a team's plan", () => {
     const here = within(row(h.text));
     expect(here.getByText("Why: 412 MB left FS-01.")).toBeInTheDocument();
     expect(here.getByText("Supported")).toBeInTheDocument();
-    const chips = within(here.getByRole("list", { name: "Requirements it supports" })).getAllByRole("listitem");
+    const chips = within(here.getByRole("list", { name: "Requirements it would help answer" })).getAllByRole(
+      "listitem",
+    );
     expect(chips.map((c) => c.textContent)).toEqual(["Requirement 1", "Requirement 3"]);
     expect(nth(chips, 1)).toHaveAttribute("title", nth(requirements.requirements, 2).text);
   });
@@ -230,7 +236,7 @@ describe("The hypotheses of a team's plan", () => {
     await userEvent.click(screen.getByRole("button", { name: "Fold every tactic" }));
     expect(listed()).toEqual([]);
     // what waits for a decision still shows
-    expect(within(group("Lateral movement")).getByText("1 waiting")).toBeInTheDocument();
+    expect(within(group("Lateral movement")).getByText("1 change waiting")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Open every tactic" }));
     expect(listed()).toEqual(all);
@@ -241,7 +247,8 @@ describe("The hypotheses of a team's plan", () => {
     openHypotheses({ list });
     await loaded();
 
-    expect(screen.getByText("100 hypotheses · 20 waiting for approval")).toBeInTheDocument();
+    expect(screen.getByText("100 hypotheses")).toBeInTheDocument();
+    expect(screen.getByText("20 waiting for approval")).toBeInTheDocument();
     expect(listed()).toEqual([]);
     expect(screen.getAllByRole("button", { expanded: false })).toHaveLength(14);
     await userEvent.click(within(group("Impact")).getByRole("button", { name: "Impact" }));
@@ -307,7 +314,18 @@ describe("The hypotheses of a team's plan", () => {
     await loaded();
 
     expect(listed()).toHaveLength(list.hypotheses.length);
-    expect(screen.queryByRole("list", { name: "Requirements it supports" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Requirements it would help answer" })).not.toBeInTheDocument();
+  });
+
+  it("says that a change sets other requirements when they can't be loaded, not that it changes nothing", async () => {
+    const h = hypothesis({ requirement_ids: [], change: change({ requirement_ids: requirementIds(1) }) });
+    openHypotheses({
+      list: deciderPlanList({ hypotheses: [h] }),
+      routes: { [`GET ${PLAN}/requirements`]: reply(500, { detail: "The server stopped." }) },
+    });
+    await loaded();
+
+    expect(within(row(h.text)).getByText("It changes these, but they could not be loaded.")).toBeInTheDocument();
   });
 
   it("follows the plan as it changes", async () => {
@@ -334,9 +352,7 @@ describe("What waits for approval on a team's plan", () => {
 
     const here = within(row(h.text));
     expect(here.getByText("Waiting for approval")).toBeInTheDocument();
-    expect(
-      here.getByText(/^Suggested by Lee Park, .+ ago · Management or the Fusion cell decides$/),
-    ).toBeInTheDocument();
+    expect(here.getByText(/^Suggested by Lee Park, .+ ago$/)).toBeInTheDocument(); // Mara needn't be told who decides
     expect(here.queryByText("Testing")).not.toBeInTheDocument(); // it isn't being tested yet
     expect(here.queryByRole("button", { name: /Edit|Withdraw/ })).not.toBeInTheDocument();
     await userEvent.click(here.getByRole("button", { name: "Approve" }));
@@ -438,7 +454,9 @@ describe("What waits for approval on a team's plan", () => {
 
     expect(within(row(others.text)).queryByRole("button", { name: /Approve|Decline|Withdraw/ })).toBeNull();
     expect(within(row(own.text)).queryByRole("button", { name: /Approve|Decline/ })).toBeNull();
-    expect(within(row(own.text)).getByText(/^Suggested by you, /)).toBeInTheDocument();
+    expect(
+      within(row(own.text)).getByText(/^Suggested by you, .+ ago · Management or the Fusion cell decides$/),
+    ).toBeInTheDocument();
     await userEvent.click(within(row(own.text)).getByRole("button", { name: "Withdraw" }));
 
     await waitFor(() => expect(latestToast()).toHaveTextContent("Your hypothesis withdrawn"));
@@ -476,6 +494,132 @@ describe("What waits for approval on a team's plan", () => {
   });
 });
 
+describe("Showing only what waits for approval", () => {
+  const onlyWaiting = () => userEvent.click(screen.getByRole("button", { name: /waiting for approval: show only/ }));
+
+  it("lists the suggested and those with a change suggested, open, and goes back to all of them", async () => {
+    const list = heaviestPlanList({ decides: true });
+    openHypotheses({ list });
+    await loaded();
+    expect(listed()).toEqual([]); // a long plan opens folded
+
+    await onlyWaiting();
+
+    const waiting = tacticGroups(list).flatMap((g) => g.hypotheses.filter((h) => h.state === "suggested" || h.change));
+    expect(waiting).toHaveLength(20);
+    expect(listed()).toEqual(waiting.map((h) => h.text));
+    expect(screen.getAllByRole("button", { name: "Approve" })).toHaveLength(20);
+    expect(screen.getByText("10 of 100 hypotheses")).toBeInTheDocument(); // the other ten aren't on the plan yet
+    expect(screen.queryByRole("button", { name: /^Add a hypothesis under/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Hypotheses" })).toHaveFocus(); // the button pressed is gone
+
+    await userEvent.click(screen.getByRole("button", { name: "Only what is waiting: show every hypothesis" }));
+    expect(listed()).toEqual([]); // folded, as it was
+    expect(screen.getByRole("button", { name: /waiting for approval: show only/ })).toBeInTheDocument();
+  });
+
+  it("gives way to a tactic that is chosen", async () => {
+    const list = deciderPlanList();
+    openHypotheses({ list });
+    await loaded();
+    await onlyWaiting();
+
+    await userEvent.click(cell("Exfiltration"));
+
+    expect(listed()).toEqual(list.hypotheses.filter((h) => h.tactic === "exfiltration").map((h) => h.text));
+  });
+
+  it("goes back to all of them once the last is decided", async () => {
+    const waiting = hypothesis({ text: "New", state: "suggested" });
+    const other = hypothesis({ text: "Other", tactic: "impact" });
+    let list = deciderPlanList({ hypotheses: [other, waiting] });
+    const { reload } = openHypotheses({ list: () => list, me: decider });
+    await loaded();
+    await onlyWaiting();
+    expect(listed()).toEqual(["New"]);
+
+    list = deciderPlanList({ hypotheses: [other, { ...waiting, state: "current" }] });
+    await reload();
+
+    await waitFor(() => expect(listed()).toEqual(["New", "Other"]));
+    expect(screen.queryByRole("button", { name: /waiting/ })).not.toBeInTheDocument();
+  });
+
+  it("isn't offered while nothing waits", async () => {
+    openHypotheses({ list: planList({ hypotheses: [hypothesis()] }) });
+    await loaded();
+
+    expect(screen.queryByRole("button", { name: /waiting/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("The focus, once the button that had it is gone", () => {
+  it("goes to the hypothesis that was approved, which is still there", async () => {
+    const h = hypothesis({ text: "New", state: "suggested" });
+    let list = deciderPlanList({ hypotheses: [h] });
+    openHypotheses({
+      list: () => list,
+      me: decider,
+      routes: {
+        [`POST ${HYP}/approve`]: () => {
+          list = deciderPlanList({ hypotheses: [{ ...h, state: "current" }] });
+          return list.hypotheses[0];
+        },
+      },
+    });
+    await loaded();
+
+    await userEvent.click(within(row("New")).getByRole("button", { name: "Approve" }));
+
+    await waitFor(() => expect(within(row("New")).getByText("Testing")).toBeInTheDocument());
+    await waitFor(() => expect(within(row("New")).getByRole("heading", { name: "New" })).toHaveFocus());
+  });
+
+  it("goes to the list's heading when what was decided is gone", async () => {
+    const h = hypothesis({ text: "New", state: "suggested" });
+    let list = deciderPlanList({ hypotheses: [h, hypothesis({ text: "Other" })] });
+    openHypotheses({
+      list: () => list,
+      me: decider,
+      routes: {
+        [`POST ${HYP}/decline`]: () => {
+          list = deciderPlanList({ hypotheses: [hypothesis({ text: "Other" })] });
+          return { ok: true };
+        },
+      },
+    });
+    await loaded();
+
+    await userEvent.click(within(row("New")).getByRole("button", { name: "Decline" }));
+
+    await waitFor(() => expect(listed()).toEqual(["Other"]));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Hypotheses" })).toHaveFocus());
+  });
+
+  it("goes to the list's heading when a dialog closes whose opener is gone", async () => {
+    let list = emptyPlanList({ decides: true });
+    openHypotheses({
+      list: () => list,
+      me: decider,
+      routes: {
+        [`POST ${PLAN}/hypotheses`]: () => {
+          list = deciderPlanList({ hypotheses: [hypothesis({ text: "First" })] });
+          return list.hypotheses[0];
+        },
+      },
+    });
+    await loaded();
+    await userEvent.click(nth(screen.getAllByRole("button", { name: "Add a hypothesis" }), 1)); // the empty plan's own
+    const here = within(screen.getByRole("dialog"));
+    await userEvent.type(here.getByRole("textbox", { name: "What you think the actor did" }), "First");
+    await userEvent.selectOptions(here.getByRole("combobox", { name: "Tactic" }), "impact");
+    await userEvent.click(here.getByRole("button", { name: "Add" }));
+
+    await waitFor(() => expect(listed()).toEqual(["First"]));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Hypotheses" })).toHaveFocus());
+  });
+});
+
 describe("Who may change a hypothesis on a team's plan", () => {
   const onPlan = hypothesis({ text: "On the plan" });
   const withChange = hypothesis({ text: "Alice's change waits", change: change({ text: "x" }) });
@@ -507,27 +651,23 @@ describe("Who may change a hypothesis on a team's plan", () => {
 
     expect(hypotheses.map((h) => pencil(h.text))).toEqual([
       "Suggest a change to the hypothesis",
-      "Suggest a change to the hypothesis",
+      undefined, // the change that waits shows under it
       "Suggest a change to the hypothesis",
       "Edit your suggestion",
       undefined,
     ]);
-    const blocked = within(row(withChange.text)).getByRole("button", { name: /Suggest a change/ });
-    expect(blocked).toBeDisabled();
-    expect(blocked).toHaveAttribute("title", "Alice Hunter's change is waiting for approval");
-    expect(within(row(withOwn.text)).getByRole("button", { name: /Suggest a change/ })).toBeEnabled();
   });
 
   it.each([
-    { who: "someone who decides", list: deciderPlanList(), add: "Add a hypothesis" },
-    { who: "a hunter", list: planList(), add: "Suggest a hypothesis" },
-  ])("offers $who to $add, under each tactic and for the page", async ({ list, add }) => {
+    { who: "someone who decides", list: deciderPlanList(), add: "Add a hypothesis", short: "Add" },
+    { who: "a hunter", list: planList(), add: "Suggest a hypothesis", short: "Suggest" },
+  ])("offers $who to $add, under each tactic and for the page", async ({ list, add, short }) => {
     openHypotheses({ list });
     await loaded();
 
     expect(screen.getByRole("button", { name: add })).toHaveClass("btn-primary");
     const under = within(group("Persistence")).getByRole("button", { name: `${add} under Persistence` });
-    expect(under).toHaveTextContent(add);
+    expect(under).toHaveTextContent(new RegExp(`^${short}$`));
     expect(document.querySelectorAll(".btn-primary")).toHaveLength(1);
   });
 });

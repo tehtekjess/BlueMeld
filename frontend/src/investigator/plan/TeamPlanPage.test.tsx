@@ -9,11 +9,11 @@ import mgmtPlan from "../../test/fixtures/api/management-workspace-plan.json";
 import versions from "../../test/fixtures/api/workspace-plan-versions.json";
 import requirements from "../../test/fixtures/api/workspace-plan-requirements.json";
 import { held } from "../../test/held";
-import { ALICE, emptyPlanList, planList } from "../../test/planList";
+import { emptyPlanList, planList, QUINN } from "../../test/planList";
 import { TeamPlanPage } from "./TeamPlanPage";
 
 /** Someone on the team other than Lee, who made the suggestions the recordings hold. */
-const me = { ...meInvestigator, user: { ...meInvestigator.user, ...ALICE } } as unknown as Me;
+const me = { ...meInvestigator, user: { ...meInvestigator.user, ...QUINN } } as unknown as Me;
 const wsId = nth(me.workspaces, 0).id;
 const top = plan as unknown as PlanTop;
 const PLAN = "/workspaces/:ws/plan";

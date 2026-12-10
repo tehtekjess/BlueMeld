@@ -9,6 +9,7 @@ import {
   tacticGroups,
   tacticNameIn,
   type HypothesisDraft,
+  waitingWords,
 } from "./hypotheses";
 import { tacticGloss, tacticName } from "./tactics";
 
@@ -139,6 +140,7 @@ describe("A suggested change, against the hypothesis as it is now", () => {
       why: null,
       added: [],
       removed: [],
+      unnamed: false,
       nothing: false,
     });
     expect(changeShown(h, change({ why: "" }), places)).toMatchObject({ why: "", nothing: false });
@@ -150,10 +152,29 @@ describe("A suggested change, against the hypothesis as it is now", () => {
     expect(changeShown(h, c, places)).toMatchObject({ added: [3], removed: [1], nothing: false });
   });
 
+  it("says that it changes the requirements when they couldn't be loaded, and which can't be said", () => {
+    const c = change({ requirement_ids: ["r1"] });
+
+    expect(changeShown(h, c, null)).toMatchObject({ added: [], removed: [], unnamed: true, nothing: false });
+    expect(changeShown(h, change({ text: "New" }), null)).toMatchObject({ unnamed: false, nothing: false });
+  });
+
   it.each([
     { case: "the plan says it already", c: change({ text: "Old", requirement_ids: ["r2", "r1"] }) },
     { case: "it only adds a requirement closed since", c: change({ requirement_ids: ["r1", "r2", "r_closed"] }) },
   ])("has nothing to show when $case", ({ c }) => {
     expect(changeShown(h, c, places).nothing).toBe(true);
+  });
+});
+
+describe("What waits under a tactic, in words", () => {
+  it.each([
+    { suggested: 0, waiting: 0, says: "" },
+    { suggested: 2, waiting: 2, says: "2 suggested" },
+    { suggested: 0, waiting: 1, says: "1 change waiting" },
+    { suggested: 0, waiting: 3, says: "3 changes waiting" },
+    { suggested: 1, waiting: 3, says: "3 waiting" },
+  ])("says '$says' for $waiting waiting, $suggested of them suggested", ({ says, ...g }) => {
+    expect(waitingWords(g)).toBe(says);
   });
 });

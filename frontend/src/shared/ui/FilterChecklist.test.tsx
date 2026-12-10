@@ -40,13 +40,13 @@ describe("A list to tick", () => {
   it("gets a filter once it is long, and keeps what was ticked while it narrows", async () => {
     renderPage(<Harness list={items(20)} start={["r12"]} />);
 
-    expect(screen.getByText("1 chosen")).toBeInTheDocument();
+    expect(screen.getByText("1 of 20 chosen")).toBeInTheDocument();
     await userEvent.type(find(), "requirement 1");
 
     expect(screen.getAllByRole("checkbox")).toHaveLength(11); // 1 and 10 to 19
     expect(screen.getByText("11 of 20 shown")).toBeInTheDocument();
     await userEvent.click(box("Requirement 13"));
-    expect(screen.getByText("2 chosen")).toBeInTheDocument();
+    expect(screen.getByText("2 of 20 chosen")).toBeInTheDocument();
     await userEvent.clear(find());
     expect(box("Requirement 12")).toBeChecked();
     expect(box("Requirement 13")).toBeChecked();
@@ -72,8 +72,8 @@ describe("A list to tick", () => {
     expect(within(second!).getAllByRole("checkbox")).toHaveLength(2);
   });
 
-  it("lists what was ticked when it opened first, under Chosen, and keeps it there once unticked", async () => {
-    renderPage(<Harness list={items(4, () => "Collection")} start={["r3"]} />);
+  it("lists first in a long list what was ticked when it opened, under Chosen, and keeps it there", async () => {
+    renderPage(<Harness list={items(8, () => "Collection")} start={["r3"]} />);
 
     const chosen = screen.getByRole("group", { name: "Chosen" });
     expect(within(chosen).getAllByRole("checkbox")).toHaveLength(1);
@@ -81,14 +81,35 @@ describe("A list to tick", () => {
     await userEvent.click(box("Requirement 3"));
     expect(within(screen.getByRole("group", { name: "Chosen" })).getByRole("checkbox")).not.toBeChecked();
     await userEvent.click(box("Requirement 1"));
-    expect(within(screen.getByRole("group", { name: "Collection" })).getAllByRole("checkbox")).toHaveLength(3);
+    expect(within(screen.getByRole("group", { name: "Collection" })).getAllByRole("checkbox")).toHaveLength(7);
   });
 
   it("heads the rest Others once Chosen leads a list with no headings of its own", () => {
-    renderPage(<Harness list={items(3)} start={["r2"]} />);
+    renderPage(<Harness list={items(8)} start={["r2"]} />);
 
     expect(within(screen.getByRole("group", { name: "Chosen" })).getAllByRole("checkbox")).toHaveLength(1);
-    expect(within(screen.getByRole("group", { name: "Others" })).getAllByRole("checkbox")).toHaveLength(2);
+    expect(within(screen.getByRole("group", { name: "Others" })).getAllByRole("checkbox")).toHaveLength(7);
+  });
+
+  it("leaves a short list in its order, with no headings of its own", () => {
+    renderPage(<Harness list={items(7)} start={["r2"]} />);
+
+    expect(screen.getAllByRole("checkbox").map((b) => (b as HTMLInputElement).checked)).toEqual([
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(screen.queryByRole("group", { name: "Chosen" })).not.toBeInTheDocument();
+  });
+
+  it("counts only what it lists: one chosen that has left the list isn't counted", () => {
+    renderPage(<Harness list={items(3)} start={["r2", "r_gone"]} />);
+
+    expect(screen.getByText("1 of 3 chosen")).toBeInTheDocument();
   });
 
   it("unticks an item ticked before", async () => {

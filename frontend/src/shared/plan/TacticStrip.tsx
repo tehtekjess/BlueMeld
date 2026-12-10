@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { TriangleAlert } from "lucide-react";
 import { plural } from "../format";
 import { cx } from "../ui/cx";
-import { hypothesesCount, type TacticGroup } from "./hypotheses";
+import { hypothesesCount, waitingWords, type TacticGroup } from "./hypotheses";
 import "./plan-tactics.css";
 
 interface TacticStripProps {
@@ -29,7 +29,7 @@ export function TacticStrip({ groups, chosen, onChoose }: TacticStripProps): Rea
         {unexpected > 0 && (
           <span className="plan-unexpected">
             <TriangleAlert size={13} aria-hidden />
-            {unexpected} {unexpected === 1 ? "has" : "have"} TTP reports but no hypothesis
+            {unexpected === 1 ? "1 tactic has" : `${unexpected} tactics have`} TTP reports but no hypothesis
           </span>
         )}
       </div>
@@ -48,7 +48,7 @@ export function TacticStrip({ groups, chosen, onChoose }: TacticStripProps): Rea
 function linesOf(g: TacticGroup): { state: string; waiting: string; reports: string } {
   return {
     state: g.current ? hypothesesCount(g.current) : "No hypothesis yet",
-    waiting: g.waiting ? `${g.waiting} waiting` : "",
+    waiting: waitingWords(g),
     reports: g.ttpReports ? plural(g.ttpReports, "TTP report") : "",
   };
 }

@@ -53,9 +53,15 @@
   border-top: 1px solid var(--border);
 }
 
-/* one that waits for approval: the same bar and tint as a change that waits */
+/* under a heading that folds, a hypothesis starts where the tactic's name does, past the arrow */
+.plan-group:has(.plan-fold) > .plan-hyp {
+  padding-left: 34px;
+}
+
+/* one that waits for approval: the bar of a change that waits, and the tint of a tactic chosen, since a tactic's heading
+   has the grey */
 .plan-hyp.suggested {
-  background: var(--surface-2);
+  background: var(--accent-soft);
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
@@ -107,14 +113,10 @@
   list-style: none;
 }
 
-/* ---- what waits on it: who suggested it, its buttons at the right of every row, and a change's fields ---- */
+/* ---- what waits on it: who suggested it, and a change's fields ---- */
 .plan-hyp .plan-suggestion,
 .plan-hyp > .plan-suggestion-head {
   margin-top: 4px;
-}
-
-.plan-hyp .plan-suggestion-head > :last-child:not(.plan-meta) {
-  margin-left: auto;
 }
 
 .plan-change {

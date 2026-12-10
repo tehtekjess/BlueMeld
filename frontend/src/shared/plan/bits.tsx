@@ -41,7 +41,7 @@ export function SuggestionNote({
   const change = useMarkedChange(current, s.text);
   return (
     <div className="plan-suggestion">
-      <SuggestionHead who={mine ? "you" : (s.by.name ?? "someone")} at={s.at} size={change.size}>
+      <SuggestionHead who={mine ? "you" : (s.by.name ?? "someone")} at={s.at} size={change.size} decides={decides}>
         {decides && <ApproveButtons onApprove={onApprove} onDecline={onDecline} />}
         {mine && !decides && <WithdrawButton onWithdraw={onWithdraw} />}
       </SuggestionHead>
@@ -80,19 +80,23 @@ interface SuggestionHeadProps {
   at: string | null;
   /** How much it changes, when there is a text to compare it with. */
   size?: string | null;
+  /** Whether the reader decides it; anyone else is told who does. */
+  decides: boolean;
   /** Approve and Decline, or Withdraw. */
   children?: ReactNode;
 }
 
-/** "Waiting for approval", who suggested it and when, how much it changes and who decides, then its buttons. */
-export function SuggestionHead({ who, at, size, children }: SuggestionHeadProps): ReactElement {
+/** "Waiting for approval", who suggested it and when, how much it changes and who decides, then its buttons at the
+ * right. */
+export function SuggestionHead({ who, at, size, decides, children }: SuggestionHeadProps): ReactElement {
   const decider = useDecider();
   return (
     <div className="plan-suggestion-head">
       <span className="badge badge-accent">Waiting for approval</span>
       <span className="plan-meta">
         Suggested by {who}, {ago(at)}
-        {size && ` · ${size}`} · {decider} decides
+        {size && ` · ${size}`}
+        {!decides && ` · ${decider} decides`}
       </span>
       {children}
     </div>

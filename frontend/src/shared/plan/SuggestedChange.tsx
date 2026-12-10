@@ -7,8 +7,8 @@ export interface SuggestedChangeProps {
   h: PlanHypothesis;
   change: PlanHypothesisChange;
   groups: readonly TacticGroup[];
-  /** Each requirement's place on the list, by id. */
-  places: ReadonlyMap<string, number>;
+  /** Each requirement's place on the list, by id; null when they couldn't be loaded. */
+  places: ReadonlyMap<string, number> | null;
 }
 
 /** What a suggested change would set, against what the hypothesis says now: what it adds underlined, what it takes
@@ -33,6 +33,7 @@ export function SuggestedChange({ h, change, groups, places }: SuggestedChangePr
           <MarkedText before={h.why} after={c.why} />
         </Line>
       )}
+      {c.unnamed && <Line name="Requirements">It changes these, but they could not be loaded.</Line>}
       {(c.added.length > 0 || c.removed.length > 0) && (
         <Line name="Requirements">
           <RequirementChanges c={c} />

@@ -175,6 +175,11 @@
   gap: 4px 8px;
 }
 
+/* its buttons, at the right */
+.plan-suggestion-head > :last-child:not(.plan-meta) {
+  margin-left: auto;
+}
+
 .plan-suggestion-text ins {
   text-decoration: underline;
   text-decoration-thickness: 2px;
@@ -205,6 +210,10 @@
 
 .plan-link-button:hover {
   text-decoration: underline;
+}
+
+.plan-meta-link {
+  font-size: 0.82em;
 }
 
 /* the working theory opened for writing, and its versions */

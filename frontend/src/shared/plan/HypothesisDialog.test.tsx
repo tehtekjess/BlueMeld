@@ -6,7 +6,7 @@ import { latestToast, nth, reply } from "../../test/render";
 import { held } from "../../test/held";
 import recordedRequirements from "../../test/fixtures/api/workspace-plan-requirements.json";
 import { change, deciderPlanList, hypothesis, LEE, planList, planTactics, requirementIds } from "../../test/planList";
-import { AT, group, hunter, loaded, openHypotheses, PLAN, row } from "./planTestKit";
+import { AT, decider, group, hunter, loaded, openHypotheses, PLAN, row } from "./planTestKit";
 
 const requirements = recordedRequirements as unknown as PlanRequirements;
 const ADD = `POST ${PLAN}/hypotheses`;
@@ -255,7 +255,7 @@ describe("Changing a hypothesis", () => {
   it("sends a hunter's change for approval, with no verdict to set and nothing to remove", async () => {
     const api = await edit(onPlan, false);
 
-    const here = dialog("Suggest a change");
+    const here = dialog("Suggest a change to the hypothesis");
     expect(here.getByText("Management or the Fusion cell approves it before it changes the plan.")).toBeInTheDocument();
     expect(here.queryByRole("tab")).not.toBeInTheDocument();
     expect(here.queryByRole("button", { name: /Remove/ })).not.toBeInTheDocument();
@@ -364,6 +364,59 @@ describe("Changing a hypothesis", () => {
     await waitFor(() =>
       expect(sent(api)).toEqual([[`${AT}/hypotheses/phy_on_plan`, { why: "Logs were cleared. Twice." }]]),
     );
+  });
+});
+
+describe("A hypothesis that changes while its dialog is open", () => {
+  it("becomes a change to it once the hunter's own suggestion is approved", async () => {
+    const own = hypothesis({ id: "phy_own", text: "The actor hides", state: "suggested", by: LEE });
+    let list = planList({ hypotheses: [own] });
+    const api = openHypotheses({ list: () => list, routes: { [EDIT]: own } });
+    await loaded();
+    await userEvent.click(button("Edit your suggestion"));
+    await userEvent.type(words(), " well");
+
+    list = planList({ hypotheses: [{ ...own, state: "current" }] });
+    await api.reload();
+
+    const here = within(await screen.findByRole("dialog", { name: "Suggest a change to the hypothesis" }));
+    expect(here.getByText("Management or the Fusion cell approves it before it changes the plan.")).toBeInTheDocument();
+    expect(words()).toHaveValue("The actor hides well");
+    await userEvent.click(button("Send for approval"));
+    await waitFor(() => expect(latestToast()).toHaveTextContent("Change sent for approval"));
+  });
+
+  it("names the change that came in meanwhile before it is removed", async () => {
+    let list = deciderPlanList({ hypotheses: [onPlan] });
+    const api = openHypotheses({ list: () => list, me: decider });
+    await loaded();
+    await userEvent.click(button("Edit the hypothesis"));
+
+    list = deciderPlanList({ hypotheses: [{ ...onPlan, change: change({ text: "Alice's words" }) }] });
+    await api.reload();
+    await waitFor(() => expect(row(onPlan.text)).toHaveTextContent("Waiting for approval"));
+    await userEvent.click(button("Remove from the plan…"));
+
+    expect(dialog("Remove this hypothesis?").getByText(/Alice Hunter's change to it/)).toBeInTheDocument();
+  });
+
+  it("keeps what was written, and says why it can't be saved, when someone removed it", async () => {
+    let list = deciderPlanList({ hypotheses: [onPlan] });
+    const api = openHypotheses({
+      list: () => list,
+      me: decider,
+      routes: { [EDIT]: reply(404, { detail: "The hypothesis was not found" }) },
+    });
+    await loaded();
+    await userEvent.click(button("Edit the hypothesis"));
+    await userEvent.type(words(), " well");
+
+    list = deciderPlanList({ hypotheses: [] });
+    await api.reload();
+    await userEvent.click(button("Save"));
+
+    await waitFor(() => expect(latestToast()).toHaveTextContent("The hypothesis was not found"));
+    expect(words()).toHaveValue("The actor hides well");
   });
 });
 

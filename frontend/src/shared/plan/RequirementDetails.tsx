@@ -94,8 +94,8 @@ interface RequirementViewProps {
   children: ReactNode;
 }
 
-/** A requirement on the list: what it asks and where it stands for the team, why it matters, what supports it, and
- * its answers. */
+/** A requirement on the list: what it asks and where it stands for the team, its answers, why it matters, and the
+ * hypotheses that would help answer it. */
 function RequirementView({ r, n, team, onAnswer, onClose, children }: RequirementViewProps): ReactElement {
   const standing = standingHere(r);
   const whose = standingWhose(r, team.name);
@@ -121,14 +121,14 @@ function RequirementView({ r, n, team, onAnswer, onClose, children }: Requiremen
           <span className={standing.badge}>{standing.label}</span>
           {whose && ` ${whose}`}
         </p>
-        <Why why={r.why} />
-        <Part title="Hypotheses that support it">{children}</Part>
         <Part title={`The answer for ${team.name}`}>
           <AnswerText a={r.team_answer} none={`Not answered for ${team.name} yet.`} />
         </Part>
         <Part title="The incident's answer">
           <AnswerText a={r.answer} none="Not answered yet." />
         </Part>
+        <Why why={r.why} />
+        <Part title="Hypotheses that would help answer it">{children}</Part>
       </div>
     </Modal>
   );

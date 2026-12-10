@@ -41,6 +41,8 @@ export interface HypothesisFormOptions {
 
 export interface HypothesisForm {
   mode: HypothesisMode;
+  /** The hypothesis being changed as the plan has it now, or as it last was; none for a new one. */
+  now: PlanHypothesis | undefined;
   draft: HypothesisDraft;
   /** Change some of what it holds. */
   set: (d: HypothesisPatch) => void;
@@ -69,7 +71,8 @@ function isEmpty(patch: HypothesisPatch): boolean {
 
 /** The form's state: what is written, compared with what it opened on and with what the plan says. */
 export function useHypothesisForm({ source, list, tactic, editing, onClose }: HypothesisFormOptions): HypothesisForm {
-  const mode = modeOf(editing, list.decides);
+  const now = list.hypotheses.find((h) => h.id === editing?.id) ?? editing;
+  const mode = modeOf(now, list.decides);
   const own = useOwnChange(editing);
   const changes = useHypothesisChanges(source.planKey, source.team.id);
   const requirements = usePlanRequirements(source.listKey, source.team.id);
@@ -96,16 +99,22 @@ export function useHypothesisForm({ source, list, tactic, editing, onClose }: Hy
   );
   return {
     mode,
+    now,
     draft,
     set: (d) => setDraft((was) => ({ ...was, ...d })),
     requirements,
     changes,
-    replaces: own !== null,
+    replaces: stillWaits(own, now),
     unchanged,
     ready,
     busy,
     submit,
   };
+}
+
+/** Whether the reader's own change, which waited as the form opened, waits still. */
+function stillWaits(own: ReturnType<typeof ownChange>, now: PlanHypothesis | undefined): boolean {
+  return own !== null && now?.change?.id === own.id;
 }
 
 /** The reader's own change to the hypothesis, waiting for approval as the form opens. */
