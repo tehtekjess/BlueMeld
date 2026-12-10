@@ -1,7 +1,7 @@
 """Demo organization: two blue teams, every role, investigations that generate TTP
 reports at each pipeline stage under a curated actor, an adjacent board, a merge suggestion,
 VMs on a shared host, action requests at each step, an advisory, a Gold question, and a
-published actor brief, and what Management needs to know about the intrusion.
+published actor brief, what Management needs to know about the intrusion, and Blue team 1's plan.
 
 All data is fictional; addresses are from documentation ranges (RFC 5737). Every demo account
 uses the password `bluemeld`.
@@ -21,6 +21,7 @@ from .common import Demo
 from .cop import seed_cop
 from .environment import seed_networks
 from .fast_lane import seed_fast_lane
+from .hypotheses import seed_hypotheses
 from .intel import create_invoice_spider, publish_spider_brief, seed_advisory, vet_iocs
 from .intrusion import seed_intrusion
 from .investigations import (
@@ -65,5 +66,6 @@ def seed_demo(db: Session) -> Organization | None:
     seed_blue_team_2(db, demo)
     seed_requirements(db, demo)
     seed_plan(db, demo)
+    seed_hypotheses(db, demo)
     db.commit()
     return org
