@@ -10,14 +10,10 @@ import { confidenceLabel } from "../requirements/words";
 import type { PlanRequirement, PlanRequirements, RequirementAnswer, SuggestedRequirement } from "../types";
 import { Button } from "../ui/Button";
 import { Modal } from "../ui/Modal";
+import type { PlanSource, PlanTeam } from "./listData";
 import { fullFor } from "./PlanSuggestions";
 import { standingHere, standingWhose } from "./standing";
-
-/** The team whose plan it is. */
-export interface PlanTeam {
-  id: string;
-  name: string;
-}
+import { SupportDialog, SupportingHypotheses } from "./SupportingHypotheses";
 
 /** The requirement open in the dialog, by id: one on the list, or a suggestion. */
 export interface Opened {
@@ -40,22 +36,25 @@ function shownOf(opened: Opened, d: PlanRequirements): Shown | null {
 interface RequirementDetailsProps {
   opened: Opened;
   d: PlanRequirements;
-  team: PlanTeam;
+  source: PlanSource;
   changes: RequirementChanges;
   onClose: () => void;
 }
 
 /** A requirement's details, or a suggestion's, kept up to date as the requirements change: it closes once the
  * requirement leaves the list, or the suggestion is decided. The answer dialog takes its place while an answer is
- * written, starting from the requirement as it was then. */
+ * written, starting from the requirement as it was then; so does the list of hypotheses to choose from while the ones
+ * that support it are changed, and then the details are back. */
 export function RequirementDetails({
   opened,
   d,
-  team,
+  source,
   changes,
   onClose,
 }: RequirementDetailsProps): ReactElement | null {
+  const { team } = source;
   const [answering, setAnswering] = useState<PlanRequirement | null>(null);
+  const [supporting, setSupporting] = useState(false);
   const shown = shownOf(opened, d);
   const gone = !shown && !answering;
   useEffect(() => {
@@ -75,6 +74,29 @@ export function RequirementDetails({
   if (shown.kind === "suggestion")
     return <SuggestionDetails s={shown.s} adds={d.adds} full={fullFor(d)} changes={changes} onClose={onClose} />;
   const { r, n } = shown;
+  if (supporting) return <SupportDialog source={source} r={r} n={n} onClose={() => setSupporting(false)} />;
+  return (
+    <RequirementView r={r} n={n} team={team} onAnswer={d.answers ? () => setAnswering(r) : undefined} onClose={onClose}>
+      <SupportingHypotheses source={source} requirementId={r.id} onChange={() => setSupporting(true)} />
+    </RequirementView>
+  );
+}
+
+interface RequirementViewProps {
+  r: PlanRequirement;
+  /** Its place on the list. */
+  n: number;
+  team: PlanTeam;
+  /** Write the team's answer, for someone who answers. */
+  onAnswer?: () => void;
+  onClose: () => void;
+  /** The hypotheses that support it. */
+  children: ReactNode;
+}
+
+/** A requirement on the list: what it asks and where it stands for the team, why it matters, what supports it, and
+ * its answers. */
+function RequirementView({ r, n, team, onAnswer, onClose, children }: RequirementViewProps): ReactElement {
   const standing = standingHere(r);
   const whose = standingWhose(r, team.name);
   return (
@@ -84,8 +106,8 @@ export function RequirementDetails({
       footer={
         <>
           <span className="grow" />
-          {d.answers && (
-            <Button variant="primary" onClick={() => setAnswering(r)}>
+          {onAnswer && (
+            <Button variant="primary" onClick={onAnswer}>
               {r.team_answer ? `Change the answer for ${team.name}` : `Answer for ${team.name}`}
             </Button>
           )}
@@ -100,6 +122,7 @@ export function RequirementDetails({
           {whose && ` ${whose}`}
         </p>
         <Why why={r.why} />
+        <Part title="Hypotheses that support it">{children}</Part>
         <Part title={`The answer for ${team.name}`}>
           <AnswerText a={r.team_answer} none={`Not answered for ${team.name} yet.`} />
         </Part>

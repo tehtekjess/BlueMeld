@@ -4,20 +4,16 @@ import { useState, type ReactElement } from "react";
 import { Plus } from "lucide-react";
 import { useLabels } from "../auth";
 import { plural } from "../format";
-import {
-  usePlanRequirements,
-  useRequirementChanges,
-  type RequirementChanges,
-  type RequirementsKey,
-} from "../requirements/data";
+import { usePlanRequirements, useRequirementChanges, type RequirementChanges } from "../requirements/data";
 import { RequirementDialog } from "../requirements/RequirementDialog";
 import { confidenceLabel, FULL_NOTE } from "../requirements/words";
-import type { PlanRequirement, PlanRequirements as PlanList } from "../types";
+import type { PlanRequirement, PlanRequirements as RequirementsHere } from "../types";
 import { Button } from "../ui/Button";
 import { QueryView } from "../ui/QueryView";
+import type { PlanSource } from "./listData";
 import { PlanBlock } from "./PlanBlock";
 import { fullFor, PlanSuggestions } from "./PlanSuggestions";
-import { RequirementDetails, type Opened, type PlanTeam } from "./RequirementDetails";
+import { RequirementDetails, type Opened } from "./RequirementDetails";
 import { answeredHere, standingHere } from "./standing";
 import "./plan-requirements.css";
 
@@ -28,23 +24,18 @@ const SHOWN = 7;
 const NBSP = "\u00a0";
 
 /** "4 requirements · 2 answered · 1 suggested"; each part, and the dot after it, stays on one line. */
-function summaryOf(d: PlanList): string {
+function summaryOf(d: RequirementsHere): string {
   const answered = d.requirements.filter(answeredHere).length;
   const said = [plural(d.requirements.length, "requirement"), `${answered} answered`];
   if (d.suggestions.length) said.push(`${d.suggestions.length} suggested`);
   return said.map((part) => part.replaceAll(" ", NBSP)).join(`${NBSP}· `);
 }
 
-interface PlanRequirementsProps {
-  /** The bundle's key of the requirements list: a change to the requirements reloads this block with it. */
-  listKey: RequirementsKey;
-  team: PlanTeam;
-}
-
 /** What Management needs to know, on a team's plan: each requirement in order with where it stands for the team,
  * the suggestions waiting, and a way to suggest one (or add one, for Management). A requirement opens to why it
  * matters and its answers. */
-export function PlanRequirements({ listKey, team }: PlanRequirementsProps): ReactElement {
+export function PlanRequirements({ source }: { source: PlanSource }): ReactElement {
+  const { listKey, team } = source;
   const labels = useLabels();
   const q = usePlanRequirements(listKey, team.id);
   const changes = useRequirementChanges(listKey);
@@ -73,14 +64,14 @@ export function PlanRequirements({ listKey, team }: PlanRequirementsProps): Reac
         />
       )}
       {opened && d && (
-        <RequirementDetails opened={opened} d={d} team={team} changes={changes} onClose={() => setOpened(null)} />
+        <RequirementDetails opened={opened} d={d} source={source} changes={changes} onClose={() => setOpened(null)} />
       )}
     </>
   );
 }
 
 /** Suggest a requirement, or (for Management) add one, until the list holds as many as it may. */
-function AddButton({ d, onClick }: { d: PlanList; onClick: () => void }): ReactElement {
+function AddButton({ d, onClick }: { d: RequirementsHere; onClick: () => void }): ReactElement {
   const full = fullFor(d);
   return (
     <Button size="sm" icon={<Plus size={14} />} disabled={full} title={full ? FULL_NOTE : undefined} onClick={onClick}>
@@ -90,7 +81,7 @@ function AddButton({ d, onClick }: { d: PlanList; onClick: () => void }): ReactE
 }
 
 interface ListsProps {
-  d: PlanList;
+  d: RequirementsHere;
   teamName: string;
   changes: RequirementChanges;
   onOpen: (o: Opened) => void;

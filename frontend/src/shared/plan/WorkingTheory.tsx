@@ -103,7 +103,7 @@ function TheoryBody({ top, changes, onWrite }: { top: PlanTop; changes: PlanChan
   );
 }
 
-/** No working theory yet: one line on what to write, and the page's first action. */
+/** No working theory yet: one line on what to write, and the button to start. */
 function NoTheory({ decides, waiting, onWrite }: { decides: boolean; waiting: boolean; onWrite: () => void }) {
   return (
     <div className="plan-empty-line">
@@ -112,7 +112,7 @@ function NoTheory({ decides, waiting, onWrite }: { decides: boolean; waiting: bo
         answers come in.
       </p>
       {!waiting && (
-        <Button variant="primary" size="sm" onClick={onWrite}>
+        <Button size="sm" onClick={onWrite}>
           {decides ? "Write the working theory" : "Suggest a working theory"}
         </Button>
       )}

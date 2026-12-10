@@ -123,3 +123,39 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+/* the hypotheses that support it: a line each, its verdict at the right */
+.plan-support {
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.plan-support > .btn {
+  margin-left: -8px;
+}
+
+.plan-support-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-support-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.plan-support-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.plan-support-item .badge {
+  flex: none;
+}

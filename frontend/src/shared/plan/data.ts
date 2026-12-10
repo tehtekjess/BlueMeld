@@ -6,9 +6,14 @@ import type { KnownKind, PlanKnown, PlansWaiting, PlanTheory, PlanTop } from "..
 
 export type PlanKey = readonly string[];
 
-/** The teams whose working theory has a change waiting for approval: for Management and the Intel cell, who decide. */
+/** What waits for approval on the teams' plans, by kind: for Management and the Intel cell, who decide. */
 export function usePlansWaiting(key: PlanKey): UseQueryResult<PlansWaiting> {
   return useQuery({ queryKey: key, queryFn: () => api.get<PlansWaiting>("/plans/waiting") });
+}
+
+/** The teams (by id) with something waiting on their plan, each once however many kinds of thing wait there. */
+export function teamsWaiting(waiting: PlansWaiting | undefined): ReadonlySet<string> {
+  return new Set(waiting ? [...waiting.theory, ...waiting.hypotheses] : []);
 }
 
 /** The team's working theory, the change waiting for approval, and what it knows. */
@@ -45,17 +50,22 @@ export interface PlanChanges {
   removeKnown: (id: string) => Promise<unknown>;
 }
 
-/** Changing the top of the plan whose query is under `key`. */
-export function usePlanChanges(key: PlanKey, wsId: string): PlanChanges {
+/** Wraps a save so that everything under `key` reloads once it is saved or refused. */
+export function useReloading(key: PlanKey): <T>(saved: Promise<T>) => Promise<T> {
   const client = useQueryClient();
-  const base = `/workspaces/${wsId}/plan`;
-  const reload = async <T>(saved: Promise<T>): Promise<T> => {
+  return async (saved) => {
     try {
       return await saved;
     } finally {
       await client.invalidateQueries({ queryKey: key });
     }
   };
+}
+
+/** Changing the top of the plan whose query is under `key`. */
+export function usePlanChanges(key: PlanKey, wsId: string): PlanChanges {
+  const base = `/workspaces/${wsId}/plan`;
+  const reload = useReloading(key);
   return {
     writeTheory: (text) => reload(api.put<PlanTheory>(`${base}/theory`, { text })),
     approve: () => reload(api.post<PlanTheory>(`${base}/theory/suggestion/approve`, {})),

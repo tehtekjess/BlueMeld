@@ -1,0 +1,136 @@
+/* The plan's tactics (shared/plan/TacticStrip.tsx): a cell each, seven to a row. Below 1100px they sit in two columns
+   of compact lines, so a cell's text never shrinks and nothing scrolls sideways. */
+
+.plan-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+
+.plan-section-head h2 {
+  font-size: 1.05em;
+}
+
+.plan-unexpected {
+  color: var(--warn);
+  font-size: 0.82em;
+  font-weight: 600;
+}
+
+.plan-unexpected svg {
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+
+.plan-tactic-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-tactic {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  min-height: 84px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.plan-tactic:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.plan-tactic.is-blank {
+  border-style: dashed;
+  border-color: var(--border-strong);
+}
+
+.plan-tactic.is-unexpected {
+  border-color: var(--warn);
+}
+
+.plan-tactic.active {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.plan-tactic-name {
+  font-size: 0.93em;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.plan-tactic-state,
+.plan-tactic-waiting,
+.plan-tactic-ttp {
+  font-size: 0.82em;
+}
+
+.plan-tactic-state {
+  color: var(--text-2);
+}
+
+.plan-tactic.is-blank .plan-tactic-state {
+  color: var(--muted);
+}
+
+.plan-tactic-waiting {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.plan-tactic-ttp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  color: var(--text-2);
+}
+
+.plan-tactic-ttp.unexpected {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* on the chosen cell's tint the warning colour is too faint for small text: its sign still marks it */
+.plan-tactic.active .plan-tactic-ttp.unexpected {
+  color: var(--text);
+}
+
+@media (width <= 1100px) {
+  .plan-tactic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plan-tactic {
+    flex-flow: row wrap;
+    align-items: baseline;
+    align-content: flex-start;
+    column-gap: 10px;
+    min-height: 0;
+  }
+
+  .plan-tactic-name {
+    flex-basis: 100%;
+  }
+
+  .plan-tactic-ttp {
+    margin-top: 0;
+  }
+}

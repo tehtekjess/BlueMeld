@@ -1,0 +1,159 @@
+/* The plan's hypotheses by tactic (shared/plan/PlanHypotheses.tsx): a group for each tactic that folds to its heading,
+   and a row for each hypothesis, its verdict and its pencil in the same place on every row. */
+
+.plan-list {
+  overflow: clip;
+}
+
+.plan-list-head {
+  align-items: center;
+  min-height: 26px;
+}
+
+/* ---- a tactic ---- */
+.plan-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 42px;
+  padding: 7px 12px 7px 8px;
+  border-top: 1px solid var(--border-strong);
+  background: var(--surface-2);
+}
+
+.plan-group:first-child > .plan-group-head {
+  border-top: 0;
+}
+
+.plan-group-title {
+  padding: 0 4px;
+  font-size: 1em;
+}
+
+.plan-group-title:has(.plan-fold) {
+  padding: 0;
+}
+
+.plan-group .plan-fold:hover {
+  background: var(--surface-3);
+}
+
+.plan-group-summary {
+  flex: 1 1 auto;
+}
+
+/* ---- a hypothesis ---- */
+.plan-hyp {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* one that waits for approval: the same bar and tint as a change that waits */
+.plan-hyp.suggested {
+  background: var(--surface-2);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* its words, its verdict and its pencil; the pencil is taller than a line of words, so it hangs over the row's edges */
+.plan-hyp-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 26px;
+  align-items: start;
+  gap: 8px;
+}
+
+.plan-hyp-edit {
+  display: flex;
+  grid-column: 3;
+  margin: -3px 0;
+}
+
+.plan-hyp-text {
+  font-size: 1em;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.plan-hyp-text.refuted {
+  color: var(--muted);
+}
+
+.plan-hyp-why {
+  max-width: 110ch;
+  color: var(--text-2);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.plan-hyp-why.clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.plan-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- what waits on it: who suggested it, its buttons at the right of every row, and a change's fields ---- */
+.plan-hyp .plan-suggestion,
+.plan-hyp > .plan-suggestion-head {
+  margin-top: 4px;
+}
+
+.plan-hyp .plan-suggestion-head > :last-child:not(.plan-meta) {
+  margin-left: auto;
+}
+
+.plan-change {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.plan-change dt {
+  color: var(--muted);
+  font-size: 0.82em;
+  line-height: 1.75;
+}
+
+.plan-change dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.plan-change ins {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+.plan-change del {
+  color: var(--muted);
+}
+
+/* ---- the dialog: the tactic, and what testing has shown beside it ---- */
+.plan-hyp-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.plan-hyp-fields > .field:first-child {
+  flex: 1 1 220px;
+  min-width: 0;
+}

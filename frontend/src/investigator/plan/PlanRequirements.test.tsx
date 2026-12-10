@@ -7,6 +7,7 @@ import meInvestigator from "../../test/fixtures/api/me-investigator.json";
 import plan from "../../test/fixtures/api/workspace-plan.json";
 import teamView from "../../test/fixtures/api/workspace-plan-requirements.json";
 import mgmtView from "../../test/fixtures/api/management-workspace-plan-requirements.json";
+import { deciderPlanList, planList } from "../../test/planList";
 import { TeamPlanPage } from "./TeamPlanPage";
 
 const me = meInvestigator as unknown as Me;
@@ -21,6 +22,7 @@ function openPlan(view: PlanRequirements = hunterView, routes: Record<string, un
   const api = mockApi({
     "GET /workspaces/:ws/plan": plan,
     [`GET ${REQS}`]: view,
+    "GET /workspaces/:ws/plan/list": view.answers ? deciderPlanList() : planList(),
     ...routes,
   });
   const { client } = renderPage(<TeamPlanPage />, { me, path: "/w/:wsId/plan", url: `/w/${team.id}/plan` });

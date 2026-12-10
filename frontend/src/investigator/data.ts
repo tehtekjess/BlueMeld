@@ -40,7 +40,7 @@ export const qk = {
   workspaces: ["workspaces"] as const,
   briefs: ["actor-briefs"] as const,
   requirements: ["requirements"] as const,
-  /** The top of a team's plan (SPEC 2.21). */
+  /** A team's plan (SPEC 2.21). */
   plan: (ws: string) => ["plan", ws] as const,
   list: (ws: string) => ["list", ws] as const,
   board: (id: string) => ["board", id] as const,
@@ -104,6 +104,14 @@ export function workspaceKeys(ws: string): QueryKey[] {
  * changes, so they skip it. Every post sends one, to everyone in the workspace (DEV.md quirk 19). */
 export function isCardPost(m: LiveMessage): boolean {
   return m.type === "investigation" && m.what === "card";
+}
+
+/** What a workspace message says changed when a TTP report was drafted, edited, submitted, withdrawn or decided. */
+const REPORT_CHANGES: ReadonlySet<unknown> = new Set(["ttp", "status"]);
+
+/** A workspace message saying that a TTP report may have changed on one of its boards. */
+export function isReportChange(m: LiveMessage): boolean {
+  return m.type === "investigation" && REPORT_CHANGES.has(m.what);
 }
 
 export function useWorkspaces(): UseQueryResult<Workspace[]> {

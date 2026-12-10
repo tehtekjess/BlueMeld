@@ -1,6 +1,6 @@
 // A team's plan in the Intel console and Management (SPEC 2.21): the team picked at the top, then its plan as the team
 // sees it, with what the reader may do there. The area gives the query keys, so its own live topic reloads them.
-import { useEffect, type ReactElement } from "react";
+import { useEffect, type ReactElement, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { ClipboardList } from "lucide-react";
 import { useLabels } from "@shared/auth";
@@ -9,9 +9,10 @@ import { useTeams } from "@shared/teams";
 import type { Team } from "@shared/types";
 import { Empty } from "@shared/ui/Empty";
 import { QueryView } from "@shared/ui/QueryView";
-import { usePlansWaiting, type PlanKey } from "./data";
-import { PlanRequirements } from "./PlanRequirements";
-import { PlanTop } from "./PlanTop";
+import { AddHypothesis } from "./AddHypothesis";
+import { teamsWaiting, usePlansWaiting, type PlanKey } from "./data";
+import type { PlanSource } from "./listData";
+import { TeamPlan } from "./TeamPlan";
 
 /** Where this browser keeps the team whose plan it opened last, so Plans opens on it again. */
 const LAST_TEAM = "bluemeld.plan.ws";
@@ -32,6 +33,10 @@ function rememberTeam(id: string): void {
   }
 }
 
+/** How often the plan's hypotheses, and their tactics' counts of TTP reports, are read again: no live message tells
+ * these areas that a team drafted a report. */
+const REPORT_COUNTS_POLL_MS = 30_000;
+
 interface AreaPlanPageProps {
   /** A team's plan under this area's query keys. */
   planKey: (wsId: string) => PlanKey;
@@ -48,13 +53,13 @@ export function AreaPlanPage(props: AreaPlanPageProps): ReactElement {
   return (
     <div className="page plan-page">
       <QueryView query={useTeams()} errorTitle={`Could not load the ${noun}`}>
-        {(teams) => <TeamPlan teams={teams} {...props} />}
+        {(teams) => <PlanOfTeam teams={teams} {...props} />}
       </QueryView>
     </div>
   );
 }
 
-function TeamPlan({ teams, planKey, listKey, waitingKey }: AreaPlanPageProps & { teams: Team[] }): ReactElement {
+function PlanOfTeam({ teams, planKey, listKey, waitingKey }: AreaPlanPageProps & { teams: Team[] }): ReactElement {
   const { wsId } = useParams();
   const team = teams.find((t) => t.id === wsId);
   useEffect(() => {
@@ -66,32 +71,35 @@ function TeamPlan({ teams, planKey, listKey, waitingKey }: AreaPlanPageProps & {
     const opened = teams.find((t) => t.id === lastTeam()) ?? first;
     return <Navigate to={`/plan/${opened.id}`} replace />;
   }
+  const source: PlanSource | undefined = team && {
+    planKey: planKey(team.id),
+    listKey,
+    team: { id: team.id, name: team.name },
+  };
+  // the plan and its button have the team's own key, so an editor or a dialog left open doesn't carry over to the next
   return (
     <>
-      <PlanHead team={team} teams={teams} waitingKey={waitingKey} />
-      {team ? (
-        // a team's own key, so an editor or a dialog left open doesn't carry over to the next team
-        <PlanTop
-          key={team.id}
-          planKey={planKey(team.id)}
-          wsId={team.id}
-          between={<PlanRequirements listKey={listKey} team={{ id: team.id, name: team.name }} />}
-        />
-      ) : (
-        <TeamGone />
-      )}
+      <PlanHead team={team} teams={teams} waitingKey={waitingKey}>
+        {source && <AddHypothesis key={source.team.id} source={source} />}
+      </PlanHead>
+      {source ? <TeamPlan key={source.team.id} source={source} pollMs={REPORT_COUNTS_POLL_MS} /> : <TeamGone />}
     </>
   );
 }
 
-interface PlanHeadProps {
+interface TeamPickerProps {
   team: Team | undefined;
   teams: Team[];
   waitingKey: PlanKey;
 }
 
-/** The title with whose plan it is, and the team picker when there are several. */
-function PlanHead({ team, teams, waitingKey }: PlanHeadProps): ReactElement {
+interface PlanHeadProps extends TeamPickerProps {
+  /** The page's button. */
+  children: ReactNode;
+}
+
+/** The title with whose plan it is, the team picker when there are several, and the page's button. */
+function PlanHead({ team, teams, waitingKey, children }: PlanHeadProps): ReactElement {
   const one = (useLabels().workspace || "Team").toLowerCase();
   return (
     <div className="page-head">
@@ -102,16 +110,17 @@ function PlanHead({ team, teams, waitingKey }: PlanHeadProps): ReactElement {
         </div>
       </div>
       {teams.length > 1 && <TeamPicker team={team} teams={teams} waitingKey={waitingKey} />}
+      {children}
     </div>
   );
 }
 
-/** Every team by name, marking each whose working theory has a change waiting for a decision; choosing one opens its
- * plan. The whole name of the open one is its tooltip, as a long one is cut. */
-function TeamPicker({ team, teams, waitingKey }: PlanHeadProps): ReactElement {
+/** Every team by name, marking each whose plan has a change waiting for a decision; choosing one opens its plan. The
+ * whole name of the open one is its tooltip, as a long one is cut. */
+function TeamPicker({ team, teams, waitingKey }: TeamPickerProps): ReactElement {
   const labels = useLabels();
   const navigate = useNavigate();
-  const waiting = new Set(usePlansWaiting(waitingKey).data?.theory ?? []);
+  const waiting = teamsWaiting(usePlansWaiting(waitingKey).data);
   const one = labels.workspace || "Team";
   return (
     <select

@@ -4,12 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { BookOpen, ClipboardList, Megaphone, Network, Server, Users } from "lucide-react";
 import { api } from "@shared/api";
 import { useMe } from "@shared/auth";
+import { planListKey } from "@shared/plan/listData";
 import { AppShell } from "@shared/shell";
 import { Menu } from "@shared/ui/Menu";
 import { useLiveInvalidate } from "@shared/live";
 import type { Bulletin, Me } from "@shared/types";
 import { useUnseenCount } from "./bulletinsSeen";
-import { isCardPost, qk } from "./data";
+import { isCardPost, isReportChange, qk } from "./data";
 import { SystemPanelProvider } from "./systems/SystemPanel";
 import { CopNotice } from "./cop/CopNotice";
 
@@ -108,8 +109,9 @@ function useWorkspaceLive(wsId: string, active: boolean, userId: string): void {
   );
   // What Management needs to know: only when the requirements change.
   useLiveInvalidate([active ? `ws:${wsId}` : null], [qk.requirements], { filter: (m) => m.type === "requirements" });
-  // The team's plan: only when it changes.
+  // The team's plan: only when it changes; and what it lists, which counts the team's TTP reports, when one does.
   useLiveInvalidate([active ? `ws:${wsId}` : null], [qk.plan(wsId)], { filter: (m) => m.type === "plan" });
+  useLiveInvalidate([active ? `ws:${wsId}` : null], [planListKey(qk.plan(wsId))], { filter: isReportChange });
   // Systems and the map: skip our own position saves (the canvas already shows them).
   useLiveInvalidate(
     [active ? `ws:${wsId}` : null],

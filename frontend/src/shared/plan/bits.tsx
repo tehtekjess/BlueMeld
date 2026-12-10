@@ -1,12 +1,12 @@
 // Pieces the plan's blocks share: a change waiting for approval, and a one-line box that adds an item when Enter is
 // pressed.
-import { useMemo, useState, type ReactElement, type ReactNode } from "react";
+import { Fragment, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { useLabels, useMe } from "../auth";
 import { ago, plural } from "../format";
 import { toast } from "../toast";
 import type { PlanTheory } from "../types";
 import { Button } from "../ui/Button";
-import { useSubmit } from "../ui/useSubmit";
+import { useExclusiveSubmit, useSubmit } from "../ui/useSubmit";
 import { ClampedText } from "./ClampedText";
 import { changeSize, fromFirstChange, wordDiff, type DiffPart } from "./wordDiff";
 
@@ -37,17 +37,11 @@ export function SuggestionNote({
   onDecline,
   onWithdraw,
 }: SuggestionNoteProps): ReactElement {
-  const labels = useLabels();
   const mine = s.by.id === useMe().user.id;
   const change = useMarkedChange(current, s.text);
   return (
     <div className="plan-suggestion">
-      <SuggestionHead
-        who={mine ? "you" : (s.by.name ?? "someone")}
-        at={s.at}
-        size={change.size}
-        decider={`${labels.management} or the ${labels.intel_cell}`}
-      >
+      <SuggestionHead who={mine ? "you" : (s.by.name ?? "someone")} at={s.at} size={change.size}>
         {decides && <ApproveButtons onApprove={onApprove} onDecline={onDecline} />}
         {mine && !decides && <WithdrawButton onWithdraw={onWithdraw} />}
       </SuggestionHead>
@@ -84,16 +78,15 @@ function useMarkedChange(current: string | undefined, text: string): MarkedChang
 interface SuggestionHeadProps {
   who: string;
   at: string | null;
-  /** How much it changes, when there is a theory to compare it with. */
-  size: string | null;
-  /** Who decides: "Management or the Intel cell". */
-  decider: string;
+  /** How much it changes, when there is a text to compare it with. */
+  size?: string | null;
   /** Approve and Decline, or Withdraw. */
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 /** "Waiting for approval", who suggested it and when, how much it changes and who decides, then its buttons. */
-function SuggestionHead({ who, at, size, decider, children }: SuggestionHeadProps): ReactElement {
+export function SuggestionHead({ who, at, size, children }: SuggestionHeadProps): ReactElement {
+  const decider = useDecider();
   return (
     <div className="plan-suggestion-head">
       <span className="badge badge-accent">Waiting for approval</span>
@@ -104,6 +97,18 @@ function SuggestionHead({ who, at, size, decider, children }: SuggestionHeadProp
       {children}
     </div>
   );
+}
+
+/** Who approves what others suggest: "Management or the Intel cell". */
+export function useDecider(): string {
+  const labels = useLabels();
+  return `${labels.management} or the ${labels.intel_cell}`;
+}
+
+/** `after` with its changes from `before` marked word by word; as it is when the two are too long to compare. */
+export function MarkedText({ before, after }: { before: string; after: string }): ReactElement {
+  const parts = wordDiff(before, after);
+  return parts === null ? <>{after}</> : <MarkedParts parts={parts} />;
 }
 
 /** "adds 21 words", "removes 3 words", or both. */
@@ -119,10 +124,19 @@ function MarkedParts({ parts, lead }: { parts: readonly DiffPart[]; lead?: strin
     <>
       {lead}
       {parts.map((p, i) => (
-        <Marked key={i} kind={p.kind} text={p.text} />
+        <Fragment key={i}>
+          {runsOn(parts[i - 1], p) && " "}
+          <Marked kind={p.kind} text={p.text} />
+        </Fragment>
       ))}
     </>
   );
+}
+
+/** Whether nothing would keep a part apart from the one before it: the last words of a text have no space after
+ * them, so the words that take their place would run on from them. */
+function runsOn(before: DiffPart | undefined, part: DiffPart): boolean {
+  return before !== undefined && before.kind !== part.kind && !/\s$/.test(before.text);
 }
 
 function Marked({ kind, text }: { kind: "same" | "add" | "del"; text: string }): ReactElement {
@@ -131,40 +145,80 @@ function Marked({ kind, text }: { kind: "same" | "add" | "del"; text: string }):
   return <>{text}</>;
 }
 
-function WithdrawButton({ onWithdraw }: { onWithdraw: () => Promise<unknown> }): ReactElement {
+/** What a toast says once something suggested is decided, or taken back. */
+export interface DecisionWords {
+  approved: string;
+  declined: string;
+  withdrawn: string;
+}
+
+const CHANGE_WORDS: DecisionWords = {
+  approved: "Change approved",
+  declined: "Change declined",
+  withdrawn: "Your change withdrawn",
+};
+
+interface DecisionButtonProps {
+  said?: DecisionWords;
+  /** The id of what it decides, which describes each button where a page shows several. */
+  describedBy?: string;
+}
+
+/** Withdraw, for whoever suggested it. */
+export function WithdrawButton({
+  onWithdraw,
+  said = CHANGE_WORDS,
+  describedBy,
+}: DecisionButtonProps & { onWithdraw: () => Promise<unknown> }): ReactElement {
   const withdraw = useSubmit(async () => {
     await onWithdraw();
-    toast("Your change withdrawn");
+    toast(said.withdrawn);
   });
   return (
-    <Button size="sm" variant="ghost" busy={withdraw.busy} onClick={() => void withdraw.submit()}>
+    <Button
+      size="sm"
+      variant="ghost"
+      busy={withdraw.busy}
+      aria-describedby={describedBy}
+      onClick={() => void withdraw.submit()}
+    >
       Withdraw
     </Button>
   );
 }
 
-/** Approve and Decline, for a suggestion. */
+/** Approve and Decline, for a suggestion; one at a time. */
 export function ApproveButtons({
   onApprove,
   onDecline,
-}: {
-  onApprove: () => Promise<unknown>;
-  onDecline: () => Promise<unknown>;
-}): ReactElement {
-  const approve = useSubmit(async () => {
-    await onApprove();
-    toast("Change approved");
-  });
-  const decline = useSubmit(async () => {
-    await onDecline();
-    toast("Change declined");
-  });
+  said = CHANGE_WORDS,
+  describedBy,
+}: DecisionButtonProps & { onApprove: () => Promise<unknown>; onDecline: () => Promise<unknown> }): ReactElement {
+  const { running, run } = useExclusiveSubmit<"approve" | "decline">();
+  const decide = (which: "approve" | "decline", action: () => Promise<unknown>, words: string): void =>
+    void run(which, async () => {
+      await action();
+      toast(words);
+    });
   return (
     <div className="plan-row-actions">
-      <Button size="sm" busy={approve.busy} onClick={() => void approve.submit()}>
+      <Button
+        size="sm"
+        busy={running === "approve"}
+        disabled={running !== null}
+        aria-describedby={describedBy}
+        onClick={() => decide("approve", onApprove, said.approved)}
+      >
         Approve
       </Button>
-      <Button size="sm" variant="ghost" busy={decline.busy} onClick={() => void decline.submit()}>
+      <Button
+        size="sm"
+        variant="ghost"
+        busy={running === "decline"}
+        disabled={running !== null}
+        aria-describedby={describedBy}
+        onClick={() => decide("decline", onDecline, said.declined)}
+      >
         Decline
       </Button>
     </div>

@@ -12,6 +12,7 @@ import mgmtRequirements from "../../test/fixtures/api/management-workspace-plan-
 import intelPlan from "../../test/fixtures/api/intel-workspace-plan.json";
 import intelRequirements from "../../test/fixtures/api/intel-workspace-plan-requirements.json";
 import versions from "../../test/fixtures/api/workspace-plan-versions.json";
+import { deciderPlanList, plansWaiting } from "../../test/planList";
 import { AreaPlanPage } from "./AreaPlanPage";
 
 const mara = meManagement as unknown as Me;
@@ -40,9 +41,10 @@ interface Open {
 function openPlans(url: string, { me = mara, plan = mgmtPlan, requirements = mgmtRequirements, routes }: Open = {}) {
   const api = mockApi({
     "GET /teams": teams,
-    "GET /plans/waiting": { theory: [] },
+    "GET /plans/waiting": plansWaiting({ theory: [] }),
     [`GET ${PLAN}`]: plan,
     [`GET ${PLAN}/requirements`]: requirements,
+    [`GET ${PLAN}/list`]: deciderPlanList(),
     [`GET ${PLAN}/theory/versions`]: versions,
     ...routes,
   });
@@ -94,8 +96,12 @@ describe("A team's plan in Management and the Intel console", () => {
     expect(blocks).toEqual(["Working theory", "What Management needs to know", "What we know"]);
   });
 
-  it("marks each team whose working theory has a change waiting for a decision", async () => {
-    openPlans(`/plan/${blue1.id}`, { routes: { "GET /plans/waiting": { theory: [blue2.id] } } });
+  it.each([
+    { what: "its working theory", waiting: plansWaiting({ theory: [blue2.id] }) },
+    { what: "a hypothesis", waiting: plansWaiting({ theory: [], hypotheses: [blue2.id] }) },
+    { what: "both", waiting: plansWaiting({ theory: [blue2.id], hypotheses: [blue2.id] }) },
+  ])("marks a team once when a change to $what waits for a decision", async ({ waiting }) => {
+    openPlans(`/plan/${blue1.id}`, { routes: { "GET /plans/waiting": waiting } });
     await loaded();
 
     await waitFor(() =>
@@ -142,6 +148,40 @@ describe("A team's plan in Management and the Intel console", () => {
     expect(within(theoryBlock()).getByRole("button", { name: "Approve" })).toBeInTheDocument();
     expect(within(theoryBlock()).getByRole("button", { name: "Decline" })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: c.add })).toBeEnabled();
+  });
+
+  it.each([
+    { who: "Management", me: mara, plan: mgmtPlan, requirements: mgmtRequirements },
+    { who: "the Intel cell", me: ian, plan: intelPlan, requirements: intelRequirements },
+  ])("shows $who the team's hypotheses under the top of its plan, to add to and decide", async (c) => {
+    openPlans(`/plan/${blue1.id}`, c);
+
+    await loaded();
+    expect(await screen.findByRole("heading", { level: 2, name: "Hypotheses" })).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+      "Working theory",
+      "What Management needs to know",
+      "What we know",
+      "Tactics",
+      "Hypotheses",
+    ]);
+    expect(screen.getByRole("button", { name: "Add a hypothesis" })).toHaveClass("btn-primary");
+    const list = within(screen.getByRole("region", { name: "Hypotheses" }));
+    const waiting = deciderPlanList().hypotheses.filter((h) => h.state === "suggested" || h.change);
+    expect(list.getAllByRole("button", { name: "Approve" })).toHaveLength(waiting.length);
+  });
+
+  it("leaves a hypothesis being written with its own team", async () => {
+    openPlans(`/plan/${blue1.id}`);
+    await loaded();
+    await userEvent.click(await screen.findByRole("button", { name: "Add a hypothesis" }));
+    expect(screen.getByRole("dialog", { name: "Add a hypothesis" })).toBeInTheDocument();
+
+    await userEvent.selectOptions(picker(), blue2.id);
+
+    await waitFor(() => expect(address()).toBe(`/plan/${blue2.id}`));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Add a hypothesis" })).toBeInTheDocument();
   });
 
   it("opens another team's plan from the picker, afresh, and remembers it", async () => {
@@ -204,6 +244,7 @@ describe("A team's plan in Management and the Intel console", () => {
       screen.getByText(/Each blue team has a plan\. It appears here once the admin adds one\./),
     ).toBeInTheDocument();
     expect(address()).toBe("/plan");
+    expect(screen.queryByRole("button", { name: "Add a hypothesis" })).not.toBeInTheDocument();
     expect(api.calls.filter((c) => c.path.startsWith("/workspaces/"))).toEqual([]);
   });
 

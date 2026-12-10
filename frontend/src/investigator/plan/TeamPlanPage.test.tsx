@@ -8,6 +8,8 @@ import plan from "../../test/fixtures/api/workspace-plan.json";
 import mgmtPlan from "../../test/fixtures/api/management-workspace-plan.json";
 import versions from "../../test/fixtures/api/workspace-plan-versions.json";
 import requirements from "../../test/fixtures/api/workspace-plan-requirements.json";
+import { held } from "../../test/held";
+import { emptyPlanList, planList } from "../../test/planList";
 import { TeamPlanPage } from "./TeamPlanPage";
 
 const me = meInvestigator as unknown as Me;
@@ -19,6 +21,7 @@ function openPlan(routes: Record<string, unknown> = {}) {
   const api = mockApi({
     [`GET ${PLAN}`]: top,
     [`GET ${PLAN}/requirements`]: requirements,
+    [`GET ${PLAN}/list`]: planList(),
     [`GET ${PLAN}/theory/versions`]: versions,
     ...routes,
   });
@@ -245,6 +248,48 @@ describe("A team's plan, its top", () => {
     const row = await within(screen.getByRole("list", { name: "Facts" })).findByText(added.text);
     expect(row.closest("li")).toHaveClass("fresh");
     expect(within(screen.getByRole("list", { name: "Facts" })).getAllByRole("listitem")[0]).toBe(row.closest("li"));
+  });
+
+  it("lists the team's hypotheses by tactic under its top, and lets a hunter suggest one", async () => {
+    openPlan();
+
+    await loaded();
+    expect(await screen.findByRole("region", { name: "Tactics" })).toBeInTheDocument();
+    const list = within(screen.getByRole("region", { name: "Hypotheses" }));
+    expect(list.getAllByRole("article")).toHaveLength(planList().hypotheses.length);
+    expect(list.queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Suggest a hypothesis" }));
+    expect(screen.getByRole("dialog", { name: "Suggest a hypothesis" })).toBeInTheDocument();
+  });
+
+  it("has one primary button, also on a plan with nothing written on it", async () => {
+    openPlan({
+      [`GET ${PLAN}`]: { ...top, theory: null, suggestion: null, earlier: 0, facts: [], assumptions: [] },
+      [`GET ${PLAN}/list`]: emptyPlanList(),
+    });
+
+    expect(await screen.findByText("No hypotheses yet")).toBeInTheDocument();
+    expect(Array.from(document.querySelectorAll(".btn-primary")).map((b) => b.textContent)).toEqual([
+      "Suggest a hypothesis",
+    ]);
+  });
+
+  it("puts the hypotheses in once the top is in place, so that nothing is pushed down the page", async () => {
+    const slow = held(top);
+    openPlan({ [`GET ${PLAN}`]: slow.handler });
+
+    await screen.findByRole("button", { name: "Suggest a hypothesis" }); // the list is there
+    expect(screen.queryByRole("region", { name: "Hypotheses" })).not.toBeInTheDocument();
+    slow.release(0);
+    await loaded();
+    expect(await screen.findByRole("region", { name: "Hypotheses" })).toBeInTheDocument();
+  });
+
+  it("still lists the hypotheses when the top can't be loaded", async () => {
+    openPlan({ [`GET ${PLAN}`]: reply(500, { detail: "The server could not answer." }) });
+
+    expect(await screen.findByText("Could not load the plan")).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Hypotheses" })).toBeInTheDocument();
   });
 
   it("says when the plan can't be loaded, and tries again", async () => {

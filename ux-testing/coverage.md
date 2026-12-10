@@ -77,6 +77,7 @@ hypotheses and questions), and each story gets its plan once a team can work it 
 | Feature / screen | 01 APT phishing | 02 Ransomware | 03 Watering-hole worm |
 |---|---|---|---|
 | Plan: working theory (write, suggest, approve), what we know (facts, assumptions, ruled out) | not scripted yet | not scripted yet | not scripted yet |
+| Plan: hypotheses by tactic (add, suggest, approve, verdict), which support a requirement | not scripted yet | not scripted yet | not scripted yet |
 
 ## Intel console
 
