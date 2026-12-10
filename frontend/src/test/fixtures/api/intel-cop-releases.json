@@ -7,24 +7,24 @@
     },
     "delivered_to": [
       {
-        "imported_at": "2026-10-20T08:08:44.089075Z",
+        "imported_at": "2026-12-10T15:38:27.240612Z",
         "name": "Blue team 1",
-        "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+        "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
       },
       {
-        "imported_at": "2026-10-20T08:08:44.137469Z",
+        "imported_at": "2026-12-10T15:38:27.283587Z",
         "name": "Blue team 2",
-        "workspace_id": "ws_01M5C5P0MD9ZF6TABWB7SB2YVV"
+        "workspace_id": "ws_01M9G9P4HQC0QRWBRZ9JKWSJPN"
       }
     ],
-    "id": "copr_01M5C5P2RDRT6TP6JADPB31PFP",
+    "id": "copr_01M9G9P6F8AVKFA7GQFFN8YGT8",
     "layers": [
       "baseline"
     ],
     "management_only": false,
     "note": "The initial blue-space map, released at the start of the exercise.",
     "number": 1,
-    "published_at": "2026-10-20T08:08:44.046004Z",
+    "published_at": "2026-12-10T15:38:27.176181Z",
     "title": "COP v0: the exercise network",
     "tlp": "AMBER"
   }

@@ -1,9 +1,9 @@
 [
   {
     "answer": {
-      "at": "2026-12-02T22:40:50.728406Z",
+      "at": "2026-12-10T15:38:27.404554Z",
       "by": {
-        "id": "usr_01M8WENV6185ABYE8WN9HG6FZ4",
+        "id": "usr_01M9G9P50M0DABJ2NVH0KS2415",
         "name": "Ian Walsh"
       },
       "confidence": "high",
@@ -11,12 +11,12 @@
       "workspace": null
     },
     "closed_at": null,
-    "created_at": "2026-12-02T22:40:50.727130Z",
+    "created_at": "2026-12-10T15:38:27.401396Z",
     "created_by": {
-      "id": "usr_01M8WENV74D497ZR55NPW3C2EM",
+      "id": "usr_01M9G9P52SG0VB1GNMXY0M5NAY",
       "name": "Mara Okafor"
     },
-    "id": "req_01M8WENW17NQH3GTM99VW965X4",
+    "id": "req_01M9G9P6P9X252BQJ6F9F6W1SB",
     "questions": {
       "open": 0,
       "total": 0
@@ -24,18 +24,18 @@
     "status": "answered",
     "teams_answered": [],
     "text": "Is data leaving the network?",
-    "updated_at": "2026-12-02T22:40:50.728406Z",
+    "updated_at": "2026-12-10T15:38:27.404554Z",
     "why": "Whether the finance director must notify the regulator within 72 hours."
   },
   {
     "answer": null,
     "closed_at": null,
-    "created_at": "2026-12-02T22:40:50.729382Z",
+    "created_at": "2026-12-10T15:38:27.407090Z",
     "created_by": {
-      "id": "usr_01M8WENV74D497ZR55NPW3C2EM",
+      "id": "usr_01M9G9P52SG0VB1GNMXY0M5NAY",
       "name": "Mara Okafor"
     },
-    "id": "req_01M8WENW19JXYC1GCR199FQXAS",
+    "id": "req_01M9G9P6PFT2X81N4CPCH2E8HY",
     "questions": {
       "open": 0,
       "total": 0
@@ -43,19 +43,19 @@
     "status": "open",
     "teams_answered": [
       {
-        "id": "ws_01M8WENV0JJV1VN6PB5EXG4N0C",
+        "id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX",
         "name": "Blue team 1"
       }
     ],
     "text": "Is the actor still active?",
-    "updated_at": "2026-12-02T22:40:50.732613Z",
+    "updated_at": "2026-12-10T15:38:27.420220Z",
     "why": "Whether to keep the finance network isolated over the weekend."
   },
   {
     "answer": {
-      "at": "2026-12-02T22:40:50.731269Z",
+      "at": "2026-12-10T15:38:27.416389Z",
       "by": {
-        "id": "usr_01M8WENV6185ABYE8WN9HG6FZ4",
+        "id": "usr_01M9G9P50M0DABJ2NVH0KS2415",
         "name": "Ian Walsh"
       },
       "confidence": "high",
@@ -63,12 +63,12 @@
       "workspace": null
     },
     "closed_at": null,
-    "created_at": "2026-12-02T22:40:50.730694Z",
+    "created_at": "2026-12-10T15:38:27.414962Z",
     "created_by": {
-      "id": "usr_01M8WENV74D497ZR55NPW3C2EM",
+      "id": "usr_01M9G9P52SG0VB1GNMXY0M5NAY",
       "name": "Mara Okafor"
     },
-    "id": "req_01M8WENW1AVR9K87NR4E2R5EKP",
+    "id": "req_01M9G9P6PPXB2EQNXG6TQ3N4RW",
     "questions": {
       "open": 0,
       "total": 0
@@ -76,18 +76,18 @@
     "status": "answered",
     "teams_answered": [],
     "text": "How did they get in?",
-    "updated_at": "2026-12-02T22:40:50.731269Z",
+    "updated_at": "2026-12-10T15:38:27.416389Z",
     "why": "Which control to fix first."
   },
   {
     "answer": null,
     "closed_at": null,
-    "created_at": "2026-12-02T22:40:50.731994Z",
+    "created_at": "2026-12-10T15:38:27.418471Z",
     "created_by": {
-      "id": "usr_01M8WENV74D497ZR55NPW3C2EM",
+      "id": "usr_01M9G9P52SG0VB1GNMXY0M5NAY",
       "name": "Mara Okafor"
     },
-    "id": "req_01M8WENW1B757B26NJF7W2J2RW",
+    "id": "req_01M9G9P6PT0PV4G7DF9391JA3F",
     "questions": {
       "open": 0,
       "total": 0
@@ -95,7 +95,7 @@
     "status": "open",
     "teams_answered": [],
     "text": "Which accounts and hosts are affected?",
-    "updated_at": "2026-12-02T22:40:50.731994Z",
+    "updated_at": "2026-12-10T15:38:27.418473Z",
     "why": "Which passwords to reset and which machines to rebuild."
   }
 ]

@@ -1,0 +1,269 @@
+{
+  "decides": true,
+  "hypotheses": [
+    {
+      "at": "2026-12-09T10:38:27.447662Z",
+      "by": {
+        "id": "usr_01M9G9P50M0DABJ2NVH0KS2415",
+        "name": "Ian Walsh"
+      },
+      "change": null,
+      "decided_at": null,
+      "decided_by": null,
+      "id": "phy_01M9G9P6QXSGB686TZ234XKYGY",
+      "requirement_ids": [
+        "req_01M9G9P6PPXB2EQNXG6TQ3N4RW"
+      ],
+      "state": "current",
+      "tactic": "initial-access",
+      "text": "The actor got in through a phishing attachment opened in finance",
+      "updated_at": "2026-12-09T10:38:27.447662Z",
+      "verdict": "supported",
+      "why": "WINWORD.EXE started PowerShell on WKS-FIN-07 three minutes after the email arrived."
+    },
+    {
+      "at": "2026-12-09T11:38:27.447662Z",
+      "by": {
+        "id": "usr_01M9G9P50M0DABJ2NVH0KS2415",
+        "name": "Ian Walsh"
+      },
+      "change": null,
+      "decided_at": null,
+      "decided_by": null,
+      "id": "phy_01M9G9P6R2H28YAJTR7HB52T6T",
+      "requirement_ids": [
+        "req_01M9G9P6PPXB2EQNXG6TQ3N4RW"
+      ],
+      "state": "current",
+      "tactic": "initial-access",
+      "text": "The actor got in through the VPN with sprayed passwords",
+      "updated_at": "2026-12-09T11:38:27.447662Z",
+      "verdict": "refuted",
+      "why": "Investigation\u00a0#3 found password spraying against the VPN gateway the week before."
+    },
+    {
+      "at": "2026-12-09T19:38:27.447662Z",
+      "by": {
+        "id": "usr_01M9G9P52SG0VB1GNMXY0M5NAY",
+        "name": "Mara Okafor"
+      },
+      "change": null,
+      "decided_at": null,
+      "decided_by": null,
+      "id": "phy_01M9G9P6R57WZDRAT5ZE73BKES",
+      "requirement_ids": [
+        "req_01M9G9P6PFT2X81N4CPCH2E8HY"
+      ],
+      "state": "current",
+      "tactic": "persistence",
+      "text": "The actor keeps a way back in through scheduled tasks",
+      "updated_at": "2026-12-09T19:38:27.447662Z",
+      "verdict": "testing",
+      "why": "The task on WKS-HR-02 starts upd.exe, which calls 203.0.113.80 every 15 minutes."
+    },
+    {
+      "at": "2026-12-09T21:38:27.447662Z",
+      "by": {
+        "id": "usr_01M9G9P52SG0VB1GNMXY0M5NAY",
+        "name": "Mara Okafor"
+      },
+      "change": {
+        "at": "2026-12-10T15:18:27.468119Z",
+        "by": {
+          "id": "usr_01M9G9P4N67TTJWH04FGVJMNYE",
+          "name": "Alice Hunter"
+        },
+        "id": "phy_01M9G9P6RB7D65YRCRDR68G61N",
+        "requirement_ids": null,
+        "tactic": null,
+        "text": "The actor moves with j.moreno's account over SMB, and over RDP from WKS-OPS-11",
+        "why": null
+      },
+      "decided_at": null,
+      "decided_by": null,
+      "id": "phy_01M9G9P6R8KYTWT79KZBTMKKCK",
+      "requirement_ids": [
+        "req_01M9G9P6PFT2X81N4CPCH2E8HY",
+        "req_01M9G9P6PT0PV4G7DF9391JA3F"
+      ],
+      "state": "current",
+      "tactic": "lateral-movement",
+      "text": "The actor moves with j.moreno's account over SMB and RDP",
+      "updated_at": "2026-12-09T21:38:27.447662Z",
+      "verdict": "testing",
+      "why": "j.moreno signed in to FS-01 over SMB; WKS-HR-02 had an RDP logon from WKS-OPS-11 before the task appeared."
+    },
+    {
+      "at": "2026-12-09T22:38:27.447662Z",
+      "by": {
+        "id": "usr_01M9G9P50M0DABJ2NVH0KS2415",
+        "name": "Ian Walsh"
+      },
+      "change": null,
+      "decided_at": null,
+      "decided_by": null,
+      "id": "phy_01M9G9P6RF1M6WYAT5VE3G74WZ",
+      "requirement_ids": [
+        "req_01M9G9P6P9X252BQJ6F9F6W1SB"
+      ],
+      "state": "current",
+      "tactic": "collection",
+      "text": "The actor stages finance documents on the file servers before taking them",
+      "updated_at": "2026-12-09T22:38:27.447662Z",
+      "verdict": "supported",
+      "why": ""
+    },
+    {
+      "at": "2026-12-09T23:38:27.447662Z",
+      "by": {
+        "id": "usr_01M9G9P50M0DABJ2NVH0KS2415",
+        "name": "Ian Walsh"
+      },
+      "change": null,
+      "decided_at": null,
+      "decided_by": null,
+      "id": "phy_01M9G9P6RKRD8M3XNMMS8WYMTW",
+      "requirement_ids": [
+        "req_01M9G9P6PFT2X81N4CPCH2E8HY"
+      ],
+      "state": "current",
+      "tactic": "command-and-control",
+      "text": "The actor still controls WKS-FIN-07 from outside",
+      "updated_at": "2026-12-09T23:38:27.447662Z",
+      "verdict": "supported",
+      "why": ""
+    },
+    {
+      "at": "2026-12-10T00:38:27.447662Z",
+      "by": {
+        "id": "usr_01M9G9P52SG0VB1GNMXY0M5NAY",
+        "name": "Mara Okafor"
+      },
+      "change": null,
+      "decided_at": null,
+      "decided_by": null,
+      "id": "phy_01M9G9P6RPBK464FYKHS1Q6FS6",
+      "requirement_ids": [
+        "req_01M9G9P6P9X252BQJ6F9F6W1SB"
+      ],
+      "state": "current",
+      "tactic": "exfiltration",
+      "text": "The actor takes data out over HTTPS to 198.51.100.23",
+      "updated_at": "2026-12-10T00:38:27.447662Z",
+      "verdict": "supported",
+      "why": ""
+    },
+    {
+      "at": "2026-12-10T09:38:27.447662Z",
+      "by": {
+        "id": "usr_01M9G9P50M0DABJ2NVH0KS2415",
+        "name": "Ian Walsh"
+      },
+      "change": null,
+      "decided_at": null,
+      "decided_by": null,
+      "id": "phy_01M9G9P6RS603BYHXVFJN0PV4M",
+      "requirement_ids": [
+        "req_01M9G9P6PT0PV4G7DF9391JA3F"
+      ],
+      "state": "current",
+      "tactic": "credential-access",
+      "text": "The actor is stealing service-account passwords by Kerberoasting",
+      "updated_at": "2026-12-10T09:38:27.447662Z",
+      "verdict": "testing",
+      "why": "Investigation\u00a0#4 found RC4 service-ticket requests from WKS-FIN-03."
+    },
+    {
+      "at": "2026-12-10T15:08:27.447662Z",
+      "by": {
+        "id": "usr_01M9G9P4QRDY08XY42Q3J0WAJY",
+        "name": "Lee Park"
+      },
+      "change": null,
+      "decided_at": null,
+      "decided_by": null,
+      "id": "phy_01M9G9P6RVJXVKQAY7YTG1BZX5",
+      "requirement_ids": [
+        "req_01M9G9P6PT0PV4G7DF9391JA3F"
+      ],
+      "state": "suggested",
+      "tactic": "discovery",
+      "text": "The actor mapped the domain from WKS-FIN-07 before moving on",
+      "updated_at": "2026-12-10T15:08:27.447662Z",
+      "verdict": "testing",
+      "why": "net group and nltest ran on WKS-FIN-07 at 15:12 on 21 September."
+    }
+  ],
+  "tactics": [
+    {
+      "id": "reconnaissance",
+      "name": "Reconnaissance",
+      "ttp_reports": 0
+    },
+    {
+      "id": "resource-development",
+      "name": "Resource Development",
+      "ttp_reports": 0
+    },
+    {
+      "id": "initial-access",
+      "name": "Initial Access",
+      "ttp_reports": 1
+    },
+    {
+      "id": "execution",
+      "name": "Execution",
+      "ttp_reports": 1
+    },
+    {
+      "id": "persistence",
+      "name": "Persistence",
+      "ttp_reports": 0
+    },
+    {
+      "id": "privilege-escalation",
+      "name": "Privilege Escalation",
+      "ttp_reports": 0
+    },
+    {
+      "id": "defense-evasion",
+      "name": "Defense Evasion",
+      "ttp_reports": 0
+    },
+    {
+      "id": "credential-access",
+      "name": "Credential Access",
+      "ttp_reports": 2
+    },
+    {
+      "id": "discovery",
+      "name": "Discovery",
+      "ttp_reports": 0
+    },
+    {
+      "id": "lateral-movement",
+      "name": "Lateral Movement",
+      "ttp_reports": 1
+    },
+    {
+      "id": "collection",
+      "name": "Collection",
+      "ttp_reports": 1
+    },
+    {
+      "id": "command-and-control",
+      "name": "Command and Control",
+      "ttp_reports": 1
+    },
+    {
+      "id": "exfiltration",
+      "name": "Exfiltration",
+      "ttp_reports": 1
+    },
+    {
+      "id": "impact",
+      "name": "Impact",
+      "ttp_reports": 0
+    }
+  ]
+}

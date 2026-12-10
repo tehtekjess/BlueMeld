@@ -6,16 +6,16 @@
   "brief": {
     "text": "INVOICE SPIDER sends invoice-themed macro documents to finance staff. On opening, encoded PowerShell fetches a second stage and beacons every 60 seconds over HTTPS. Within two hours the operators enumerate domain admins, move to the finance file server over SMB with the victim's account, archive the share with a password, and send it out over 443/tcp. Expect the same lure at other finance teams.",
     "tlp": "AMBER",
-    "updated_at": "2026-10-20T08:08:43.956395Z"
+    "updated_at": "2026-12-10T15:38:27.103504Z"
   },
   "brief_versions": [
     {
       "acknowledged": false,
       "change_note": "First brief after the Blue team 1 intrusion.",
-      "id": "abv_01M5C5P2NWMEAZ19H9FNTEW9AX",
+      "id": "abv_01M9G9P6D7Z6NCZBZASSWSNX56",
       "moved": [],
       "number": 1,
-      "published_at": "2026-10-20T08:08:43.963119Z",
+      "published_at": "2026-12-10T15:38:27.110426Z",
       "published_by_name": "Ian Walsh",
       "report_count": 4,
       "shared_with_teams": false,
@@ -27,15 +27,15 @@
         "systems": [
           {
             "label": "FS-01",
-            "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+            "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
           },
           {
             "label": "MAIL-01",
-            "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+            "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
           },
           {
             "label": "WKS-FIN-07",
-            "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+            "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
           }
         ],
         "techniques": [
@@ -74,13 +74,13 @@
         ],
         "workspaces": [
           {
-            "id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9",
+            "id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX",
             "name": "Blue team 1",
             "reports": 4
           }
         ]
       },
-      "threat_actor_id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+      "threat_actor_id": "ta_01M9G9P5JTRAXVMSJW51R7BRGH",
       "tlp": "AMBER"
     }
   ],
@@ -91,7 +91,7 @@
   },
   "curation": "curated",
   "description": "Invoice-themed macro lures against finance staff, followed by quick movement to file servers and data theft over HTTPS.",
-  "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+  "id": "ta_01M9G9P5JTRAXVMSJW51R7BRGH",
   "is_default": false,
   "kind": "cluster",
   "name": "INVOICE SPIDER",
@@ -104,15 +104,15 @@
     "systems": [
       {
         "label": "FS-01",
-        "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+        "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
       },
       {
         "label": "MAIL-01",
-        "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+        "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
       },
       {
         "label": "WKS-FIN-07",
-        "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+        "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
       }
     ],
     "techniques": [
@@ -151,7 +151,7 @@
     ],
     "workspaces": [
       {
-        "id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9",
+        "id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX",
         "name": "Blue team 1",
         "reports": 4
       }
@@ -168,10 +168,10 @@
         "required_met": 10,
         "required_total": 10
       },
-      "current_version_id": "ver_01M5C5P24AGXAFWTRMXPZMB3SZ",
+      "current_version_id": "ver_01M9G9P60CNTTFM7GW1XZHZYBH",
       "first_seen": "2026-09-21T13:58:40Z",
-      "id": "ttp_01M5C5P1RC68ABJ2ZR8JE481Z0",
-      "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "id": "ttp_01M9G9P5W8TEKAS97ZY646FX4X",
+      "investigation_id": "inv_01M9G9P5JZD4BY1Z5PJK1CGK8H",
       "key": "BLUE1-T1",
       "number": 1,
       "status": "accepted",
@@ -183,14 +183,14 @@
       "tactic": "initial-access",
       "technique_name": "Spearphishing Attachment",
       "threat_actor": {
-        "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+        "id": "ta_01M9G9P5JTRAXVMSJW51R7BRGH",
         "is_default": false,
         "name": "INVOICE SPIDER"
       },
-      "threat_actor_id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+      "threat_actor_id": "ta_01M9G9P5JTRAXVMSJW51R7BRGH",
       "title": "Spearphishing Attachment on MAIL-01",
-      "updated_at": "2026-10-20T08:08:43.256920Z",
-      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+      "updated_at": "2026-12-10T15:38:26.594610Z",
+      "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
     },
     {
       "attack_id": "T1059.001",
@@ -202,10 +202,10 @@
         "required_met": 8,
         "required_total": 8
       },
-      "current_version_id": "ver_01M5C5P264MK7B12P87GCVG9XH",
+      "current_version_id": "ver_01M9G9P61RJHZ4ZJRNKGX32R19",
       "first_seen": "2026-09-21T14:03:11Z",
-      "id": "ttp_01M5C5P1ZW6PWQRZPJ677AK6DH",
-      "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "id": "ttp_01M9G9P5X59FBE7H4X1N31TFDT",
+      "investigation_id": "inv_01M9G9P5JZD4BY1Z5PJK1CGK8H",
       "key": "BLUE1-T2",
       "number": 2,
       "status": "accepted",
@@ -217,14 +217,14 @@
       "tactic": "execution",
       "technique_name": "PowerShell",
       "threat_actor": {
-        "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+        "id": "ta_01M9G9P5JTRAXVMSJW51R7BRGH",
         "is_default": false,
         "name": "INVOICE SPIDER"
       },
-      "threat_actor_id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+      "threat_actor_id": "ta_01M9G9P5JTRAXVMSJW51R7BRGH",
       "title": "PowerShell on WKS-FIN-07",
-      "updated_at": "2026-10-20T08:08:43.270106Z",
-      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+      "updated_at": "2026-12-10T15:38:26.609323Z",
+      "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
     },
     {
       "attack_id": "T1071.001",
@@ -236,10 +236,10 @@
         "required_met": 8,
         "required_total": 8
       },
-      "current_version_id": "ver_01M5C5P27MWW8PT7ASXWMQDHHV",
+      "current_version_id": "ver_01M9G9P62X540XB5R917MMGN5J",
       "first_seen": "2026-09-21T14:31:07Z",
-      "id": "ttp_01M5C5P20APFWNQSVKAY8DD61P",
-      "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "id": "ttp_01M9G9P5XKT1SMX6ADZTSKDAAV",
+      "investigation_id": "inv_01M9G9P5JZD4BY1Z5PJK1CGK8H",
       "key": "BLUE1-T3",
       "number": 3,
       "status": "accepted",
@@ -251,14 +251,14 @@
       "tactic": "command-and-control",
       "technique_name": "Web Protocols",
       "threat_actor": {
-        "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+        "id": "ta_01M9G9P5JTRAXVMSJW51R7BRGH",
         "is_default": false,
         "name": "INVOICE SPIDER"
       },
-      "threat_actor_id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+      "threat_actor_id": "ta_01M9G9P5JTRAXVMSJW51R7BRGH",
       "title": "Web Protocols on 203.0.113.44",
-      "updated_at": "2026-10-20T08:08:43.287367Z",
-      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+      "updated_at": "2026-12-10T15:38:26.621332Z",
+      "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
     },
     {
       "attack_id": "T1021.002",
@@ -270,10 +270,10 @@
         "required_met": 9,
         "required_total": 9
       },
-      "current_version_id": "ver_01M5C5P28ZYRZPEPZ6V4GYGT3T",
+      "current_version_id": "ver_01M9G9P640FXCFF2PMFZVF60AZ",
       "first_seen": "2026-09-21T15:47:19Z",
-      "id": "ttp_01M5C5P20V758XF5P1FKKF4AXM",
-      "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "id": "ttp_01M9G9P5Y0S6QZKM7REP8R8ZZH",
+      "investigation_id": "inv_01M9G9P5JZD4BY1Z5PJK1CGK8H",
       "key": "BLUE1-T4",
       "number": 4,
       "status": "accepted",
@@ -285,14 +285,14 @@
       "tactic": "lateral-movement",
       "technique_name": "SMB/Windows Admin Shares",
       "threat_actor": {
-        "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+        "id": "ta_01M9G9P5JTRAXVMSJW51R7BRGH",
         "is_default": false,
         "name": "INVOICE SPIDER"
       },
-      "threat_actor_id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+      "threat_actor_id": "ta_01M9G9P5JTRAXVMSJW51R7BRGH",
       "title": "SMB/Windows Admin Shares on FS-01",
-      "updated_at": "2026-10-20T08:08:43.299707Z",
-      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+      "updated_at": "2026-12-10T15:38:26.631639Z",
+      "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
     },
     {
       "attack_id": "T1560.001",
@@ -304,10 +304,10 @@
         "required_met": 9,
         "required_total": 9
       },
-      "current_version_id": "ver_01M5C5P2AFYXSBBNG5KKC7VEWB",
+      "current_version_id": "ver_01M9G9P651ABB2Q68EQP67BSYX",
       "first_seen": "2026-09-21T16:05:02Z",
-      "id": "ttp_01M5C5P216QQ33S0K2Z0H8C28G",
-      "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "id": "ttp_01M9G9P5Y994TZ6ZAD6WSFZ09C",
+      "investigation_id": "inv_01M9G9P5JZD4BY1Z5PJK1CGK8H",
       "key": "BLUE1-T5",
       "number": 5,
       "status": "with_management",
@@ -319,14 +319,14 @@
       "tactic": "collection",
       "technique_name": "Archive via Utility",
       "threat_actor": {
-        "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+        "id": "ta_01M9G9P5JTRAXVMSJW51R7BRGH",
         "is_default": false,
         "name": "INVOICE SPIDER"
       },
-      "threat_actor_id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+      "threat_actor_id": "ta_01M9G9P5JTRAXVMSJW51R7BRGH",
       "title": "Archive via Utility on FS-01",
-      "updated_at": "2026-10-20T08:08:43.330292Z",
-      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+      "updated_at": "2026-12-10T15:38:26.645931Z",
+      "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
     },
     {
       "attack_id": "T1048",
@@ -340,8 +340,8 @@
       },
       "current_version_id": null,
       "first_seen": "2026-09-21T16:22:29Z",
-      "id": "ttp_01M5C5P225XDZG48Y66A5XJHAW",
-      "investigation_id": "inv_01M5C5P1EGCDRVXZAK4QFX5CF1",
+      "id": "ttp_01M9G9P5YRG47JXMWD3AESDAJD",
+      "investigation_id": "inv_01M9G9P5JZD4BY1Z5PJK1CGK8H",
       "key": "BLUE1-T6",
       "number": 6,
       "status": "intel_review",
@@ -353,15 +353,15 @@
       "tactic": "exfiltration",
       "technique_name": "Exfiltration Over Alternative Protocol",
       "threat_actor": {
-        "id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+        "id": "ta_01M9G9P5JTRAXVMSJW51R7BRGH",
         "is_default": false,
         "name": "INVOICE SPIDER"
       },
-      "threat_actor_id": "ta_01M5C5P1ECF6HGT3PERHEMVAV0",
+      "threat_actor_id": "ta_01M9G9P5JTRAXVMSJW51R7BRGH",
       "title": "Exfiltration Over Alternative Protocol on 198.51.100.23",
-      "updated_at": "2026-10-20T08:08:43.344663Z",
-      "workspace_id": "ws_01M5C5P0MDY5EQ1BH9VPMVTBA9"
+      "updated_at": "2026-12-10T15:38:26.657536Z",
+      "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
     }
   ],
-  "updated_at": "2026-10-20T08:08:42.700730Z"
+  "updated_at": "2026-12-10T15:38:26.266990Z"
 }
