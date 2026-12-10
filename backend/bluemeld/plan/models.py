@@ -1,16 +1,17 @@
-"""plan: a team's working theory, kept version by version with the changes suggested to it, and what the team
-knows: its facts and assumptions (SPEC 2.21)."""
+"""plan: a team's working theory, kept version by version with the changes suggested to it, what the team knows (its
+facts and assumptions), and its hypotheses (SPEC 2.21)."""
 
 from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
-from typing import Final
+from typing import ClassVar, Final
 
 from sqlalchemy import ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..db import Base, UTCDateTime, new_id, utcnow
+from .suggested import SuggestedRow
 
 
 class TheoryState(StrEnum):
@@ -34,6 +35,17 @@ class KnownKind(StrEnum):
 
 
 KNOWN_KINDS: Final = tuple(KnownKind)
+
+
+class Verdict(StrEnum):
+    """What testing has shown of a hypothesis so far; a refuted one stays on the plan."""
+
+    TESTING = "testing"
+    SUPPORTED = "supported"
+    REFUTED = "refuted"
+
+
+VERDICTS: Final = tuple(Verdict)
 
 
 class PlanTheory(Base):
@@ -69,3 +81,28 @@ class PlanKnown(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     ruled_out_by: Mapped[str | None] = mapped_column(String(40), nullable=True)
     ruled_out_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
+class PlanHypothesis(SuggestedRow):
+    """What a team thinks the actor did at one stage, under an ATT&CK tactic; or a change suggested to one, with the
+    fields it leaves alone empty. Not a board's own hypothesis (`boards.models.Hypothesis`)."""
+
+    __tablename__ = "plan_hypotheses"
+    noun: ClassVar[str] = "hypothesis"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("phy"))
+    tactic: Mapped[str] = mapped_column(String(60), default="")  # its shortname: initial-access
+    text: Mapped[str] = mapped_column(Text, default="")
+    why: Mapped[str] = mapped_column(Text, default="")
+    verdict: Mapped[str] = mapped_column(String(10), default=Verdict.TESTING)
+
+
+class PlanHypothesisRequirement(Base):
+    """A requirement a hypothesis would help answer; a suggested change's, the ones it would be left with."""
+
+    __tablename__ = "plan_hypothesis_requirements"
+    hypothesis_id: Mapped[str] = mapped_column(ForeignKey("plan_hypotheses.id", ondelete="CASCADE"), primary_key=True)
+    requirement_id: Mapped[str] = mapped_column(
+        ForeignKey("requirements.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
