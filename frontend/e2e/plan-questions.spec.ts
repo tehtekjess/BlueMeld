@@ -117,7 +117,7 @@ test("a hunter suggests a question, Management approves it, the lead gives it an
   await clickForToast(menuItem(lena.page, "Priority: Low"), lena.page, "Priority set to low");
   await expect(lenas.getByText("Low", { exact: true })).toBeVisible();
   await expect(patsRow.getByText("Low", { exact: true })).toBeVisible(); // and Pat's plan says so
-  await expect(patsRow.getByText("Pat Planner")).toBeVisible();
+  await expect(patsRow.getByText("You", { exact: true })).toBeVisible(); // Pat, who owns it now
 
   // Ian, of the Intel cell, answers it
   const ian = await as(browser, "ian");

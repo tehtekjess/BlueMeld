@@ -72,7 +72,7 @@
 
 /* ---- by priority: room for Move up and Move down ---- */
 .plan-by-priority > .plan-cols {
-  --plan-q-start: 12px;
+  --plan-q-start: 34px;
 }
 
 .plan-by-priority.has-move .plan-q {
