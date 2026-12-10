@@ -1,13 +1,13 @@
 [
   {
-    "card_id": "crd_01M9G9P671KZBQPPS3K78CA6B7",
-    "created_at": "2026-12-10T15:38:26.916739Z",
-    "id": "asr_01M9G9P6748F7VCDH8STKHXKPE",
+    "card_id": "crd_01M9GFQ30ZWNGQ1743W3TCH1ZD",
+    "created_at": "2026-12-10T17:23:47.874605Z",
+    "id": "asr_01M9GFQ312R41V9NJTM0SZYDK1",
     "investigation": {
-      "id": "inv_01M9G9P65NDK03V7SSMRQ1F2TD",
+      "id": "inv_01M9GFQ2Z0H0A57JQFD8F0GB9B",
       "number": 2,
       "title": "Suspicious scheduled task on WKS-HR-02",
-      "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
+      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
     },
     "platform": "CrowdStrike",
     "question": "How do I pull the full process tree for upd.exe from Falcon for the last 24 hours?",

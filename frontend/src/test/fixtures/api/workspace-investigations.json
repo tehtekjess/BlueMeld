@@ -6,21 +6,21 @@
     "closed_at": null,
     "event_count": 1,
     "hypothesis": null,
-    "id": "inv_01M9G9P6BZ520BR66013C44C65",
-    "last_activity_at": "2026-12-10T15:38:27.323615Z",
+    "id": "inv_01M9GFQ37PDHYTWBE1WR6FRAK4",
+    "last_activity_at": "2026-12-10T17:23:48.394308Z",
     "legal_hold": false,
     "management_summary": "",
     "members": [
       {
         "name": "Alice Hunter",
-        "user_id": "usr_01M9G9P4N67TTJWH04FGVJMNYE"
+        "user_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3"
       }
     ],
     "merged_into_id": null,
     "number": 5,
     "observable_count": 3,
-    "opened_at": "2026-12-10T15:38:27.071035Z",
-    "opened_by": "usr_01M9G9P4N67TTJWH04FGVJMNYE",
+    "opened_at": "2026-12-10T17:23:48.086621Z",
+    "opened_by": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
     "origin": "observation",
     "origin_detail": null,
     "pending_action_requests": 0,
@@ -41,7 +41,7 @@
       "total": 0,
       "under_review": 0
     },
-    "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
+    "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
   },
   {
     "assessment": "",
@@ -50,21 +50,21 @@
     "closed_at": null,
     "event_count": 1,
     "hypothesis": "Persistence via a scheduled task that launches a second-stage binary",
-    "id": "inv_01M9G9P65NDK03V7SSMRQ1F2TD",
-    "last_activity_at": "2026-12-10T15:38:27.323601Z",
+    "id": "inv_01M9GFQ2Z0H0A57JQFD8F0GB9B",
+    "last_activity_at": "2026-12-10T17:23:48.394297Z",
     "legal_hold": false,
     "management_summary": "",
     "members": [
       {
         "name": "Alice Hunter",
-        "user_id": "usr_01M9G9P4N67TTJWH04FGVJMNYE"
+        "user_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3"
       }
     ],
     "merged_into_id": null,
     "number": 2,
     "observable_count": 3,
-    "opened_at": "2026-12-10T15:38:26.869715Z",
-    "opened_by": "usr_01M9G9P4N67TTJWH04FGVJMNYE",
+    "opened_at": "2026-12-10T17:23:47.808638Z",
+    "opened_by": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
     "origin": "observation",
     "origin_detail": "alert",
     "pending_action_requests": 1,
@@ -89,7 +89,7 @@
       "total": 1,
       "under_review": 0
     },
-    "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
+    "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
   },
   {
     "assessment": "",
@@ -98,21 +98,21 @@
     "closed_at": null,
     "event_count": 1,
     "hypothesis": null,
-    "id": "inv_01M9G9P699702V5HMBSBNJ9HV0",
-    "last_activity_at": "2026-12-10T15:38:27.321293Z",
+    "id": "inv_01M9GFQ341B5SXPQ0TMK4KKTD0",
+    "last_activity_at": "2026-12-10T17:23:48.392068Z",
     "legal_hold": false,
     "management_summary": "",
     "members": [
       {
         "name": "Lee Park",
-        "user_id": "usr_01M9G9P4QRDY08XY42Q3J0WAJY"
+        "user_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM"
       }
     ],
     "merged_into_id": null,
     "number": 4,
     "observable_count": 6,
-    "opened_at": "2026-12-10T15:38:26.985437Z",
-    "opened_by": "usr_01M9G9P4QRDY08XY42Q3J0WAJY",
+    "opened_at": "2026-12-10T17:23:47.969706Z",
+    "opened_by": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
     "origin": "hypothesis",
     "origin_detail": null,
     "pending_action_requests": 1,
@@ -137,7 +137,7 @@
       "total": 1,
       "under_review": 1
     },
-    "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
+    "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
   },
   {
     "assessment": "",
@@ -146,21 +146,21 @@
     "closed_at": null,
     "event_count": 2,
     "hypothesis": null,
-    "id": "inv_01M9G9P67CR078RQQTAFKK566J",
-    "last_activity_at": "2026-12-10T15:38:26.984230Z",
+    "id": "inv_01M9GFQ316MC5A6K504742B3XE",
+    "last_activity_at": "2026-12-10T17:23:47.967835Z",
     "legal_hold": false,
     "management_summary": "",
     "members": [
       {
         "name": "Lee Park",
-        "user_id": "usr_01M9G9P4QRDY08XY42Q3J0WAJY"
+        "user_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM"
       }
     ],
     "merged_into_id": null,
     "number": 3,
     "observable_count": 3,
-    "opened_at": "2026-12-10T15:38:26.924574Z",
-    "opened_by": "usr_01M9G9P4QRDY08XY42Q3J0WAJY",
+    "opened_at": "2026-12-10T17:23:47.878928Z",
+    "opened_by": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
     "origin": "hypothesis",
     "origin_detail": null,
     "pending_action_requests": 0,
@@ -185,7 +185,7 @@
       "total": 1,
       "under_review": 1
     },
-    "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
+    "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
   },
   {
     "assessment": "Targeted data theft against finance: a tailored invoice lure, quick discovery of admin groups, a direct move to the finance share, and a password-protected archive.",
@@ -194,25 +194,25 @@
     "closed_at": null,
     "event_count": 10,
     "hypothesis": "Targeted intrusion: phishing to finance, then data theft from the finance share",
-    "id": "inv_01M9G9P5JZD4BY1Z5PJK1CGK8H",
-    "last_activity_at": "2026-12-10T15:38:26.868819Z",
+    "id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+    "last_activity_at": "2026-12-10T17:23:47.807249Z",
     "legal_hold": false,
     "management_summary": "A finance employee opened a malicious email attachment on 21 September. Over the next two and a half hours the attacker used that employee's account to reach the finance file server and copy about 400 MB of finance files out of the company. The outside servers are now blocked and the workstation is isolated.",
     "members": [
       {
         "name": "Alice Hunter",
-        "user_id": "usr_01M9G9P4N67TTJWH04FGVJMNYE"
+        "user_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3"
       },
       {
         "name": "Lee Park",
-        "user_id": "usr_01M9G9P4QRDY08XY42Q3J0WAJY"
+        "user_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM"
       }
     ],
     "merged_into_id": null,
     "number": 1,
     "observable_count": 19,
-    "opened_at": "2026-12-10T15:38:26.271313Z",
-    "opened_by": "usr_01M9G9P4N67TTJWH04FGVJMNYE",
+    "opened_at": "2026-12-10T17:23:47.015933Z",
+    "opened_by": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
     "origin": "observation",
     "origin_detail": "alert",
     "pending_action_requests": 0,
@@ -247,6 +247,6 @@
       "total": 6,
       "under_review": 2
     },
-    "workspace_id": "ws_01M9G9P4HQS4E12Z9R6J7A27GX"
+    "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
   }
 ]
