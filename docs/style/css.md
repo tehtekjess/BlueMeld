@@ -36,7 +36,7 @@ All visual constants are custom properties on `:root` in `src/shared/styles/base
 
 ## 4. Files
 
-- **Global styles** live only in `shared/styles/`: `base.css` (tokens), `base-elements.css` (resets, typography, utilities), `components.css` and its parts `components-surfaces.css`, `components-shell.css` and `components-content.css` (the shared UI kit in `shared/ui/`), and `board.css` and its parts `board-reports.css` and `board-ttp.css` (shared board pieces). `index.ts` imports them in that order.
+- **Global styles** live only in `shared/styles/`: `base.css` (tokens), `base-elements.css` (resets, typography, utilities), `components.css` and its parts `components-surfaces.css`, `components-shell.css`, `components-content.css` and `components-checklist.css` (the shared UI kit in `shared/ui/`), and `board.css` and its parts `board-reports.css` and `board-ttp.css` (shared board pieces). `index.ts` imports them in that order.
 - **Each bundle or feature** has its own file, imported by its entry point or component. A class used by one feature lives in that feature's file.
 - **Files stay under about 400 lines;** split by component when they grow.
 

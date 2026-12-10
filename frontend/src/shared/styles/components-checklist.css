@@ -1,0 +1,116 @@
+/* Shared components, part 5 of 5 (after components-content.css): a list to tick, in a box of a set height
+   (shared/ui/FilterChecklist.tsx). */
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.checklist-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.checklist-note {
+  color: var(--muted);
+  font-size: 0.82em;
+}
+
+.checklist-none {
+  padding: 5px 0;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+/* the filter and the list are one box: the filter sits on top of the list it narrows */
+.checklist-frame {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.checklist-find {
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.checklist-find::placeholder {
+  color: var(--faint);
+}
+
+.checklist-find:focus-visible {
+  outline-offset: -2px;
+}
+
+.checklist-box {
+  max-height: min(260px, 32vh);
+  padding: 2px 10px 6px;
+  overflow-y: auto;
+}
+
+.checklist-heading {
+  position: sticky;
+  top: -2px;
+  z-index: var(--z-sticky);
+  padding: 6px 0 2px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.76em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 0;
+  cursor: pointer;
+}
+
+.checklist-item input {
+  flex: none;
+  margin: 3px 0 0;
+}
+
+.checklist-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A form in a dialog that holds a checklist: the list gives up height first, so the dialog fits a laptop's window with
+   its buttons in view, and the dialog itself scrolls only on a very short screen. */
+.checklist-form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.checklist-form .checklist,
+.checklist-form .checklist-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.checklist-form .checklist-box {
+  flex: 1 1 auto;
+  min-height: 120px;
+}

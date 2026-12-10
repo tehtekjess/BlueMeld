@@ -1,6 +1,6 @@
-/* Shared components, part 1 of 4: buttons, form controls, badges, TLP pills, chips, highlights and key caps.
-   Parts 2 to 4 (components-surfaces.css, components-shell.css, components-content.css) follow in that order;
-   shared/styles/index.ts imports them, so the cascade is that of one file. */
+/* Shared components, part 1 of 5: buttons, form controls, badges, TLP pills, chips, highlights and key caps.
+   Parts 2 to 5 (components-surfaces.css, components-shell.css, components-content.css, components-checklist.css)
+   follow in that order; shared/styles/index.ts imports them, so the cascade is that of one file. */
 
 /* ---- buttons ---- */
 .btn {

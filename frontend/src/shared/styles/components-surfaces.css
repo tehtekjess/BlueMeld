@@ -1,4 +1,4 @@
-/* Shared components, part 2 of 4 (after components.css): panels, empty states, tables, tabs, segmented
+/* Shared components, part 2 of 5 (after components.css): panels, empty states, tables, tabs, segmented
    controls, dialogs, toasts and the dropdown menu. */
 
 /* ---- panels ---- */
@@ -40,7 +40,8 @@
   color: var(--muted);
 }
 
-.empty svg {
+/* its own icon, not the one on its button */
+.empty > svg {
   opacity: 0.5;
   margin-bottom: 6px;
 }

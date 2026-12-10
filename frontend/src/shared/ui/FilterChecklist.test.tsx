@@ -1,0 +1,153 @@
+import { describe, expect, it, vi } from "vitest";
+import { useState } from "react";
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { renderPage } from "../../test/render";
+import { FilterChecklist, type ChecklistItem } from "./FilterChecklist";
+import { Modal } from "./Modal";
+
+function items(n: number, group?: (i: number) => string): ChecklistItem[] {
+  return Array.from({ length: n }, (_, i) => ({ id: `r${i + 1}`, label: `Requirement ${i + 1}`, group: group?.(i) }));
+}
+
+function Harness({ list, start = [] }: { list: ChecklistItem[]; start?: string[] }) {
+  const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set(start));
+  return (
+    <FilterChecklist
+      legend="Requirements"
+      items={list}
+      chosen={chosen}
+      onChange={setChosen}
+      find="Find a requirement"
+      none="No requirements yet."
+    />
+  );
+}
+
+const box = (name: string) => screen.getByRole("checkbox", { name });
+const find = () => screen.getByRole("searchbox", { name: "Find a requirement" });
+
+describe("A list to tick", () => {
+  it("has no filter while the list is short", () => {
+    renderPage(<Harness list={items(7)} />);
+
+    expect(screen.getByRole("group", { name: "Requirements" })).toBeInTheDocument();
+    expect(screen.getAllByRole("checkbox")).toHaveLength(7);
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+    expect(screen.getByText("None chosen")).toBeInTheDocument();
+  });
+
+  it("gets a filter once it is long, and keeps what was ticked while it narrows", async () => {
+    renderPage(<Harness list={items(20)} start={["r12"]} />);
+
+    expect(screen.getByText("1 chosen")).toBeInTheDocument();
+    await userEvent.type(find(), "requirement 1");
+
+    expect(screen.getAllByRole("checkbox")).toHaveLength(11); // 1 and 10 to 19
+    expect(screen.getByText("11 of 20 shown")).toBeInTheDocument();
+    await userEvent.click(box("Requirement 13"));
+    expect(screen.getByText("2 chosen")).toBeInTheDocument();
+    await userEvent.clear(find());
+    expect(box("Requirement 12")).toBeChecked();
+    expect(box("Requirement 13")).toBeChecked();
+  });
+
+  it("says when nothing matches, and when there is nothing to tick", async () => {
+    const { unmount } = renderPage(<Harness list={items(9)} />);
+    await userEvent.type(find(), " zzz ");
+    expect(screen.getByText("Nothing matches “zzz”.")).toBeInTheDocument();
+    unmount();
+
+    renderPage(<Harness list={[]} />);
+    expect(screen.getByText("No requirements yet.")).toBeInTheDocument();
+  });
+
+  it("groups items under headings in the order the headings first appear", () => {
+    renderPage(<Harness list={items(4, (i) => (i % 2 ? "Collection" : "Exfiltration"))} />);
+
+    const [first, second, ...more] = within(screen.getByRole("group", { name: "Requirements" })).getAllByRole("group");
+    expect(first).toHaveAccessibleName("Exfiltration");
+    expect(second).toHaveAccessibleName("Collection");
+    expect(more).toEqual([]);
+    expect(within(second!).getAllByRole("checkbox")).toHaveLength(2);
+  });
+
+  it("lists what was ticked when it opened first, under Chosen, and keeps it there once unticked", async () => {
+    renderPage(<Harness list={items(4, () => "Collection")} start={["r3"]} />);
+
+    const chosen = screen.getByRole("group", { name: "Chosen" });
+    expect(within(chosen).getAllByRole("checkbox")).toHaveLength(1);
+    expect(screen.getAllByRole("checkbox")[0]).toHaveAccessibleName("Requirement 3");
+    await userEvent.click(box("Requirement 3"));
+    expect(within(screen.getByRole("group", { name: "Chosen" })).getByRole("checkbox")).not.toBeChecked();
+    await userEvent.click(box("Requirement 1"));
+    expect(within(screen.getByRole("group", { name: "Collection" })).getAllByRole("checkbox")).toHaveLength(3);
+  });
+
+  it("heads the rest Others once Chosen leads a list with no headings of its own", () => {
+    renderPage(<Harness list={items(3)} start={["r2"]} />);
+
+    expect(within(screen.getByRole("group", { name: "Chosen" })).getAllByRole("checkbox")).toHaveLength(1);
+    expect(within(screen.getByRole("group", { name: "Others" })).getAllByRole("checkbox")).toHaveLength(2);
+  });
+
+  it("unticks an item ticked before", async () => {
+    const onChange = vi.fn();
+    renderPage(
+      <FilterChecklist
+        legend="Requirements"
+        items={items(2)}
+        chosen={new Set(["r1"])}
+        onChange={onChange}
+        find="Find"
+        none="None"
+      />,
+    );
+
+    await userEvent.click(box("Requirement 1"));
+
+    expect([...(onChange.mock.calls[0]![0] as Set<string>)]).toEqual([]);
+  });
+
+  it("is ticked by keyboard, and reads a hidden legend out", async () => {
+    const onChange = vi.fn();
+    renderPage(
+      <FilterChecklist
+        legend="Hypotheses that support it"
+        legendHidden
+        items={[{ id: "h1", label: "The actor hides", hint: "Defense evasion" }]}
+        chosen={new Set()}
+        onChange={onChange}
+        find="Find"
+        none="None"
+      />,
+    );
+
+    expect(screen.getByRole("group", { name: "Hypotheses that support it" })).toBeInTheDocument();
+    expect(screen.getByText("Hypotheses that support it")).toHaveClass("sr-only");
+    expect(screen.getByText("Defense evasion")).toBeInTheDocument();
+    await userEvent.tab();
+    expect(screen.getByRole("checkbox")).toHaveFocus();
+    await userEvent.keyboard(" ");
+    expect([...(onChange.mock.calls[0]![0] as Set<string>)]).toEqual(["h1"]);
+  });
+
+  it("empties the filter on Escape before the dialog it is in closes", async () => {
+    const onClose = vi.fn();
+    renderPage(
+      <Modal title="Requirements" onClose={onClose}>
+        <Harness list={items(9)} />
+      </Modal>,
+    );
+    await userEvent.type(find(), "requirement 2");
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+
+    await userEvent.keyboard("{Escape}");
+    expect(onClose).not.toHaveBeenCalled();
+    expect(find()).toHaveValue("");
+    expect(screen.getAllByRole("checkbox")).toHaveLength(9);
+
+    await userEvent.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+});
