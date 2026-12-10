@@ -1,6 +1,5 @@
 // The plan by priority (SPEC 2.21): every question in the order it is worked, under High, Medium and Low.
-import { useEffect, useId, useRef, type ReactElement } from "react";
-import { plural } from "../format";
+import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { toastError } from "../toast";
 import type { PlanLevel, PlanQuestion } from "../types";
 import { cx } from "../ui/cx";
@@ -10,7 +9,7 @@ import { waitingCounts, waitingWords } from "./hypotheses";
 import { PlanColumns } from "./PlanColumns";
 import type { PlanRows } from "./planRows";
 import { QuestionRow } from "./QuestionRow";
-import { canMove, LEVELS, levelLabel, questionCounts } from "./questions";
+import { answeredWords, canMove, LEVELS, levelLabel, questionCounts } from "./questions";
 
 const LEVEL_HINT: Readonly<Record<PlanLevel, string>> = {
   high: "Worked first, from the top",
@@ -43,32 +42,45 @@ export function PlanByPriority({ questions, plan, moves }: PlanByPriorityProps):
   );
 }
 
-/** The questions at one priority; those suggested come after the ones on the plan, as the server lists them. */
-function LevelGroup({ level, questions, plan, moves }: PlanByPriorityProps & { level: PlanLevel }): ReactElement {
+type LevelGroupProps = PlanByPriorityProps & { level: PlanLevel };
+
+/** The questions at one priority under a heading that folds them away; those suggested come after the ones on the
+ * plan, as the server lists them. */
+function LevelGroup({ level, questions, plan, moves }: LevelGroupProps): ReactElement {
   const headingId = useId();
+  const [folded, setFolded] = useState(false);
   const waiting = waitingWords(waitingCounts(questions));
   return (
     <section className="plan-group" aria-labelledby={headingId}>
-      <GroupHead id={headingId} name={levelLabel(level)} summary={LEVEL_HINT[level]}>
-        <span className="plan-meta">{plural(questionCounts(questions).questions, "question")}</span>
+      <GroupHead
+        id={headingId}
+        name={levelLabel(level)}
+        folded={folded}
+        onFold={() => setFolded(!folded)}
+        summary={LEVEL_HINT[level]}
+      >
+        <span className="plan-meta">{answeredWords(questionCounts(questions)) || "No questions"}</span>
         {waiting && <span className="badge badge-accent">{waiting}</span>}
       </GroupHead>
-      {questions.length === 0 ? (
-        <p className="plan-none plan-pad">Nothing at this priority.</p>
-      ) : (
-        <ul className="plan-q-list flat" aria-labelledby={headingId}>
-          {questions.map((q) => (
-            <QuestionRow
-              key={q.id}
-              q={q}
-              plan={plan}
-              placed
-              move={moves ? (textId) => <Mover q={q} plan={plan} textId={textId} /> : undefined}
-            />
-          ))}
-        </ul>
-      )}
+      {!folded && <LevelQuestions level={level} questions={questions} plan={plan} moves={moves} titleId={headingId} />}
     </section>
+  );
+}
+
+function LevelQuestions({ questions, plan, moves, titleId }: LevelGroupProps & { titleId: string }): ReactElement {
+  if (questions.length === 0) return <p className="plan-none plan-pad">Nothing at this priority.</p>;
+  return (
+    <ul className="plan-q-list flat" aria-labelledby={titleId}>
+      {questions.map((q) => (
+        <QuestionRow
+          key={q.id}
+          q={q}
+          plan={plan}
+          placed
+          move={moves ? (textId) => <Mover q={q} plan={plan} textId={textId} /> : undefined}
+        />
+      ))}
+    </ul>
   );
 }
 

@@ -67,7 +67,9 @@ describe("Counting a plan's questions", () => {
     });
 
     expect(servingRequirement(list, first!)).toEqual({ hypotheses: 1, questions: 3, answered: 2 });
-    expect(servingWords(servingRequirement(list, first!))).toEqual(["1 hypothesis", "2 of 3 questions answered"]);
+    expect(servingWords(servingRequirement(list, first!))).toEqual(["1 hypothesis", "1 question still open"]);
+    expect(servingWords({ hypotheses: 0, questions: 3, answered: 3 })).toEqual(["3 questions answered"]);
+    expect(servingWords({ hypotheses: 2, questions: 0, answered: 0 })).toEqual(["2 hypotheses"]);
     expect(servingWords(servingRequirement(list, "req_other"))).toEqual([]);
   });
 

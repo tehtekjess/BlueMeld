@@ -9,6 +9,7 @@ import { byWhen, type DecisionWords } from "./bits";
 import { ClampedText } from "./ClampedText";
 import { placeOf, type Place, type PlanRows } from "./planRows";
 import { QuestionMenu } from "./QuestionMenu";
+import type { Reader } from "./questions";
 import { SuggestedQuestionChange } from "./SuggestedQuestionChange";
 import { Suggestion } from "./Suggestion";
 
@@ -33,13 +34,16 @@ export function QuestionRow({ q, plan, placed, move }: QuestionRowProps): ReactE
   const suggested = q.state === "suggested";
   const place = placed ? placeOf(q, plan) : null;
   return (
-    <li className={cx("plan-q", suggested && "suggested")} data-keeps-focus={q.id}>
+    <li
+      className={cx("plan-q", suggested && "suggested", q.status === "answered" && "answered")}
+      data-keeps-focus={q.id}
+    >
       {place && <Crumb place={place} />}
       {move !== undefined && <div className="plan-q-move">{move?.(textId)}</div>}
       <div id={textId} className="plan-q-main plan-q-text" tabIndex={-1}>
         {q.text}
       </div>
-      <Cells q={q} />
+      <Cells q={q} reader={plan.reader} />
       <div className="plan-q-actions">
         <QuestionMenu q={q} plan={plan} textId={textId} />
       </div>
@@ -57,8 +61,14 @@ function Crumb({ place }: { place: Place }): ReactElement {
   );
 }
 
+/** Who owns it: "You", for the reader. */
+function ownerWords({ owner }: PlanQuestion, reader: Reader): ReactNode {
+  if (!owner) return "Nobody";
+  return owner.id === reader.id ? <strong>You</strong> : (owner.name ?? "Someone");
+}
+
 /** Its columns. Each says what it is for someone who can't see the heading over it. */
-function Cells({ q }: { q: PlanQuestion }): ReactElement {
+function Cells({ q, reader }: { q: PlanQuestion; reader: Reader }): ReactElement {
   return (
     <>
       <div className="plan-q-pri">
@@ -75,7 +85,7 @@ function Cells({ q }: { q: PlanQuestion }): ReactElement {
       </div>
       <div className={cx("plan-q-owner", !q.owner && "muted")}>
         <span className="sr-only">Owner: </span>
-        {q.owner ? (q.owner.name ?? "Someone") : "Nobody"}
+        {ownerWords(q, reader)}
       </div>
       <div className="plan-q-updated" title={fmtTime(q.updated_at)}>
         <span className="sr-only">Updated: </span>

@@ -16,7 +16,10 @@ export function PlanColumns({ first, move }: PlanColumnsProps): ReactElement {
       {first !== undefined && <span className="plan-cols-first">{first}</span>}
       <div className="plan-q">
         {move && <span className="plan-q-move">Move</span>}
-        <span className="plan-q-main">Question</span>
+        <span className="plan-q-main">
+          <span className={cx(first !== undefined && "plan-cols-wide")}>Question</span>
+          {first !== undefined && <span className="plan-cols-narrow">{first} and question</span>}
+        </span>
         <span className="plan-q-pri">Priority</span>
         <span className="plan-q-status">Status</span>
         <span className="plan-q-owner">Owner</span>

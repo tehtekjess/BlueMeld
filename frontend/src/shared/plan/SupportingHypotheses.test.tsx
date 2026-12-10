@@ -74,7 +74,8 @@ describe("The hypotheses that support a requirement", () => {
           question({ hypothesis_id: tasks.id }),
           question({ hypothesis_id: phish.id }), // it would help answer another
           question({ hypothesis_id: idea.id, state: "suggested" }),
-          question(underRequirement(2)),
+          question({ ...underRequirement(2), text: "Asked straight under it?" }),
+          question({ ...underRequirement(2), text: "Only suggested?", state: "suggested" }),
         ],
       }),
     );
@@ -83,7 +84,9 @@ describe("The hypotheses that support a requirement", () => {
       "It keeps a taskPersistence · 1 of 2 questions answeredTesting",
       "It is still in controlCommand and controlSupported",
     ]);
-    expect(details().getByText("2 hypotheses · 1 of 3 questions answered")).toBeInTheDocument();
+    expect(details().getByText("2 hypotheses · 2 questions still open")).toBeInTheDocument();
+    const asked = within(details().getByRole("list", { name: "Questions asked under it" })).getAllByRole("listitem");
+    expect(asked.map((i) => i.textContent)).toEqual(["Asked straight under it?Open"]);
   });
 
   it("counts the questions straight under it when no hypothesis would help", async () => {
@@ -91,7 +94,7 @@ describe("The hypotheses that support a requirement", () => {
       planList({ hypotheses: [phish], questions: [question({ ...underRequirement(2), ...answered() })] }),
     );
 
-    expect(await details().findByText("1 of 1 question answered")).toBeInTheDocument();
+    expect(await details().findByText("1 question answered")).toBeInTheDocument();
     expect(details().getByText("No hypothesis would help answer it yet.")).toBeInTheDocument();
   });
 

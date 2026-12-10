@@ -113,7 +113,7 @@ describe("A list to tick", () => {
     expect(screen.getByText("1 of 3 chosen")).toBeInTheDocument();
   });
 
-  it("leaves the one chosen in its own place, however long the list, when one is chosen of them all", async () => {
+  it("leaves the one chosen in its own place, however long the list, when one is chosen of them all", () => {
     const onChange = vi.fn();
     renderPage(
       <FilterChecklist

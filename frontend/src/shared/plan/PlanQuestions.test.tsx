@@ -56,14 +56,16 @@ describe("A question on a team's plan", () => {
   it("shows its words, priority, status, owner and when it last changed", async () => {
     openLists({
       list: withQuestions([
-        question({ ...under, text: "Whose?", level: "high", owner: LEE }),
+        question({ ...under, text: "Whose?", level: "high", owner: ALICE }),
+        question({ ...under, text: "Mine?", level: "high", owner: LEE }),
         question({ ...under, text: "Nobody's?", level: "low", ...answered("Yes, WKS-FIN-07.") }),
       ]),
     });
     await loaded();
 
     // each column says what it is, for someone who can't see the heading over it
-    expect(asked("Whose?")).toHaveTextContent(/^Whose\?Priority: HighStatus: OpenOwner: Lee ParkUpdated: 3h ago$/);
+    expect(asked("Whose?")).toHaveTextContent(/^Whose\?Priority: HighStatus: OpenOwner: Alice HunterUpdated: 3h ago$/);
+    expect(asked("Mine?")).toHaveTextContent("Owner: You"); // Lee's, who reads it
     expect(asked("Nobody's?")).toHaveTextContent(
       /^Nobody's\?Priority: LowStatus: AnsweredOwner: NobodyUpdated: 3h agoAnswer: Yes, WKS-FIN-07\. Mara Okafor, 2h ago$/,
     );
@@ -378,7 +380,7 @@ describe("A question that waits for approval", () => {
     // a hypothesis that waits says that its questions don't, rather than that it has none
     expect(within(row("Changing")).getByText("None of its questions is waiting.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add a question" })).not.toBeInTheDocument();
-    expect(screen.getByText("2 of 3 hypotheses · 1 of 3 questions")).toBeInTheDocument();
+    expect(screen.getByText("3 waiting for approval")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Only what is waiting: show the whole plan" }));
     expect(questionsListed()).toHaveLength(4);
   });

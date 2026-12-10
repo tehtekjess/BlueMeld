@@ -89,8 +89,8 @@ describe("A team's plan, its requirements", () => {
     const line = (n: number) => within(block).getByText(`Requirement ${n}:`).closest("button")!;
     expect(line(1)).not.toHaveTextContent(/on the plan|hypothes/); // not known yet, so not said
     slow.release(0);
-    await waitFor(() => expect(line(1)).toHaveTextContent(/· 2 hypotheses · 1 of 3 questions answered/));
-    expect(line(2)).toHaveTextContent(/· 0 of 1 question answered/);
+    await waitFor(() => expect(line(1)).toHaveTextContent(/· 2 hypotheses · 2 questions still open/));
+    expect(line(2)).toHaveTextContent(/· 1 question still open/);
     expect(line(3)).toHaveTextContent(/· Nothing on the plan for it yet/);
   });
 
@@ -137,7 +137,8 @@ describe("A team's plan, its requirements", () => {
     async function standing(line: RegExp, n: number, badge: string): Promise<string | null> {
       await userEvent.click(within(block).getByRole("button", { name: line }));
       const dialog = screen.getByRole("dialog", { name: `Requirement ${n}` });
-      const words = within(dialog).getByText(badge, { selector: ".badge" }).parentElement!.textContent;
+      const words = within(dialog).getByText(badge, { selector: ".plan-details-standing > .badge" }).parentElement!
+        .textContent;
       await userEvent.keyboard("{Escape}");
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
       return words;

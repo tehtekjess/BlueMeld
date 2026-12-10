@@ -202,7 +202,7 @@ describe("The hypotheses of a team's plan", () => {
     openLists({ list: planList({ hypotheses: [hypothesis({ text: "Bare", verdict: "refuted" })] }) });
     await loaded();
 
-    expect(row("Bare")).toHaveTextContent(/^BareRefutedSuggest a questionNo questions yet\.$/);
+    expect(row("Bare")).toHaveTextContent(/^BareRefutedNo questions yet\.Suggest a question$/);
     expect(within(screen.getByRole("region", { name: LIST })).getByText("1 hypothesis")).toBeInTheDocument();
     // one tactic has nothing to fold together with
     expect(screen.queryByRole("button", { name: "Fold every tactic" })).not.toBeInTheDocument();
@@ -516,8 +516,7 @@ describe("Showing only what waits for approval", () => {
     expect(shown.filter(waits)).toHaveLength(10);
     expect(listed()).toEqual(shown.map((h) => h.text));
     expect(screen.getAllByRole("button", { name: "Approve" })).toHaveLength(20);
-    // five hypotheses with changes, which questions wait under too; the five suggested aren't on the plan yet
-    expect(screen.getByText("5 of 100 hypotheses · 5 of 300 questions")).toBeInTheDocument();
+    expect(screen.getByText("20 waiting for approval")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Add a hypothesis under/ })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: LIST })).toHaveFocus(); // the button pressed is gone
 

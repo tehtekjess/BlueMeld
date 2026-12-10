@@ -61,10 +61,14 @@ export function servingRequirement(list: Pick<PlanList, "hypotheses" | "question
   return { hypotheses: tied.length, ...questionCounts(questions) };
 }
 
-/** "2 hypotheses" and "1 of 4 questions answered", leaving out what there is none of. */
-export function servingWords(s: Serving): string[] {
-  const hypotheses = s.hypotheses ? plural(s.hypotheses, "hypothesis", "hypotheses") : "";
-  return [hypotheses, answeredWords(s)].filter(Boolean);
+/** "2 hypotheses" and "3 questions still open" (or "4 questions answered", once all are), leaving out what there is
+ * none of. Not how many are answered of how many: beside a requirement that is Answered, that would read as a doubt. */
+export function servingWords({ hypotheses, questions, answered }: Serving): string[] {
+  const open = questions - answered;
+  const asked = open > 0 ? `${plural(open, "question")} still open` : `${plural(questions, "question")} answered`;
+  return [hypotheses && plural(hypotheses, "hypothesis", "hypotheses"), questions && asked].filter(
+    (words) => typeof words === "string",
+  );
 }
 
 /** The questions on the plan that sit under a hypothesis, and the suggestions that would put one there: new ones, and

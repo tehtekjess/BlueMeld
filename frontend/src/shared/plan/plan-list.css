@@ -54,6 +54,11 @@
   flex: 1 1 auto;
 }
 
+/* a button that wraps to a line of its own keeps to the right */
+.plan-list-head > .btn:last-child {
+  margin-left: auto;
+}
+
 /* ---- a hypothesis, and its questions beside it ---- */
 .plan-hyp,
 .plan-cols.with-first {
@@ -95,16 +100,12 @@
   margin: -3px 0;
 }
 
-/* what testing has shown, its requirements, and the button that asks a question about it, at the right */
+/* what testing has shown, and its requirements, all on the same lines */
 .plan-hyp-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 6px;
-}
-
-.plan-hyp-foot > .btn {
-  margin-left: auto;
 }
 
 .plan-hyp-text {
@@ -140,6 +141,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.plan-hyp-foot > .plan-chips {
+  display: contents;
 }
 
 /* ---- a change that waits on it, under it and its questions, and the fields a change sets ---- */
@@ -199,14 +204,47 @@
     display: none;
   }
 
-  .plan-hyp-cell {
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-    background: color-mix(in srgb, var(--surface-2) 50%, var(--surface));
+  /* the hypothesis, a change that waits on it, then its questions, set in beside a line */
+  .plan-hyp {
+    background: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
   }
 
-  .plan-hyp.suggested .plan-hyp-cell {
-    border-bottom: 0;
-    background: transparent;
+  .plan-hyp-cell {
+    border-right: 0;
+  }
+
+  .plan-hyp-change {
+    grid-row: 2;
+    margin-top: 0;
+  }
+
+  .plan-hyp-questions {
+    margin-left: var(--plan-start);
+    border-top: 1px solid var(--border);
+    border-left: 2px solid var(--border-strong);
+    background: var(--surface);
+  }
+
+  .plan-hyp.suggested {
+    background: var(--accent-soft);
+  }
+}
+
+@media (width <= 860px) {
+  /* a tactic's name, its counts and its button stay on one line: what the tactic covers gives way */
+  .plan-group-head {
+    flex-wrap: nowrap;
+  }
+
+  .plan-group-head > :not(.plan-group-summary) {
+    flex: none;
+  }
+
+  .plan-group-summary {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }

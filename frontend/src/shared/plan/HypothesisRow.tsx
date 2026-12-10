@@ -45,10 +45,15 @@ export function HypothesisRow({ h, questions, plan, onlyWaiting }: HypothesisRow
           <EditButton h={h} plan={plan} textId={textId} />
         </div>
         {h.why && <ClampedText text={`Why: ${h.why}`} className="plan-hyp-why" />}
-        <HypothesisFoot h={h} plan={plan} textId={textId} adds={!suggested && !onlyWaiting} />
+        <HypothesisFoot h={h} plan={plan} />
         {suggested && <Suggestion item={h} said={HYPOTHESIS_WORDS} {...decisions(plan, textId)} />}
       </div>
-      {!suggested && <Questions h={h} questions={questions} plan={plan} onlyWaiting={onlyWaiting} />}
+      {!suggested && (
+        <div className="plan-hyp-questions">
+          <Questions h={h} questions={questions} plan={plan} onlyWaiting={onlyWaiting} />
+          {!onlyWaiting && <AskButton h={h} plan={plan} textId={textId} />}
+        </div>
+      )}
       {h.change && <WaitingChange h={h} change={h.change} plan={plan} textId={textId} />}
     </article>
   );
@@ -82,24 +87,29 @@ interface PartProps {
   textId: string;
 }
 
-/** What testing has shown, the requirements it would help answer, and (with `adds`) a button that puts a question
- * under it. */
-function HypothesisFoot({ h, plan, textId, adds }: PartProps & { adds: boolean }): ReactElement {
+/** What testing has shown, and the requirements it would help answer. */
+function HypothesisFoot({ h, plan }: Omit<PartProps, "textId">): ReactElement {
   return (
     <div className="plan-hyp-foot">
       {h.state === "current" && <VerdictBadge verdict={h.verdict} />}
       <RequirementChips ids={h.requirement_ids} requirements={plan.requirements ?? []} />
-      {adds && (
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={<Plus size={14} />}
-          aria-describedby={textId}
-          onClick={() => plan.open({ kind: "question", under: { kind: "hypothesis", id: h.id } })}
-        >
-          {addLabel(plan.reader.decides, "a question")}
-        </Button>
-      )}
+    </div>
+  );
+}
+
+/** The button that puts a question under it, after the ones it has. */
+function AskButton({ h, plan, textId }: PartProps): ReactElement {
+  return (
+    <div className="plan-q-add">
+      <Button
+        size="sm"
+        variant="ghost"
+        icon={<Plus size={14} />}
+        aria-describedby={textId}
+        onClick={() => plan.open({ kind: "question", under: { kind: "hypothesis", id: h.id } })}
+      >
+        {addLabel(plan.reader.decides, "a question")}
+      </Button>
     </div>
   );
 }

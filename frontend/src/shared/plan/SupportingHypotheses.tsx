@@ -3,18 +3,19 @@
 import { useState, type ReactElement } from "react";
 import { Pencil } from "lucide-react";
 import { toast } from "../toast";
-import type { PlanHypothesis, PlanList, PlanRequirement } from "../types";
+import type { PlanHypothesis, PlanList, PlanQuestion, PlanRequirement } from "../types";
 import { Button } from "../ui/Button";
 import { FilterChecklist } from "../ui/FilterChecklist";
 import { Modal } from "../ui/Modal";
 import { QueryView } from "../ui/QueryView";
 import { useSubmit } from "../ui/useSubmit";
+import { StatusBadge } from "./badges";
 import { sameIds, tacticGroups, tacticNameIn } from "./hypotheses";
 import { useHypothesisChanges, usePlanList, type PlanSource } from "./listData";
 import { answeredWords, questionCounts, servingRequirement, servingWords } from "./questions";
 import { VerdictBadge } from "./VerdictBadge";
 
-/** The hypotheses shown before Show all. */
+/** How many lines show before Show all. */
 const SHOWN = 5;
 
 /** The hypotheses on the plan, in the matrix's order: those suggested aren't on it yet. */
@@ -39,6 +40,7 @@ export function SupportingHypotheses({ source, requirementId, onChange }: Suppor
         const all = onThePlan(l);
         const supporting = all.filter((h) => h.requirement_ids.includes(requirementId));
         const serving = servingRequirement(l, requirementId);
+        const asked = l.questions.filter((q) => q.state === "current" && q.requirement?.id === requirementId);
         return (
           <div className="col plan-support">
             {serving.questions > 0 && <p className="plan-meta">{servingWords(serving).join(" · ")}</p>}
@@ -47,7 +49,13 @@ export function SupportingHypotheses({ source, requirementId, onChange }: Suppor
                 {all.length ? "No hypothesis would help answer it yet." : "The plan has no hypotheses yet."}
               </p>
             ) : (
-              <SupportList hypotheses={supporting} list={l} />
+              <FirstFew label="Hypotheses that would help answer it" rows={hypothesisLines(supporting, l)} />
+            )}
+            {asked.length > 0 && (
+              <>
+                <h4 className="plan-sub">Questions asked under it</h4>
+                <FirstFew label="Questions asked under it" rows={asked.map(questionLine)} />
+              </>
             )}
             {l.decides && all.length > 0 && (
               <Button size="sm" variant="ghost" icon={<Pencil size={13} />} onClick={onChange}>
@@ -61,30 +69,50 @@ export function SupportingHypotheses({ source, requirementId, onChange }: Suppor
   );
 }
 
-/** The first few, and Show all. */
-function SupportList({ hypotheses, list }: { hypotheses: readonly PlanHypothesis[]; list: PlanList }): ReactElement {
-  const [all, setAll] = useState(false);
+/** One line of what would help answer a requirement: its words, a line under them, and how it stands. */
+interface Line {
+  id: string;
+  text: string;
+  meta: string;
+  badge: ReactElement;
+}
+
+/** The hypotheses, each with its tactic and how many of its questions are answered. */
+function hypothesisLines(hypotheses: readonly PlanHypothesis[], list: PlanList): Line[] {
   const groups = tacticGroups(list);
   const askedOf = (h: PlanHypothesis): string =>
     answeredWords(questionCounts(list.questions.filter((q) => q.hypothesis_id === h.id)));
+  return hypotheses.map((h) => ({
+    id: h.id,
+    text: h.text,
+    meta: [tacticNameIn(groups, h.tactic), askedOf(h)].filter(Boolean).join(" · "),
+    badge: <VerdictBadge verdict={h.verdict} />,
+  }));
+}
+
+function questionLine(q: PlanQuestion): Line {
+  return { id: q.id, text: q.text, meta: "", badge: <StatusBadge status={q.status} /> };
+}
+
+/** The first few, and Show all. */
+function FirstFew({ label, rows }: { label: string; rows: readonly Line[] }): ReactElement {
+  const [all, setAll] = useState(false);
   return (
     <>
-      <ul className="plan-support-list" aria-label="Hypotheses that would help answer it">
-        {(all ? hypotheses : hypotheses.slice(0, SHOWN)).map((h) => (
-          <li key={h.id} className="plan-support-item">
+      <ul className="plan-support-list" aria-label={label}>
+        {(all ? rows : rows.slice(0, SHOWN)).map((r) => (
+          <li key={r.id} className="plan-support-item">
             <div className="plan-support-main">
-              <div>{h.text}</div>
-              <div className="plan-meta">
-                {[tacticNameIn(groups, h.tactic), askedOf(h)].filter(Boolean).join(" · ")}
-              </div>
+              <div>{r.text}</div>
+              {r.meta && <div className="plan-meta">{r.meta}</div>}
             </div>
-            <VerdictBadge verdict={h.verdict} />
+            {r.badge}
           </li>
         ))}
       </ul>
-      {hypotheses.length > SHOWN && (
+      {rows.length > SHOWN && (
         <Button size="sm" variant="ghost" aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? "Show the first five" : `Show all ${hypotheses.length}`}
+          {all ? "Show the first five" : `Show all ${rows.length}`}
         </Button>
       )}
     </>

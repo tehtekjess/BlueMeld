@@ -105,7 +105,7 @@ describe("The line beside the list's heading", () => {
       says: "2 of 3 hypotheses · 2 of 4 questions",
     },
     { case: "one tactic by priority", narrowed: { tactic: "persistence" }, view: "priority", says: "2 of 4 questions" },
-    { case: "what waits", narrowed: "waiting", view: "tactic", says: "3 of 3 hypotheses · 1 of 4 questions" },
+    { case: "what waits", narrowed: "waiting", view: "tactic", says: "4 waiting for approval" },
   ] as const)("counts $case, leaving out what is only suggested", ({ narrowed, view, says }) => {
     expect(line(list, narrowed, view)).toBe(says);
   });

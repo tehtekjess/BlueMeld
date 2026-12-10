@@ -18,7 +18,7 @@
 .plan-q {
   display: grid;
   grid-template:
-    "crumb crumb crumb crumb crumb crumb" auto
+    "crumb . . . . ." auto
     "main pri status owner updated actions" auto
     "notes notes notes notes notes notes" auto / minmax(0, 1fr) 84px 88px 104px 80px 26px;
   align-items: start;
@@ -65,6 +65,11 @@
   font-size: inherit;
 }
 
+/* where no heading folds, nothing is set in past an arrow */
+.plan-list:not(:has(.plan-fold)) .plan-cols-first {
+  padding-left: 12px;
+}
+
 /* ---- by priority: room for Move up and Move down ---- */
 .plan-by-priority > .plan-cols {
   --plan-q-start: 12px;
@@ -72,7 +77,7 @@
 
 .plan-by-priority.has-move .plan-q {
   grid-template:
-    ". crumb crumb crumb crumb crumb crumb" auto
+    ". crumb . . . . ." auto
     "move main pri status owner updated actions" auto
     ". notes notes notes notes notes notes" auto / 54px minmax(0, 1fr) 84px 88px 104px 80px 26px;
 }
@@ -140,6 +145,12 @@
   overflow-wrap: anywhere;
 }
 
+/* by priority, what is left to answer stands out */
+.plan-by-priority .plan-q.answered .plan-q-text {
+  color: var(--text-2);
+  font-weight: 450;
+}
+
 .plan-crumb {
   grid-area: crumb;
   overflow: hidden;
@@ -163,8 +174,24 @@
 }
 
 .plan-q-none {
-  align-self: start;
-  padding: 12px 12px 12px var(--plan-q-start, 12px);
+  padding: 12px 12px 0 var(--plan-q-start, 12px);
+}
+
+/* the last line under a hypothesis's questions: its icon in line with their words */
+.plan-q-add {
+  padding: 4px 12px 8px calc(var(--plan-q-start, 12px) - 8px);
+}
+
+.plan-q-list + .plan-q-add {
+  border-top: 1px solid var(--border);
+}
+
+.plan-hyp-questions {
+  min-width: 0;
+}
+
+.plan-cols-narrow {
+  display: none;
 }
 
 /* ---- under its words: its answer, and what waits for approval ---- */
@@ -198,11 +225,23 @@
 
 @media (width <= 1100px) {
   .plan-hyp {
-    --plan-q-start: var(--plan-start);
+    --plan-q-start: 14px;
   }
 
   .plan-cols.with-first {
     --plan-q-start: 34px;
+  }
+
+  .plan-list:not(:has(.plan-fold)) .plan-cols.with-first {
+    --plan-q-start: 12px;
+  }
+
+  .plan-cols-wide {
+    display: none;
+  }
+
+  .plan-cols-narrow {
+    display: inline;
   }
 }
 

@@ -102,7 +102,7 @@ describe("A plan's questions by priority", () => {
     await byPriority();
 
     expect(questionsListed(group("High"))).toEqual(["High one?", "High two?", "New?"]);
-    expect(within(group("High")).getByText("2 questions")).toBeInTheDocument();
+    expect(within(group("High")).getByText("0 of 2 questions answered")).toBeInTheDocument();
     expect(within(group("High")).getByText("1 suggested")).toBeInTheDocument();
     expect(within(asked("New?")).getByRole("button", { name: "Approve" })).toBeInTheDocument();
     expect(within(asked("New?")).queryByRole("button", { name: /^Move/ })).not.toBeInTheDocument();
@@ -117,6 +117,21 @@ describe("A plan's questions by priority", () => {
 
     expect(asked("Closed?")).toHaveTextContent(/^Requirement closed /);
     expect(within(group("High")).getByText("Nothing at this priority.")).toBeInTheDocument();
+  });
+
+  it("folds a priority to its heading, which still says how many are answered, and opens it again", async () => {
+    openLists({ list: orders({ questions: [{ ...h1, ...answered() }, h2, m1, l1] }) });
+    await loaded();
+    await byPriority();
+    const fold = within(group("High")).getByRole("button", { name: "High" });
+    expect(fold).toHaveAttribute("aria-expanded", "true");
+
+    await userEvent.click(fold);
+
+    expect(shown()).toEqual({ High: [], Medium: ["Medium one?"], Low: ["Low one?"] });
+    expect(within(group("High")).getByText("1 of 2 questions answered")).toBeInTheDocument();
+    await userEvent.click(fold);
+    expect(shown().High).toEqual(["High one?", "High two?"]);
   });
 
   it("goes back to the plan by tactic", async () => {
@@ -137,7 +152,7 @@ describe("A plan's questions by priority", () => {
     await byPriority();
 
     expect(questionsListed()).toHaveLength(305);
-    expect(screen.getAllByText("100 questions")).toHaveLength(3);
+    expect(screen.getAllByText(/of 100 questions answered$/)).toHaveLength(3);
     expect(screen.getAllByTitle("Move up")).toHaveLength(300);
   });
 
@@ -337,7 +352,7 @@ describe("Moving a question", () => {
 
     slow = held(start); // a live update: the list is loading, as it was
     api.startReload();
-    await waitFor(() => expect(slow!.waiting()).toBe(1));
+    await waitFor(() => expect(slow.waiting()).toBe(1));
     const before = reads();
     await userEvent.click(button("High one?", "Move down"));
     await userEvent.click(button("High one?", "Move down"));
@@ -430,6 +445,9 @@ describe("Moving a question", () => {
 
     await waitFor(() => expect(questionsListed(group("High"))).toEqual(["High two?", "High one?"]));
     expect(within(asked("High one?")).getByText("Answered")).toBeInTheDocument();
-    expect(within(screen.getByRole("region", { name: LIST })).getByText("1 of 2 questions answered")).toBeVisible();
+    // at its priority, and on the whole plan
+    expect(within(screen.getByRole("region", { name: LIST })).getAllByText("1 of 2 questions answered")).toHaveLength(
+      2,
+    );
   });
 });
