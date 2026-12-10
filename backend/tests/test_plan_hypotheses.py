@@ -29,6 +29,7 @@ from plan_kit import (
     TEXT,
     add,
     added,
+    another_organizations_requirement,
     close_requirement,
     edit,
     edited,
@@ -41,7 +42,7 @@ from plan_kit import (
     set_supporting,
     told,
 )
-from small_org import PASSWORD, SmallOrg, another_org
+from small_org import SmallOrg
 
 
 @pytest.fixture
@@ -283,14 +284,6 @@ def test_a_tactic_counts_the_teams_ttp_reports_under_it(org, db):
 # ---- the requirements a hypothesis supports ----------------------------------------------------------------
 
 
-def _another_organizations_requirement(db) -> str:
-    """A requirement on another organization's list; its id."""
-    r = Requirement(org_id=another_org(db, "elsewhere", "root@elsewhere.test", PASSWORD).id, text="Theirs?")
-    db.add(r)
-    db.commit()
-    return r.id
-
-
 def test_a_hypothesis_supports_requirements_on_the_list_in_its_order(org):
     first, second, third = (requirement(org, t) for t in ("A?", "B?", "C?"))
     org.mgmt.ok("put", "/v1/requirements/order", json={"ids": [third, first, second]})
@@ -307,7 +300,7 @@ def test_a_requirement_that_is_not_on_the_list_is_not_supported(org, hunter, db)
     closed = requirement(org, "Closed?")
     close_requirement(org, closed)
     suggested = hunter.ok("post", "/v1/requirements", json={"text": "Suggested?"})["id"]
-    elsewhere = _another_organizations_requirement(db)
+    elsewhere = another_organizations_requirement(db)
     h = added(org.mgmt, org)
     refusals = {
         "req_none": "That requirement was not found",

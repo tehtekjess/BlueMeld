@@ -26,6 +26,7 @@ from plan_kit import (
     QUESTION,
     TACTIC,
     added,
+    another_organizations_requirement,
     answer,
     ask,
     close_requirement,
@@ -182,7 +183,7 @@ def test_a_question_sits_only_under_a_hypothesis_on_the_teams_plan(org, hunter, 
     assert outcomes(waiting) == [(HTTPStatus.CONFLICT, message)] * len(waiting)
 
 
-def test_a_question_sits_only_under_a_requirement_on_the_list(org, hunter, hyp):
+def test_a_question_sits_only_under_a_requirement_on_the_list(org, hunter, hyp, db):
     q = done(ask(org.mgmt, org, hypothesis_id=hyp))
     closed = requirement(org, "Closed?")
     close_requirement(org, closed)
@@ -191,6 +192,7 @@ def test_a_question_sits_only_under_a_requirement_on_the_list(org, hunter, hyp):
         "req_none": "That requirement was not found",
         closed: "That requirement is closed",
         suggested: "That requirement is waiting for approval",
+        another_organizations_requirement(db): "That requirement was not found",
     }
 
     for req_id, message in refusals.items():

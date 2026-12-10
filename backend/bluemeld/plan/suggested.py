@@ -382,4 +382,5 @@ def remove(db: Session, p: Principal, row: RowT, *, also: Sequence[SuggestedRow]
     for suggestion in declined:
         settle(p, suggestion, ItemState.DECLINED)
     settle(p, row, ItemState.REMOVED)
+    db.flush()  # what it declined wasn't held: it is written here, while the team's row is, and not at the commit
     record(db, p, row, Act.REMOVED, declined=[suggestion.id for suggestion in declined])

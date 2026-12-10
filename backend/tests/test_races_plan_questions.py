@@ -408,6 +408,47 @@ def test_one_question_moved_twice_at_once_moves_two_places(app, org, hyp, monkey
     assert order_of_work(org.mgmt, org) == [("high", text) for text in "CAB"]
 
 
+@pytest.mark.parametrize("rival", ["its level", "the one above removed", "itself removed"])
+def test_a_question_moved_as_the_order_changes_leaves_every_question_a_place(app, org, hyp, monkeypatch, rival):
+    _a, b, c = (done(ask(org.mgmt, org, text, hypothesis_id=hyp, level="high"))["id"] for text in "ABC")
+    change, target = {
+        "its level": (partial(set_level, tab(app, org.mgmt), org, c, "low"), (question_order, "set_level")),
+        "the one above removed": (partial(remove_question, tab(app, org.mgmt), org, b), (questions, "remove")),
+        "itself removed": (partial(remove_question, tab(app, org.mgmt), org, c), (questions, "remove")),
+    }[rival]
+
+    responses = _race(
+        monkeypatch, [(question_order, "move"), target], [partial(move, tab(app, org.lead), org, c, "up"), change]
+    )
+
+    moved, changed = outcomes(responses)
+    assert changed == OK and moved in (OK, NOT_FOUND)
+    left = {"its level": "ABC", "the one above removed": "AC", "itself removed": "AB"}[rival]
+    assert sorted(text for _level, text in order_of_work(org.mgmt, org)) == list(left)
+    # each still has a place of its own: the last moves up past every other
+    last = plan_list(org.mgmt, org)["questions"][-1]["id"]
+    while move(org.mgmt, org, last, "up").status_code == HTTPStatus.OK:
+        pass
+    assert plan_list(org.mgmt, org)["questions"][0]["id"] == last
+
+
+def test_a_question_moved_to_a_requirement_as_it_closes_neither_waits_for_the_other(app, org, hunter, q, monkeypatch):
+    req_id = requirement(org)
+    change = done(edit_question(hunter, org, q["id"], requirement_id=req_id))["change"]
+    sends = [
+        partial(decide_question, tab(app, org.mgmt), org, change["id"], "approve"),
+        partial(tab(app, org.intel_lead).patch, f"/v1/requirements/{req_id}", json={"status": "closed"}),
+    ]
+
+    responses = _race(monkeypatch, [(questions, "approve"), (requirements, "set_status")], sends)
+
+    approved, closed = outcomes(responses)
+    assert closed == OK and approved[0] in (HTTPStatus.OK, HTTPStatus.CONFLICT)
+    now = listed_question(org.mgmt, org, q["id"])
+    assert (now["requirement"] is not None) == (approved == OK)
+    assert (now["hypothesis_id"] is None) == (approved == OK)
+
+
 def test_questions_that_join_one_level_at_once_take_places_of_their_own(app, org, hunter, hyp, monkeypatch):
     lower = done(ask(org.mgmt, org, "Lower?", hypothesis_id=hyp, level="low"))["id"]
     suggestion = done(ask(hunter, org, "Suggested?", hypothesis_id=hyp, level="high"))["id"]

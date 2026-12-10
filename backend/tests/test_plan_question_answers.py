@@ -9,10 +9,12 @@ from typing import Any
 import pytest
 from sqlalchemy import select
 
+from bluemeld.core.locks import lock_and_reload
 from bluemeld.core.models import AuditLog
-from bluemeld.db import utcnow
+from bluemeld.db import new_session, utcnow
 from bluemeld.plan import question_answers
 from bluemeld.plan.models import PlanQuestion, PlanQuestionAnswer
+from bluemeld.plan.suggested import ItemState
 
 from conftest import UserClient
 from helpers import outcomes
@@ -74,6 +76,21 @@ def test_only_management_and_the_intel_cell_answer_a_question(org, hunter, q):
     message = "Only Management and the Intel cell answer a question on a plan"
     assert outcomes(refused) == [(HTTPStatus.FORBIDDEN, message)] * len(refused)
     assert plan_list(org.lead, org)["questions"] == [q]
+
+
+def test_a_question_removed_as_it_is_answered_takes_no_answer(org, q, db, monkeypatch):
+
+    def removed_meanwhile(session, row):
+        """Someone takes it off the plan after the route has read it, and before it is held."""
+        with new_session() as other:
+            other.get_one(PlanQuestion, row.id).state = ItemState.REMOVED
+            other.commit()
+        lock_and_reload(session, row)
+
+    monkeypatch.setattr(question_answers, "lock_and_reload", removed_meanwhile)
+
+    assert outcomes([answer(org.mgmt, org, q["id"])]) == [(HTTPStatus.NOT_FOUND, "The question was not found")]
+    assert db.scalars(select(PlanQuestionAnswer)).all() == []
 
 
 def test_an_answer_says_something_within_its_limit(org, q):

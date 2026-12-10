@@ -12,9 +12,10 @@ from sqlalchemy.orm import Session
 from bluemeld.core.models import Workspace
 from bluemeld.db import new_session
 from bluemeld.plan import suggested
+from bluemeld.requirements.models import Requirement
 
 from conftest import UserClient
-from small_org import SmallOrg
+from small_org import PASSWORD, SmallOrg, another_org
 
 TACTIC: Final = "initial-access"
 TEXT: Final = "The actor got in through a phishing attachment"
@@ -86,6 +87,14 @@ def listed(c: UserClient, org: SmallOrg, hyp_id: str) -> dict[str, Any]:
 def requirement(org: SmallOrg, text: str = "How did they get in?") -> str:
     """A requirement Management added to the incident's list; its id."""
     return str(org.mgmt.ok("post", "/v1/requirements", json={"text": text})["id"])
+
+
+def another_organizations_requirement(db: Session) -> str:
+    """A requirement on another organization's list; its id."""
+    r = Requirement(org_id=another_org(db, "elsewhere", "root@elsewhere.test", PASSWORD).id, text="Theirs?")
+    db.add(r)
+    db.commit()
+    return r.id
 
 
 def close_requirement(org: SmallOrg, req_id: str) -> None:

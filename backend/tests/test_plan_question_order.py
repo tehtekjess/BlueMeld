@@ -11,6 +11,7 @@ import pytest
 from sqlalchemy import select
 
 from bluemeld.core.models import AuditLog
+from bluemeld.plan.models import PlanQuestion
 
 from conftest import UserClient
 from helpers import outcomes
@@ -20,6 +21,7 @@ from plan_kit import (
     decide_question,
     done,
     edit_question,
+    just_before_the_lock,
     listed_question,
     move,
     order_of_work,
@@ -102,6 +104,16 @@ def test_a_question_moves_past_the_edge_of_its_priority_and_keeps_its_place(org,
     assert down["level"] == "low" and _order(org) == ["high A", "high B", "high C", "low D", "low E", "low F"]
     done(move(org.mgmt, org, ids["C"], "down"))
     assert _order(org) == ["high A", "high B", "medium C", "low D", "low E", "low F"]
+
+
+def test_a_question_moves_from_the_priority_it_was_just_given(org, hyp, monkeypatch):
+    ids = _questions(org, hyp, "high A", "medium B", "low C")
+    # someone sets B to low as it is moved up: it moves from the bottom of low, where it now is
+    just_before_the_lock(monkeypatch, PlanQuestion, ids["B"], level="low", position=99)
+
+    assert done(move(org.mgmt, org, ids["B"], "up"))["level"] == "low"
+
+    assert _order(org) == ["high A", "low B", "low C"]
 
 
 def test_a_question_moves_into_a_priority_that_has_none(org, hyp):

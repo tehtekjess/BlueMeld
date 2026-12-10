@@ -52,7 +52,7 @@ def reopen(db: Session, p: Principal, ws: Workspace, q: PlanQuestion, *, why: st
 
     Raises:
         HTTPException: 404 when the question is not on the plan; 409 for a suggestion, one that is not answered, or one
-            answered again since this request read it; 422 for no reason, or a long one.
+            answered again while this request was under way; 422 for no reason, or a long one.
     """
     why = checked_text(why, limit=MAX_WHY_CHARS, empty="Say why it is not actually answered", what="the reason")
     seen = q.answered_at
