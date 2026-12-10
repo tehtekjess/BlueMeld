@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from functools import partial
 from http import HTTPStatus
+from threading import Event
 from typing import Any, Final
 
 import pytest
@@ -46,7 +47,9 @@ NOT_FOUND = (HTTPStatus.NOT_FOUND, "The question was not found")
 HAS_QUESTIONS = (HTTPStatus.CONFLICT, "Move or remove its questions first")
 JUST_ANSWERED = (HTTPStatus.CONFLICT, "The question has just been answered. Read the new answer first")
 SAID = "In better words?"
-# How long a request under way waits for the other one to finish, which it can't when it needs a row this one holds.
+# How long a request under way waits for the other one to get going, and then to finish, which it can't when it needs a
+# row this one holds.
+UNDER_WAY_SECONDS: Final = 30
 MEANWHILE_SECONDS: Final = 1
 
 
@@ -79,24 +82,30 @@ def _race(monkeypatch: pytest.MonkeyPatch, targets: Sequence[tuple[Any, str]], s
         return at_once(sends)
 
 
-def _during(monkeypatch: pytest.MonkeyPatch, send: Any, rival: Any) -> list[Any]:
+def _during(monkeypatch: pytest.MonkeyPatch, send: Any, rival: Any, *, calls: str) -> list[Any]:
     """The responses to `send` and to `rival`, which is sent once `send` has made its change and not yet committed it.
-    `send` goes on when the rival is done, or has waited MEANWHILE_SECONDS for what `send` holds."""
-    announce = service.announce
+    `send` goes on once the rival has read the question and called `calls` (in question_answers.py), and is done or has
+    waited MEANWHILE_SECONDS for what `send` holds."""
+    announce, called = service.announce, getattr(question_answers, calls)
     rivals: list[Future[Any]] = []
+    under_way = Event()
 
-    with ThreadPoolExecutor(max_workers=1) as pool:
+    def called_by_rival(*args, **kwargs):
+        under_way.set()
+        return called(*args, **kwargs)
+
+    with ThreadPoolExecutor(max_workers=1) as pool, monkeypatch.context() as patch:
 
         def meanwhile(db, ws_id):
             if not rivals:  # the rival's own announcement goes straight on
                 rivals.append(pool.submit(rival))
+                assert under_way.wait(UNDER_WAY_SECONDS)
                 wait(rivals, timeout=MEANWHILE_SECONDS)
             announce(db, ws_id)
 
-        with monkeypatch.context() as patch:
-            patch.setattr(service, "announce", meanwhile)
-            response = send()
-        return [response, rivals[0].result()]
+        patch.setattr(service, "announce", meanwhile)
+        patch.setattr(question_answers, calls, called_by_rival)
+        return [send(), rivals[0].result()]
 
 
 # ---- answering and reopening ------------------------------------------------------------------------------
@@ -123,7 +132,7 @@ def test_an_answer_given_while_a_question_is_being_reopened_is_not_reopened(app,
     reopening = partial(reopen, tab(app, hunter), org, q["id"])
     answering = partial(answer, tab(app, org.mgmt), org, q["id"], "Yes: d.ortiz did.")
 
-    responses = _during(monkeypatch, reopening, answering)
+    responses = _during(monkeypatch, reopening, answering, calls="answer")
 
     assert outcomes(responses) == [OK, OK]
     now = listed_question(org.mgmt, org, q["id"])
@@ -135,7 +144,7 @@ def test_a_question_is_not_reopened_while_it_is_being_answered_again(app, org, h
     reopening = partial(reopen, tab(app, hunter), org, q["id"])
     answering = partial(answer, tab(app, org.mgmt), org, q["id"], "Yes: d.ortiz did.")
 
-    responses = _during(monkeypatch, answering, reopening)
+    responses = _during(monkeypatch, answering, reopening, calls="reopen")
 
     assert outcomes(responses) == [OK, JUST_ANSWERED]
     now = listed_question(org.mgmt, org, q["id"])

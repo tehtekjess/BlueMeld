@@ -132,7 +132,7 @@ def test_reopening_a_question_takes_a_reason_within_its_limit(org, hunter, q):
     assert done(reopen(hunter, org, q["id"], most))["reopened"]["why"] == most
 
 
-def test_answering_a_reopened_question_clears_why_it_was_reopened(org, hunter, q):
+def test_answering_a_reopened_question_clears_why_it_was_reopened(org, hunter, q, db):
     done(answer(org.mgmt, org, q["id"], "No."))
     done(reopen(hunter, org, q["id"]))
 
@@ -140,6 +140,8 @@ def test_answering_a_reopened_question_clears_why_it_was_reopened(org, hunter, q
 
     assert (after["status"], after["reopened"]) == ("answered", None)
     assert after["answer"]["text"] == "No, on FS-01 or FS-02."
+    stored = db.get_one(PlanQuestion, q["id"])
+    assert (stored.reopened_why, stored.reopened_by, stored.reopened_at) == ("", None, None)
     assert done(reopen(hunter, org, q["id"], "And FS-03?"))["reopened"]["why"] == "And FS-03?"
 
 

@@ -143,7 +143,7 @@ def test_each_teams_order_is_its_own(org, hyp):
         org.mgmt.ok("post", f"{other}/questions", json={"text": text, "requirement_id": req_id, "level": "high"})
 
     assert outcomes([move(org.mgmt, org, ids["A"], "up")]) == [AT_THE_TOP]
-    done(move(org.mgmt, org, ids["A"], "down"))
+    assert done(move(org.mgmt, org, ids["A"], "down"))["level"] == "medium"  # the last of its own team's high ones
     assert [q["text"] for q in org.mgmt.ok("get", f"{other}/list")["questions"]] == ["X", "Y"]
 
 
