@@ -1,5 +1,5 @@
 """plan: a team's working theory, kept version by version with the changes suggested to it, what the team knows (its
-facts and assumptions), and its hypotheses (SPEC 2.21)."""
+facts and assumptions), its hypotheses, and its questions (SPEC 2.21)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import ClassVar, Final
 
-from sqlalchemy import ForeignKey, String, Text
+from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..db import Base, UTCDateTime, new_id, utcnow
@@ -46,6 +46,25 @@ class Verdict(StrEnum):
 
 
 VERDICTS: Final = tuple(Verdict)
+
+
+class PlanLevel(StrEnum):
+    """How soon a question is worked, the soonest first."""
+
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+
+
+LEVELS: Final = tuple(PlanLevel)
+
+
+class PlanQuestionStatus(StrEnum):
+    """Where a question stands. A reopened one was answered, and then someone said it was not really answered."""
+
+    OPEN = "open"
+    ANSWERED = "answered"
+    REOPENED = "reopened"
 
 
 class PlanTheory(Base):
@@ -107,3 +126,48 @@ class PlanHypothesisRequirement(Base):
         ForeignKey("requirements.id", ondelete="CASCADE"), primary_key=True, index=True
     )
     org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+
+
+class PlanQuestion(SuggestedRow):
+    """Something a team has to find out, under one of its hypotheses or straight under a requirement; or a change
+    suggested to one, with the fields it leaves alone empty. Not a question one team asks another
+    (`linkchart.models.Question`)."""
+
+    __tablename__ = "plan_questions"
+    noun: ClassVar[str] = "question"
+    nouns: ClassVar[str] = "questions"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("pqn"))
+    # what it sits under: one of the two, except on a change, which has the one it would move the question to, if any
+    hypothesis_id: Mapped[str | None] = mapped_column(
+        ForeignKey("plan_hypotheses.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    requirement_id: Mapped[str | None] = mapped_column(
+        ForeignKey("requirements.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    text: Mapped[str] = mapped_column(Text, default="")
+    # its place in the order of work: its level, then its position there, which a question has once it is on the plan
+    level: Mapped[str] = mapped_column(String(10), default="")
+    position: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    status: Mapped[str] = mapped_column(String(10), default=PlanQuestionStatus.OPEN)
+    owner_id: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    # the current answer, kept while the question is reopened; every answer, this one included, is a PlanQuestionAnswer
+    answer: Mapped[str] = mapped_column(Text, default="")
+    answered_by: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    answered_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    # while it is reopened: why the answer doesn't answer it, who said so and when
+    reopened_why: Mapped[str] = mapped_column(Text, default="")
+    reopened_by: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    reopened_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
+class PlanQuestionAnswer(Base):
+    """An answer given to a question on a team's plan, kept when a later one replaces it."""
+
+    __tablename__ = "plan_question_answers"
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("pqa"))
+    org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    question_id: Mapped[str] = mapped_column(ForeignKey("plan_questions.id", ondelete="CASCADE"), index=True)
+    text: Mapped[str] = mapped_column(Text)
+    answered_by: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    answered_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
