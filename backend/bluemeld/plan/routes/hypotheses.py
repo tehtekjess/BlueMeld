@@ -148,6 +148,6 @@ def set_requirement_hypotheses(
     """Choose which of the team's hypotheses support a requirement (Management and the Intel cell)."""
     ws = get_plan_workspace(db, p, ws_id)
     r = get_requirement(db, p, req_id)
-    hypotheses.set_supporting(db, p, ws, r.id, hyp_ids=body.hypothesis_ids)
+    hypotheses.set_supporting(db, p, ws, r, hyp_ids=body.hypothesis_ids)
     db.commit()
     return {"ok": True}

@@ -71,7 +71,7 @@ def teams_waiting(db: Session, p: Principal) -> list[str]:
     Raises:
         HTTPException: 403 for anyone but Management and the Intel cell.
     """
-    require_decider(db, p, "approve the working theory")
+    require_decider(db, p, "approve what the teams suggest")
     rows = select(PlanTheory.workspace_id).where(
         PlanTheory.org_id == p.org_id, PlanTheory.state == TheoryState.SUGGESTED
     )

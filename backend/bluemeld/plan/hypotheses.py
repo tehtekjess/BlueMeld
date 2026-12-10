@@ -23,6 +23,7 @@ from ..core.principal import Principal
 from ..core.scoping import not_found, require
 from ..core.written_text import checked_text
 from ..db import utcnow
+from ..requirements.models import Requirement
 from . import service, suggested, supports
 from .models import VERDICTS, PlanHypothesis
 from .suggested import ItemState
@@ -310,7 +311,7 @@ def _apply(db: Session, change: PlanHypothesis, target_id: str) -> PlanHypothesi
         raise not_found("The hypothesis was not found")
     for name in change.change_fields:
         if name == HypothesisField.REQUIREMENTS:
-            supports.set_tied(db, target, supports.with_off_list(db, target, supports.tied(db, change.id)))
+            supports.set_tied(db, target, supports.tied(db, change.id))
         else:
             setattr(target, name, getattr(change, name))
     target.updated_at = utcnow()
@@ -390,7 +391,7 @@ def remove(db: Session, p: Principal, ws: Workspace, h: PlanHypothesis) -> None:
 # ---- from a requirement ---------------------------------------------------------------------------------
 
 
-def set_supporting(db: Session, p: Principal, ws: Workspace, req_id: str, *, hyp_ids: Sequence[str]) -> None:
+def set_supporting(db: Session, p: Principal, ws: Workspace, r: Requirement, *, hyp_ids: Sequence[str]) -> None:
     """Choose which of the team's hypotheses support a requirement: these, and no others.
 
     Raises:
@@ -399,14 +400,15 @@ def set_supporting(db: Session, p: Principal, ws: Workspace, req_id: str, *, hyp
     """
     service.require_decider(db, p, "choose which hypotheses support a requirement")
     suggested.hold(db, ws)
-    supports.check_on_list(db, ws.org_id, [req_id])
+    db.refresh(r)  # one closed since the route read it is seen
+    supports.check_on_list(db, ws.org_id, [r.id])
     rows = {h.id: h for h in suggested.shown(db, PlanHypothesis, ws.id)}
     for hyp_id in hyp_ids:
         if hyp_id not in rows:
             raise not_found("The hypothesis was not found")
         suggested.require_current(rows[hyp_id])
     changed = supports.set_supporting(
-        db, req_id, [h for h in rows.values() if h.state == ItemState.CURRENT], set(hyp_ids)
+        db, r.id, [h for h in rows.values() if h.state == ItemState.CURRENT], set(hyp_ids)
     )
     if not changed:
         return
@@ -417,7 +419,7 @@ def set_supporting(db: Session, p: Principal, ws: Workspace, req_id: str, *, hyp
         p,
         "plan.requirement_hypotheses_set",
         target_type="requirement",
-        target_id=req_id,
+        target_id=r.id,
         workspace_id=ws.id,
         hypotheses=sorted(set(hyp_ids)),
     )

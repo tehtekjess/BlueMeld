@@ -14,8 +14,11 @@ from sqlalchemy import delete, select
 
 from bluemeld.boards.models import Tactic, Technique
 from bluemeld.core.models import AuditLog
+from bluemeld.db import new_session
 from bluemeld.plan import hypotheses
+from bluemeld.plan import suggested as suggesting
 from bluemeld.plan.models import PlanHypothesis
+from bluemeld.requirements.models import Requirement, RequirementStatus
 from bluemeld.seed.attack_bundled import TACTICS
 from bluemeld.ttp.models import TTPReport
 
@@ -36,7 +39,7 @@ from plan_kit import (
     requirement,
     set_supporting,
 )
-from small_org import SmallOrg
+from small_org import PASSWORD, SmallOrg, another_org
 
 
 @pytest.fixture
@@ -278,6 +281,14 @@ def test_a_tactic_counts_the_teams_ttp_reports_under_it(org, db):
 # ---- the requirements a hypothesis supports ----------------------------------------------------------------
 
 
+def _another_organizations_requirement(db) -> str:
+    """A requirement on another organization's list; its id."""
+    r = Requirement(org_id=another_org(db, "elsewhere", "root@elsewhere.test", PASSWORD).id, text="Theirs?")
+    db.add(r)
+    db.commit()
+    return r.id
+
+
 def test_a_hypothesis_supports_requirements_on_the_list_in_its_order(org):
     first, second, third = (requirement(org, t) for t in ("A?", "B?", "C?"))
     org.mgmt.ok("put", "/v1/requirements/order", json={"ids": [third, first, second]})
@@ -290,15 +301,17 @@ def test_a_hypothesis_supports_requirements_on_the_list_in_its_order(org):
     assert edited(org.mgmt, org, h["id"], requirement_ids=[])["requirement_ids"] == []
 
 
-def test_a_requirement_that_is_not_on_the_list_is_not_supported(org, hunter):
+def test_a_requirement_that_is_not_on_the_list_is_not_supported(org, hunter, db):
     closed = requirement(org, "Closed?")
     close_requirement(org, closed)
     suggested = hunter.ok("post", "/v1/requirements", json={"text": "Suggested?"})["id"]
+    elsewhere = _another_organizations_requirement(db)
     h = added(org.mgmt, org)
     refusals = {
         "req_none": "That requirement was not found",
         closed: "That requirement is closed",
         suggested: "That requirement is waiting for approval",
+        elsewhere: "That requirement was not found",
     }
 
     for req_id, message in refusals.items():
@@ -309,6 +322,24 @@ def test_a_requirement_that_is_not_on_the_list_is_not_supported(org, hunter):
         ]
         assert outcomes(refused) == [(HTTPStatus.UNPROCESSABLE_ENTITY, message)] * len(refused)
     assert add(org.mgmt, org, requirement_ids=[""]).status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+
+
+def test_a_requirement_closed_as_its_hypotheses_are_saved_is_refused(org, monkeypatch):
+    req_id, h = requirement(org), added(org.mgmt, org)
+    hold = suggesting.hold
+
+    def closed_meanwhile(db, ws, *rows):
+        """Someone closes it after the route has read it, and before it takes the team's row."""
+        with new_session() as other:
+            other.get_one(Requirement, req_id).status = RequirementStatus.CLOSED
+            other.commit()
+        hold(db, ws, *rows)
+
+    monkeypatch.setattr(suggesting, "hold", closed_meanwhile)
+
+    r = set_supporting(org.mgmt, org, req_id, [h["id"]])
+
+    assert outcomes([r]) == [(HTTPStatus.UNPROCESSABLE_ENTITY, "That requirement is closed")]
 
 
 def test_a_requirement_closed_later_stays_tied_and_is_not_shown(org):
@@ -398,7 +429,7 @@ def test_each_change_to_the_hypotheses_is_audited(org, db):
 
 
 def test_every_change_reaches_the_team_the_intel_cell_and_management(org, hunter, monkeypatch):
-    req_id, h = requirement(org), added(org.mgmt, org)
+    req_id, h, waiting = requirement(org), added(org.mgmt, org), added(hunter, org, "Suggested")
     sent: list[tuple[str, str, Any]] = []
     monkeypatch.setattr(
         "bluemeld.plan.service.publish", lambda _db, topic, kind, **data: sent.append((topic, kind, data))
@@ -413,6 +444,7 @@ def test_every_change_reaches_the_team_the_intel_cell_and_management(org, hunter
         partial(added, org.mgmt, org, "Another"),
         partial(edited, org.mgmt, org, h["id"], why="Because"),
         partial(edited, hunter, org, h["id"], why="Because of this"),
+        partial(edited, hunter, org, waiting["id"], why="In other words"),
         partial(set_supporting, org.mgmt, org, req_id, [h["id"]]),
         partial(remove, org.mgmt, org, h["id"]),
     ]

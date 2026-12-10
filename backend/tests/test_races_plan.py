@@ -11,12 +11,12 @@ from typing import Any
 
 import pytest
 
-from bluemeld.plan import hypotheses, suggested
+from bluemeld.plan import hypotheses, service, suggested
 from bluemeld.requirements import service as requirements
 
 from conftest import UserClient
 from helpers import at_once, held_together, outcomes, tab
-from plan_kit import TEXT, add, added, decide, edit, edited, plan_list, remove, requirement, set_supporting
+from plan_kit import TEXT, add, added, decide, edit, edited, plan_list, plan_url, remove, requirement, set_supporting
 from small_org import SmallOrg
 
 OK = (HTTPStatus.OK, None)
@@ -205,6 +205,58 @@ def test_a_change_approved_as_its_hypothesis_is_removed_never_brings_it_back(app
 
     approved, removed = outcomes(responses)
     assert removed == OK and approved in (OK, NOT_WAITING)
+    assert plan_list(org.mgmt, org)["hypotheses"] == []
+
+
+def test_a_change_suggested_as_its_hypothesis_is_removed_never_waits_for_nothing(app, org, hunter, monkeypatch):
+    h = added(org.mgmt, org)
+    sends = [
+        partial(edit, tab(app, hunter), org, h["id"], text=SAID),
+        partial(remove, tab(app, org.mgmt), org, h["id"]),
+    ]
+
+    responses = _race(monkeypatch, [(hypotheses, "edit"), (hypotheses, "remove")], sends)
+
+    suggestion, removed = outcomes(responses)
+    assert removed == OK and suggestion in (OK, (HTTPStatus.NOT_FOUND, "The hypothesis was not found"))
+    assert plan_list(org.mgmt, org)["hypotheses"] == []
+    assert org.mgmt.ok("get", "/v1/plans/waiting")["hypotheses"] == []
+
+
+def test_an_approval_and_a_refusal_at_once_leave_one_of_them(app, org, hunter, monkeypatch):
+    h = added(hunter, org)
+    sends = [
+        partial(decide, tab(app, org.mgmt), org, h["id"], "approve"),
+        partial(decide, tab(app, org.intel_lead), org, h["id"], "decline"),
+    ]
+
+    responses = _race(monkeypatch, [(hypotheses, "approve"), (hypotheses, "decline")], sends)
+
+    assert sorted(outcomes(responses)) == [OK, NOT_WAITING]
+    assert len(plan_list(org.mgmt, org)["hypotheses"]) == (outcomes(responses)[0] == OK)
+
+
+def test_the_working_theory_and_a_hypothesis_are_changed_at_once(app, org, hunter, monkeypatch):
+    h = added(hunter, org)
+    theory = partial(tab(app, org.mgmt).put, plan_url(org, "/theory"), json={"text": "What is happening"})
+    sends = [theory, partial(decide, tab(app, org.intel_lead), org, h["id"], "approve")]
+
+    responses = _race(monkeypatch, [(service, "write_theory"), (hypotheses, "approve")], sends)
+
+    assert outcomes(responses) == [OK, OK]
+
+
+def test_a_requirements_hypotheses_chosen_as_one_is_removed_ends_with_it_off_the_plan(app, org, monkeypatch):
+    req_id, h = requirement(org), added(org.mgmt, org)
+    sends = [
+        partial(set_supporting, tab(app, org.mgmt), org, req_id, [h["id"]]),
+        partial(remove, tab(app, org.intel_lead), org, h["id"]),
+    ]
+
+    responses = _race(monkeypatch, [(hypotheses, "set_supporting"), (hypotheses, "remove")], sends)
+
+    chosen, removed = outcomes(responses)
+    assert removed == OK and chosen in (OK, (HTTPStatus.NOT_FOUND, "The hypothesis was not found"))
     assert plan_list(org.mgmt, org)["hypotheses"] == []
 
 

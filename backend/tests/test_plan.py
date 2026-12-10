@@ -79,7 +79,7 @@ def test_a_team_member_is_not_told_what_waits_for_a_decision(org, hunter):
     r = hunter.get("/v1/plans/waiting")
 
     assert r.status_code == HTTPStatus.FORBIDDEN
-    assert r.json()["detail"] == "Only Management and the Intel cell approve the working theory"
+    assert r.json()["detail"] == "Only Management and the Intel cell approve what the teams suggest"
 
 
 # ---- the working theory ------------------------------------------------------------------------------

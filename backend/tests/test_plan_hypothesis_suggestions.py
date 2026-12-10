@@ -223,6 +223,28 @@ def test_approving_a_change_of_requirements_leaves_the_words_as_they_are(org, hu
     assert (approved["text"], approved["requirement_ids"]) == ("Other words", [second])
 
 
+def test_a_change_that_asks_for_no_requirements_leaves_the_hypothesis_with_none(org, hunter):
+    h = added(org.mgmt, org, requirement_ids=[requirement(org)])
+    change = edited(hunter, org, h["id"], requirement_ids=[])["change"]
+    assert change["requirement_ids"] == [] and listed(org.lead, org, h["id"])["requirement_ids"] != []
+
+    decided(org.mgmt, org, change["id"], "approve")
+
+    assert listed(org.lead, org, h["id"])["requirement_ids"] == []
+
+
+def test_an_approved_change_drops_a_requirement_for_good_even_one_closed_while_it_waited(org, hunter):
+    kept, dropped = requirement(org, "A?"), requirement(org, "B?")
+    h = added(org.mgmt, org, requirement_ids=[dropped])
+    change = edited(hunter, org, h["id"], requirement_ids=[kept])["change"]
+    close_requirement(org, dropped)
+
+    decided(org.mgmt, org, change["id"], "approve")
+    org.mgmt.ok("patch", f"/v1/requirements/{dropped}", json={"status": "open"})
+
+    assert listed(org.lead, org, h["id"])["requirement_ids"] == [kept]
+
+
 def test_a_change_that_sets_no_requirements_leaves_them_as_they_are(org, hunter):
     req_id = requirement(org)
     h = added(org.mgmt, org, requirement_ids=[req_id])

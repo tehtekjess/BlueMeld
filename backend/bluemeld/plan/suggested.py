@@ -4,9 +4,9 @@ A row is on the plan, or suggested and waiting for Management or the Intel cell;
 removed it is kept and shown nowhere. A change suggested to a row is a row of its own: it names the row it would
 change and the fields it sets, so approving it copies those alone and never undoes an edit made while it waited.
 
-A team's plan is changed one request at a time: each takes the team's row first (`hold`), then its plan rows, and the
-organization's row last, as every commit does (`core/principal.py`). Another order deadlocks on PostgreSQL. Nothing
-here commits."""
+A team's plan is changed one request at a time: each takes the team's row first, then the plan rows it decides on, by
+id (`hold`), and the organization's row only as it commits (`core/principal.py`). Another order deadlocks on PostgreSQL.
+Nothing here commits."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from fastapi import HTTPException
 from sqlalchemy import ForeignKey, String, func, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
-from ..core.locks import lock
+from ..core.locks import lock, lock_and_reload
 from ..core.models import Workspace
 from ..core.principal import Principal, org_of
 from ..core.scoping import not_found
@@ -118,12 +118,12 @@ def _waiting_count(db: Session, ws_id: str) -> int:
 
 
 def hold(db: Session, ws: Workspace, *rows: SuggestedRow) -> None:
-    """Take the team's row, so its plan is changed one request at a time, and read `rows` again: what another request
-    changed in them before it committed is seen."""
-    db.flush()
+    """Take the team's row, so its plan is changed one request at a time, then `rows` by id, each read again: what
+    another request changed in them before it committed is seen. The rows are taken too because a change to one row
+    alone may hold that row and not the team's."""
     lock(db, ws)
-    for row in rows:
-        db.refresh(row)
+    for row in sorted(rows, key=lambda r: r.id):
+        lock_and_reload(db, row)
 
 
 def is_waiting_new(row: SuggestedRow) -> bool:
