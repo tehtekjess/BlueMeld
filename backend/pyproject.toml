@@ -101,8 +101,8 @@ line_length = 120
 known_first_party = ["bluemeld"]
 known_local_folder = [
   "conftest", "helpers", "api_samples", "tenancy_walk", "agents_testkit", "small_org",
-  "authz_matrix", "authz_requests", "authz_walk", "lifecycle", "fuzz_kit", "query_counts", "upgrade",
-  "map_layout_kit", "picture_kit",
+  "authz_matrix", "authz_matrix_plan", "authz_requests", "authz_walk", "lifecycle", "fuzz_kit", "query_counts",
+  "upgrade", "map_layout_kit", "picture_kit",
 ]
 
 # ---- Typing (PEP 484, strict) ------------------------------------------------------------------
@@ -159,8 +159,8 @@ ignore-paths = ["bluemeld/migrations/versions/.*"]
 # The tests' local modules, so pylint orders imports as isort does (known_local_folder above).
 known-first-party = [
   "bluemeld", "conftest", "helpers", "api_samples", "tenancy_walk", "agents_testkit", "small_org",
-  "authz_matrix", "authz_requests", "authz_walk", "lifecycle", "fuzz_kit", "query_counts", "upgrade",
-  "map_layout_kit", "picture_kit",
+  "authz_matrix", "authz_matrix_plan", "authz_requests", "authz_walk", "lifecycle", "fuzz_kit", "query_counts",
+  "upgrade", "map_layout_kit", "picture_kit",
 ]
 
 [tool.pylint.format]

@@ -38,8 +38,8 @@ time from the S account.
 - `scope=F` (or `=N`): without it the account gets 403 (or 404) instead.
 - `a|b`: either scope is enough; without both the account gets what Z gets.
 
-Every API route has a row. (The API description and its viewer, `/v1/openapi.json` and `/v1/docs`,
-are FastAPI's own pages, public and not listed.)
+Every API route has a row, here or, for a team's plan, in `authz_matrix_plan.py`. (The API description and
+its viewer, `/v1/openapi.json` and `/v1/docs`, are FastAPI's own pages, public and not listed.)
 
 **A new route** fails `test_matrix_covers_every_route` until it has a row here: decide each
 caller's access from SPEC.md, add the row, and give `authz_requests.REQUESTS` its request body or
@@ -60,6 +60,7 @@ from typing import Final
 
 from bluemeld.core.models import ApiScope
 
+from authz_matrix_plan import PLAN_MATRIX_TEXT
 from authz_walk import parse
 
 MATRIX_TEXT: Final = """
@@ -395,19 +396,6 @@ POST   /v1/requirements/{req_id}/decline #suggestion              F F F F + F F 
 POST   /v1/requirements/{req_id}/withdraw                         F F F F + F F F F F F F U
 POST   /v1/requirements/{req_id}/withdraw #suggestion             F + F F F F F F F F F F U
 
-## Plan
-GET    /v1/plans/waiting                                          F F + + + F F F F F F F U
-GET    /v1/workspaces/{ws_id}/plan                                + + + + + N N N N N N N U
-GET    /v1/workspaces/{ws_id}/plan/requirements                   + + + + + N N N N N N N U
-GET    /v1/workspaces/{ws_id}/plan/theory/versions                + + + + + N N N N N N N U
-PUT    /v1/workspaces/{ws_id}/plan/theory                         + + + + + N N N N N N N U
-POST   /v1/workspaces/{ws_id}/plan/theory/suggestion/withdraw     F + F F F N N N N N N N U
-POST   /v1/workspaces/{ws_id}/plan/theory/suggestion/approve      F F + + + N N N N N N N U
-POST   /v1/workspaces/{ws_id}/plan/theory/suggestion/decline      F F + + + N N N N N N N U
-POST   /v1/workspaces/{ws_id}/plan/known                          + + + + + N N N N N N N U
-PATCH  /v1/workspaces/{ws_id}/plan/known/{known_id}               + + + + + N N N N N N N U
-DELETE /v1/workspaces/{ws_id}/plan/known/{known_id}               + + + + + N N N N N N N U
-
 ## Administration
 GET    /v1/admin/organization                                     F F F F F F F + F F F F U
 PUT    /v1/admin/organization                                     F F F F F F F + F F F F U
@@ -477,5 +465,5 @@ SPEC_GAPS: Final[Mapping[str, str]] = {
 }
 
 
-MATRIX: Final = parse(MATRIX_TEXT)
+MATRIX: Final = parse(MATRIX_TEXT) | parse(PLAN_MATRIX_TEXT)
 ALL_SCOPES: Final = frozenset(ApiScope)
