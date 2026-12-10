@@ -1,9 +1,10 @@
 import { useId, useState, type ReactElement } from "react";
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, MessageSquareReply, Pencil, RotateCcw, X } from "lucide-react";
+import { ChevronDown, ChevronRight, MessageSquareReply, Pencil, RotateCcw, X } from "lucide-react";
 import { useLabels } from "@shared/auth";
 import { ago, plural } from "@shared/format";
 import type { FiledQuestion, Requirement, RequirementAnswer } from "@shared/types";
 import { Button } from "@shared/ui/Button";
+import { MoveButtons } from "@shared/ui/MoveButtons";
 import { QueryState } from "@shared/ui/QueryState";
 import { useRequirement } from "./data";
 import { confidenceLabel, noIncidentAnswer, ownAnswers, statusBadge, statusLabel } from "./words";
@@ -91,30 +92,12 @@ interface RowButtonsProps {
   describedBy: string;
 }
 
-/** The row's buttons: move it, edit it, answer it, close it or open it again. A move it can't make stays, disabled
- * but focusable (`aria-disabled`), so the focus stays on it when the row reaches the end of the list. */
+/** The row's buttons: move it, edit it, answer it, close it or open it again. */
 function RowButtons({ actions, answered, describedBy }: RowButtonsProps): ReactElement {
   const { onMove } = actions;
   return (
     <div className="req-actions">
-      {onMove && (
-        <>
-          <MoveButton
-            label="Move up"
-            icon={<ArrowUp size={14} />}
-            end={!!actions.first}
-            onMove={() => onMove(-1)}
-            describedBy={describedBy}
-          />
-          <MoveButton
-            label="Move down"
-            icon={<ArrowDown size={14} />}
-            end={!!actions.last}
-            onMove={() => onMove(1)}
-            describedBy={describedBy}
-          />
-        </>
-      )}
+      {onMove && <MoveButtons up={!actions.first} down={!actions.last} onMove={onMove} describedBy={describedBy} />}
       {actions.onAnswer && (
         <Button
           size="sm"
@@ -157,31 +140,6 @@ function RowButtons({ actions, answered, describedBy }: RowButtonsProps): ReactE
         </Button>
       )}
     </div>
-  );
-}
-
-interface MoveButtonProps {
-  label: string;
-  icon: ReactElement;
-  /** The row is already at that end of the list. */
-  end: boolean;
-  onMove: () => void;
-  describedBy: string;
-}
-
-/** Move up or Move down, named and titled; at the end of the list it does nothing and says it is disabled. */
-function MoveButton({ label, icon, end, onMove, describedBy }: MoveButtonProps): ReactElement {
-  return (
-    <Button
-      size="sm"
-      variant="ghost"
-      icon={icon}
-      aria-label={label}
-      title={label}
-      aria-disabled={end}
-      aria-describedby={describedBy}
-      onClick={end ? undefined : onMove}
-    />
   );
 }
 

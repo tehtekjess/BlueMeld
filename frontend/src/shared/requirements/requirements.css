@@ -99,11 +99,6 @@
   max-width: 45%;
 }
 
-.req-actions .btn[aria-disabled="true"] {
-  opacity: 0.4;
-  cursor: default;
-}
-
 .req-history {
   margin: 10px 0 0 36px;
   padding: 10px 12px;

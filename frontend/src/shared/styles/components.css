@@ -30,6 +30,12 @@
   cursor: not-allowed;
 }
 
+/* one that stays focusable while it can't act (shared/ui/MoveButtons.tsx) */
+.btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .btn:hover:not(:disabled) {
   background: var(--surface-2);
 }

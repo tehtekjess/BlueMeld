@@ -373,6 +373,13 @@
   text-decoration: none;
 }
 
+/* the tick of the choice a group of a menu's actions holds, and the room for it on the others (ActionMenu.tsx) */
+.menu-mark {
+  display: inline-flex;
+  flex: none;
+  width: 14px;
+}
+
 /* A rule between a menu's groups: tighter than a page's (base-elements.css). */
 .menu hr {
   margin: 4px 0;

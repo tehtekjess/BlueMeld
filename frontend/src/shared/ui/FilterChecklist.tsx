@@ -30,32 +30,34 @@ export interface FilterChecklistProps {
   none: string;
   /** Read the legend out but don't show it, where a heading above already says it. */
   legendHidden?: boolean;
+  /** Choose one of them, in place of any number. */
+  one?: boolean;
 }
 
 /** Items to tick in a box of a set height, grouped under headings, with a filter once the list is long: twenty items
  * or a hundred take the same room as eight. In a long list, what was ticked when it opened comes first, under Chosen,
- * and stays there while it is changed, so nothing jumps. */
+ * and stays there while it is changed, so nothing jumps. With `one`, they are choices of which one is made. */
 export function FilterChecklist(props: FilterChecklistProps): ReactElement {
-  const { legend, items, chosen, onChange, find, none, legendHidden } = props;
+  const { legend, items, chosen, onChange, find, none, legendHidden, one } = props;
   const [query, setQuery] = useState("");
   const [pinned] = useState(() => new Set(items.length > LONG ? chosen : []));
   const legendId = useId();
+  const radioName = useId();
   const q = query.trim().toLowerCase();
   const shown = q ? items.filter((i) => i.label.toLowerCase().includes(q)) : items;
-  const ticked = items.filter((i) => chosen.has(i.id)).length;
   const flip = (id: string): void => {
-    const next = new Set(chosen);
+    const next = new Set(one ? [] : chosen);
     if (!next.delete(id)) next.add(id);
     onChange(next);
   };
   // a group rather than a fieldset, which won't let a list in it give up height to fit a dialog
   return (
-    <div className="checklist" role="group" aria-labelledby={legendId}>
+    <div className="checklist" role={one ? "radiogroup" : "group"} aria-labelledby={legendId}>
       <div className="checklist-legend">
         <span id={legendId} className={legendHidden ? "sr-only" : "label"}>
           {legend}
         </span>
-        <span className="checklist-note">{ticked ? `${ticked} of ${items.length} chosen` : "None chosen"}</span>
+        {!one && <span className="checklist-note">{chosenOf(items, chosen)}</span>}
         {q && <span className="checklist-note">{`${shown.length} of ${items.length} shown`}</span>}
       </div>
       <div className="checklist-frame">
@@ -65,12 +67,24 @@ export function FilterChecklist(props: FilterChecklistProps): ReactElement {
             <p className="checklist-none">{items.length ? `Nothing matches “${query.trim()}”.` : none}</p>
           )}
           {groupsOf(shown, q ? new Set() : pinned).map(([heading, list]) => (
-            <ItemGroup key={heading} heading={heading} items={list} chosen={chosen} onFlip={flip} />
+            <ItemGroup
+              key={heading}
+              heading={heading}
+              items={list}
+              chosen={chosen}
+              radioName={one ? radioName : undefined}
+              onFlip={flip}
+            />
           ))}
         </div>
       </div>
     </div>
   );
+}
+
+function chosenOf(items: readonly ChecklistItem[], chosen: ReadonlySet<string>): string {
+  const ticked = items.filter((i) => chosen.has(i.id)).length;
+  return ticked ? `${ticked} of ${items.length} chosen` : "None chosen";
 }
 
 interface FindBoxProps {
@@ -102,11 +116,13 @@ interface ItemGroupProps {
   heading: string;
   items: readonly ChecklistItem[];
   chosen: ReadonlySet<string>;
+  /** The name the choices share when one is chosen of them all; none for checkboxes. */
+  radioName: string | undefined;
   onFlip: (id: string) => void;
 }
 
-/** The items under one heading, each a checkbox; the whole line ticks it. */
-function ItemGroup({ heading, items, chosen, onFlip }: ItemGroupProps): ReactElement {
+/** The items under one heading, each a checkbox (or a choice of one); the whole line ticks it. */
+function ItemGroup({ heading, items, chosen, radioName, onFlip }: ItemGroupProps): ReactElement {
   const id = useId();
   return (
     <div role={heading ? "group" : undefined} aria-labelledby={heading ? id : undefined}>
@@ -117,7 +133,12 @@ function ItemGroup({ heading, items, chosen, onFlip }: ItemGroupProps): ReactEle
       )}
       {items.map((i) => (
         <label key={i.id} className="checklist-item">
-          <input type="checkbox" checked={chosen.has(i.id)} onChange={() => onFlip(i.id)} />
+          <input
+            type={radioName ? "radio" : "checkbox"}
+            name={radioName}
+            checked={chosen.has(i.id)}
+            onChange={() => onFlip(i.id)}
+          />
           <span className="checklist-text">
             <span>{i.label}</span>
             {i.hint && <span className="checklist-note">{i.hint}</span>}

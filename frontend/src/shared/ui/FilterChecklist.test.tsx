@@ -10,7 +10,7 @@ function items(n: number, group?: (i: number) => string): ChecklistItem[] {
   return Array.from({ length: n }, (_, i) => ({ id: `r${i + 1}`, label: `Requirement ${i + 1}`, group: group?.(i) }));
 }
 
-function Harness({ list, start = [] }: { list: ChecklistItem[]; start?: string[] }) {
+function Harness({ list, start = [], one }: { list: ChecklistItem[]; start?: string[]; one?: boolean }) {
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set(start));
   return (
     <FilterChecklist
@@ -20,6 +20,7 @@ function Harness({ list, start = [] }: { list: ChecklistItem[]; start?: string[]
       onChange={setChosen}
       find="Find a requirement"
       none="No requirements yet."
+      one={one}
     />
   );
 }
@@ -170,5 +171,52 @@ describe("A list to tick", () => {
 
     await userEvent.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalledOnce();
+  });
+});
+
+describe("A list to choose one from", () => {
+  const choice = (name: string) => screen.getByRole("radio", { name });
+
+  it("chooses one in the place of the one before, and doesn't count", async () => {
+    renderPage(<Harness one list={items(3)} start={["r2"]} />);
+
+    expect(screen.getByRole("radiogroup", { name: "Requirements" })).toBeInTheDocument();
+    expect(choice("Requirement 2")).toBeChecked();
+    await userEvent.click(choice("Requirement 3"));
+    expect(screen.getAllByRole("radio").map((r) => (r as HTMLInputElement).checked)).toEqual([false, false, true]);
+    await userEvent.click(choice("Requirement 3")); // it stays chosen
+    expect(choice("Requirement 3")).toBeChecked();
+    expect(screen.queryByText(/chosen/i)).not.toBeInTheDocument();
+  });
+
+  it("is one choice across its headings and its filter, made by keyboard", async () => {
+    renderPage(<Harness one list={items(9, (i) => (i < 8 ? "Collection" : "Exfiltration"))} />);
+
+    await userEvent.type(find(), "requirement 8");
+    await userEvent.click(choice("Requirement 8"));
+    await userEvent.clear(find());
+    choice("Requirement 8").focus();
+    await userEvent.keyboard("{ArrowDown}");
+
+    expect(choice("Requirement 9")).toBeChecked();
+    expect(choice("Requirement 8")).not.toBeChecked();
+  });
+
+  it("is apart from another one beside it", async () => {
+    renderPage(
+      <>
+        <Harness one list={items(2)} start={["r1"]} />
+        <Harness one list={items(2)} start={["r1"]} />
+      </>,
+    );
+
+    await userEvent.click(screen.getAllByRole("radio")[3]!);
+
+    expect(screen.getAllByRole("radio").map((r) => (r as HTMLInputElement).checked)).toEqual([
+      true,
+      false,
+      false,
+      true,
+    ]);
   });
 });
