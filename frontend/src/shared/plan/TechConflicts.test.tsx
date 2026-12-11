@@ -69,7 +69,8 @@ describe("A technical question that somebody saved first", () => {
     await editTech("Any archives?");
     await userEvent.type(box("Why it is asked (optional)"), " files");
     const query = techStep({ id: "pst_new", what: "ext:7z", looking_for: "" });
-    theirs([saved({ text: "Any archives at all?", sources: [{ ...EDR, steps: [ZIP, query] }] }), OTHER]);
+    const ttps = [{ id: "T1074", name: null }];
+    theirs([saved({ text: "Any archives at all?", ttps, sources: [{ ...EDR, steps: [ZIP, query] }] }), OTHER]);
 
     await userEvent.click(button("Save"));
 
@@ -82,6 +83,7 @@ describe("A technical question that somebody saved first", () => {
       .map((li) => li.textContent);
     expect(changes).toEqual([
       "The technical question: Any archives? archives at all?",
+      "TTPs: T1074",
       "Query or action on EDR added: ext:7z",
     ]);
     await userEvent.click(button("Save"));

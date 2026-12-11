@@ -14,10 +14,15 @@
   padding: 14px 16px 14px 19px;
 }
 
-/* a box of one line is as tall as the one-line inputs beside it, and grows as it is typed in */
+/* a box that grows as it is typed in is this tall on its first line, and the boxes beside it match */
 .plan-tech-editor .textarea {
-  min-height: 32px;
+  display: block;
+  min-height: 34px;
   resize: none;
+}
+
+.plan-tech-editor .input {
+  height: 34px;
 }
 
 .plan-ed-words {
@@ -47,9 +52,9 @@
   align-items: end;
 }
 
-/* the kit's small button, level with the inputs beside it */
+/* the kit's small button, level with the boxes beside it */
 .plan-ed-source-head > .btn {
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 
 .plan-ed-steps-head,
@@ -60,9 +65,17 @@
   align-items: start;
 }
 
-/* the names of the columns, as the form's own labels */
+/* the names of the columns, as the form's own labels; over each box once they stack */
+.plan-ed-label {
+  display: none;
+}
+
 .plan-ed-steps-head {
   margin-bottom: -4px;
+}
+
+.plan-ed-steps-head,
+.plan-ed-label {
   color: var(--text-2);
   font-size: 0.82em;
   font-weight: 600;
@@ -72,11 +85,11 @@
 .plan-ed-result {
   display: flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 34px;
 }
 
 .plan-ed-step > .btn {
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .plan-ed-add {
@@ -132,6 +145,7 @@
   gap: 4px;
   margin: 0;
   padding-left: 18px;
+  list-style: disc;
 }
 
 .plan-ed-seen li {
@@ -157,6 +171,22 @@
     grid-template-columns: minmax(0, 1fr) 130px 26px;
     padding-top: 8px;
     border-top: 1px solid var(--border);
+  }
+
+  .plan-ed-label {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .plan-ed-step > .plan-ed-result,
+  .plan-ed-step > .btn {
+    align-self: end;
+    margin-top: 0;
+    margin-bottom: 4px;
+  }
+
+  .plan-ed-step > .plan-ed-result {
+    margin-bottom: 0;
   }
 
   .plan-ed-step > :first-child {

@@ -10,7 +10,7 @@ import { Field } from "../ui/Field";
 import { SourceEditor } from "./SourceEditor";
 import type { TechDraft, TechEdit } from "./techDraft";
 import { MeanwhileNote } from "./MeanwhileNote";
-import { stepsOf } from "./techState";
+import { hasMany, stepsOf } from "./techState";
 import { formKeys, useTechWork, type OpenPart } from "./techWork";
 import { useTechForm, type TechForm } from "./useTechForm";
 
@@ -40,7 +40,7 @@ export function TechEditor({ open, now, n }: TechEditorProps): ReactElement {
         <MeanwhileNote meanwhile={form.meanwhile} onBringIn={form.bringIn} />
         <Words draft={draft} edit={edit} n={n} focus={open.addSource !== true} />
         {draft.sources.map((s, i) => (
-          <SourceEditor key={s.key} s={s} n={i + 1} edit={edit} results={results} />
+          <SourceEditor key={s.key} s={s} n={i + 1} edit={edit} results={results} folds={hasMany(open.row)} />
         ))}
         <Button
           size="sm"

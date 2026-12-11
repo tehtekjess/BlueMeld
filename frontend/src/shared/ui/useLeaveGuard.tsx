@@ -78,6 +78,13 @@ function useAskOnNavigation(active: boolean, ask: Ask): void {
   }, [active, ask, navigator, here]);
 }
 
+/** What catches Back and Forward, while a page guards what is typed on it. */
+let caughtBy: ((e: PopStateEvent) => void) | null = null;
+
+// The router must not hear a move that is caught. A browser calls the window's listeners in the order they were added,
+// whatever their phase, so this one is added as the module loads, before any area draws its router.
+window.addEventListener("popstate", (e) => caughtBy?.(e));
+
 /** The place of the entry the browser shows in its history, which the router numbers. */
 function historyPlace(): number | null {
   const state: unknown = window.history.state;
@@ -119,9 +126,10 @@ function catchBack(path: string, place: RefObject<number | null>, ask: Ask): () 
       window.history.go(to - from);
     });
   };
-  // in the capture phase, so that it hears the move before the router does
-  window.addEventListener("popstate", onPop, true);
-  return () => window.removeEventListener("popstate", onPop, true);
+  caughtBy = onPop;
+  return () => {
+    if (caughtBy === onPop) caughtBy = null;
+  };
 }
 
 /** Have the browser ask before the tab closes, reloads, or goes to another area. */

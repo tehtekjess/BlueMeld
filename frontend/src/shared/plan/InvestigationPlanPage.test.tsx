@@ -299,7 +299,7 @@ describe("The question's answer", () => {
     openQuestion({ plan: withQuestion({ rows: 4, rows_answered: 1 }) });
 
     expect(await answerPanel()).toHaveTextContent(
-      "Not answered yet. 1 of 4 technical questions is answered. Management or the Fusion cell writes the answer from " +
+      "Not answered yet. 1 of 4 technical questions answered so far. Management or the Fusion cell writes the answer from " +
         "what the team finds.",
     );
   });

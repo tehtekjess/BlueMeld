@@ -1,7 +1,8 @@
 // A source of a technical question that is open for editing (SPEC 2.21): its name, what is missing from it, and its
 // queries or actions.
-import { memo, type Dispatch, type ReactElement } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { memo, useState, type Dispatch, type ReactElement, type ReactNode } from "react";
+import { ChevronRight, Plus, Trash2 } from "lucide-react";
+import { plural } from "../format";
 import type { TechStep } from "../types";
 import { AutoTextarea } from "../ui/AutoTextarea";
 import { Button } from "../ui/Button";
@@ -19,12 +20,21 @@ export interface SourceEditorProps {
   edit: Dispatch<TechEdit>;
   /** What came of the queries that are stored, by their ids. */
   results: ReadonlyMap<string, TechStep>;
+  /** There are many in all, so its queries show once they are asked for. */
+  folds: boolean;
 }
 
 /** Drawn again only when it changes, as each of the others is while one is typed in: a technical question may have
  * hundreds of queries. */
-export const SourceEditor = memo(function SourceEditor({ s, n, edit, results }: SourceEditorProps): ReactElement {
+export const SourceEditor = memo(function SourceEditor({
+  s,
+  n,
+  edit,
+  results,
+  folds,
+}: SourceEditorProps): ReactElement {
   const name = s.name.trim() || `source ${n}`;
+  const [shown, setShown] = useState(!folds || s.id === null);
   return (
     <fieldset className="plan-ed-source">
       <legend className="sr-only">Source {n}</legend>
@@ -56,6 +66,33 @@ export const SourceEditor = memo(function SourceEditor({ s, n, edit, results }: 
           Remove
         </Button>
       </div>
+      {shown ? (
+        <Steps s={s} name={name} edit={edit} results={results} />
+      ) : (
+        <Button
+          size="sm"
+          variant="ghost"
+          icon={<ChevronRight size={14} />}
+          className="plan-ed-add"
+          aria-expanded={false}
+          onClick={() => setShown(true)}
+        >
+          {plural(s.steps.length, "query or action", "queries and actions")}
+        </Button>
+      )}
+    </fieldset>
+  );
+});
+
+interface StepsProps extends Pick<SourceEditorProps, "s" | "edit" | "results"> {
+  /** What the source is called. */
+  name: string;
+}
+
+/** The queries and actions of a source, and the button that adds one. */
+function Steps({ s, name, edit, results }: StepsProps): ReactElement {
+  return (
+    <>
       {s.steps.length > 0 && (
         <div className="plan-ed-steps-head" aria-hidden>
           <span>Query or action</span>
@@ -83,9 +120,9 @@ export const SourceEditor = memo(function SourceEditor({ s, n, edit, results }: 
       >
         Add a query or action
       </Button>
-    </fieldset>
+    </>
   );
-});
+}
 
 interface StepEditorProps {
   k: StepDraft;
@@ -104,31 +141,35 @@ const StepEditor = memo(function StepEditor({ k, source, where, edit, result }: 
   const look = result && outcomeLook(result.outcome);
   return (
     <div className="plan-ed-step">
-      <AutoTextarea
-        className="mono"
-        minRows={1}
-        maxRows={QUERY_ROWS}
-        value={k.what}
-        placeholder="Query or action"
-        aria-label={`Query or action ${where}`}
-        spellCheck={false}
-        autoFocus={k.fresh}
-        onChange={(e) => edit({ do: "step", source, step: k.key, set: { what: e.target.value } })}
-      />
-      <AutoTextarea
-        minRows={1}
-        maxRows={QUERY_ROWS}
-        value={k.looking_for}
-        placeholder="Looking for"
-        aria-label={`Looking for ${where}`}
-        onChange={(e) => edit({ do: "step", source, step: k.key, set: { looking_for: e.target.value } })}
-        onKeyDown={(e) => {
-          const plain = !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.repeat && !e.nativeEvent.isComposing;
-          if (e.key !== "Enter" || !plain) return;
-          e.preventDefault();
-          if (k.what.trim() !== "") edit({ do: "add step", source });
-        }}
-      />
+      <Labelled name="Query or action">
+        <AutoTextarea
+          className="mono"
+          minRows={1}
+          maxRows={QUERY_ROWS}
+          value={k.what}
+          placeholder="Query or action"
+          aria-label={`Query or action ${where}`}
+          spellCheck={false}
+          autoFocus={k.fresh}
+          onChange={(e) => edit({ do: "step", source, step: k.key, set: { what: e.target.value } })}
+        />
+      </Labelled>
+      <Labelled name="Looking for">
+        <AutoTextarea
+          minRows={1}
+          maxRows={QUERY_ROWS}
+          value={k.looking_for}
+          placeholder="Looking for"
+          aria-label={`Looking for ${where}`}
+          onChange={(e) => edit({ do: "step", source, step: k.key, set: { looking_for: e.target.value } })}
+          onKeyDown={(e) => {
+            const plain = !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.repeat && !e.nativeEvent.isComposing;
+            if (e.key !== "Enter" || !plain) return;
+            e.preventDefault();
+            if (k.what.trim() !== "") edit({ do: "add step", source });
+          }}
+        />
+      </Labelled>
       <div className="plan-ed-result">{look && <span className={look.badge}>{look.label}</span>}</div>
       <Button
         size="sm"
@@ -141,3 +182,15 @@ const StepEditor = memo(function StepEditor({ k, source, where, edit, result }: 
     </div>
   );
 });
+
+/** A box with its name over it, where the names of the columns don't show; the box has a fuller one of its own. */
+function Labelled({ name, children }: { name: string; children: ReactNode }): ReactElement {
+  return (
+    <div>
+      <span className="plan-ed-label" aria-hidden>
+        {name}
+      </span>
+      {children}
+    </div>
+  );
+}

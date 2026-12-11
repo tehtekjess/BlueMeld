@@ -83,12 +83,15 @@ export interface TechChange {
   after: string;
   /** It was changed here too, and stays as it is written here. */
   yours: boolean;
+  /** It is one of several, a source or a query, which somebody can add or take out. */
+  oneOfSeveral: boolean;
 }
 
 interface Part {
   id: string;
   part: string;
   text: string;
+  oneOfSeveral: boolean;
 }
 
 function lines(...said: readonly string[]): string {
@@ -98,15 +101,16 @@ function lines(...said: readonly string[]): string {
 /** The parts of a technical question that can change, in words. */
 function partsOf(t: SentTech): Part[] {
   return [
-    { id: "text", part: "The technical question", text: t.text },
-    { id: "why", part: "Why it is asked", text: t.why },
-    { id: "ttps", part: "TTPs", text: t.ttps.join(", ") },
+    { id: "text", part: "The technical question", text: t.text, oneOfSeveral: false },
+    { id: "why", part: "Why it is asked", text: t.why, oneOfSeveral: false },
+    { id: "ttps", part: "TTPs", text: t.ttps.join(", "), oneOfSeveral: false },
     ...t.sources.flatMap((s) => [
-      { id: s.id ?? "", part: "Source", text: lines(s.name, s.gap && `Missing: ${s.gap}`) },
+      { id: s.id ?? "", part: "Source", text: lines(s.name, s.gap && `Missing: ${s.gap}`), oneOfSeveral: true },
       ...s.steps.map((k) => ({
         id: k.id ?? "",
         part: `Query or action on ${s.name}`,
         text: lines(k.what, k.looking_for && `Looking for: ${k.looking_for}`),
+        oneOfSeveral: true,
       })),
     ]),
   ].filter((p) => p.id !== "");
@@ -119,6 +123,7 @@ function resultsOf(t: TechQuestion): Part[] {
       id: `${k.id}-result`,
       part: `Result on ${s.name}`,
       text: lines(outcomeLook(k.outcome).label, k.note),
+      oneOfSeveral: false,
     })),
   );
 }
@@ -143,6 +148,12 @@ export function changedMeanwhile(opened: TechQuestion, now: TechQuestion, mine: 
 function differences(was: readonly Part[], is: readonly Part[]): Omit<TechChange, "yours">[] {
   const [before, after] = [byId(was), byId(is)];
   return [...new Map([...before, ...after]).values()]
-    .map(({ id, part }) => ({ id, part, before: before.get(id)?.text ?? "", after: after.get(id)?.text ?? "" }))
+    .map(({ id, part, oneOfSeveral }) => ({
+      id,
+      part,
+      oneOfSeveral,
+      before: before.get(id)?.text ?? "",
+      after: after.get(id)?.text ?? "",
+    }))
     .filter((d) => d.before !== d.after);
 }

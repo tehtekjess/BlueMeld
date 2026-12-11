@@ -75,14 +75,23 @@
   gap: 8px;
 }
 
+/* the widths of the columns beside the queries', which take the rest: as wide as they need at 1440px, and narrower on
+   a narrower screen */
 .plan-tech {
+  --tech-question: clamp(220px, 20vw, 290px);
+  --tech-ttp: 108px;
+  --tech-source: clamp(120px, 11vw, 160px);
+  --tech-side: clamp(156px, 14vw, 200px);
+
   overflow: clip;
 }
 
 .plan-tech-cols,
 .plan-tech-entry {
   display: grid;
-  grid-template-columns: 290px 100px 160px minmax(0, 1fr) 200px 200px;
+  grid-template-columns:
+    var(--tech-question) var(--tech-ttp) var(--tech-source) minmax(0, 1fr) var(--tech-side)
+    var(--tech-side);
 }
 
 .plan-tech-cols {
@@ -113,9 +122,9 @@
 
 .plan-tech-row {
   display: grid;
-  grid-template-columns: 290px 100px minmax(0, 1fr);
+  grid-template-columns: var(--tech-question) var(--tech-ttp) minmax(0, 1fr);
   border-top: 1px solid var(--border-strong);
-  scroll-margin: 44px 0 12px;
+  scroll-margin: 34px 0 12px;
 }
 
 .plan-tech-row:first-child {
@@ -221,6 +230,7 @@
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   color: var(--text-2);
+  font-size: 0.82em;
 }
 
 /* the sources and their queries fill the row's height, so the grid's lines run to the row's foot */
@@ -244,7 +254,7 @@
 
 .plan-tech-source {
   display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
+  grid-template-columns: var(--tech-source) minmax(0, 1fr);
   border-top: 1px solid var(--border);
 }
 
@@ -286,18 +296,20 @@
 .plan-tech-no-sources {
   flex-flow: row wrap;
   gap: 4px 8px;
-  align-items: flex-start;
+  align-items: center;
+  align-content: flex-start;
 }
 
-.plan-tech-all {
-  align-self: flex-start;
-  margin: 4px 8px;
+/* the line under the queries that show, with the button that shows the rest */
+.plan-tech-more {
+  padding: 4px;
+  border-top: 1px solid var(--border);
 }
 
 /* ---- a query or an action ---- */
 .plan-tech-step {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 200px 200px;
+  grid-template-columns: minmax(0, 1fr) var(--tech-side) var(--tech-side);
   border-top: 1px solid var(--border);
 }
 
@@ -350,13 +362,15 @@
   gap: 4px;
 }
 
-/* the badge, and the pencil at the cell's edge; the pencil is the taller, so it hangs over the badge's line */
+/* the badge, and the pencil at the cell's edge: as tall as the pencil where there is none, and hanging over the line it
+   is on */
 .plan-tech-result-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   align-self: stretch;
   gap: 4px;
+  min-height: 26px;
   margin: -3px -4px -3px 0;
 }
 
@@ -366,6 +380,10 @@
   flex-direction: column;
   align-self: stretch;
   gap: 6px;
+}
+
+.plan-tech-form .textarea {
+  resize: none;
 }
 
 .plan-cell-label {
@@ -502,7 +520,7 @@
 
   .plan-tech-entry > .input:first-child,
   .plan-tech-entry > .textarea,
-  .plan-tech-entry > p {
+  .plan-tech-entry > .textarea ~ * {
     grid-column: 1 / -1;
   }
 

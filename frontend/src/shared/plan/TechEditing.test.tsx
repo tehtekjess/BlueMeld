@@ -330,6 +330,21 @@ describe("Editing a technical question", () => {
     expect(box("Why it is asked (optional)")).toHaveFocus();
   });
 
+  it("opens with the queries of one that has many put away, each source's a press away", async () => {
+    const steps = Array.from({ length: 13 }, (_, i) => techStep({ what: `query ${i + 1}` }));
+    const sources = [techSource({ name: "EDR", steps }), techSource({ name: "Proxy", steps: [] })];
+    openQuestion({ plan: investigationPlan([techQuestion({ text: "Many?", sources })]) });
+    await grid();
+
+    await editTech("Many?");
+
+    expect(within(editor()).queryByRole("textbox", { name: /^Query or action/ })).not.toBeInTheDocument();
+    await userEvent.click(button("13 queries and actions"));
+    expect(within(editor()).getAllByRole("textbox", { name: /^Query or action \d+ on EDR$/ })).toHaveLength(13);
+    await userEvent.click(button("Add a source")); // a new one shows its query at once
+    expect(box("Query or action 1 on source 3")).toBeInTheDocument();
+  });
+
   it("starts with a source to name from a technical question that has none", async () => {
     openTwo();
     await grid();

@@ -68,8 +68,7 @@ function Given({ q }: { q: PlanQuestion }): ReactElement {
 function NotYet({ plan, decides }: { plan: InvestigationPlan; decides: boolean }): ReactElement {
   const decider = useDecider();
   const { rows, rows_answered: answered } = plan.question;
-  const far =
-    rows > 0 && `${answered} of ${plural(rows, "technical question")} ${answered === 1 ? "is" : "are"} answered.`;
+  const far = rows > 0 && `${answered} of ${plural(rows, "technical question")} answered so far.`;
   const who = plan.works && !decides && `${decider} writes the answer from what the team finds.`;
   return <p className="plan-none">{["Not answered yet.", far, who].filter(Boolean).join(" ")}</p>;
 }

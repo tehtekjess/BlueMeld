@@ -62,7 +62,8 @@ function Seen({ changes }: { changes: readonly TechChange[] }): ReactElement {
 }
 
 /** "Source", "Source added", "Query or action on EDR removed". */
-function changeLabel({ part, before, after }: TechChange): string {
+function changeLabel({ part, before, after, oneOfSeveral }: TechChange): string {
+  if (!oneOfSeveral) return part;
   if (before === "") return `${part} added`;
   return after === "" ? `${part} removed` : part;
 }

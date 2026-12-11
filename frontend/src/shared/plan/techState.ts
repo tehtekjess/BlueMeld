@@ -46,6 +46,14 @@ export function stepsOf(t: Pick<TechQuestion, "sources">): TechStep[] {
   return t.sources.flatMap((s) => s.steps);
 }
 
+/** How many queries a technical question may have and still be shown whole. */
+const MOST_SHOWN = 12;
+
+/** Whether a technical question has more queries than are shown until they are asked for. */
+export function hasMany(t: Pick<TechQuestion, "sources">): boolean {
+  return stepsOf(t).length > MOST_SHOWN;
+}
+
 /** Answered once it has an answer; blocked when none of its queries could be run; open until one is started; else in
  * progress. */
 export function techStatus(t: TechQuestion): TechStatus {

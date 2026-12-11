@@ -1,7 +1,6 @@
 // One technical question across the grid of an investigation plan (SPEC 2.21).
 import { useId, useState, type ReactElement } from "react";
 import { Link2, Pencil, Plus } from "lucide-react";
-import { plural } from "../format";
 import type { TechQuestion, TechSource, TechStep } from "../types";
 import { Button } from "../ui/Button";
 import { cx } from "../ui/cx";
@@ -9,7 +8,7 @@ import { CellLabel } from "./CellLabel";
 import { LongText } from "./LongText";
 import { StepResult } from "./StepResult";
 import { TechAnswer } from "./TechAnswer";
-import { statusLook, stepsOf, techStatus } from "./techState";
+import { hasMany, statusLook, stepsOf, techStatus } from "./techState";
 import { useTechWork } from "./techWork";
 
 export interface TechRowProps {
@@ -99,8 +98,8 @@ function None(): ReactElement {
   );
 }
 
-/** A technical question with more queries than `over` shows `at` of them, until the rest are asked for. */
-const FOLD = { over: 12, at: 8 } as const;
+/** A technical question with many queries shows this many of them, until the rest are asked for. */
+const FIRST_SHOWN = 8;
 
 /** The sources with the first `count` of their queries, and none after those. */
 function firstSteps(sources: readonly TechSource[], count: number): TechSource[] {
@@ -123,9 +122,8 @@ interface SourcesProps {
 function Sources({ t, textId }: SourcesProps): ReactElement {
   const [whole, setWhole] = useState(false);
   if (t.sources.length === 0) return <NoSources t={t} textId={textId} />;
-  const all = stepsOf(t).length;
-  const folds = all > FOLD.over;
-  const shown = folds && !whole ? firstSteps(t.sources, FOLD.at) : t.sources;
+  const folds = hasMany(t);
+  const shown = folds && !whole ? firstSteps(t.sources, FIRST_SHOWN) : t.sources;
   return (
     <div className="plan-tech-sources">
       <ul className="plan-tech-source-list" aria-label="Sources">
@@ -134,16 +132,17 @@ function Sources({ t, textId }: SourcesProps): ReactElement {
         ))}
       </ul>
       {folds && (
-        <Button
-          size="sm"
-          variant="ghost"
-          className="plan-tech-all"
-          aria-expanded={whole}
-          aria-describedby={textId}
-          onClick={() => setWhole(!whole)}
-        >
-          {whole ? "Show fewer" : `Show all ${plural(all, "query or action", "queries and actions")}`}
-        </Button>
+        <div className="plan-tech-more">
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-expanded={whole}
+            aria-describedby={textId}
+            onClick={() => setWhole(!whole)}
+          >
+            {whole ? "Show fewer" : `Show all ${stepsOf(t).length} queries and actions`}
+          </Button>
+        </div>
       )}
     </div>
   );
