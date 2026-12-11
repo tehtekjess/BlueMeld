@@ -1,6 +1,6 @@
 {
-  "accepted_at": "2026-12-11T04:38:23.088089Z",
-  "accepted_by": "usr_01M9HPA8EG1TKXVTEBNJYS6S1M",
+  "accepted_at": "2026-12-11T08:06:53.178302Z",
+  "accepted_by": "usr_01M9J28155FH9VXFZP9FTTEGD1",
   "accepted_by_name": "Mara Okafor",
   "attack_id": "T1021.002",
   "attribution_confidence": "unknown",
@@ -13,15 +13,15 @@
     "observables": 2,
     "systems": 2
   },
-  "created_at": "2026-12-11T04:38:23.076382Z",
-  "created_by": "usr_01M9HPA8CV6PK5J25BXCS798C5",
+  "created_at": "2026-12-11T08:06:53.163052Z",
+  "created_by": "usr_01M9J2813B8DY513GM4H08MCTQ",
   "created_by_name": "Ian Walsh",
   "event_count": 1,
   "first_seen": "2026-09-21T15:47:19Z",
   "history": [
     {
-      "accepted_at": "2026-12-11T04:38:23.088089Z",
-      "accepted_by": "usr_01M9HPA8EG1TKXVTEBNJYS6S1M",
+      "accepted_at": "2026-12-11T08:06:53.178302Z",
+      "accepted_by": "usr_01M9J28155FH9VXFZP9FTTEGD1",
       "accepted_by_name": "Mara Okafor",
       "attack_id": "T1021.002",
       "attribution_confidence": "unknown",
@@ -33,13 +33,13 @@
         "observables": 2,
         "systems": 2
       },
-      "created_at": "2026-12-11T04:38:23.076382Z",
-      "created_by": "usr_01M9HPA8CV6PK5J25BXCS798C5",
+      "created_at": "2026-12-11T08:06:53.163052Z",
+      "created_by": "usr_01M9J2813B8DY513GM4H08MCTQ",
       "created_by_name": "Ian Walsh",
       "event_count": 1,
       "first_seen": "2026-09-21T15:47:19Z",
-      "id": "ver_01M9HPA9K4KRPPMYH897NNGGTZ",
-      "investigation_id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
+      "id": "ver_01M9J282FBVBY8QCP53XM9G1Q8",
+      "investigation_id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
       "key": "BLUE1-T4",
       "last_seen": "2026-09-21T15:47:19Z",
       "management_text": "With the employee's account the attacker reached the finance file server.",
@@ -56,13 +56,13 @@
           "band": "blue",
           "label": "WKS-FIN-07",
           "role": "source",
-          "system_id": "sys_01M9HPA8QCE8JVKS1W5JRZQDDW"
+          "system_id": "sys_01M9J281EMKERMHCMAYZ2N3VE9"
         },
         {
           "band": "blue",
           "label": "FS-01",
           "role": "target",
-          "system_id": "sys_01M9HPA8P5PJWCNE3N26G5TBGV"
+          "system_id": "sys_01M9J281DFN0E9E2N253GKA990"
         }
       ],
       "technique": {
@@ -75,20 +75,20 @@
       },
       "threat_actor": {
         "curation": "curated",
-        "id": "ta_01M9HPA8Y66N7EPNVM17CZ9W3S",
+        "id": "ta_01M9J281PZSZT2M4PFBZ98D0XX",
         "is_default": false,
         "kind": "cluster",
         "name": "INVOICE SPIDER"
       },
-      "threat_actor_id": "ta_01M9HPA8Y66N7EPNVM17CZ9W3S",
+      "threat_actor_id": "ta_01M9J281PZSZT2M4PFBZ98D0XX",
       "title": "BLUE1-T4 SMB/Windows Admin Shares on FS-01",
       "tlp": "AMBER",
-      "ttp_report_id": "ttp_01M9HPA9BF9VW30YJVM25NM8Z4",
-      "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172"
+      "ttp_report_id": "ttp_01M9J2826JP38TM7RGQ34K2S3F",
+      "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS"
     }
   ],
-  "id": "ver_01M9HPA9K4KRPPMYH897NNGGTZ",
-  "investigation_id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
+  "id": "ver_01M9J282FBVBY8QCP53XM9G1Q8",
+  "investigation_id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
   "is_current": true,
   "key": "BLUE1-T4",
   "last_seen": "2026-09-21T15:47:19Z",
@@ -118,17 +118,17 @@
         "action_request_id": null,
         "card_id": null,
         "confidence": "high",
-        "created_at": "2026-12-11T04:38:22.639286Z",
-        "created_by": "usr_01M9HPA86471Q2HYT4JK40B45J",
+        "created_at": "2026-12-11T08:06:52.679011Z",
+        "created_by": "usr_01M9J280W5J760T2CDTB0ESZTV",
         "created_by_name": null,
         "created_via": "seed",
         "description_analyst": "SMB logon to \\\\FS-01\\ADMIN$ as CORP\\j.moreno (logon type 3).",
         "description_management": "Using the employee's account, the attacker moved from the workstation to the finance file server.",
         "evidence_ids": [
-          "ev_01M9HPA90KG6WATA51VH0VFYAM"
+          "ev_01M9J281T8SP48JFN3SCGP44X3"
         ],
-        "id": "evt_01M9HPA95FPMF6GXGJFN9NJZBG",
-        "investigation_id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
+        "id": "evt_01M9J28206SSB3GJ937Z5T7G8M",
+        "investigation_id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
         "kind": "movement",
         "observables": [],
         "occurred_at": "2026-09-21T15:47:19Z",
@@ -136,7 +136,7 @@
         "principal": {
           "ioc": "unassessed",
           "label": "DOMAIN\\user",
-          "observable_id": "obs_01M9HPA91CQAC0XH1VN3HWE96Q",
+          "observable_id": "obs_01M9J281VCV4FMHQ536ZBEAB4H",
           "subtype": "domain_account",
           "type": "user",
           "value": "CORP\\j.moreno"
@@ -145,28 +145,28 @@
           "band": "blue",
           "kind": "host",
           "label": "WKS-FIN-07",
-          "system_id": "sys_01M9HPA8QCE8JVKS1W5JRZQDDW"
+          "system_id": "sys_01M9J281EMKERMHCMAYZ2N3VE9"
         },
-        "source_system_id": "sys_01M9HPA8QCE8JVKS1W5JRZQDDW",
+        "source_system_id": "sys_01M9J281EMKERMHCMAYZ2N3VE9",
         "target": {
           "band": "blue",
           "kind": "host",
           "label": "FS-01",
-          "system_id": "sys_01M9HPA8P5PJWCNE3N26G5TBGV"
+          "system_id": "sys_01M9J281DFN0E9E2N253GKA990"
         },
-        "target_system_id": "sys_01M9HPA8P5PJWCNE3N26G5TBGV",
-        "updated_at": "2026-12-11T04:38:22.638963Z"
+        "target_system_id": "sys_01M9J281DFN0E9E2N253GKA990",
+        "updated_at": "2026-12-11T08:06:52.678646Z"
       }
     ],
     "evidence": [
       {
         "caption": "FS-01 security log: network logon over SMB",
-        "card_id": "crd_01M9HPA90CM182KKQ1QTY2HX3W",
-        "created_at": "2026-12-11T04:38:22.483047Z",
+        "card_id": "crd_01M9J281T1SJNBAKMPBWS6Z247",
+        "created_at": "2026-12-11T08:06:52.488601Z",
         "evidence_type": "log",
         "filename": null,
-        "id": "ev_01M9HPA90KG6WATA51VH0VFYAM",
-        "investigation_id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
+        "id": "ev_01M9J281T8SP48JFN3SCGP44X3",
+        "investigation_id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
         "kind": "text",
         "management_visible": false,
         "mime": "text/plain; charset=utf-8",
@@ -175,7 +175,7 @@
         "size": 118,
         "tombstoned": false,
         "tombstoned_at": null,
-        "uploaded_by": "usr_01M9HPA86471Q2HYT4JK40B45J",
+        "uploaded_by": "usr_01M9J280W5J760T2CDTB0ESZTV",
         "uploaded_by_name": "Alice Hunter"
       }
     ],
@@ -193,7 +193,7 @@
             "kind": "host",
             "label": "WKS-FIN-07",
             "role": "source",
-            "system_id": "sys_01M9HPA8QCE8JVKS1W5JRZQDDW"
+            "system_id": "sys_01M9J281EMKERMHCMAYZ2N3VE9"
           }
         ]
       },
@@ -210,7 +210,7 @@
             "kind": "host",
             "label": "FS-01",
             "role": "target",
-            "system_id": "sys_01M9HPA8P5PJWCNE3N26G5TBGV"
+            "system_id": "sys_01M9J281DFN0E9E2N253GKA990"
           }
         ]
       },
@@ -224,7 +224,7 @@
         "values": [
           {
             "ioc": "unassessed",
-            "observable_id": "obs_01M9HPA91CQAC0XH1VN3HWE96Q",
+            "observable_id": "obs_01M9J281VCV4FMHQ536ZBEAB4H",
             "subtype": "domain_account",
             "type": "user",
             "value": "CORP\\j.moreno"
@@ -262,16 +262,16 @@
       }
     ],
     "first_seen": "2026-09-21T15:47:19Z",
-    "id": "ttp_01M9HPA9BF9VW30YJVM25NM8Z4",
+    "id": "ttp_01M9J2826JP38TM7RGQ34K2S3F",
     "intel_assessment": "",
     "investigation": {
-      "id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
+      "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
       "number": 1,
       "title": "Finance workstation beaconing to cdn-update-service[.]net"
     },
     "investigations": [
       {
-        "id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
+        "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
         "number": 1,
         "status": "open",
         "title": "Finance workstation beaconing to cdn-update-service[.]net"
@@ -287,7 +287,7 @@
         "field_label": "Supporting observable",
         "ioc": "unassessed",
         "label": "Hostname",
-        "observable_id": "obs_01M9HPA8P7KKDVRB0RMMSNCT9S",
+        "observable_id": "obs_01M9J281DGMRPMH22JER8JG8B0",
         "subtype": "hostname",
         "type": "host",
         "value": "FS-01"
@@ -297,7 +297,7 @@
         "field_label": "Account",
         "ioc": "unassessed",
         "label": "DOMAIN\\user",
-        "observable_id": "obs_01M9HPA91CQAC0XH1VN3HWE96Q",
+        "observable_id": "obs_01M9J281VCV4FMHQ536ZBEAB4H",
         "subtype": "domain_account",
         "type": "user",
         "value": "CORP\\j.moreno"
@@ -311,7 +311,7 @@
         "label": "WKS-FIN-07",
         "role": "source",
         "role_label": "From",
-        "system_id": "sys_01M9HPA8QCE8JVKS1W5JRZQDDW"
+        "system_id": "sys_01M9J281EMKERMHCMAYZ2N3VE9"
       },
       {
         "band": "blue",
@@ -319,7 +319,7 @@
         "label": "FS-01",
         "role": "target",
         "role_label": "To",
-        "system_id": "sys_01M9HPA8P5PJWCNE3N26G5TBGV"
+        "system_id": "sys_01M9J281DFN0E9E2N253GKA990"
       }
     ],
     "tactic": "lateral-movement",
@@ -336,7 +336,7 @@
     },
     "threat_actor": {
       "curation": "curated",
-      "id": "ta_01M9HPA8Y66N7EPNVM17CZ9W3S",
+      "id": "ta_01M9J281PZSZT2M4PFBZ98D0XX",
       "is_default": false,
       "kind": "cluster",
       "name": "INVOICE SPIDER"
@@ -344,7 +344,7 @@
     "title": "SMB/Windows Admin Shares on FS-01",
     "waived_gaps": [],
     "workspace": {
-      "id": "ws_01M9HPA84DFNJK3V083CKZH172",
+      "id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
       "name": "Blue team 1"
     }
   },
@@ -354,13 +354,13 @@
       "band": "blue",
       "label": "WKS-FIN-07",
       "role": "source",
-      "system_id": "sys_01M9HPA8QCE8JVKS1W5JRZQDDW"
+      "system_id": "sys_01M9J281EMKERMHCMAYZ2N3VE9"
     },
     {
       "band": "blue",
       "label": "FS-01",
       "role": "target",
-      "system_id": "sys_01M9HPA8P5PJWCNE3N26G5TBGV"
+      "system_id": "sys_01M9J281DFN0E9E2N253GKA990"
     }
   ],
   "technique": {
@@ -373,16 +373,16 @@
   },
   "threat_actor": {
     "curation": "curated",
-    "id": "ta_01M9HPA8Y66N7EPNVM17CZ9W3S",
+    "id": "ta_01M9J281PZSZT2M4PFBZ98D0XX",
     "is_default": false,
     "kind": "cluster",
     "name": "INVOICE SPIDER"
   },
-  "threat_actor_id": "ta_01M9HPA8Y66N7EPNVM17CZ9W3S",
+  "threat_actor_id": "ta_01M9J281PZSZT2M4PFBZ98D0XX",
   "title": "BLUE1-T4 SMB/Windows Admin Shares on FS-01",
   "tlp": "AMBER",
-  "ttp_report_id": "ttp_01M9HPA9BF9VW30YJVM25NM8Z4",
+  "ttp_report_id": "ttp_01M9J2826JP38TM7RGQ34K2S3F",
   "ttp_status": "accepted",
-  "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+  "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
   "workspace_name": "Blue team 1"
 }

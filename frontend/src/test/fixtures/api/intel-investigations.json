@@ -6,21 +6,21 @@
     "closed_at": null,
     "event_count": 0,
     "hypothesis": null,
-    "id": "inv_01M9HPAA8GGNSNJNSSQDYEQA9E",
-    "last_activity_at": "2026-12-11T04:38:23.767411Z",
+    "id": "inv_01M9J2838P47KPRA9ZS4TV43YA",
+    "last_activity_at": "2026-12-11T08:06:53.982270Z",
     "legal_hold": false,
     "management_summary": "",
     "members": [
       {
         "name": "Bob Reyes",
-        "user_id": "usr_01M9HPA89GJDBKFQMYN2YJM4C3"
+        "user_id": "usr_01M9J280ZSW87FFD4XKNBB6C35"
       }
     ],
     "merged_into_id": null,
     "number": 1,
     "observable_count": 0,
-    "opened_at": "2026-12-11T04:38:23.760665Z",
-    "opened_by": "usr_01M9HPA89GJDBKFQMYN2YJM4C3",
+    "opened_at": "2026-12-11T08:06:53.974769Z",
+    "opened_by": "usr_01M9J280ZSW87FFD4XKNBB6C35",
     "origin": "observation",
     "origin_detail": null,
     "pending_action_requests": 0,
@@ -41,7 +41,7 @@
       "total": 0,
       "under_review": 0
     },
-    "workspace_id": "ws_01M9HPA84D6AP7875YNBNMSRTW",
+    "workspace_id": "ws_01M9J280T8NX42S36341ZJFA9A",
     "workspace_name": "Blue team 2"
   },
   {
@@ -51,21 +51,21 @@
     "closed_at": null,
     "event_count": 1,
     "hypothesis": null,
-    "id": "inv_01M9HPA9XCZ1EVZ0M23YSDCMKY",
-    "last_activity_at": "2026-12-11T04:38:23.691673Z",
+    "id": "inv_01M9J282VET34PMD6TZDRXFBP1",
+    "last_activity_at": "2026-12-11T08:06:53.898393Z",
     "legal_hold": false,
     "management_summary": "",
     "members": [
       {
         "name": "Alice Hunter",
-        "user_id": "usr_01M9HPA86471Q2HYT4JK40B45J"
+        "user_id": "usr_01M9J280W5J760T2CDTB0ESZTV"
       }
     ],
     "merged_into_id": null,
     "number": 5,
     "observable_count": 3,
-    "opened_at": "2026-12-11T04:38:23.404115Z",
-    "opened_by": "usr_01M9HPA86471Q2HYT4JK40B45J",
+    "opened_at": "2026-12-11T08:06:53.550641Z",
+    "opened_by": "usr_01M9J280W5J760T2CDTB0ESZTV",
     "origin": "observation",
     "origin_detail": null,
     "pending_action_requests": 0,
@@ -86,7 +86,7 @@
       "total": 0,
       "under_review": 0
     },
-    "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+    "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
     "workspace_name": "Blue team 1"
   },
   {
@@ -96,21 +96,21 @@
     "closed_at": null,
     "event_count": 1,
     "hypothesis": "Persistence via a scheduled task that launches a second-stage binary",
-    "id": "inv_01M9HPA9NB74VTW4CV3D6RB40R",
-    "last_activity_at": "2026-12-11T04:38:23.691654Z",
+    "id": "inv_01M9J282J3CHFDQ5GS7KHQWEVA",
+    "last_activity_at": "2026-12-11T08:06:53.898380Z",
     "legal_hold": false,
     "management_summary": "",
     "members": [
       {
         "name": "Alice Hunter",
-        "user_id": "usr_01M9HPA86471Q2HYT4JK40B45J"
+        "user_id": "usr_01M9J280W5J760T2CDTB0ESZTV"
       }
     ],
     "merged_into_id": null,
     "number": 2,
     "observable_count": 3,
-    "opened_at": "2026-12-11T04:38:23.147628Z",
-    "opened_by": "usr_01M9HPA86471Q2HYT4JK40B45J",
+    "opened_at": "2026-12-11T08:06:53.251451Z",
+    "opened_by": "usr_01M9J280W5J760T2CDTB0ESZTV",
     "origin": "observation",
     "origin_detail": "alert",
     "pending_action_requests": 1,
@@ -135,7 +135,7 @@
       "total": 1,
       "under_review": 0
     },
-    "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+    "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
     "workspace_name": "Blue team 1"
   },
   {
@@ -145,21 +145,21 @@
     "closed_at": null,
     "event_count": 1,
     "hypothesis": null,
-    "id": "inv_01M9HPA9SV4AYJGWN3MDD59BEX",
-    "last_activity_at": "2026-12-11T04:38:23.688717Z",
+    "id": "inv_01M9J282QA4TGTF3EC4GS1Q7ED",
+    "last_activity_at": "2026-12-11T08:06:53.896374Z",
     "legal_hold": false,
     "management_summary": "",
     "members": [
       {
         "name": "Lee Park",
-        "user_id": "usr_01M9HPA87VQMZ1VK9QYYADD1TH"
+        "user_id": "usr_01M9J280XZTNBSSY1JE422CQ10"
       }
     ],
     "merged_into_id": null,
     "number": 4,
     "observable_count": 6,
-    "opened_at": "2026-12-11T04:38:23.291775Z",
-    "opened_by": "usr_01M9HPA87VQMZ1VK9QYYADD1TH",
+    "opened_at": "2026-12-11T08:06:53.418830Z",
+    "opened_by": "usr_01M9J280XZTNBSSY1JE422CQ10",
     "origin": "hypothesis",
     "origin_detail": null,
     "pending_action_requests": 1,
@@ -184,7 +184,7 @@
       "total": 1,
       "under_review": 1
     },
-    "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+    "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
     "workspace_name": "Blue team 1"
   },
   {
@@ -194,21 +194,21 @@
     "closed_at": null,
     "event_count": 2,
     "hypothesis": null,
-    "id": "inv_01M9HPA9QJ5M6S64ZYNZWZX90R",
-    "last_activity_at": "2026-12-11T04:38:23.290145Z",
+    "id": "inv_01M9J282MK05F1SSTHFN2N3ZB9",
+    "last_activity_at": "2026-12-11T08:06:53.416133Z",
     "legal_hold": false,
     "management_summary": "",
     "members": [
       {
         "name": "Lee Park",
-        "user_id": "usr_01M9HPA87VQMZ1VK9QYYADD1TH"
+        "user_id": "usr_01M9J280XZTNBSSY1JE422CQ10"
       }
     ],
     "merged_into_id": null,
     "number": 3,
     "observable_count": 3,
-    "opened_at": "2026-12-11T04:38:23.218624Z",
-    "opened_by": "usr_01M9HPA87VQMZ1VK9QYYADD1TH",
+    "opened_at": "2026-12-11T08:06:53.331675Z",
+    "opened_by": "usr_01M9J280XZTNBSSY1JE422CQ10",
     "origin": "hypothesis",
     "origin_detail": null,
     "pending_action_requests": 0,
@@ -233,7 +233,7 @@
       "total": 1,
       "under_review": 1
     },
-    "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+    "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
     "workspace_name": "Blue team 1"
   },
   {
@@ -243,25 +243,25 @@
     "closed_at": null,
     "event_count": 10,
     "hypothesis": "Targeted intrusion: phishing to finance, then data theft from the finance share",
-    "id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
-    "last_activity_at": "2026-12-11T04:38:23.146062Z",
+    "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
+    "last_activity_at": "2026-12-11T08:06:53.249568Z",
     "legal_hold": false,
     "management_summary": "A finance employee opened a malicious email attachment on 21 September. Over the next two and a half hours the attacker used that employee's account to reach the finance file server and copy about 400 MB of finance files out of the company. The outside servers are now blocked and the workstation is isolated.",
     "members": [
       {
         "name": "Alice Hunter",
-        "user_id": "usr_01M9HPA86471Q2HYT4JK40B45J"
+        "user_id": "usr_01M9J280W5J760T2CDTB0ESZTV"
       },
       {
         "name": "Lee Park",
-        "user_id": "usr_01M9HPA87VQMZ1VK9QYYADD1TH"
+        "user_id": "usr_01M9J280XZTNBSSY1JE422CQ10"
       }
     ],
     "merged_into_id": null,
     "number": 1,
     "observable_count": 19,
-    "opened_at": "2026-12-11T04:38:22.411293Z",
-    "opened_by": "usr_01M9HPA86471Q2HYT4JK40B45J",
+    "opened_at": "2026-12-11T08:06:52.390285Z",
+    "opened_by": "usr_01M9J280W5J760T2CDTB0ESZTV",
     "origin": "observation",
     "origin_detail": "alert",
     "pending_action_requests": 0,
@@ -296,7 +296,7 @@
       "total": 6,
       "under_review": 2
     },
-    "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+    "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
     "workspace_name": "Blue team 1"
   }
 ]

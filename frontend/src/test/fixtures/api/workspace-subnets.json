@@ -3,50 +3,50 @@
     "band": "blue",
     "cidr": "10.4.1.0/24",
     "cop_subnet_id": null,
-    "id": "sub_01M9HPA8NCBSFRHKMH0WKRXTH0",
+    "id": "sub_01M9J281CKXY5C355A78A1Q07V",
     "is_blue": true,
     "name": "Servers",
     "notes": "",
-    "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172"
-  },
-  {
-    "band": "blue",
-    "cidr": "10.4.3.0/24",
-    "cop_subnet_id": null,
-    "id": "sub_01M9HPA8ND2VNTQQH3S2E08C84",
-    "is_blue": true,
-    "name": "Staff workstations",
-    "notes": "",
-    "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172"
+    "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS"
   },
   {
     "band": "blue",
     "cidr": "10.4.2.0/24",
     "cop_subnet_id": null,
-    "id": "sub_01M9HPA8NDS26W9K95M4W7XPSA",
+    "id": "sub_01M9J281CM1K13F5XN95TGR89D",
     "is_blue": true,
     "name": "Finance workstations",
     "notes": "",
-    "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172"
-  },
-  {
-    "band": "blue",
-    "cidr": "10.4.0.0/24",
-    "cop_subnet_id": null,
-    "id": "sub_01M9HPA8NDWTTAY4T7J374JQA9",
-    "is_blue": true,
-    "name": "DMZ",
-    "notes": "",
-    "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172"
+    "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS"
   },
   {
     "band": "blue",
     "cidr": "10.4.254.0/24",
     "cop_subnet_id": null,
-    "id": "sub_01M9HPA8NEVX401NRKZ9G80R5C",
+    "id": "sub_01M9J281CN6G8WWV36CEQAR49J",
     "is_blue": true,
     "name": "Network core",
     "notes": "",
-    "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172"
+    "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS"
+  },
+  {
+    "band": "blue",
+    "cidr": "10.4.3.0/24",
+    "cop_subnet_id": null,
+    "id": "sub_01M9J281CNFXF9DBDTCZ3KP4YW",
+    "is_blue": true,
+    "name": "Staff workstations",
+    "notes": "",
+    "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS"
+  },
+  {
+    "band": "blue",
+    "cidr": "10.4.0.0/24",
+    "cop_subnet_id": null,
+    "id": "sub_01M9J281CNY758X4PFA9C5RB4R",
+    "is_blue": true,
+    "name": "DMZ",
+    "notes": "",
+    "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS"
   }
 ]

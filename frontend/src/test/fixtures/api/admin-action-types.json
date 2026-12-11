@@ -2,7 +2,7 @@
   {
     "enabled": true,
     "executor_group": "gold",
-    "id": "act_01M9HPA837DM2J879HM37V8RS9",
+    "id": "act_01M9J280S3WQ0TFSJ9EWPB0AD1",
     "key": "block_ip_firewall",
     "label": "Block IP or CIDR at the firewall",
     "needs_customer_approval": false,
@@ -12,7 +12,7 @@
   {
     "enabled": true,
     "executor_group": "gold",
-    "id": "act_01M9HPA837YBEDFXMR7BSJYH6C",
+    "id": "act_01M9J280S3GB2QTNGBFXRN18QT",
     "key": "block_dns",
     "label": "Block or sinkhole a DNS name",
     "needs_customer_approval": false,
@@ -22,7 +22,7 @@
   {
     "enabled": true,
     "executor_group": "netops",
-    "id": "act_01M9HPA837AJ79WNH1ZT7Z0YF1",
+    "id": "act_01M9J280S3SF7X63N5RE0K3WKZ",
     "key": "isolate_subnet_router",
     "label": "Isolate a subnet or change routing / ACLs",
     "needs_customer_approval": false,
@@ -32,7 +32,7 @@
   {
     "enabled": true,
     "executor_group": "gold",
-    "id": "act_01M9HPA837N0RVSPB1J3R20WJ3",
+    "id": "act_01M9J280S3YZ1ZDYXTMV5CDPAX",
     "key": "lockout_user",
     "label": "Lock out or disable a user account",
     "needs_customer_approval": false,
@@ -42,7 +42,7 @@
   {
     "enabled": true,
     "executor_group": "gold",
-    "id": "act_01M9HPA837V8CCM2ZSNX59W6H7",
+    "id": "act_01M9J280S34XQCA9C8314SDHA0",
     "key": "isolate_host_edr",
     "label": "Network-contain a host",
     "needs_customer_approval": false,

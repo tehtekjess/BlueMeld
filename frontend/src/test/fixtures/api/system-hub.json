@@ -2,24 +2,24 @@
   "aliases": [],
   "band": "blue",
   "band_locked": false,
-  "cop_system_id": "csys_01M9HPAA0FZQCCCYTS7WBFR1XD",
+  "cop_system_id": "csys_01M9J282Z7YR21DN9MXEQSXF51",
   "criticality": "medium",
   "device_type": "",
   "event_count": 6,
-  "first_seen": "2026-12-11T04:38:22.188194Z",
+  "first_seen": "2026-12-11T08:06:52.116138Z",
   "guests": [],
-  "id": "sys_01M9HPA8QCE8JVKS1W5JRZQDDW",
+  "id": "sys_01M9J281EMKERMHCMAYZ2N3VE9",
   "identifiers": [
     {
       "ioc": "unassessed",
-      "observable_id": "obs_01M9HPA8QD78D8P5THVTB1KBMQ",
+      "observable_id": "obs_01M9J281ENSZFZTK9VZ9GDTD8G",
       "subtype": "hostname",
       "type": "host",
       "value": "WKS-FIN-07"
     },
     {
       "ioc": "unassessed",
-      "observable_id": "obs_01M9HPA8QGF9KYAT51D9K56BTD",
+      "observable_id": "obs_01M9J281ESR6DE9XKM36WWCBRX",
       "subtype": "ipv4",
       "type": "ip",
       "value": "10.4.2.17"
@@ -28,7 +28,7 @@
   "investigations": [
     {
       "events": 6,
-      "id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
+      "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
       "last_event_at": "2026-09-21T16:31:40Z",
       "number": 1,
       "status": "open",
@@ -40,62 +40,62 @@
   "merged_into_id": null,
   "notes": "",
   "owner": "Finance",
-  "requested_id": "sys_01M9HPA8QCE8JVKS1W5JRZQDDW",
+  "requested_id": "sys_01M9J281EMKERMHCMAYZ2N3VE9",
   "role": "Finance workstation (accounts payable)",
   "runs_on": null,
   "runs_on_id": null,
   "source": "staff",
   "subnet": {
     "cidr": "10.4.2.0/24",
-    "id": "sub_01M9HPA8NDS26W9K95M4W7XPSA",
+    "id": "sub_01M9J281CM1K13F5XN95TGR89D",
     "name": "Finance workstations"
   },
-  "subnet_id": "sub_01M9HPA8NDS26W9K95M4W7XPSA",
+  "subnet_id": "sub_01M9J281CM1K13F5XN95TGR89D",
   "ttp_reports": [
     {
       "attack_id": "T1059.001",
-      "current_version_id": "ver_01M9HPA9GBDM3FPXR1ZXY6859J",
+      "current_version_id": "ver_01M9J282CFM0CYMY4BJ3KDEC1Q",
       "first_seen": "2026-09-21T14:03:11Z",
-      "id": "ttp_01M9HPA9AEPKJZ46XYXBJJWJ1Z",
-      "investigation_id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
+      "id": "ttp_01M9J2825KFNGFNEM4HA0XMZ20",
+      "investigation_id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
       "key": "BLUE1-T2",
       "number": 2,
       "role": "target",
       "status": "accepted",
       "technique_name": "PowerShell",
-      "threat_actor_id": "ta_01M9HPA8Y66N7EPNVM17CZ9W3S",
+      "threat_actor_id": "ta_01M9J281PZSZT2M4PFBZ98D0XX",
       "title": "PowerShell on WKS-FIN-07",
-      "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172"
+      "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS"
     },
     {
       "attack_id": "T1071.001",
-      "current_version_id": "ver_01M9HPA9HRKYKQF856MZ88SYF5",
+      "current_version_id": "ver_01M9J282DVWKP5YE7NK2H571F3",
       "first_seen": "2026-09-21T14:31:07Z",
-      "id": "ttp_01M9HPA9AWC1AKG6MBBP5T177G",
-      "investigation_id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
+      "id": "ttp_01M9J2826229DQXYZ86CXFCRR5",
+      "investigation_id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
       "key": "BLUE1-T3",
       "number": 3,
       "role": "source",
       "status": "accepted",
       "technique_name": "Web Protocols",
-      "threat_actor_id": "ta_01M9HPA8Y66N7EPNVM17CZ9W3S",
+      "threat_actor_id": "ta_01M9J281PZSZT2M4PFBZ98D0XX",
       "title": "Web Protocols on 203.0.113.44",
-      "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172"
+      "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS"
     },
     {
       "attack_id": "T1021.002",
-      "current_version_id": "ver_01M9HPA9K4KRPPMYH897NNGGTZ",
+      "current_version_id": "ver_01M9J282FBVBY8QCP53XM9G1Q8",
       "first_seen": "2026-09-21T15:47:19Z",
-      "id": "ttp_01M9HPA9BF9VW30YJVM25NM8Z4",
-      "investigation_id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
+      "id": "ttp_01M9J2826JP38TM7RGQ34K2S3F",
+      "investigation_id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
       "key": "BLUE1-T4",
       "number": 4,
       "role": "source",
       "status": "accepted",
       "technique_name": "SMB/Windows Admin Shares",
-      "threat_actor_id": "ta_01M9HPA8Y66N7EPNVM17CZ9W3S",
+      "threat_actor_id": "ta_01M9J281PZSZT2M4PFBZ98D0XX",
       "title": "SMB/Windows Admin Shares on FS-01",
-      "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172"
+      "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS"
     }
   ]
 }

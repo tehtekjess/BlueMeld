@@ -3,7 +3,7 @@
     "band": "blue",
     "criticality": "high",
     "device_type": "switch",
-    "id": "csys_01M9HPAA18PPHWAQHGAKPD3Y62",
+    "id": "csys_01M9J283016RG0GAWNC5ANZWDQ",
     "identifiers": [
       {
         "type": "host",
@@ -20,14 +20,14 @@
     "linked": [
       {
         "label": "CORE-SW-01",
-        "system_id": "sys_01M9HPA8RYNFNPJA4SNPNKSFSN",
-        "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+        "system_id": "sys_01M9J281GB7TW4FBBA0PM8F21B",
+        "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
         "workspace_name": "Blue team 1"
       },
       {
         "label": "CORE-SW-01",
-        "system_id": "sys_01M9HPA8WZKZD35X5GXKPBHFWC",
-        "workspace_id": "ws_01M9HPA84D6AP7875YNBNMSRTW",
+        "system_id": "sys_01M9J281N4PXAKJX174ZXFSWB1",
+        "workspace_id": "ws_01M9J280T8NX42S36341ZJFA9A",
         "workspace_name": "Blue team 2"
       }
     ],
@@ -35,14 +35,14 @@
     "role": "Core switch",
     "runs_on_id": null,
     "source": "cmdb",
-    "subnet_id": "csub_01M9HPA9ZFWNJ55VM7848RTE18",
+    "subnet_id": "csub_01M9J282YBY04MWSJJ1MKAKM6T",
     "zone": ""
   },
   {
     "band": "blue",
     "criticality": "critical",
     "device_type": "",
-    "id": "csys_01M9HPA9ZJZ5NXZKHF4WJKBMRW",
+    "id": "csys_01M9J282YFW8KYMZNQB1WSJQ17",
     "identifiers": [
       {
         "type": "host",
@@ -59,14 +59,14 @@
     "linked": [
       {
         "label": "DC-01",
-        "system_id": "sys_01M9HPA8NGWKP5599CQXW6TQS0",
-        "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+        "system_id": "sys_01M9J281CQQ66TWFQR5FX6XX7Q",
+        "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
         "workspace_name": "Blue team 1"
       },
       {
         "label": "DC-01",
-        "system_id": "sys_01M9HPA8SWTMK2RES38DFFM05Q",
-        "workspace_id": "ws_01M9HPA84D6AP7875YNBNMSRTW",
+        "system_id": "sys_01M9J281HAB5MDC65QDCWQ9SXT",
+        "workspace_id": "ws_01M9J280T8NX42S36341ZJFA9A",
         "workspace_name": "Blue team 2"
       }
     ],
@@ -74,14 +74,14 @@
     "role": "Domain controller",
     "runs_on_id": null,
     "source": "cmdb",
-    "subnet_id": "csub_01M9HPA9ZAERQN143S12KVS6QE",
+    "subnet_id": "csub_01M9J282Y5A798N6R90YFQ2KCZ",
     "zone": ""
   },
   {
     "band": "blue",
     "criticality": "critical",
     "device_type": "router",
-    "id": "csys_01M9HPAA11EX8YD4QFFSNM9Y9A",
+    "id": "csys_01M9J282ZQG32VAFT9EVGVAT4B",
     "identifiers": [
       {
         "type": "host",
@@ -98,14 +98,14 @@
     "linked": [
       {
         "label": "EDGE-RTR-01",
-        "system_id": "sys_01M9HPA8RGJBABM8VNZVVB7M04",
-        "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+        "system_id": "sys_01M9J281FTW9BJGPS3CHRQA7BC",
+        "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
         "workspace_name": "Blue team 1"
       },
       {
         "label": "EDGE-RTR-01",
-        "system_id": "sys_01M9HPA8WFETBM71R7KBZYZE0P",
-        "workspace_id": "ws_01M9HPA84D6AP7875YNBNMSRTW",
+        "system_id": "sys_01M9J281MH02FJP0Y83RKH6KYQ",
+        "workspace_id": "ws_01M9J280T8NX42S36341ZJFA9A",
         "workspace_name": "Blue team 2"
       }
     ],
@@ -113,14 +113,14 @@
     "role": "Internet edge router",
     "runs_on_id": null,
     "source": "cmdb",
-    "subnet_id": "csub_01M9HPA9ZFWNJ55VM7848RTE18",
+    "subnet_id": "csub_01M9J282YBY04MWSJJ1MKAKM6T",
     "zone": ""
   },
   {
     "band": "blue",
     "criticality": "high",
     "device_type": "",
-    "id": "csys_01M9HPAA03SHH7M3BFBH1EH2W6",
+    "id": "csys_01M9J282YSWM67BND2WMEDJG38",
     "identifiers": [
       {
         "type": "host",
@@ -137,14 +137,14 @@
     "linked": [
       {
         "label": "ESX-01",
-        "system_id": "sys_01M9HPA8PD2ED5QV7GCV464AA8",
-        "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+        "system_id": "sys_01M9J281DQBDPNJ0S01XPQJXHC",
+        "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
         "workspace_name": "Blue team 1"
       },
       {
         "label": "ESX-01",
-        "system_id": "sys_01M9HPA8TC8BHGMQNZ25F0PVVW",
-        "workspace_id": "ws_01M9HPA84D6AP7875YNBNMSRTW",
+        "system_id": "sys_01M9J281HWRJVC45YA6EPKB2Z3",
+        "workspace_id": "ws_01M9J280T8NX42S36341ZJFA9A",
         "workspace_name": "Blue team 2"
       }
     ],
@@ -152,14 +152,14 @@
     "role": "VMware host (DMZ web tier)",
     "runs_on_id": null,
     "source": "cmdb",
-    "subnet_id": "csub_01M9HPA9ZE1QD4MVV4JSNYTBFW",
+    "subnet_id": "csub_01M9J282YA16WHPZPANKCVG6AW",
     "zone": ""
   },
   {
     "band": "blue",
     "criticality": "high",
     "device_type": "",
-    "id": "csys_01M9HPA9ZRHKY605E56KX2W1JQ",
+    "id": "csys_01M9J282YNQ7NQGKW9QKPGRWEB",
     "identifiers": [
       {
         "type": "host",
@@ -176,14 +176,14 @@
     "linked": [
       {
         "label": "FS-01",
-        "system_id": "sys_01M9HPA8P5PJWCNE3N26G5TBGV",
-        "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+        "system_id": "sys_01M9J281DFN0E9E2N253GKA990",
+        "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
         "workspace_name": "Blue team 1"
       },
       {
         "label": "FS-01",
-        "system_id": "sys_01M9HPA8T4YNNFAN0P9XA8GPE1",
-        "workspace_id": "ws_01M9HPA84D6AP7875YNBNMSRTW",
+        "system_id": "sys_01M9J281HKEQDXCJ8GA5YN78TR",
+        "workspace_id": "ws_01M9J280T8NX42S36341ZJFA9A",
         "workspace_name": "Blue team 2"
       }
     ],
@@ -191,14 +191,14 @@
     "role": "File server (finance share)",
     "runs_on_id": null,
     "source": "cmdb",
-    "subnet_id": "csub_01M9HPA9ZAERQN143S12KVS6QE",
+    "subnet_id": "csub_01M9J282Y5A798N6R90YFQ2KCZ",
     "zone": ""
   },
   {
     "band": "blue",
     "criticality": "critical",
     "device_type": "firewall",
-    "id": "csys_01M9HPAA14VS7ER13Z81X6HTFS",
+    "id": "csys_01M9J282ZWSFCPC4NQVK577KXC",
     "identifiers": [
       {
         "type": "host",
@@ -215,14 +215,14 @@
     "linked": [
       {
         "label": "FW-01",
-        "system_id": "sys_01M9HPA8RQ65JK8Y640QKNEKJS",
-        "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+        "system_id": "sys_01M9J281G3432PMWH951HEKTTB",
+        "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
         "workspace_name": "Blue team 1"
       },
       {
         "label": "FW-01",
-        "system_id": "sys_01M9HPA8WQKFZFWP6P61DZ512Y",
-        "workspace_id": "ws_01M9HPA84D6AP7875YNBNMSRTW",
+        "system_id": "sys_01M9J281MTRVWHZ88TJ06GAVCQ",
+        "workspace_id": "ws_01M9J280T8NX42S36341ZJFA9A",
         "workspace_name": "Blue team 2"
       }
     ],
@@ -230,14 +230,14 @@
     "role": "Perimeter firewall",
     "runs_on_id": null,
     "source": "cmdb",
-    "subnet_id": "csub_01M9HPA9ZFWNJ55VM7848RTE18",
+    "subnet_id": "csub_01M9J282YBY04MWSJJ1MKAKM6T",
     "zone": ""
   },
   {
     "band": "blue",
     "criticality": "high",
     "device_type": "",
-    "id": "csys_01M9HPAA066RWDZGG9RMJWAHB4",
+    "id": "csys_01M9J282YXTA64JQZK0REMF3ZQ",
     "identifiers": [
       {
         "type": "host",
@@ -254,14 +254,14 @@
     "linked": [
       {
         "label": "MAIL-01",
-        "system_id": "sys_01M9HPA8PP6B5583MD53F1D6F2",
-        "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+        "system_id": "sys_01M9J281DY37RRDFEKGVFQPVR7",
+        "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
         "workspace_name": "Blue team 1"
       },
       {
         "label": "MAIL-01",
-        "system_id": "sys_01M9HPA8TKXGC693422AZND4GH",
-        "workspace_id": "ws_01M9HPA84D6AP7875YNBNMSRTW",
+        "system_id": "sys_01M9J281J5E2GTYJDT717NKRG5",
+        "workspace_id": "ws_01M9J280T8NX42S36341ZJFA9A",
         "workspace_name": "Blue team 2"
       }
     ],
@@ -269,14 +269,14 @@
     "role": "Mail gateway",
     "runs_on_id": null,
     "source": "cmdb",
-    "subnet_id": "csub_01M9HPA9ZE1QD4MVV4JSNYTBFW",
+    "subnet_id": "csub_01M9J282YA16WHPZPANKCVG6AW",
     "zone": ""
   },
   {
     "band": "blue",
     "criticality": "high",
     "device_type": "vpn",
-    "id": "csys_01M9HPAA0XSCHEBTX4RWAJVBAC",
+    "id": "csys_01M9J282ZKGBM0SR94R1KHP9C6",
     "identifiers": [
       {
         "type": "host",
@@ -293,14 +293,14 @@
     "linked": [
       {
         "label": "VPN-GW",
-        "system_id": "sys_01M9HPA8R8RFED1SSJ57DK3VZC",
-        "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+        "system_id": "sys_01M9J281FK4QN4GWMX158H60EF",
+        "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
         "workspace_name": "Blue team 1"
       },
       {
         "label": "VPN-GW",
-        "system_id": "sys_01M9HPA8W837JDCV8YD007RKNM",
-        "workspace_id": "ws_01M9HPA84D6AP7875YNBNMSRTW",
+        "system_id": "sys_01M9J281M8FFSV0EMR9FGGTG3D",
+        "workspace_id": "ws_01M9J280T8NX42S36341ZJFA9A",
         "workspace_name": "Blue team 2"
       }
     ],
@@ -308,14 +308,14 @@
     "role": "VPN gateway",
     "runs_on_id": null,
     "source": "cmdb",
-    "subnet_id": "csub_01M9HPA9ZE1QD4MVV4JSNYTBFW",
+    "subnet_id": "csub_01M9J282YA16WHPZPANKCVG6AW",
     "zone": ""
   },
   {
     "band": "blue",
     "criticality": "low",
     "device_type": "access_point",
-    "id": "csys_01M9HPAA1BRW2K4TTT290S8P2A",
+    "id": "csys_01M9J28306GBTF83RH1G8KRS93",
     "identifiers": [
       {
         "type": "host",
@@ -332,14 +332,14 @@
     "linked": [
       {
         "label": "WAP-FIN-01",
-        "system_id": "sys_01M9HPA8S5QMRZAQZ22R6PTJHV",
-        "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+        "system_id": "sys_01M9J281GJ5W796W60659ED5EJ",
+        "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
         "workspace_name": "Blue team 1"
       },
       {
         "label": "WAP-FIN-01",
-        "system_id": "sys_01M9HPA8X7AF1K4D00ZTHZMS7E",
-        "workspace_id": "ws_01M9HPA84D6AP7875YNBNMSRTW",
+        "system_id": "sys_01M9J281NG85TRE5KWJTT74M7G",
+        "workspace_id": "ws_01M9J280T8NX42S36341ZJFA9A",
         "workspace_name": "Blue team 2"
       }
     ],
@@ -347,14 +347,14 @@
     "role": "Wireless access point (finance floor)",
     "runs_on_id": null,
     "source": "cmdb",
-    "subnet_id": "csub_01M9HPA9ZD0T6YX1ZXFHHZ35TG",
+    "subnet_id": "csub_01M9J282Y9765XEV9PSDX2P8Z4",
     "zone": ""
   },
   {
     "band": "blue",
     "criticality": "medium",
     "device_type": "",
-    "id": "csys_01M9HPAA09MQ4CMP3CKRJNP9HH",
+    "id": "csys_01M9J282Z1BS48HY3AMT4VKD2H",
     "identifiers": [
       {
         "type": "host",
@@ -371,29 +371,29 @@
     "linked": [
       {
         "label": "WEB-01",
-        "system_id": "sys_01M9HPA8PXRKC4FH5R43PJNNSY",
-        "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+        "system_id": "sys_01M9J281E5BAJPSZG6EH6HDKYJ",
+        "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
         "workspace_name": "Blue team 1"
       },
       {
         "label": "WEB-01",
-        "system_id": "sys_01M9HPA8TTEJ7AMH7NTAB2N3DK",
-        "workspace_id": "ws_01M9HPA84D6AP7875YNBNMSRTW",
+        "system_id": "sys_01M9J281JGXHZ3GNFS313C6621",
+        "workspace_id": "ws_01M9J280T8NX42S36341ZJFA9A",
         "workspace_name": "Blue team 2"
       }
     ],
     "owner": "Marketing",
     "role": "Public web server",
-    "runs_on_id": "csys_01M9HPAA03SHH7M3BFBH1EH2W6",
+    "runs_on_id": "csys_01M9J282YSWM67BND2WMEDJG38",
     "source": "cmdb",
-    "subnet_id": "csub_01M9HPA9ZE1QD4MVV4JSNYTBFW",
+    "subnet_id": "csub_01M9J282YA16WHPZPANKCVG6AW",
     "zone": ""
   },
   {
     "band": "blue",
     "criticality": "medium",
     "device_type": "",
-    "id": "csys_01M9HPAA0C8B4KG2W3TN64RPSF",
+    "id": "csys_01M9J282Z5TPB7CE0J67GAM3W7",
     "identifiers": [
       {
         "type": "host",
@@ -410,29 +410,29 @@
     "linked": [
       {
         "label": "WEB-02",
-        "system_id": "sys_01M9HPA8Q4X1VX2BY0M1294H1V",
-        "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+        "system_id": "sys_01M9J281EBAJG176YJ9NJASQFR",
+        "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
         "workspace_name": "Blue team 1"
       },
       {
         "label": "WEB-02",
-        "system_id": "sys_01M9HPA8V22J2KVZ5KYSABZ0ZR",
-        "workspace_id": "ws_01M9HPA84D6AP7875YNBNMSRTW",
+        "system_id": "sys_01M9J281JT8W4H33JBTAQMG032",
+        "workspace_id": "ws_01M9J280T8NX42S36341ZJFA9A",
         "workspace_name": "Blue team 2"
       }
     ],
     "owner": "Marketing",
     "role": "Public web server (standby)",
-    "runs_on_id": "csys_01M9HPAA03SHH7M3BFBH1EH2W6",
+    "runs_on_id": "csys_01M9J282YSWM67BND2WMEDJG38",
     "source": "cmdb",
-    "subnet_id": "csub_01M9HPA9ZE1QD4MVV4JSNYTBFW",
+    "subnet_id": "csub_01M9J282YA16WHPZPANKCVG6AW",
     "zone": ""
   },
   {
     "band": "blue",
     "criticality": "medium",
     "device_type": "",
-    "id": "csys_01M9HPAA0JVGD9RMZ9RMHTYZBC",
+    "id": "csys_01M9J282ZAHRTWAYTCMDVS7EFW",
     "identifiers": [
       {
         "type": "host",
@@ -449,14 +449,14 @@
     "linked": [
       {
         "label": "WKS-FIN-03",
-        "system_id": "sys_01M9HPA8QK6DXS2PJ93CH6ZGSJ",
-        "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+        "system_id": "sys_01M9J281EVA6JCGM1E2V4TAYV4",
+        "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
         "workspace_name": "Blue team 1"
       },
       {
         "label": "WKS-FIN-03",
-        "system_id": "sys_01M9HPA8VHS2PZDV20K8DJ1Y4P",
-        "workspace_id": "ws_01M9HPA84D6AP7875YNBNMSRTW",
+        "system_id": "sys_01M9J281KCFWKVKEVZMYFR07F5",
+        "workspace_id": "ws_01M9J280T8NX42S36341ZJFA9A",
         "workspace_name": "Blue team 2"
       }
     ],
@@ -464,14 +464,14 @@
     "role": "Finance workstation",
     "runs_on_id": null,
     "source": "cmdb",
-    "subnet_id": "csub_01M9HPA9ZD0T6YX1ZXFHHZ35TG",
+    "subnet_id": "csub_01M9J282Y9765XEV9PSDX2P8Z4",
     "zone": ""
   },
   {
     "band": "blue",
     "criticality": "medium",
     "device_type": "",
-    "id": "csys_01M9HPAA0FZQCCCYTS7WBFR1XD",
+    "id": "csys_01M9J282Z7YR21DN9MXEQSXF51",
     "identifiers": [
       {
         "type": "host",
@@ -488,14 +488,14 @@
     "linked": [
       {
         "label": "WKS-FIN-07",
-        "system_id": "sys_01M9HPA8QCE8JVKS1W5JRZQDDW",
-        "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+        "system_id": "sys_01M9J281EMKERMHCMAYZ2N3VE9",
+        "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
         "workspace_name": "Blue team 1"
       },
       {
         "label": "WKS-FIN-07",
-        "system_id": "sys_01M9HPA8V9A948Y6DWS09YQ7JS",
-        "workspace_id": "ws_01M9HPA84D6AP7875YNBNMSRTW",
+        "system_id": "sys_01M9J281K3DDJ15QXWYFW10SY0",
+        "workspace_id": "ws_01M9J280T8NX42S36341ZJFA9A",
         "workspace_name": "Blue team 2"
       }
     ],
@@ -503,14 +503,14 @@
     "role": "Finance workstation (accounts payable)",
     "runs_on_id": null,
     "source": "cmdb",
-    "subnet_id": "csub_01M9HPA9ZD0T6YX1ZXFHHZ35TG",
+    "subnet_id": "csub_01M9J282Y9765XEV9PSDX2P8Z4",
     "zone": ""
   },
   {
     "band": "blue",
     "criticality": "medium",
     "device_type": "",
-    "id": "csys_01M9HPAA0NY2H7G557WS3GZK0Z",
+    "id": "csys_01M9J282ZD8S0XT98XQ4JGTRFA",
     "identifiers": [
       {
         "type": "host",
@@ -527,14 +527,14 @@
     "linked": [
       {
         "label": "WKS-HR-02",
-        "system_id": "sys_01M9HPA8QTN4C46QDMMG40MFP9",
-        "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+        "system_id": "sys_01M9J281F3P8WE7CNQXX2BSG50",
+        "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
         "workspace_name": "Blue team 1"
       },
       {
         "label": "WKS-HR-02",
-        "system_id": "sys_01M9HPA8VR9F4RQ5TYX62Z3QET",
-        "workspace_id": "ws_01M9HPA84D6AP7875YNBNMSRTW",
+        "system_id": "sys_01M9J281KNDRDRDF7Y84KM0PSK",
+        "workspace_id": "ws_01M9J280T8NX42S36341ZJFA9A",
         "workspace_name": "Blue team 2"
       }
     ],
@@ -542,14 +542,14 @@
     "role": "HR workstation",
     "runs_on_id": null,
     "source": "cmdb",
-    "subnet_id": "csub_01M9HPA9ZEAFV39BPET3NM5GRH",
+    "subnet_id": "csub_01M9J282Y91GRYSEQJWAERR7DP",
     "zone": ""
   },
   {
     "band": "blue",
     "criticality": "low",
     "device_type": "",
-    "id": "csys_01M9HPAA0T42EF7BW2MPGEN3DY",
+    "id": "csys_01M9J282ZG6T8BMSKHED9X9ENR",
     "identifiers": [
       {
         "type": "host",
@@ -566,14 +566,14 @@
     "linked": [
       {
         "label": "WKS-OPS-11",
-        "system_id": "sys_01M9HPA8R1D7DBEGDSQHQ2YTMN",
-        "workspace_id": "ws_01M9HPA84DFNJK3V083CKZH172",
+        "system_id": "sys_01M9J281FA5VBDX2X9HPJYCMKX",
+        "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS",
         "workspace_name": "Blue team 1"
       },
       {
         "label": "WKS-OPS-11",
-        "system_id": "sys_01M9HPA8W06HGGQT5NH0NANT3Z",
-        "workspace_id": "ws_01M9HPA84D6AP7875YNBNMSRTW",
+        "system_id": "sys_01M9J281KZCP70NRJA2QB1WCSS",
+        "workspace_id": "ws_01M9J280T8NX42S36341ZJFA9A",
         "workspace_name": "Blue team 2"
       }
     ],
@@ -581,7 +581,7 @@
     "role": "Operations workstation",
     "runs_on_id": null,
     "source": "cmdb",
-    "subnet_id": "csub_01M9HPA9ZEAFV39BPET3NM5GRH",
+    "subnet_id": "csub_01M9J282Y91GRYSEQJWAERR7DP",
     "zone": ""
   }
 ]
