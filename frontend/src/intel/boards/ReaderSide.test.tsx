@@ -386,6 +386,6 @@ describe("Intel board reader: summary", () => {
     expect(panel.getByText("Same beacon")).toBeInTheDocument();
     expect(panel.getByText("A board in another organization")).toBeInTheDocument();
     expect(panel.getByText("related to")).toBeInTheDocument();
-    expect(panel.getByText(String(links.length))).toBeInTheDocument();
+    expect(panel.getByRole("heading", { name: /^Links/ })).toHaveTextContent(String(links.length));
   });
 });

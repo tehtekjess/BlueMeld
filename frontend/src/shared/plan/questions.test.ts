@@ -43,7 +43,9 @@ describe("Where a question stands", () => {
   const closed = worked({ status: "closed" });
 
   it.each([
-    { what: "an open one that nothing works", q: question(), stands: "open" },
+    { what: "an open one that nothing works", q: question({ rows: 2 }), stands: "open" },
+    { what: "an open one whose investigation plan is under way", q: question({ rows_started: 1 }), stands: "working" },
+    { what: "one reopened whose plan is", q: question({ ...reopened(), rows_started: 1 }), stands: "reopened" },
     {
       what: "an open one worked in an open investigation",
       q: question({ investigations: [closed, open] }),

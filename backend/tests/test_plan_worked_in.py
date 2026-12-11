@@ -30,11 +30,13 @@ from plan_kit import (
     listed_question,
     live_updates,
     only_row,
+    record_step,
     remove_question,
     remove_row,
     save_row,
     served_by,
     source,
+    steps_of,
     told,
     work_in,
     worked_rows,
@@ -280,9 +282,12 @@ def test_an_investigation_lists_the_technical_questions_it_works_under_their_que
     other = another_question(org, hyp)
     done(link(hunter, org, other, [inv]))
     second, third = (done(add_row(hunter, org, q, text))["id"] for text in ("Second?", "Third?"))
-    theirs = done(add_row(hunter, org, other, "Theirs?"))["id"]
-    for each in (third, theirs, row):
+    theirs = done(
+        add_row(hunter, org, other, "Theirs?", sources=[source("EDR", "one", "two"), source("Mail", "three")])
+    )
+    for each in (third, theirs["id"], row):
         done(work_in(hunter, org, each, inv))
+    done(record_step(hunter, org, steps_of(theirs)[1]["id"], outcome="found"))
     hunter.ok("put", f"/v1/workspaces/{org.ws_id}/plan/rows/{third}/answer", json={"text": "Yes."})
 
     shown = hunter.ok("get", f"/v1/investigations/{inv}/plan")["questions"]
@@ -291,11 +296,22 @@ def test_an_investigation_lists_the_technical_questions_it_works_under_their_que
         (
             q,
             [
-                {"id": row, "text": "Which accounts opened it?", "number": 1, "answered": False},
-                {"id": third, "text": "Third?", "number": 3, "answered": True},
+                {"id": row, "text": "Which accounts opened it?", "number": 1, "answered": False, "outcomes": ["todo"]},
+                {"id": third, "text": "Third?", "number": 3, "answered": True, "outcomes": []},
             ],
         ),
-        (other, [{"id": theirs, "text": "Theirs?", "number": 1, "answered": False}]),
+        (
+            other,
+            [
+                {
+                    "id": theirs["id"],
+                    "text": "Theirs?",
+                    "number": 1,
+                    "answered": False,
+                    "outcomes": ["todo", "found", "todo"],
+                }
+            ],
+        ),
     ]
     assert [each["rows"] for each in shown] == [3, 1]  # every one the question has
     assert second not in worked_rows(hunter, inv)

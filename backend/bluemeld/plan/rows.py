@@ -9,10 +9,10 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from http import HTTPStatus
-from typing import Final, TypeVar
+from typing import Final, NamedTuple, TypeVar
 
 from fastapi import HTTPException
-from sqlalchemy import delete, func, select
+from sqlalchemy import case, delete, exists, func, or_, select
 from sqlalchemy.orm import Session
 
 from ..core.audit import audit
@@ -82,15 +82,27 @@ def row_of(db: Session, step: PlanStep) -> PlanRow:
     return row
 
 
-def counts(db: Session, question_ids: Sequence[str]) -> dict[str, tuple[int, int]]:
-    """How many technical questions each of these questions has, and how many of those are answered; one with none is
-    left out."""
+class RowCounts(NamedTuple):
+    """How many technical questions a question has, how many of them are answered, and how many are under way: answered,
+    or with a query that has been started."""
+
+    rows: int = 0
+    answered: int = 0
+    started: int = 0
+
+
+def counts(db: Session, question_ids: Sequence[str]) -> dict[str, RowCounts]:
+    """The counts of each of these questions; one with no technical question is left out."""
+    ran = exists().where(
+        PlanSource.row_id == PlanRow.id, PlanStep.source_id == PlanSource.id, PlanStep.outcome != StepOutcome.TODO
+    )
+    started = case((or_(PlanRow.answered_at.is_not(None), ran), 1))
     found = db.execute(
-        select(PlanRow.question_id, func.count(), func.count(PlanRow.answered_at))
+        select(PlanRow.question_id, func.count(), func.count(PlanRow.answered_at), func.count(started))
         .where(PlanRow.question_id.in_(question_ids))
         .group_by(PlanRow.question_id)
     ).tuples()
-    return {question_id: (rows, answered) for question_id, rows, answered in found.all()}
+    return {question_id: RowCounts(*of_question) for question_id, *of_question in found.all()}
 
 
 # ---- holding one ------------------------------------------------------------------------------------------

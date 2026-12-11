@@ -8,8 +8,8 @@ import { useInvestigationNoun } from "./useInvestigationNoun";
 import "./plan-worked.css";
 
 /** Up to this many show; of more, FOLDED of them do until all are asked for, so none is folded away alone. */
-const SHOW_ALL_UP_TO = 5;
-const FOLDED = 4;
+const SHOW_ALL_UP_TO = 4;
+const FOLDED = 3;
 
 const TITLE_ID = "plan-investigations-title";
 
@@ -30,7 +30,7 @@ export function QuestionInvestigations({ plan, source, gone, onLink }: QuestionI
   const { onStart } = source;
   const total = q.investigations.length;
   return (
-    <section className="panel plan-question-part" aria-labelledby={TITLE_ID}>
+    <section className="panel plan-question-part plan-question-worked" aria-labelledby={TITLE_ID}>
       <h2 id={TITLE_ID} className="plan-sub">
         {noun.head.many} {total > 0 && <span className="badge">{total}</span>}
       </h2>
@@ -44,7 +44,7 @@ export function QuestionInvestigations({ plan, source, gone, onLink }: QuestionI
       {works && !gone && (
         <div className="plan-row-actions plan-left">
           {onStart && <Button onClick={() => onStart({ q, hypothesis: hypothesis?.text })}>Start {noun.a}</Button>}
-          <Button onClick={onLink}>Link an existing one</Button>
+          <Button onClick={onLink}>Link {noun.a}</Button>
         </div>
       )}
     </section>

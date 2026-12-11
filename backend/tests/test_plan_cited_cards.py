@@ -208,6 +208,16 @@ def test_a_card_is_named_by_a_few_of_its_words(org, hunter, q, inv, step):
     assert shown["label"].endswith("…") and len(shown["label"]) <= 80
 
 
+def test_a_card_that_is_one_long_word_is_named_by_the_start_of_it(org, hunter, q, inv, step):
+    """Such as a line of a log, or an address."""
+    card = post_card(hunter, inv, "x" * 200 + " and more")
+
+    done(cite(hunter, org, step, [card]))
+
+    (shown,), _ = [each["cards"] for each in steps_of(only_row(hunter, org, q))]
+    assert shown["label"] == "x" * 79 + "…"
+
+
 def test_a_card_that_is_evidence_is_named_by_its_caption(org, hunter, q, inv, step):
     """Not by the line of a log it is."""
     card = post_card(hunter, inv, "2026-09-20T10:00:00Z proxy src=WKS-OPS-11", kind="excerpt")

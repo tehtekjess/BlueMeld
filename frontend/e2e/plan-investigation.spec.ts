@@ -227,8 +227,8 @@ test("a hunter follows a question's words to its page and breaks it down from th
   const final = "Yes. 14 GB left through the proxy at 02:14 from FS-01, and only the service account could reach it.";
   await dialog.getByRole("textbox", { name: "Answer", exact: true }).fill(final);
   await clickForToast(dialog.getByRole("button", { name: "Save the answer" }), boss, "Answer saved");
-  await expect(boss.locator(".plan-question-answer").getByText(final)).toBeVisible();
-  await expect(page.locator(".plan-question-answer").getByText(final)).toBeVisible();
+  await expect(boss.getByRole("region", { name: "Answer", exact: true }).getByText(final)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Answer", exact: true }).getByText(final)).toBeVisible();
   await expect(page.getByText("Not answered yet.")).toHaveCount(0);
   await expect(page.locator(".plan-question-facts").getByText("Answered", { exact: true })).toBeVisible();
   await expect(primary(boss)).toHaveCount(0); // nothing more is the thing to do: answered, and the rest is not primary

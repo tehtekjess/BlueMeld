@@ -1,8 +1,9 @@
 import { useId, useState, type ReactElement } from "react";
 import { Link } from "react-router-dom";
-import type { BoardPlanQuestion } from "../types";
+import type { BoardPlanQuestion, BoardPlanRow } from "../types";
 import type { PlanSource } from "./listData";
 import { rowPath } from "./planPlace";
+import { statusFrom, statusLook, type Look } from "./techState";
 
 /** Up to this many show; of more, FOLDED of them do until all are asked for, so none is folded away alone. */
 const SHOW_ALL_UP_TO = 4;
@@ -15,8 +16,12 @@ export interface WorkedRowsProps {
   textId: string;
 }
 
+function lookOf(r: BoardPlanRow): Look {
+  return statusLook(statusFrom(r.answered, r.outcomes));
+}
+
 /** The technical questions of a question's investigation plan that an investigation works: each a link to its row there,
- * with its place, and whether it is answered. */
+ * with its place, and where it stands. */
 export function WorkedRows({ q, source, textId }: WorkedRowsProps): ReactElement | null {
   const labelId = useId();
   const [all, setAll] = useState(false);
@@ -34,8 +39,10 @@ export function WorkedRows({ q, source, textId }: WorkedRowsProps): ReactElement
             <span className="plan-tech-n" aria-hidden>
               {r.number}
             </span>
-            <Link to={rowPath(source.at, q.id, r.id)}>{r.text}</Link>
-            {r.answered && <span className="badge badge-ok">Answered</span>}
+            <Link to={rowPath(source.at, q.id, r.id)} title={r.text} className="plan-served-row-words">
+              {r.text}
+            </Link>
+            <span className={lookOf(r).badge}>{lookOf(r).label}</span>
           </li>
         ))}
       </ul>

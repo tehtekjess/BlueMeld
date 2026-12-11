@@ -73,8 +73,15 @@ export function hasMany(t: Pick<TechQuestion, "sources">): boolean {
 /** Answered once it has an answer; blocked when none of its queries could be run; open until one is started; else in
  * progress. */
 export function techStatus(t: TechQuestion): TechStatus {
-  if (t.answer) return "answered";
-  const outcomes = stepsOf(t).map((k) => k.outcome);
+  return statusFrom(
+    t.answer !== null,
+    stepsOf(t).map((k) => k.outcome),
+  );
+}
+
+/** The same, from whether it is answered and what came of its queries. */
+export function statusFrom(answered: boolean, outcomes: readonly StepOutcome[]): TechStatus {
+  if (answered) return "answered";
   if (outcomes.every((o) => o === "todo")) return "open";
   return outcomes.every((o) => o === "cant") ? "blocked" : "working";
 }

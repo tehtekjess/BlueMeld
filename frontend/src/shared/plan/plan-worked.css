@@ -39,25 +39,48 @@
 
 .plan-question-links > li {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 8px;
+  gap: 8px;
   min-width: 0;
 }
 
-/* a long title takes two lines, and is its tooltip */
+/* one line each: a long title is cut, and is its tooltip */
 .plan-question-links a {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
   overflow: hidden;
   min-width: 0;
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-question-links .plan-meta {
+  flex: none;
 }
 
 @media (width <= 860px) {
   .plan-question-top {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* its buttons on its heading's line, so that what is under the box starts higher */
+  .plan-question-worked {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .plan-question-worked > * {
+    grid-column: 1 / -1;
+  }
+
+  .plan-question-worked > .plan-sub {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .plan-question-worked > .plan-row-actions {
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: 0;
   }
 }
 
@@ -75,16 +98,25 @@
   font-size: inherit;
 }
 
-/* it isn't what there is to do next */
+/* a link's colour, as it isn't what there is to do next */
 .plan-tech-worked .btn,
 .plan-tech-cites .btn {
-  color: var(--muted);
+  color: var(--accent);
   font-weight: 500;
 }
 
-.plan-tech-worked .btn:hover,
-.plan-tech-cites .btn:hover {
-  color: var(--text);
+/* one line, beside its menu: a long title is cut, and is its tooltip */
+.plan-tech-worked {
+  align-self: stretch;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.plan-tech-worked-link {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* a quiet button's words are in line with the words over it */
@@ -109,6 +141,7 @@
 .plan-served-rows ul {
   display: flex;
   flex-direction: column;
+  align-self: stretch;
   gap: 4px;
   margin: 0;
   padding: 0;
@@ -125,4 +158,14 @@
 
 .plan-served-rows li > .badge {
   flex: none;
+}
+
+/* two lines at most; the whole is its tooltip */
+.plan-served-row-words {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1 1 auto;
+  min-width: 0;
 }

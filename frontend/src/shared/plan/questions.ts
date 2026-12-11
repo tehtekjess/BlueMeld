@@ -15,12 +15,14 @@ export function levelLabel(level: PlanLevel): string {
   return LEVEL_LABEL[level];
 }
 
-/** Where a question stands: its status, or that an open one is being worked, when an investigation that works it is open.
- * One reopened stays so however it is worked: that its answer was not one is the more important to know. */
+/** Where a question stands: its status, or that an open one is being worked, when an investigation that works it is open,
+ * or one of its technical questions is under way. One reopened stays so however it is worked: that its answer was not
+ * one is the more important to know. */
 export type QuestionStanding = PlanQuestionStatus | "working";
 
-export function standingOf(q: Pick<PlanQuestion, "status" | "investigations">): QuestionStanding {
-  return q.status === "open" && q.investigations.some((inv) => inv.status === "open") ? "working" : q.status;
+export function standingOf(q: Pick<PlanQuestion, "status" | "investigations" | "rows_started">): QuestionStanding {
+  const worked = q.rows_started > 0 || q.investigations.some((inv) => inv.status === "open");
+  return q.status === "open" && worked ? "working" : q.status;
 }
 
 const STANDING_LABEL: Readonly<Record<QuestionStanding, string>> = {

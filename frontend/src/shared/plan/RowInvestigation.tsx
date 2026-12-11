@@ -20,12 +20,17 @@ export function RowInvestigation({ t, textId }: RowInvestigationProps): ReactEle
   const { works } = useTechWork();
   const { boardPath } = useTechBoards();
   const inv = t.investigation;
-  if (!inv && !works) return null;
+  // one that is answered needs nobody to work it
+  if (!inv && (!works || t.answer)) return null;
   return (
     <div className="plan-tech-worked">
       {inv && (
-        <Link to={boardPath(inv.id)} title={`${investigationName(inv)} · ${workWords(inv)}`}>
-          Worked in #{inv.number}
+        <Link
+          to={boardPath(inv.id)}
+          title={`${investigationName(inv)} · ${workWords(inv)}`}
+          className="plan-tech-worked-link"
+        >
+          Worked in {investigationName(inv)}
         </Link>
       )}
       {works && <ChooseInvestigation t={t} textId={textId} />}
@@ -63,7 +68,7 @@ function ChooseInvestigation({ t, textId }: RowInvestigationProps): ReactElement
       placement="fixed"
       groups={[
         { label: "Worked in", actions: choices.length > 0 ? [...choices, none] : [] },
-        { actions: [...starts, { label: "Link an existing one", onPick: link }] },
+        { actions: [...starts, { label: `Link ${noun.a}`, onPick: link }] },
       ]}
     />
   );

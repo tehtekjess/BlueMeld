@@ -10,8 +10,16 @@ import { stepsOf } from "./techState";
  * on it. */
 const SHOWN_CHANGES: ReadonlySet<string> = new Set(["board", "status", "ttp"]);
 
+/** How many investigations a plan follows: each is a topic of the page's stream, which the server checks again and again
+ * that the reader may hear. What the rest change shows when the plan is read again. */
+const MOST_FOLLOWED = 20;
+
 function topicOf({ id }: Pick<PlanInvestigation, "id">): string {
   return `inv:${id}`;
+}
+
+function followed(investigations: readonly PlanInvestigation[]): string[] {
+  return [...new Set(investigations.map(topicOf))].slice(0, MOST_FOLLOWED);
 }
 
 function changesWhatShows(m: LiveMessage): boolean {
@@ -22,7 +30,7 @@ function changesWhatShows(m: LiveMessage): boolean {
  * results cites does. */
 export function useBoardsLive(planKey: PlanKey, { question, rows }: InvestigationPlan): void {
   const cited = new Set(rows.flatMap(stepsOf).flatMap((k) => k.cards.map((card) => card.id)));
-  useLiveInvalidate(question.investigations.map(topicOf), [investigationPlansKey(planKey)], {
+  useLiveInvalidate(followed(question.investigations), [investigationPlansKey(planKey)], {
     filter: (m) => changesWhatShows(m) || (typeof m.card_id === "string" && cited.has(m.card_id)),
   });
 }
@@ -30,6 +38,7 @@ export function useBoardsLive(planKey: PlanKey, { question, rows }: Investigatio
 /** Reloads what a plan lists as the investigations that work its questions change, for an area that hears nothing else of
  * them. A closed one changes little, and waits for the list to be read again. */
 export function useListedBoardsLive(planKey: PlanKey, investigations: readonly PlanInvestigation[]): void {
-  const worked = new Set(investigations.filter((inv) => inv.status !== "closed").map(topicOf));
-  useLiveInvalidate([...worked], [planListKey(planKey)], { filter: changesWhatShows });
+  useLiveInvalidate(followed(investigations.filter((inv) => inv.status !== "closed")), [planListKey(planKey)], {
+    filter: changesWhatShows,
+  });
 }

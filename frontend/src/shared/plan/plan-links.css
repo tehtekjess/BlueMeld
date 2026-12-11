@@ -119,6 +119,12 @@
   min-width: 0;
 }
 
+/* each question with the technical questions under it, apart from the next */
+.plan-served-one + .plan-served-one {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
 .plan-served-words {
   display: flex;
   flex: 1 1 auto;

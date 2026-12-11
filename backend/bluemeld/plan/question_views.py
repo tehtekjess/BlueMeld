@@ -74,18 +74,19 @@ class PlanQuestionOut(PlanItemOut):
     reopened: PlanQuestionReopenedOut | None
     rows: int  # the technical questions on its investigation plan
     rows_answered: int  # how many of them are answered
+    rows_started: int  # how many are answered, or have a query that has been started
     change: PlanQuestionChangeOut | None
     investigations: list[PlanQuestionInvestigationOut]  # the ones that work it, of those the reader may open
 
 
 @dataclass(frozen=True)
 class _Beside:
-    """What is read for several questions at once: who they name, the requirements they sit under, how many technical
-    questions each has, and has answered, and the investigations that work each."""
+    """What is read for several questions at once: who they name, the requirements they sit under, how far their
+    technical questions have come, and the investigations that work each."""
 
     names: Mapping[str, str]
     requirements: Mapping[str, Requirement]
-    rows: Mapping[str, tuple[int, int]]
+    rows: Mapping[str, plan_rows.RowCounts]
     investigations: Mapping[str, list[PlanQuestionInvestigationOut]]
 
 
@@ -130,7 +131,7 @@ def _ser_reopened(q: PlanQuestion, beside: _Beside) -> PlanQuestionReopenedOut |
 
 
 def _ser_question(q: PlanQuestion, change: PlanQuestion | None, beside: _Beside) -> PlanQuestionOut:
-    rows, rows_answered = beside.rows.get(q.id, (0, 0))
+    rows = beside.rows.get(q.id, plan_rows.RowCounts())
     return {
         **ser_item(beside.names, q),
         "text": q.text,
@@ -141,8 +142,9 @@ def _ser_question(q: PlanQuestion, change: PlanQuestion | None, beside: _Beside)
         "owner": person(beside.names, q.owner_id) if q.owner_id else None,
         "answer": _ser_answer(q, beside),
         "reopened": _ser_reopened(q, beside),
-        "rows": rows,
-        "rows_answered": rows_answered,
+        "rows": rows.rows,
+        "rows_answered": rows.answered,
+        "rows_started": rows.started,
         "change": _ser_change(change, beside) if change else None,
         "investigations": beside.investigations.get(q.id, []),
     }

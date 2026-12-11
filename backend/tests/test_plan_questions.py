@@ -99,6 +99,7 @@ def test_management_and_the_intel_cell_add_a_question_to_the_plan(org, hyp):
         "reopened": None,
         "rows": 0,
         "rows_answered": 0,
+        "rows_started": 0,
         "change": None,
         "investigations": [],
         "by": person(org.mgmt),

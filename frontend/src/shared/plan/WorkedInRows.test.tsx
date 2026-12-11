@@ -6,7 +6,14 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { InvestigationPlan, PlanQuestionInvestigation, TechQuestion } from "@shared/types";
 import { held } from "../../test/held";
-import { investigationPlan, RECORDED, techQuestion, techSource, techStep } from "../../test/investigationPlan";
+import {
+  investigationPlan,
+  RECORDED,
+  techAnswer,
+  techQuestion,
+  techSource,
+  techStep,
+} from "../../test/investigationPlan";
 import { hypothesis, question, UNBROKEN, worked } from "../../test/planList";
 import { emitLive, latestToast, mockApi, renderPage, reply } from "../../test/render";
 import requirements from "../../test/fixtures/api/workspace-plan-requirements.json";
@@ -45,6 +52,7 @@ const panel = async () => within(await screen.findByRole("region", { name: /^Inv
 const opener = (name: string) => within(techRow(TEXT)).getByRole("button", { name });
 const WORK = "Work it in an investigation";
 const CHANGE = "Change the investigation";
+const WORKED = "Worked in #1 Finance workstation beaconing";
 const items = () =>
   within(document.querySelector<HTMLElement>(".menu")!)
     .getAllByRole("button")
@@ -82,23 +90,23 @@ describe("The investigations that work a question, on its page", () => {
     expect((await panel()).queryByRole("list")).not.toBeInTheDocument();
   });
 
-  it("shows up to five", async () => {
-    const five = Array.from({ length: 5 }, (_, i) => worked({ id: `inv_${i}`, number: i + 1 }));
-    openQuestion({ plan: planOf(five) });
+  it("shows up to four", async () => {
+    const four = Array.from({ length: 4 }, (_, i) => worked({ id: `inv_${i}`, number: i + 1 }));
+    openQuestion({ plan: planOf(four) });
 
-    expect((await panel()).getAllByRole("link")).toHaveLength(5);
+    expect((await panel()).getAllByRole("link")).toHaveLength(4);
     expect((await panel()).queryByRole("button", { name: /^Show all/ })).not.toBeInTheDocument();
   });
 
-  it("shows the first four of ten until all are asked for", async () => {
+  it("shows the first three of ten until all are asked for", async () => {
     const ten = Array.from({ length: 10 }, (_, i) => worked({ id: `inv_${i}`, number: i + 1, title: UNBROKEN }));
     openQuestion({ plan: planOf(ten) });
 
-    expect((await panel()).getAllByRole("link")).toHaveLength(4);
+    expect((await panel()).getAllByRole("link")).toHaveLength(3);
     await userEvent.click((await panel()).getByRole("button", { name: "Show all 10" }));
     expect((await panel()).getAllByRole("link")).toHaveLength(10);
     await userEvent.click((await panel()).getByRole("button", { name: "Show fewer" }));
-    expect((await panel()).getAllByRole("link")).toHaveLength(4);
+    expect((await panel()).getAllByRole("link")).toHaveLength(3);
   });
 
   it("are shown to Management, who starts and links none", async () => {
@@ -106,7 +114,7 @@ describe("The investigations that work a question, on its page", () => {
 
     expect((await panel()).getByRole("link")).toHaveTextContent("#1 Finance workstation beaconing");
     expect((await panel()).queryByRole("button")).not.toBeInTheDocument();
-    expect(within(techRow(TEXT)).getByRole("link", { name: "Worked in #1" })).toHaveAttribute("href", "/i/inv_1");
+    expect(within(techRow(TEXT)).getByRole("link", { name: WORKED })).toHaveAttribute("href", "/i/inv_1");
     expect(within(techRow(TEXT)).queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -130,7 +138,7 @@ describe("The investigations that work a question, on its page", () => {
     });
     expect((await panel()).queryByRole("button", { name: "Start an investigation" })).not.toBeInTheDocument();
 
-    await userEvent.click((await panel()).getByRole("button", { name: "Link an existing one" }));
+    await userEvent.click((await panel()).getByRole("button", { name: "Link an investigation" }));
     const dialog = within(screen.getByRole("dialog", { name: "Link investigations to this question" }));
     await userEvent.click(await dialog.findByRole("checkbox", { name: "#1 Finance workstation beaconing" }));
     expect(dialog.queryByRole("status")).not.toBeInTheDocument();
@@ -138,12 +146,12 @@ describe("The investigations that work a question, on its page", () => {
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(sentOnce(api, `PUT ${AT}/questions/${PQ}/investigations`)).toEqual({ add: ["inv_1"], remove: [] });
-    expect((await panel()).getByRole("button", { name: "Link an existing one" })).toHaveFocus();
+    expect((await panel()).getByRole("button", { name: "Link an investigation" })).toHaveFocus();
   });
 
   it("say what unlinking one takes with it", async () => {
     openQuestion({ plan: planOf([ONE]), routes: { [`GET ${PLAN}/investigations`]: [ONE, TWO] } });
-    await userEvent.click((await panel()).getByRole("button", { name: "Link an existing one" }));
+    await userEvent.click((await panel()).getByRole("button", { name: "Link an investigation" }));
 
     const dialog = within(screen.getByRole("dialog"));
     await userEvent.click(await dialog.findByRole("checkbox", { name: "#1 Finance workstation beaconing" }));
@@ -193,7 +201,7 @@ describe("The investigation that works a technical question", () => {
     openQuestion({ plan: planOf([ONE], [row({ investigation: ONE })]) });
     await grid();
 
-    const link = within(techRow(TEXT)).getByRole("link", { name: "Worked in #1" });
+    const link = within(techRow(TEXT)).getByRole("link", { name: WORKED });
     expect(link).toHaveAttribute("href", "/i/inv_1");
     expect(link).toHaveAttribute("title", "#1 Finance workstation beaconing · Open · 2 TTP reports");
   });
@@ -211,12 +219,12 @@ describe("The investigation that works a technical question", () => {
       "Worked in: #1 Finance workstation beaconing",
       "Worked in: #2 Suspicious scheduled task",
       "Worked in: None",
-      "Link an existing one",
+      "Link an investigation",
     ]);
     expect(screen.getByRole("button", { name: "Worked in: None" })).toHaveAttribute("aria-pressed", "true");
     await choose("Worked in: #1 Finance workstation beaconing");
 
-    expect(await within(techRow(TEXT)).findByRole("link", { name: "Worked in #1" })).toBeInTheDocument();
+    expect(await within(techRow(TEXT)).findByRole("link", { name: WORKED })).toBeInTheDocument();
     expect(sentOnce(api, PUT_AT)).toEqual({ investigation_id: "inv_1" });
     expect(latestToast()).toHaveTextContent("Worked in #1");
     expect(opener(CHANGE)).toHaveFocus();
@@ -254,7 +262,7 @@ describe("The investigation that works a technical question", () => {
     await grid();
 
     await userEvent.click(opener(WORK));
-    expect(items()).toEqual(["Start an investigation", "Link an existing one"]);
+    expect(items()).toEqual(["Start an investigation", "Link an investigation"]);
     await choose("Start an investigation");
 
     const [started] = onStart.mock.calls[0] as [StartFrom];
@@ -269,7 +277,11 @@ describe("The investigation that works a technical question", () => {
 
     await userEvent.click(opener(CHANGE));
 
-    expect(items()).toEqual(["Worked in: #1 Finance workstation beaconing", "Worked in: None", "Link an existing one"]);
+    expect(items()).toEqual([
+      "Worked in: #1 Finance workstation beaconing",
+      "Worked in: None",
+      "Link an investigation",
+    ]);
   });
 
   it("opens the dialog that links another to the question", async () => {
@@ -277,11 +289,24 @@ describe("The investigation that works a technical question", () => {
     await grid();
 
     await userEvent.click(opener(WORK));
-    await choose("Link an existing one");
+    await choose("Link an investigation");
 
     expect(screen.getByRole("dialog", { name: "Link investigations to this question" })).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     expect(opener(WORK)).toHaveFocus();
+  });
+
+  it("isn't asked for once the technical question is answered, and is still shown when there is one", async () => {
+    const rows = [
+      row({ ...techAnswer("None.") }),
+      row({ id: "prw_2", text: "Any uploads?", investigation: ONE, ...techAnswer("None.") }),
+    ];
+    openQuestion({ plan: planOf([ONE], rows) });
+    await grid();
+
+    expect(within(techRow(TEXT)).queryByRole("button", { name: WORK })).not.toBeInTheDocument();
+    expect(within(techRow("Any uploads?")).getByRole("link", { name: WORKED })).toBeInTheDocument();
+    expect(within(techRow("Any uploads?")).getByRole("button", { name: CHANGE })).toBeInTheDocument();
   });
 
   it("stays as it was when it can't be changed, and says why", async () => {
@@ -393,7 +418,7 @@ describe("A live update about the investigations, in the middle of something", (
     now = planOf([ONE], [row({ investigation: ONE })]);
     await reload();
 
-    expect(await within(techRow(TEXT)).findByRole("link", { name: "Worked in #1" })).toBeInTheDocument();
+    expect(await within(techRow(TEXT)).findByRole("link", { name: WORKED })).toBeInTheDocument();
     expect(entryBox("Technical question")).toHaveFocus();
     expect(entryBox("Technical question")).toHaveValue("And then?");
   });
@@ -413,5 +438,14 @@ describe("A live update about the investigations, in the middle of something", (
     await new Promise((settle) => window.setTimeout(settle, 400)); // past the 150 ms debounce
 
     expect(api.called(`GET ${AT}/questions/${PQ}/rows`)).toHaveLength(reads);
+  });
+
+  it("is heard from twenty investigations, as each one followed costs the server, and from no more", async () => {
+    const many = Array.from({ length: 25 }, (_, n) => worked({ id: `inv_${n + 1}`, number: n + 1 }));
+    openQuestion({ plan: planOf(many) });
+    await grid();
+
+    await waitFor(() => emitLive("inv:inv_20", "status"));
+    expect(() => emitLive("inv:inv_21", "status")).toThrow("No open live stream");
   });
 });

@@ -452,7 +452,7 @@ describe("new investigation: for a question on the plan", () => {
 
   describe("from one of a question's technical questions", () => {
     const fromRow = { ...preset, title: "Any archives?", plan_row_id: "prw_1" };
-    const WORKS = "It works on the technical question it is started from.";
+    const WORKS = "It will work the technical question it is started from.";
 
     it("opens filled in from it, and says that it works on it", async () => {
       const { api } = openDialog({ [LIST]: listed }, fromRow);

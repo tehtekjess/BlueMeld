@@ -19,7 +19,7 @@ from . import links, question_order
 from .link_views import linked_to
 from .models import PlanHypothesis
 from .question_views import PlanQuestionOut, ser_questions
-from .row_models import PlanRow
+from .row_models import PlanRow, PlanSource, PlanStep
 
 
 class PlanParentOut(TypedDict):
@@ -36,6 +36,7 @@ class BoardPlanRowOut(TypedDict):
     text: str
     number: int  # its place on the question's investigation plan, from one
     answered: bool
+    outcomes: list[str]  # what has come of each of its queries and actions
 
 
 class BoardPlanQuestionOut(PlanQuestionOut):
@@ -79,10 +80,33 @@ def _worked(db: Session, inv: Investigation, question_ids: Collection[str]) -> d
         .where(PlanRow.investigation_id == inv.id)
         .order_by(placed.c.number)
     ).tuples()
+    worked = rows.all()
+    outcomes = _outcomes(db, [row.id for row, _ in worked])
     out: dict[str, list[BoardPlanRowOut]] = {}
-    for row, number in rows.all():
-        shown: BoardPlanRowOut = {"id": row.id, "text": row.text, "number": number, "answered": bool(row.answered_at)}
+    for row, number in worked:
+        shown: BoardPlanRowOut = {
+            "id": row.id,
+            "text": row.text,
+            "number": number,
+            "answered": bool(row.answered_at),
+            "outcomes": outcomes.get(row.id, []),
+        }
         out.setdefault(row.question_id, []).append(shown)
+    return out
+
+
+def _outcomes(db: Session, row_ids: Collection[str]) -> dict[str, list[str]]:
+    """What has come of the queries and actions of these technical questions, in their order, by the technical
+    question's id; one with none is left out."""
+    found = db.execute(
+        select(PlanSource.row_id, PlanStep.outcome)
+        .join(PlanStep, PlanStep.source_id == PlanSource.id)
+        .where(PlanSource.row_id.in_(row_ids))
+        .order_by(PlanSource.position, PlanStep.position)
+    ).tuples()
+    out: dict[str, list[str]] = {}
+    for row_id, outcome in found.all():
+        out.setdefault(row_id, []).append(outcome)
     return out
 
 

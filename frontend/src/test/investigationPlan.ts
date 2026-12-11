@@ -8,6 +8,7 @@ import type { InvestigationPlan, TechQuestion, TechSource, TechStep } from "@sha
 import recordedIntel from "./fixtures/api/intel-workspace-plan-rows.json";
 import recordedManagement from "./fixtures/api/management-workspace-plan-rows.json";
 import recordedHunter from "./fixtures/api/workspace-plan-rows.json";
+import { techStatus } from "../shared/plan/techState";
 import { MARA, question } from "./planList";
 
 /** The recorded investigation plan as its readers get it. */
@@ -68,6 +69,7 @@ export function investigationPlan(rows: TechQuestion[], o: Partial<Investigation
       text: "Are there other archives?",
       rows: rows.length,
       rows_answered: answered,
+      rows_started: rows.filter((t) => techStatus(t) !== "open").length,
     }),
     hypothesis: null,
     requirement: null,

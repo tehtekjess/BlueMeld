@@ -1817,9 +1817,11 @@ export interface PlanQuestion {
   answer: { text: string; by: PlanPerson; at: string | null } | null;
   /** Why it was reopened; null unless it is. */
   reopened: { why: string; by: PlanPerson; at: string | null } | null;
-  /** How many technical questions are on its investigation plan, and how many of them are answered. */
+  /** How many technical questions are on its investigation plan, how many of them are answered, and how many are
+   * answered or have a query that has been started. */
   rows: number;
   rows_answered: number;
+  rows_started: number;
   by: PlanPerson;
   at: string | null;
   updated_at: string | null;
@@ -1852,6 +1854,8 @@ export interface BoardPlanRow {
   /** Its place on the question's investigation plan, from 1. */
   number: number;
   answered: boolean;
+  /** What has come of each of its queries and actions. */
+  outcomes: StepOutcome[];
 }
 
 /** A question an investigation serves, with what it sits under in words, and the technical questions of its

@@ -214,6 +214,29 @@ def test_the_plan_lists_how_many_technical_questions_a_question_has_and_how_many
     assert found == {q: (3, 1), other: (1, 0)}
 
 
+def test_the_plan_lists_how_many_technical_questions_are_under_way(org, hunter, hyp, q):
+    """One that is answered, or has a query that was started; each counts once. Management reads it as the team does."""
+    other = done(ask(org.mgmt, org, "Another?", hypothesis_id=hyp))["id"]
+    looked = done(add_row(hunter, org, q, "A?", sources=[source("EDR", "one", "two"), source("Mail", "three")]))
+    done(add_row(hunter, org, q, "B?", sources=[source("EDR", "not started")]))
+    untried = done(add_row(hunter, org, q, "C?"))
+    done(add_row(hunter, org, other))
+    assert _started(org.mgmt, org) == {q: 0, other: 0}
+
+    for step in steps_of(looked)[1:]:
+        done(record_step(hunter, org, step["id"], outcome="running"))
+    assert _started(org.mgmt, org) == {q: 1, other: 0}
+    done(answer_row(hunter, org, untried["id"]))
+    done(answer_row(hunter, org, looked["id"]))
+
+    assert _started(org.mgmt, org) == _started(hunter, org) == {q: 2, other: 0}
+
+
+def _started(c: UserClient, org: SmallOrg) -> dict[str, int]:
+    """How many technical questions are under way, as `c` reads it on the plan, by question."""
+    return {each["id"]: each["rows_started"] for each in plan_list(c, org)["questions"]}
+
+
 def test_a_technique_the_catalog_lacks_has_no_name_and_each_is_kept_once(org, hunter, q):
     new = done(add_row(hunter, org, q, ttps=["T9999", " t1059 ", "T1059", "T9999.001"]))
 

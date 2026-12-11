@@ -106,6 +106,7 @@ export function question(o: Partial<PlanQuestion> = {}): PlanQuestion {
     reopened: null,
     rows: 0,
     rows_answered: 0,
+    rows_started: 0,
     by: MARA,
     at,
     updated_at: at,

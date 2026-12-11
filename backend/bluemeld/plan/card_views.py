@@ -22,6 +22,7 @@ from .row_models import PlanRow, PlanSource, PlanStep, PlanStepCard
 
 # How much of a card its label repeats.
 LABEL_CHARS: Final = 80
+CUT: Final = "…"
 # What stands for a card that has no words a reader may see.
 EVIDENCE_LABEL: Final = "Evidence"
 NO_WORDS_LABEL: Final = "A card with no text"
@@ -78,4 +79,6 @@ def _label(card: Card, evidence: Evidence | None, *, withheld: bool) -> str:
     said = next((each for each in (caption, "" if withheld else card.body, filename) if each and each.strip()), None)
     if said is None:
         return EVIDENCE_LABEL if evidence else NO_WORDS_LABEL
-    return shorten(said, LABEL_CHARS, placeholder="…")
+    label = shorten(said, LABEL_CHARS, placeholder=CUT)
+    # `shorten` cuts between words: of one long word first, such as a log line's, it would leave nothing
+    return said.strip()[: LABEL_CHARS - 1] + CUT if label == CUT else label

@@ -21,7 +21,7 @@ type Origin = DeconflictDraft["origin"];
 const TITLE_MAX_CHARS = 300;
 
 /** What is said of the question it serves when it is started from one of that question's technical questions. */
-const WORKS_ROW = "It works on the technical question it is started from.";
+const WORKS_ROW = "It will work the technical question it is started from.";
 
 /** The fields' first values: the preset's, else empty, from an observation. */
 function firstValues(preset: NewInvestigationPreset = {}): Omit<InvestigationDraft, "wsId"> {

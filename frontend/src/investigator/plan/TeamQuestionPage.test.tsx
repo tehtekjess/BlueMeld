@@ -35,10 +35,11 @@ describe("The investigation plan of a question, in the investigator", () => {
 
   it("starts an investigation from the question, or from a technical question of its that none works", async () => {
     const { question, hypothesis, rows } = RECORDED.hunter;
-    const loose = rows.find((t) => !t.investigation)!;
+    const loose = rows.find((t) => !t.answer)!;
+    const plan = { ...RECORDED.hunter, rows: rows.map((t) => (t === loose ? { ...t, investigation: null } : t)) };
     const create = `POST /workspaces/${team.id}/investigations`;
     const api = mockApi({
-      [`GET /workspaces/${team.id}/plan/questions/${question.id}/rows`]: RECORDED.hunter,
+      [`GET /workspaces/${team.id}/plan/questions/${question.id}/rows`]: plan,
       [`GET /workspaces/${team.id}/plan/requirements`]: requirements,
       [`GET /workspaces/${team.id}/plan/list`]: planList(),
       [`${create}/deconflict`]: [],

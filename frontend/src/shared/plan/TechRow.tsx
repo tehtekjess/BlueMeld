@@ -56,9 +56,9 @@ function QuestionCell({ t, n, addressed, textId }: TechRowProps & { textId: stri
             </span>
           )}
         </div>
-        <RowInvestigation t={t} textId={textId} />
         {t.why && <LongText text={`Why: ${t.why}`} className="plan-tech-why" describedBy={textId} />}
         <TechAnswer t={t} textId={textId} />
+        <RowInvestigation t={t} textId={textId} />
       </div>
       {works && (
         <Button

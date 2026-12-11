@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { BoardPlan as Plan, BoardPlanQuestion } from "@shared/types";
+import type { BoardPlan as Plan, BoardPlanQuestion, BoardPlanRow } from "@shared/types";
 import { failOnce, latestToast, mockApi, renderPage, reply } from "../../test/render";
 import { answered, LEE, planList, question, reopened, worked } from "../../test/planList";
 import { BoardPlan } from "./BoardPlan";
@@ -127,9 +127,11 @@ describe("An investigation's Plan section", () => {
   });
 
   it("lists under a question the technical questions it works, each a link to its row", async () => {
-    const rows = [
-      { id: "prw_2", text: "Any archives?", number: 2, answered: false },
-      { id: "prw_5", text: "Any uploads?", number: 5, answered: true },
+    const rows: BoardPlanRow[] = [
+      { id: "prw_2", text: "Any archives?", number: 2, answered: false, outcomes: ["found", "todo"] },
+      { id: "prw_5", text: "Any uploads?", number: 5, answered: true, outcomes: [] },
+      { id: "prw_6", text: "Any mail?", number: 6, answered: false, outcomes: ["todo"] },
+      { id: "prw_7", text: "Any logs?", number: 7, answered: false, outcomes: ["cant"] },
     ];
     open(plan([served({ id: "pqn_1", text: "First?", worked_rows: rows }), served({ text: "Second?" })]));
 
@@ -137,11 +139,16 @@ describe("An investigation's Plan section", () => {
     expect(list.getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
       ["Any archives?", `${source.at}/pqn_1#prw_2`],
       ["Any uploads?", `${source.at}/pqn_1#prw_5`],
+      ["Any mail?", `${source.at}/pqn_1#prw_6`],
+      ["Any logs?", `${source.at}/pqn_1#prw_7`],
     ]);
-    const [first, second] = list.getAllByRole("listitem") as [HTMLElement, HTMLElement];
-    expect(first).toHaveTextContent("2Any archives?");
-    expect(within(first).queryByText("Answered")).not.toBeInTheDocument();
-    expect(within(second).getByText("Answered")).toBeInTheDocument();
+    // each with its place on the investigation plan, and where it stands
+    expect(list.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      "2Any archives?In progress",
+      "5Any uploads?Answered",
+      "6Any mail?Open",
+      "7Any logs?Blocked",
+    ]);
   });
 
   it("shows four of a question's technical questions, and of fifty the first three until the rest are asked for", async () => {
@@ -150,6 +157,7 @@ describe("An investigation's Plan section", () => {
       text: `Row ${i + 1}?`,
       number: i + 1,
       answered: false,
+      outcomes: [],
     }));
     open(
       plan([
@@ -171,7 +179,9 @@ describe("An investigation's Plan section", () => {
     const api = open(() => now);
     await screen.findByRole("link", { name: "First?" });
 
-    now = plan([served({ worked_rows: [{ id: "prw_1", text: "Any archives?", number: 1, answered: false }] })]);
+    now = plan([
+      served({ worked_rows: [{ id: "prw_1", text: "Any archives?", number: 1, answered: false, outcomes: [] }] }),
+    ]);
     await api.reload();
 
     const list = await screen.findByRole("list", { name: "Technical question worked here:" });
@@ -179,7 +189,7 @@ describe("An investigation's Plan section", () => {
   });
 
   it("asks before it unlinks a question whose technical questions it works", async () => {
-    const worked_rows = [{ id: "prw_1", text: "Any archives?", number: 1, answered: false }];
+    const worked_rows = [{ id: "prw_1", text: "Any archives?", number: 1, answered: false, outcomes: [] }];
     const api = open(plan([served({ id: "pqn_1", text: "First?", worked_rows })]), { [PUT]: plan([]) });
     const unlink = await screen.findByRole("button", { name: "Unlink the question" });
 
