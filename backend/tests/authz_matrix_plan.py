@@ -58,6 +58,8 @@ PUT    /v1/workspaces/{ws_id}/plan/steps/{step_id}/cards          + + + + F N N 
 DELETE /v1/workspaces/{ws_id}/plan/questions/{pq_id}              F F + + + N N N N N N N U
 PUT    /v1/workspaces/{ws_id}/plan/questions/{pq_id}/investigations          + + + + F N N N N N N N U
 GET    /v1/workspaces/{ws_id}/plan/investigations                 + + + + F N N N N N N N U
+GET    /v1/workspaces/{ws_id}/plan/export/questions.csv           + + + + + N N N N N N N U
+GET    /v1/workspaces/{ws_id}/plan/export/queries.csv             + + + + + N N N N N N N U
 GET    /v1/investigations/{inv_id}/plan                           + + + + N N N N N N N N U
 PUT    /v1/investigations/{inv_id}/plan                           + + + + N N N N N N N N U
 """

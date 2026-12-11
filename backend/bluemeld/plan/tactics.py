@@ -7,6 +7,7 @@ here that changes something holds the team's row, or is called with it held, and
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from http import HTTPStatus
 from typing import Final
 
@@ -25,6 +26,21 @@ from .models import PlanHypothesis, PlanUnexpectedTactic
 from .suggested import ItemState
 
 MAX_REASON_CHARS: Final = 300
+
+
+def catalog_names(db: Session) -> dict[str, str]:
+    """Every tactic of the server's ATT&CK catalog, by its shortname, with its name, in the matrix's order."""
+    return {t.shortname: t.name for t in db.scalars(select(Tactic).order_by(Tactic.order, Tactic.id)).all()}
+
+
+def in_words(tactic: str) -> str:
+    """A tactic that has left the catalog, named by its shortname in words: "initial-access" is "Initial access"."""
+    return tactic.replace("-", " ").capitalize()
+
+
+def name_in(catalog: Mapping[str, str], tactic: str) -> str:
+    """A tactic's name in the catalog (`catalog_names`), or its shortname in words when the catalog has lost it."""
+    return catalog.get(tactic) or in_words(tactic)
 
 
 def check_in_catalog(db: Session, tactic: str) -> None:

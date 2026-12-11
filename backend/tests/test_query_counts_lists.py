@@ -7,6 +7,8 @@ action requests and assistance are in `regression/test_query_counts.py`."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from http import HTTPStatus
 from typing import Any
 
 import pytest
@@ -235,6 +237,52 @@ def test_an_investigation_plan_runs_the_same_queries_for_more_worked_in_investig
             lee.ok("put", f"{url}/steps/{row['sources'][0]['steps'][0]['id']}/cards", json={"add": [card]})
 
     assert_same_queries(reads, add)
+
+
+@pytest.mark.parametrize("view", ["reviewed", "live"])
+def test_a_teams_plan_downloads_with_the_same_queries_for_more_questions_and_queries(demo, client_for, view):
+    """Both CSV files, as each reader downloads them: questions under a hypothesis and straight under a requirement,
+    owned and answered, each with a technical question worked in an investigation of its own, with two sources, TTPs
+    and a result that cites a card."""
+    lee, ian, mara = client_for("lee"), client_for("ian"), client_for("mara")
+    client_for("admin").ok("put", "/v1/admin/organization", json={"settings": {"management_view": view}})
+    ws = demo["ws"]["blue-1"].id
+    url = f"/v1/workspaces/{ws}/plan"
+    hyp = ian.ok("post", f"{url}/hypotheses", json={"tactic": "impact", "text": "Hypothesis"})["id"]
+    readers = {"the team's": lee, "the Intel cell's": ian, "Management's": mara}
+    reads = {
+        f"{who} {file}": _download(c, f"{url}/export/{file}.csv")
+        for who, c in readers.items()
+        for file in ("questions", "queries")
+    }
+
+    def add(n: int) -> None:
+        req = mara.ok("post", "/v1/requirements", json={"text": f"What about {n}?"})["id"]
+        for under in ({"hypothesis_id": hyp}, {"requirement_id": req}):
+            q = ian.ok("post", f"{url}/questions", json={"text": f"Question {n}?", **under})["id"]
+            ian.ok("put", f"{url}/questions/{q}/owner", json={"user_id": lee.me["user"]["id"]})
+            ian.ok("post", f"{url}/questions/{q}/answer", json={"text": "Yes"})
+            inv = new_board(lee, ws, title=f"Board {n}", host=f"WKS-DL-{n:02d}", ip=f"203.0.113.{180 + n}")["id"]
+            lee.ok("put", f"{url}/questions/{q}/investigations", json={"add": [inv]})
+            sources = [{"name": "EDR", "steps": [{"what": f"Query {n}"}]}, {"name": "Proxy", "gap": "None kept"}]
+            body = {"text": f"Technical question {n}?", "ttps": [f"T{1000 + n}", "T1059"], "sources": sources}
+            row = lee.ok("post", f"{url}/questions/{q}/rows", json=body)
+            lee.ok("put", f"{url}/rows/{row['id']}/investigation", json={"investigation_id": inv})
+            card = lee.ok("post", f"/v1/investigations/{inv}/cards", json={"body": f"Card {n}"})["id"]
+            lee.ok("put", f"{url}/steps/{row['sources'][0]['steps'][0]['id']}/cards", json={"add": [card]})
+
+    assert_same_queries(reads, add)
+
+
+def _download(c: UserClient, url: str) -> Callable[[], str]:
+    """A read of a file: GET `url` as `c`, returning its text."""
+
+    def read() -> str:
+        r = c.get(url)
+        assert r.status_code == HTTPStatus.OK, r.text
+        return r.content.decode("utf-8-sig")
+
+    return read
 
 
 @pytest.mark.parametrize("view", ["reviewed", "live"])

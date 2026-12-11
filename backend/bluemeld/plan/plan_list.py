@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 # pydantic accepts only typing_extensions.TypedDict on Python < 3.12 (see `bluemeld.serialize`).
 from typing_extensions import TypedDict
 
-from ..boards.models import Tactic, Technique
+from ..boards.models import Technique
 from ..core.models import Workspace
 from ..core.principal import Principal
 from ..serialize import iso, names_for
@@ -90,9 +90,9 @@ def _ser_not_expected(db: Session, ws_id: str) -> dict[str, PlanNotExpectedOut]:
 def _ser_tactics(db: Session, ws_id: str, used: Iterable[str]) -> list[PlanTacticOut]:
     """Every tactic of the server's ATT&CK catalog in the matrix's order, then any that has left it and is still
     `used` or marked as not expected, under its short name."""
-    catalog = {t.shortname: t.name for t in db.scalars(select(Tactic).order_by(Tactic.order, Tactic.id)).all()}
+    catalog = tactics.catalog_names(db)
     counts, not_expected = ttp_report_counts(db, ws_id), _ser_not_expected(db, ws_id)
-    gone = {t: t.replace("-", " ").capitalize() for t in sorted({*used, *not_expected} - set(catalog))}
+    gone = {t: tactics.in_words(t) for t in sorted({*used, *not_expected} - set(catalog))}
     return [
         {
             "id": tactic,
