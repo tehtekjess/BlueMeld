@@ -172,6 +172,20 @@ describe("Menu: placed fixed, for a trigger in a container that clips", () => {
     expect(panel()).toHaveStyle({ top: "calc(100% + 4px)" });
   });
 
+  it("moves sideways where it would run off the window, and is measured afresh each time it opens", () => {
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(700);
+    const box = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(500, 0, 300, 50));
+    render(<Actions />);
+
+    fireEvent.click(trigger());
+    expect(panel()).toHaveStyle({ left: `${700 - TIP_MARGIN_PX - 800}px` });
+
+    fireEvent.click(trigger());
+    box.mockReturnValue(new DOMRect(100, 0, 300, 50));
+    fireEvent.click(trigger());
+    expect(panel()).toHaveStyle({ left: "0px" });
+  });
+
   /** A scroll of the page that moves the trigger `by` pixels up (jsdom lays nothing out, so its box is set). */
   function scrollTriggerBy(by: number): void {
     const wrapper = trigger().parentElement!;

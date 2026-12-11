@@ -30,6 +30,13 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(value, max));
 }
 
+/** How far (px) a menu that opens in the page's flow moves sideways to stay inside a viewport this wide: 0 while it
+ * does. */
+export function nudgeInto({ left, width }: Pick<Box, "left" | "width">, viewportWidth: number): number {
+  if (left >= 0 && left + width <= viewportWidth) return 0;
+  return clamp(left, TIP_MARGIN_PX, viewportWidth - TIP_MARGIN_PX - width) - left;
+}
+
 /** The tooltip's top-left corner (viewport px, for `position: fixed`) next to `anchor`, kept inside the
  * viewport by `TIP_MARGIN_PX`. */
 export function placeTip(

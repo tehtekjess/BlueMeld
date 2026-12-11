@@ -1,8 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { placeTip, TIP_GAP_PX, TIP_MARGIN_PX } from "./tipPlacement";
+import { nudgeInto, placeTip, TIP_GAP_PX, TIP_MARGIN_PX } from "./tipPlacement";
 
 const VIEWPORT = { width: 1000, height: 800 };
 const TIP = { width: 200, height: 100 };
+
+describe("nudgeInto", () => {
+  it.each([
+    ["stays where it is inside the viewport, up to its edges", { left: 0, width: VIEWPORT.width }, 0],
+    ["moves left when it runs off the right edge", { left: 850, width: 200 }, VIEWPORT.width - TIP_MARGIN_PX - 1050],
+    ["moves right when it runs off the left edge", { left: -30, width: 200 }, 30 + TIP_MARGIN_PX],
+    ["keeps its start in view when it is wider than the viewport", { left: 100, width: 1200 }, TIP_MARGIN_PX - 100],
+  ])("%s", (_what, menu, by) => {
+    expect(nudgeInto(menu, VIEWPORT.width)).toBe(by);
+  });
+});
 
 describe("placeTip: below the trigger", () => {
   it("centres the tooltip under the trigger", () => {

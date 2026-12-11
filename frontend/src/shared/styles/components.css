@@ -81,6 +81,18 @@
   font-size: 0.86em;
 }
 
+/* one that stays pressed (shared/ui/ToggleButton.tsx), or that filters by something (FilterMenu.tsx) */
+.btn-toggle[aria-pressed="true"],
+.btn-toggle.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.btn-toggle[aria-pressed="true"]:hover:not(:disabled),
+.btn-toggle.on:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
 .btn-lg {
   height: 40px;
   padding: 0 18px;
