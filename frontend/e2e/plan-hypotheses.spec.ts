@@ -7,7 +7,7 @@
 /// <reference lib="dom" />
 import type { Browser, BrowserContext, Locator, Page } from "@playwright/test";
 import { blocking, loadKnown, save, scanThemes, summarize } from "./a11y";
-import { test, expect, signIn, settle, slowdown, allow, Watcher, type Who } from "./fixtures";
+import { test, expect, signIn, settle, slowdown, allow, teamCode, Watcher, type Who } from "./fixtures";
 import { atEveryWidth, layoutProblems, unevenRows } from "./widths";
 
 /** Each journey's contexts, closed after the test: an open page holds a live-update stream (see flows.spec.ts). */
@@ -64,7 +64,7 @@ async function newTeam(browser: Browser): Promise<RunTeam> {
   const admin = await as(browser, "admin");
   const stamp = `${Date.now()}-${test.info().project.name}-${test.info().workerIndex}`;
   const name = `Hypothesis team ${stamp}`;
-  const { id } = await admin.send<{ id: string }>("POST", "/admin/workspaces", { name });
+  const { id } = await admin.send<{ id: string }>("POST", "/admin/workspaces", { name, code: teamCode() });
   const email = `pat-${stamp}@demo.test`.toLowerCase();
   const password = `plan-pass-${stamp}`;
   await admin.send("POST", "/admin/users", {

@@ -2,6 +2,7 @@
 // defect (an uncaught exception, a crashed page, a failed load, a server error, a stuck spinner).
 // The callback passed to waitForFunction runs in the browser, so it needs the DOM types.
 /// <reference lib="dom" />
+import { randomBytes } from "node:crypto";
 import { test as base, expect, type Page, type BrowserContext } from "@playwright/test";
 import { slowdownOf } from "./engines";
 
@@ -113,6 +114,15 @@ export async function settle(page: Page, watcher: Watcher) {
     watcher.add("crashed page", (await page.getByTestId("error-boundary").first().innerText()).slice(0, 400));
   if (await page.getByTestId("load-error").count())
     watcher.add("load error", (await page.getByTestId("load-error").first().innerText()).slice(0, 400));
+}
+
+/** The random bytes in a team's code, two characters each. */
+const CODE_BYTES = 3;
+
+/** A code for a team a test adds. The server's own would do, except that two tests adding a team at the same moment are
+ * given the same one, and one of them is refused. */
+export function teamCode(): string {
+  return `T${randomBytes(CODE_BYTES).toString("hex").toUpperCase()}`;
 }
 
 export const test = base.extend<{ watcher: Watcher }>({

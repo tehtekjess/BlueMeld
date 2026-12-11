@@ -451,6 +451,8 @@ test("a row's menu is opened, walked and closed with Escape, the focus going bac
   const page = mara.page;
   const button = question(page, words).getByRole("button", { name: "More actions" });
 
+  // in view first: WebKit scrolls to what takes the focus a moment later, and a scroll under an open menu closes it
+  await button.scrollIntoViewIfNeeded();
   await button.focus();
   await page.keyboard.press("Enter");
   await expect(page.locator(".menu")).toBeVisible();

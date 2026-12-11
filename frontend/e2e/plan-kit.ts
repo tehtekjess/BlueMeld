@@ -4,7 +4,7 @@
 // The callbacks passed to page.evaluate run in the browser, so they need the DOM types.
 /// <reference lib="dom" />
 import type { Browser, BrowserContext, Locator, Page } from "@playwright/test";
-import { test, expect, signIn, settle, slowdown, Watcher, type Who } from "./fixtures";
+import { test, expect, signIn, settle, slowdown, teamCode, Watcher, type Who } from "./fixtures";
 
 /** Each journey's contexts, closed after the test: an open page holds a live-update stream (see flows.spec.ts). */
 const opened: BrowserContext[] = [];
@@ -67,7 +67,7 @@ export async function newTeam(browser: Browser, label: string): Promise<RunTeam>
   const admin = await as(browser, "admin");
   const stamp = `${Date.now()}-${test.info().project.name}-${test.info().workerIndex}`;
   const name = `${label} ${stamp}`;
-  const { id } = await admin.send<{ id: string }>("POST", "/admin/workspaces", { name });
+  const { id } = await admin.send<{ id: string }>("POST", "/admin/workspaces", { name, code: teamCode() });
   const make = async (first: string, display: string, role: "investigator" | "lead") => {
     const email = `${first}-${stamp}@demo.test`.toLowerCase();
     const password = `plan-pass-${stamp}`;

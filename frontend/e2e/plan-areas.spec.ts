@@ -2,7 +2,7 @@
 // on its plan and suggests a working theory; Management opens Plans, picks the team and approves it; the member sees it
 // live. The Intel cell opens a team's plan from the picker. Also both areas' plan at every width.
 import type { Browser, BrowserContext, Locator, Page } from "@playwright/test";
-import { test, expect, signIn, settle, slowdown, Watcher, type Who } from "./fixtures";
+import { test, expect, signIn, settle, slowdown, teamCode, Watcher, type Who } from "./fixtures";
 import { atEveryWidth, layoutProblems, unevenRows } from "./widths";
 
 /** Each journey's contexts, closed after the test: an open page holds a live-update stream (see flows.spec.ts). */
@@ -44,7 +44,7 @@ async function newTeam(browser: Browser): Promise<RunTeam> {
   const headers = { "X-CSRF-Token": me.csrf_token };
   const stamp = `${Date.now()}-${test.info().project.name}`;
   const name = `Plan team ${stamp}`;
-  const made = await context.request.post("/v1/admin/workspaces", { data: { name }, headers });
+  const made = await context.request.post("/v1/admin/workspaces", { data: { name, code: teamCode() }, headers });
   expect(made.ok(), await made.text()).toBeTruthy();
   const { id } = (await made.json()) as { id: string };
   const email = `pat-${stamp}@demo.test`.toLowerCase();
