@@ -12,8 +12,8 @@ requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.115",
   "uvicorn[standard]>=0.30",
-  # Pinned, so the Docker image runs the version the tests run on (2.1 also fails mypy).
-  "sqlalchemy==2.0.54",
+  # 2.1 fails mypy --strict on this code. constraints.txt pins the exact version of every package.
+  "sqlalchemy>=2.0.30,<2.1",
   "pydantic>=2.7",
   "pydantic-settings>=2.3",
   "python-multipart>=0.0.9",

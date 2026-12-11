@@ -477,7 +477,7 @@ cmd = [
 cleanup = ["{docker}", "compose", "-p", "bluemeld-smoke-check", "down", "-v"]
 env = { BLUEMELD_PORT = "8011", BLUEMELD_SEED_DEMO = "true" }
 timeout = 1800
-paths = ["Dockerfile", ".dockerignore", "docker-compose.yml", "docker-compose.test.yml", "backend/pyproject.toml", "backend/scripts/smoke.py", "backend/bluemeld/config.py", "backend/bluemeld/main.py", "backend/bluemeld/app.py", "backend/bluemeld/migrations/*", "frontend/package.json", "frontend/package-lock.json", "frontend/vite.config.ts"]
+paths = ["Dockerfile", ".dockerignore", "docker-compose.yml", "docker-compose.test.yml", "backend/pyproject.toml", "backend/constraints.txt", "backend/scripts/smoke.py", "backend/bluemeld/config.py", "backend/bluemeld/main.py", "backend/bluemeld/app.py", "backend/bluemeld/migrations/*", "frontend/package.json", "frontend/package-lock.json", "frontend/vite.config.ts"]
 
 [[step]]
 name = "deploy-drill"
@@ -539,4 +539,4 @@ description = "pip-audit: known vulnerabilities in the backend's installed packa
 cwd = "backend"
 # The editable bluemeld package is our own code, not a PyPI release: leave it out.
 cmd = ["{python}", "-m", "pip_audit", "--skip-editable", "--progress-spinner", "off"]
-paths = ["backend/pyproject.toml"]
+paths = ["backend/pyproject.toml", "backend/constraints.txt"]

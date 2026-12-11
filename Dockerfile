@@ -11,10 +11,11 @@ RUN mkdir -p ../backend/bluemeld/static/replay && npm run build
 FROM python:3.13-slim AS app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /app
-COPY backend/pyproject.toml ./backend/
+COPY backend/pyproject.toml backend/constraints.txt ./backend/
 COPY backend/bluemeld ./backend/bluemeld
 COPY --from=web /src/backend/bluemeld/static/replay ./backend/bluemeld/static/replay
-RUN pip install "./backend[postgres,s3]"
+# The versions the tests ran on (backend/constraints.txt)
+RUN pip install -c backend/constraints.txt "./backend[postgres,s3]"
 COPY --from=web /src/frontend/dist ./frontend/dist
 # The license travels with every copy of the image (LICENSE.md, "Notices")
 COPY LICENSE.md NOTICE.md ./

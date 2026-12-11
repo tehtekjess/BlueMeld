@@ -163,7 +163,7 @@ The Docker image runs exactly one uvicorn process.
 
 - **Python 3.11 or later.** The dev venv and the Docker image use 3.13.
 - **Node.** Node isn't pinned anywhere. Docker uses Node 22. Vite 7 needs Node 20.19+ or 22.12+.
-- **Python packages** have lowest versions only (`backend/pyproject.toml`), so a new environment or image gets the newest ones. SQLAlchemy alone is pinned: 2.1 fails `mypy --strict`. To move it, change the pin, reinstall, and run the merge profile.
+- **Python packages are pinned** in `backend/constraints.txt`, every one, the tools' too: the dev environment, CI and the Docker image install them with `-c constraints.txt`, so the image runs what the tests ran on. `backend/pyproject.toml` keeps only the lowest versions the code needs (and SQLAlchemy below 2.1, which fails `mypy --strict`). `tests/test_constraints.py` fails while the environment and the file differ. **To move a package:** `pip install <package>==<version>` in `backend/`, change its line in `constraints.txt` (and any package it moved with it), and run the merge profile. A new environment from before the pins: `pip install -c constraints.txt -e ".[dev]"` again.
 - **Optional Python extras:**
   - `.[postgres]` (psycopg 3);
   - `.[s3]` (boto3);
@@ -177,7 +177,7 @@ The project is developed on Windows. The examples use Git Bash; PowerShell and L
 ```bash
 cd backend
 python -m venv .venv
-.venv/Scripts/python -m pip install -e ".[dev]"
+.venv/Scripts/python -m pip install -c constraints.txt -e ".[dev]"
 BLUEMELD_SEED_DEMO=true .venv/Scripts/python -m uvicorn bluemeld.main:app --reload --reload-dir bluemeld --port 8000
 ```
 
@@ -185,7 +185,7 @@ BLUEMELD_SEED_DEMO=true .venv/Scripts/python -m uvicorn bluemeld.main:app --relo
 ```powershell
 cd backend
 py -3.13 -m venv .venv
-.venv\Scripts\python -m pip install -e ".[dev]"
+.venv\Scripts\python -m pip install -c constraints.txt -e ".[dev]"
 $env:BLUEMELD_SEED_DEMO='true'; .venv\Scripts\python -m uvicorn bluemeld.main:app --reload --reload-dir bluemeld --port 8000
 ```
 
@@ -336,7 +336,7 @@ Every command except `serve` and `worker` first migrates the database, seeds the
 
 **Docker** (`Dockerfile`):
 1. **Stage `web`** runs `npm ci` and `npm run build`.
-2. **Stage `app`** copies in the replay player, then runs `pip install "./backend[postgres,s3]"` (non-editable), so the player ships as package data.
+2. **Stage `app`** copies in the replay player, then runs `pip install -c backend/constraints.txt "./backend[postgres,s3]"` (non-editable, at the pinned versions), so the player ships as package data.
 3. **Runtime** copies `frontend/dist` to `/app/frontend/dist`, runs as uid 10001, and keeps data in `/data`.
 
 **Adding a bundle** touches:
