@@ -5,9 +5,9 @@
     "current_version_number": 1,
     "first_seen": "2026-09-21T15:47:19Z",
     "held": false,
-    "id": "ttp_01M9HMA6Y1M0Z9P6JMV282H9A5",
+    "id": "ttp_01M9HMQ6XD5FMNK8B3P1621FKB",
     "investigation": {
-      "id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
+      "id": "inv_01M9HMQ6N2HPX2N54JTRXYWQJ6",
       "number": 1,
       "title": "Finance workstation beaconing to cdn-update-service[.]net"
     },
@@ -20,7 +20,7 @@
       "label": "Accepted (v1)",
       "stage": null
     },
-    "submitted_at": "2026-12-11T04:03:23.340382Z",
+    "submitted_at": "2026-12-11T04:10:29.307589Z",
     "technique": {
       "gloss": "Moving to another computer through Windows file sharing",
       "id": "T1021.002",
@@ -31,15 +31,15 @@
     },
     "threat_actor": {
       "curation": "curated",
-      "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
+      "id": "ta_01M9HMQ6MYVTKFY0WS7FCX9PEC",
       "is_default": false,
       "name": "INVOICE SPIDER"
     },
     "title": "SMB/Windows Admin Shares on FS-01",
     "tlp": "AMBER",
-    "updated_at": "2026-12-11T04:03:23.207681Z",
+    "updated_at": "2026-12-11T04:10:29.171940Z",
     "waived_gaps": 0,
-    "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ",
+    "workspace_id": "ws_01M9HMQ5XP6E01FQECEKB9XKDJ",
     "workspace_name": "Blue team 1"
   },
   {
@@ -48,9 +48,9 @@
     "current_version_number": 1,
     "first_seen": "2026-09-21T14:31:07Z",
     "held": false,
-    "id": "ttp_01M9HMA6XRT98P076A28Z7CXB6",
+    "id": "ttp_01M9HMQ6X3Y237MHM3PFSD00J5",
     "investigation": {
-      "id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
+      "id": "inv_01M9HMQ6N2HPX2N54JTRXYWQJ6",
       "number": 1,
       "title": "Finance workstation beaconing to cdn-update-service[.]net"
     },
@@ -63,7 +63,7 @@
       "label": "Accepted (v1)",
       "stage": null
     },
-    "submitted_at": "2026-12-11T04:03:23.312779Z",
+    "submitted_at": "2026-12-11T04:10:29.279846Z",
     "technique": {
       "gloss": "Talking to the attacker's server over web traffic",
       "id": "T1071.001",
@@ -74,15 +74,15 @@
     },
     "threat_actor": {
       "curation": "curated",
-      "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
+      "id": "ta_01M9HMQ6MYVTKFY0WS7FCX9PEC",
       "is_default": false,
       "name": "INVOICE SPIDER"
     },
     "title": "Web Protocols on 203.0.113.44",
     "tlp": "AMBER",
-    "updated_at": "2026-12-11T04:03:23.199547Z",
+    "updated_at": "2026-12-11T04:10:29.163497Z",
     "waived_gaps": 0,
-    "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ",
+    "workspace_id": "ws_01M9HMQ5XP6E01FQECEKB9XKDJ",
     "workspace_name": "Blue team 1"
   },
   {
@@ -91,9 +91,9 @@
     "current_version_number": 1,
     "first_seen": "2026-09-21T14:03:11Z",
     "held": false,
-    "id": "ttp_01M9HMA6XFP73MCG50KHC26YGB",
+    "id": "ttp_01M9HMQ6WTQK1CKKADHD2GPYMJ",
     "investigation": {
-      "id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
+      "id": "inv_01M9HMQ6N2HPX2N54JTRXYWQJ6",
       "number": 1,
       "title": "Finance workstation beaconing to cdn-update-service[.]net"
     },
@@ -106,7 +106,7 @@
       "label": "Accepted (v1)",
       "stage": null
     },
-    "submitted_at": "2026-12-11T04:03:23.282760Z",
+    "submitted_at": "2026-12-11T04:10:29.251162Z",
     "technique": {
       "gloss": "Running hidden commands with Windows PowerShell",
       "id": "T1059.001",
@@ -117,15 +117,15 @@
     },
     "threat_actor": {
       "curation": "curated",
-      "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
+      "id": "ta_01M9HMQ6MYVTKFY0WS7FCX9PEC",
       "is_default": false,
       "name": "INVOICE SPIDER"
     },
     "title": "PowerShell on WKS-FIN-07",
     "tlp": "AMBER",
-    "updated_at": "2026-12-11T04:03:23.190673Z",
+    "updated_at": "2026-12-11T04:10:29.152910Z",
     "waived_gaps": 0,
-    "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ",
+    "workspace_id": "ws_01M9HMQ5XP6E01FQECEKB9XKDJ",
     "workspace_name": "Blue team 1"
   },
   {
@@ -134,9 +134,9 @@
     "current_version_number": 1,
     "first_seen": "2026-09-21T13:58:40Z",
     "held": false,
-    "id": "ttp_01M9HMA6WYY9C3BV94HX5480ZR",
+    "id": "ttp_01M9HMQ6W8GG3CQRBA6YXAQ1NM",
     "investigation": {
-      "id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
+      "id": "inv_01M9HMQ6N2HPX2N54JTRXYWQJ6",
       "number": 1,
       "title": "Finance workstation beaconing to cdn-update-service[.]net"
     },
@@ -149,7 +149,7 @@
       "label": "Accepted (v1)",
       "stage": null
     },
-    "submitted_at": "2026-12-11T04:03:23.240074Z",
+    "submitted_at": "2026-12-11T04:10:29.201551Z",
     "technique": {
       "gloss": "Phishing with a malicious attachment",
       "id": "T1566.001",
@@ -160,15 +160,15 @@
     },
     "threat_actor": {
       "curation": "curated",
-      "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
+      "id": "ta_01M9HMQ6MYVTKFY0WS7FCX9PEC",
       "is_default": false,
       "name": "INVOICE SPIDER"
     },
     "title": "Spearphishing Attachment on MAIL-01",
     "tlp": "AMBER",
-    "updated_at": "2026-12-11T04:03:23.181886Z",
+    "updated_at": "2026-12-11T04:10:29.144383Z",
     "waived_gaps": 0,
-    "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ",
+    "workspace_id": "ws_01M9HMQ5XP6E01FQECEKB9XKDJ",
     "workspace_name": "Blue team 1"
   }
 ]

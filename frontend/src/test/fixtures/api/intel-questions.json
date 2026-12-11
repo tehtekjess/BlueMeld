@@ -1,7 +1,7 @@
 [
   {
     "anchor": {
-      "id": "inv_01M9HMA76RZPGR9Q9WVHDGNWJX",
+      "id": "inv_01M9HMQ76SPZTS92JJ77G3GRMQ",
       "kind": "investigation",
       "label": "#4 Kerberoasting from WKS-FIN-03"
     },
@@ -10,31 +10,31 @@
     "answered_by": null,
     "asked_by": {
       "cell": "team",
-      "id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
+      "id": "usr_01M9HMQ617ZJ5FSJZ24N0BV1K0",
       "name": "Lee Park"
     },
     "batch_id": null,
     "batch_size": null,
-    "created_at": "2026-12-11T04:03:23.781721Z",
+    "created_at": "2026-12-11T04:10:29.757965Z",
     "evidence": [],
     "for": {
       "kind": "team",
       "name": null,
       "user_id": null
     },
-    "id": "qst_01M9HMA7G507BP486ANQMNT6V1",
+    "id": "qst_01M9HMQ7FXQ2KNQ981X2AN2XB8",
     "requirement_id": null,
     "source": {},
     "status": "open",
     "text": "Did d.ortiz's VPN session reach WKS-FIN-03 before the ticket requests?",
     "workspace": {
-      "id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ",
+      "id": "ws_01M9HMQ5XP6E01FQECEKB9XKDJ",
       "name": "Blue team 1"
     }
   },
   {
     "anchor": {
-      "id": "cmp_01M9HMA7EYJQZ4HGCA1RRH9KT3",
+      "id": "cmp_01M9HMQ7ESYH469ATDYK31EWNG",
       "kind": "campaign",
       "label": "Invoice lure to an HR foothold"
     },
@@ -43,31 +43,31 @@
     "answered_by": null,
     "asked_by": {
       "cell": "team",
-      "id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
+      "id": "usr_01M9HMQ617ZJ5FSJZ24N0BV1K0",
       "name": "Lee Park"
     },
     "batch_id": null,
     "batch_size": null,
-    "created_at": "2026-12-11T04:03:23.781268Z",
+    "created_at": "2026-12-11T04:10:29.757496Z",
     "evidence": [],
     "for": {
       "kind": "user",
       "name": "Alice Hunter",
-      "user_id": "usr_01M9HMA60XZKG880PBHN5G4RG9"
+      "user_id": "usr_01M9HMQ5ZERWEV6MERAWBERNX5"
     },
-    "id": "qst_01M9HMA7G54VRXCQRWFB0WJ927",
+    "id": "qst_01M9HMQ7FXXT7C94VJS1P75X4F",
     "requirement_id": null,
     "source": {},
     "status": "open",
     "text": "Which account moved from WKS-OPS-11 to WKS-HR-02, and how did they get h.ali's password?",
     "workspace": {
-      "id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ",
+      "id": "ws_01M9HMQ5XP6E01FQECEKB9XKDJ",
       "name": "Blue team 1"
     }
   },
   {
     "anchor": {
-      "id": "obs_01M9HMA6NFQZ1MV3SYDS1N018G",
+      "id": "obs_01M9HMQ6MN2RP33A8YHTWRDQRE",
       "kind": "observable",
       "label": "203.0.113.44"
     },
@@ -76,25 +76,25 @@
     "answered_by": null,
     "asked_by": {
       "cell": "intel",
-      "id": "usr_01M9HMA662WREZNXNT8470YSZW",
+      "id": "usr_01M9HMQ64NT40MDTEQ95AC18JA",
       "name": "Ivy Chen"
     },
     "batch_id": null,
     "batch_size": null,
-    "created_at": "2026-12-11T04:03:23.778719Z",
+    "created_at": "2026-12-11T04:10:29.754774Z",
     "evidence": [],
     "for": {
       "kind": "team",
       "name": null,
       "user_id": null
     },
-    "id": "qst_01M9HMA7G2BW0NW82ZXF1JZ73Z",
+    "id": "qst_01M9HMQ7FT2GSACE4N2EFEBXDD",
     "requirement_id": null,
     "source": {},
     "status": "open",
     "text": "Does 203.0.113.44 show up in WEB-01's proxy logs?",
     "workspace": {
-      "id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ",
+      "id": "ws_01M9HMQ5XP6E01FQECEKB9XKDJ",
       "name": "Blue team 1"
     }
   }

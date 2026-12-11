@@ -1,0 +1,247 @@
+{
+  "decides": true,
+  "hypothesis": {
+    "at": "2026-12-10T11:10:29.794997Z",
+    "by": {
+      "id": "usr_01M9HMQ66BVEV574S2JN3MKAY2",
+      "name": "Ian Walsh"
+    },
+    "change": null,
+    "decided_at": null,
+    "decided_by": null,
+    "id": "phy_01M9HMQ7HR993MWT3A1WDVMVAT",
+    "requirement_ids": [
+      "req_01M9HMQ7G62KNQA0TF2Y55W05C"
+    ],
+    "state": "current",
+    "tactic": "collection",
+    "text": "The actor stages finance documents on the file servers before taking them",
+    "updated_at": "2026-12-10T11:10:29.794997Z",
+    "verdict": "supported",
+    "why": ""
+  },
+  "orders": true,
+  "question": {
+    "answer": {
+      "at": "2026-12-11T01:10:29.829915Z",
+      "by": {
+        "id": "usr_01M9HMQ66BVEV574S2JN3MKAY2",
+        "name": "Ian Walsh"
+      },
+      "text": "No."
+    },
+    "at": "2026-12-10T11:40:29.829915Z",
+    "by": {
+      "id": "usr_01M9HMQ66BVEV574S2JN3MKAY2",
+      "name": "Ian Walsh"
+    },
+    "change": null,
+    "decided_at": null,
+    "decided_by": null,
+    "hypothesis_id": "phy_01M9HMQ7HR993MWT3A1WDVMVAT",
+    "id": "pqn_01M9HMQ7KD3S6GZQ3VZRM9JPMF",
+    "level": "high",
+    "owner": {
+      "id": "usr_01M9HMQ617ZJ5FSJZ24N0BV1K0",
+      "name": "Lee Park"
+    },
+    "reopened": {
+      "at": "2026-12-11T03:10:29.829915Z",
+      "by": {
+        "id": "usr_01M9HMQ6820FKTH0NDZ8NN53DY",
+        "name": "Mara Okafor"
+      },
+      "why": "Only FS-01 was searched, and FS-02 holds the payroll share."
+    },
+    "requirement": null,
+    "rows": 4,
+    "rows_answered": 1,
+    "state": "current",
+    "status": "reopened",
+    "text": "Are there other archives on the file servers since 21 September?",
+    "updated_at": "2026-12-11T03:10:29.829915Z"
+  },
+  "requirement": null,
+  "rows": [
+    {
+      "answer": {
+        "at": "2026-12-10T23:46:29.922987Z",
+        "by": {
+          "id": "usr_01M9HMQ617ZJ5FSJZ24N0BV1K0",
+          "name": "Lee Park"
+        },
+        "text": "14 shares. Every user can write to three of them."
+      },
+      "id": "prw_01M9HMQ7N0D1CQJCNH4H7DY32H",
+      "sources": [
+        {
+          "gap": "",
+          "id": "psc_01M9HMQ7N0TZE7V1H6V4N1J3PS",
+          "name": "File servers, hands on",
+          "steps": [
+            {
+              "at": "2026-12-10T23:40:29.922470Z",
+              "by": {
+                "id": "usr_01M9HMQ617ZJ5FSJZ24N0BV1K0",
+                "name": "Lee Park"
+              },
+              "id": "pst_01M9HMQ7N0GSC6ZXBRKMFW3Z5F",
+              "looking_for": "Shares where Everyone or Domain Users can change files",
+              "note": "14 shares listed",
+              "outcome": "done",
+              "what": "Get-SmbShare | Get-SmbShareAccess   # run on FS-01 and FS-02"
+            }
+          ]
+        }
+      ],
+      "text": "Which shares can every domain user write to?",
+      "ttps": [],
+      "version": 1,
+      "why": "Staging needs a place the actor's account can write to."
+    },
+    {
+      "answer": null,
+      "id": "prw_01M9HMQ7N45FDPFWFM5DN34NTN",
+      "sources": [
+        {
+          "gap": "",
+          "id": "psc_01M9HMQ7N55S4B5GRTSXZG38RT",
+          "name": "EDR, file events",
+          "steps": [
+            {
+              "at": "2026-12-11T00:40:29.927930Z",
+              "by": {
+                "id": "usr_01M9HMQ617ZJ5FSJZ24N0BV1K0",
+                "name": "Lee Park"
+              },
+              "id": "pst_01M9HMQ7N6ZCJ8DFKV0C20JSH0",
+              "looking_for": "Archives in folders that users do not normally write to",
+              "note": "3 archives in \\\\FS-01\\Finance\\tmp, written by j.moreno",
+              "outcome": "found",
+              "what": "file_create path:\"\\\\FS-0*\\*\" ext:(rar OR 7z OR zip) since:2026-09-21"
+            },
+            {
+              "at": "2026-12-11T03:46:29.928824Z",
+              "by": {
+                "id": "usr_01M9HMQ617ZJ5FSJZ24N0BV1K0",
+                "name": "Lee Park"
+              },
+              "id": "pst_01M9HMQ7N67KM043Y4PGM4XMPY",
+              "looking_for": "A folder that gained more than 200 files in one day",
+              "note": "",
+              "outcome": "running",
+              "what": "file_create path:\"\\\\FS-02\\*\" since:2026-09-21\n| stats count by folder, day\n| where count > 200"
+            }
+          ]
+        },
+        {
+          "gap": "File-share auditing is off",
+          "id": "psc_01M9HMQ7N5Y5SP5GVGB6KA2NK4",
+          "name": "Windows Security log, FS-02",
+          "steps": [
+            {
+              "at": "2026-12-11T03:22:29.929700Z",
+              "by": {
+                "id": "usr_01M9HMQ617ZJ5FSJZ24N0BV1K0",
+                "name": "Lee Park"
+              },
+              "id": "pst_01M9HMQ7N6HDWVRTPAKJ13QZ75",
+              "looking_for": "Writes to the payroll share by j.moreno",
+              "note": "Nothing is logged: the client's IT will turn it on",
+              "outcome": "cant",
+              "what": "EventCode=5145 ShareName=\"\\\\*\\Payroll\" AccessMask=0x2"
+            }
+          ]
+        }
+      ],
+      "text": "Were archives or large folders created on those shares since 21 September?",
+      "ttps": [
+        {
+          "id": "T1074.002",
+          "name": null
+        },
+        {
+          "id": "T1560.001",
+          "name": "Archive via Utility"
+        }
+      ],
+      "version": 2,
+      "why": "Actors usually pack files into archives before they move them."
+    },
+    {
+      "answer": null,
+      "id": "prw_01M9HMQ7NBNXK4PF429SEQ9FJS",
+      "sources": [
+        {
+          "gap": "",
+          "id": "psc_01M9HMQ7NBT1HSBTJ6YHV714TF",
+          "name": "EDR, file events",
+          "steps": [
+            {
+              "at": null,
+              "by": null,
+              "id": "pst_01M9HMQ7NCZ4RRP7JDF2YQHC6Y",
+              "looking_for": "An account reading ten times its usual number of files",
+              "note": "",
+              "outcome": "todo",
+              "what": "file_read since:2026-09-21\n| stats count by user, hour\n| compare with the 30-day baseline"
+            }
+          ]
+        }
+      ],
+      "text": "Did one account read far more files than usual?",
+      "ttps": [
+        {
+          "id": "T1039",
+          "name": "Data from Network Shared Drive"
+        }
+      ],
+      "version": 1,
+      "why": ""
+    },
+    {
+      "answer": null,
+      "id": "prw_01M9HMQ7NDBJA6VE08FG2NSBBQ",
+      "sources": [
+        {
+          "gap": "",
+          "id": "psc_01M9HMQ7NEJSQ0QZAM0C9G9WBD",
+          "name": "EDR, process events",
+          "steps": [
+            {
+              "at": "2026-12-11T03:34:29.935877Z",
+              "by": {
+                "id": "usr_01M9HMQ66BVEV574S2JN3MKAY2",
+                "name": "Ian Walsh"
+              },
+              "id": "pst_01M9HMQ7NEWS5HATM92RK0DPHA",
+              "looking_for": "7z.exe run by anyone but the backup service",
+              "note": "FS-02 only: the backup service, at its usual times",
+              "outcome": "nothing",
+              "what": "process image:7z.exe host:FS-02 since:2026-09-21"
+            },
+            {
+              "at": null,
+              "by": null,
+              "id": "pst_01M9HMQ7NEEDSSJ7P6AD4QCM4F",
+              "looking_for": "7z.exe run by anyone but the backup service",
+              "note": "",
+              "outcome": "todo",
+              "what": "process image:7z.exe host:SRV-* since:2026-09-21 | stats count by host, user"
+            }
+          ]
+        }
+      ],
+      "text": "Who else ran 7z.exe on a server since 21 September?",
+      "ttps": [
+        {
+          "id": "T1560.001",
+          "name": "Archive via Utility"
+        }
+      ],
+      "version": 2,
+      "why": "The archives on FS-01 were made with a copy of 7z.exe in ProgramData."
+    }
+  ],
+  "works": false
+}
