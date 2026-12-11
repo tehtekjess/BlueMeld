@@ -53,6 +53,7 @@ function Seen({ changes }: { changes: readonly TechChange[] }): ReactElement {
                 <MarkedText before={c.before} after={c.after} />
               </span>
               {c.yours && <span className="plan-meta"> You changed it too, and yours is kept.</span>}
+              {c.out && <span className="plan-meta"> You took it out, so it goes when you save.</span>}
             </li>
           ))}
         </ul>

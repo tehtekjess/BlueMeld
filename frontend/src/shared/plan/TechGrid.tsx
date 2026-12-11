@@ -13,6 +13,7 @@ import { TechEditor } from "./TechEditor";
 import { TechEntry, type TechEntryHandle } from "./TechEntry";
 import { TechRow } from "./TechRow";
 import { useTechChanges } from "./techData";
+import { outcomeCounts, stepsOf } from "./techState";
 import { shownRows, TechWorkProvider, useOpenPart, type OpenPart } from "./techWork";
 import { useFocusKept } from "./useFocusKept";
 
@@ -64,10 +65,15 @@ export function TechGrid({ plan, source, gone }: TechGridProps): ReactElement {
   );
 }
 
-/** "4 technical questions · 1 answered". */
+/** "4 technical questions · 1 answered · 7 queries and actions: 1 found something, 2 not started". */
 function countsOf(rows: readonly TechQuestion[]): string {
+  if (rows.length === 0) return "";
   const answered = rows.filter((t) => t.answer).length;
-  return rows.length === 0 ? "" : `${plural(rows.length, "technical question")} · ${answered} answered`;
+  const steps = rows.flatMap(stepsOf);
+  const ran = `${plural(steps.length, "query or action", "queries and actions")}: ${outcomeCounts(steps)}`;
+  return [plural(rows.length, "technical question"), `${answered} answered`, steps.length > 0 && ran]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 interface TechRowsProps {

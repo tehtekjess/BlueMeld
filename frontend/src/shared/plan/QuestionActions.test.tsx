@@ -329,6 +329,19 @@ describe("Removing a question", () => {
     ).toBeInTheDocument();
   });
 
+  it.each([
+    { q: { ...open, rows: 3 }, says: "with its 3 technical questions." },
+    { q: { ...done, rows: 1 }, says: "with its answer and its 1 technical question." },
+  ])("says that its investigation plan goes $says", async ({ q, says }) => {
+    await openOn({ q });
+
+    await pick(q.text, "Remove…");
+
+    expect(
+      dialog("Remove this question?").getByText(`It is removed from the plan for good, for the whole team, ${says}`),
+    ).toBeInTheDocument();
+  });
+
   it("leaves it alone when it is cancelled, and gives the focus back", async () => {
     const api = await openOn({ q: open });
     await pick(open.text, "Remove…");

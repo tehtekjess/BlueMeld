@@ -154,6 +154,20 @@ describe("What somebody changed meanwhile", () => {
     ]);
   });
 
+  it("is what goes when this is saved, as it was taken out here: a query they changed, and its result", () => {
+    const theirs = { ...ZIP, what: "theirs", outcome: "found" as const };
+    const now = saved({ sources: [{ ...EDR, steps: [theirs, RAR] }, MAIL] });
+
+    const took = changedMeanwhile(OPENED, now, mine({ do: "drop step", source: "psc_edr", step: "pst_zip" }));
+    const kept = changedMeanwhile(OPENED, now, mine());
+
+    expect(took.map((c) => [c.part, c.yours, c.out])).toEqual([
+      ["Query or action on EDR", false, true],
+      ["Result on EDR", false, true],
+    ]);
+    expect(kept.map((c) => c.out)).toEqual([false, false]);
+  });
+
   it("is a result they recorded, and not that of a query they added", () => {
     const ran = techStep({ id: "pst_new", what: "ext:7z", looking_for: "", outcome: "found", note: "One" });
     const found = { ...ZIP, outcome: "found" as const, note: "Three archives" };

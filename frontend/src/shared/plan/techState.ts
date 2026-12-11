@@ -31,6 +31,22 @@ export function outcomeLook(outcome: StepOutcome): Look {
   return OUTCOME_LOOK[outcome];
 }
 
+/** Whether a query is still to be run, or to be finished. */
+export function isLeft(outcome: StepOutcome): boolean {
+  return outcome === "todo" || outcome === "running";
+}
+
+/** The order in which what came of several is told: what came back, then what is left to run. */
+const TOLD = ["found", "nothing", "done", "cant", "running", "todo"] as const satisfies readonly StepOutcome[];
+
+/** What came of several queries or actions, counted: "1 found something, 2 not started". */
+export function outcomeCounts(steps: readonly TechStep[]): string {
+  return TOLD.map((o) => ({ n: steps.filter((k) => k.outcome === o).length, label: outcomeLook(o).label }))
+    .filter(({ n }) => n > 0)
+    .map(({ n, label }) => `${n} ${label.toLowerCase()}`)
+    .join(", ");
+}
+
 /** Where a technical question stands. */
 export type TechStatus = "open" | "working" | "blocked" | "answered";
 

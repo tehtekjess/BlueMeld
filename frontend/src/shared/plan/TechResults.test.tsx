@@ -56,6 +56,15 @@ const result = (line: HTMLElement): HTMLElement => within(line).getByRole("combo
 const note = (line: HTMLElement): HTMLElement => within(line).getByRole("textbox", { name: "Note" });
 
 describe("What came of a query", () => {
+  it("is asked for in words until it is there, and is a pencil after that", async () => {
+    const done = techStep({ what: "ext:7z", outcome: "nothing" });
+    openQuestion({ plan: investigationPlan([{ ...STORED, sources: [{ ...EDR, steps: [ZIP, RAR, done] }] }]) });
+    await grid();
+
+    const says = (what: string) => within(stepRow(what)).getByRole("button", { name: "Record the result" }).textContent;
+    expect(["ext:zip", "ext:rar", "ext:7z"].map(says)).toEqual(["Record", "Record", ""]);
+  });
+
   it("is recorded from its cell, with a note, and shows who did and when", async () => {
     const at = new Date().toISOString();
     const api = openChanging((t) => withStep(t, { outcome: "found", note: "Three", by: LEE, at }));
@@ -166,14 +175,40 @@ describe("What came of a query", () => {
     await grid();
     const line = await recordOn("ext:zip");
     await userEvent.type(note(line), "Three");
-    now = withStep(now, { outcome: "nothing", by: ALICE, at: new Date().toISOString() });
+    now = withStep(now, { outcome: "nothing", note: "No archives", by: ALICE, at: new Date().toISOString() });
 
     await api.reload();
 
-    expect(await screen.findByText("Alice Hunter recorded “Nothing found” meanwhile.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Alice Hunter recorded “Nothing found” meanwhile: “No archives”."),
+    ).toBeInTheDocument();
     expect(note(line)).toHaveValue("Three");
     expect(note(line)).toHaveFocus();
     expect(result(line)).toHaveValue("todo");
+  });
+});
+
+describe("The result of a query among many", () => {
+  const many = (count: number, first = 1) =>
+    Array.from({ length: count }, (_, i) => techStep({ id: `pst_${first + i}`, what: `query ${first + i}` }));
+  const rowOf = (steps: TechStep[]): TechQuestion => ({ ...STORED, sources: [{ ...EDR, steps }] });
+
+  it("stays open with what was typed when others are added, and as the queries are put away", async () => {
+    let steps = many(12);
+    const api = openQuestion({ plan: () => investigationPlan([rowOf(steps)]) });
+    await grid();
+    await userEvent.type(note(await recordOn("query 12")), "Three");
+    steps = [...many(1, 13), ...steps]; // which makes them more than are shown at once
+
+    await api.reload();
+
+    await screen.findByRole("button", { name: "Show all 13 queries and actions" });
+    expect(note(stepRow("query 12"))).toHaveValue("Three");
+    expect(note(stepRow("query 12"))).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: "Show all 13 queries and actions" }));
+    await userEvent.click(screen.getByRole("button", { name: "Show fewer" }));
+    expect(note(stepRow("query 12"))).toHaveValue("Three");
+    expect(document.querySelectorAll(".plan-tech-step")).toHaveLength(9); // the first eight, and it
   });
 });
 

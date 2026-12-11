@@ -7,8 +7,8 @@ import { cx } from "../ui/cx";
 import { CellLabel } from "./CellLabel";
 import { LongText } from "./LongText";
 import { StepResult } from "./StepResult";
-import { TechAnswer } from "./TechAnswer";
-import { hasMany, statusLook, stepsOf, techStatus } from "./techState";
+import { TechAnswer, WriteAnswer } from "./TechAnswer";
+import { hasMany, outcomeCounts, statusLook, stepsOf, techStatus } from "./techState";
 import { useTechWork } from "./techWork";
 
 export interface TechRowProps {
@@ -46,15 +46,16 @@ function QuestionCell({ t, n, addressed, textId }: TechRowProps & { textId: stri
         <div className="plan-tech-text" id={textId} tabIndex={-1}>
           {t.text}
         </div>
-        {t.why && <LongText text={`Why: ${t.why}`} className="plan-tech-why" describedBy={textId} />}
         <div className="plan-chips">
           <span className={status.badge}>{status.label}</span>
+          <WriteAnswer t={t} textId={textId} />
           {addressed && (
             <span className="plan-meta plan-tech-linked">
               <Link2 size={12} aria-hidden /> Linked here
             </span>
           )}
         </div>
+        {t.why && <LongText text={`Why: ${t.why}`} className="plan-tech-why" describedBy={textId} />}
         <TechAnswer t={t} textId={textId} />
       </div>
       {works && (
@@ -101,15 +102,21 @@ function None(): ReactElement {
 /** A technical question with many queries shows this many of them, until the rest are asked for. */
 const FIRST_SHOWN = 8;
 
-/** The sources with the first `count` of their queries, and none after those. */
-function firstSteps(sources: readonly TechSource[], count: number): TechSource[] {
-  let left = count;
+/** The sources with the first of their queries, and the one whose result is being written (`openId`). */
+function firstSteps(sources: readonly TechSource[], openId: string | undefined): TechSource[] {
+  let before = 0;
   return sources.flatMap((s) => {
-    if (left <= 0) return [];
-    const steps = s.steps.slice(0, left);
-    left -= steps.length;
-    return [{ ...s, steps }];
+    const start = before;
+    before += s.steps.length;
+    const steps = s.steps.filter((k, i) => start + i < FIRST_SHOWN || k.id === openId);
+    return start < FIRST_SHOWN || steps.length > 0 ? [{ ...s, steps }] : [];
   });
+}
+
+/** What came of the queries that don't show. */
+function hiddenCounts(t: TechQuestion, shown: readonly TechSource[]): string {
+  const there = new Set(shown.flatMap((s) => s.steps.map((k) => k.id)));
+  return outcomeCounts(stepsOf(t).filter((k) => !there.has(k.id)));
 }
 
 interface SourcesProps {
@@ -120,10 +127,12 @@ interface SourcesProps {
 
 /** Its sources, each with its queries and actions. */
 function Sources({ t, textId }: SourcesProps): ReactElement {
+  const { open } = useTechWork();
   const [whole, setWhole] = useState(false);
   if (t.sources.length === 0) return <NoSources t={t} textId={textId} />;
   const folds = hasMany(t);
-  const shown = folds && !whole ? firstSteps(t.sources, FIRST_SHOWN) : t.sources;
+  const shown = folds && !whole ? firstSteps(t.sources, open?.stepId) : t.sources;
+  const hidden = hiddenCounts(t, shown);
   return (
     <div className="plan-tech-sources">
       <ul className="plan-tech-source-list" aria-label="Sources">
@@ -142,6 +151,7 @@ function Sources({ t, textId }: SourcesProps): ReactElement {
           >
             {whole ? "Show fewer" : `Show all ${stepsOf(t).length} queries and actions`}
           </Button>
+          {hidden && <span className="plan-meta">Not shown: {hidden}</span>}
         </div>
       )}
     </div>
@@ -170,6 +180,7 @@ function NoSources({ t, textId }: SourcesProps): ReactElement {
 }
 
 function Source({ s, t, textId }: SourcesProps & { s: TechSource }): ReactElement {
+  const { works, start } = useTechWork();
   return (
     <li className="plan-tech-source">
       <div className="plan-tech-sname">
@@ -183,7 +194,21 @@ function Source({ s, t, textId }: SourcesProps & { s: TechSource }): ReactElemen
         )}
       </div>
       {s.steps.length === 0 ? (
-        <p className="plan-none plan-tech-no-steps">No query or action yet.</p>
+        <div className="plan-tech-no-steps">
+          <span className="plan-none">No query or action yet.</span>
+          {works && (
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Plus size={14} />}
+              aria-label={`Add a query or action on ${s.name}`}
+              aria-describedby={textId}
+              onClick={() => start({ kind: "row", row: t })}
+            >
+              Add a query or action
+            </Button>
+          )}
+        </div>
       ) : (
         <ul className="plan-tech-steps" aria-label={`Queries and actions on ${s.name}`}>
           {s.steps.map((k) => (

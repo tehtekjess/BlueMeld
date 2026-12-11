@@ -49,7 +49,7 @@ export function QuestionPlan({ plan, source, requirements, gone }: QuestionPlanP
       />
       <QuestionAnswer plan={plan} decides={reader.decides} gone={gone} onDo={setDoing} />
       <TechGrid plan={plan} source={source} gone={gone} />
-      {doing && !gone && <QuestionDialogs doing={doing} plan={plan} source={source} onClose={() => setDoing(null)} />}
+      {doing && <QuestionDialogs doing={doing} plan={plan} source={source} onClose={() => setDoing(null)} />}
     </div>
   );
 }

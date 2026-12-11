@@ -1,6 +1,6 @@
 // A question's investigation plan (SPEC 2.21): the question and its answer, then the technical questions that would
 // answer it. It belongs to the question, so it exists whether or not an investigation does.
-import { useEffect, useRef, type ReactElement, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ClipboardList } from "lucide-react";
 import { ApiError, HTTP_STATUS, isNotFound } from "../api";
@@ -28,8 +28,9 @@ export interface InvestigationPlanPageProps {
 
 export function InvestigationPlanPage(props: InvestigationPlanPageProps): ReactElement {
   const page = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    // the page before it may have been scrolled down; a row that the address names is scrolled to when it is drawn
+  useLayoutEffect(() => {
+    // the page before it may have been scrolled down; a row that the address names is scrolled to after this, once it
+    // is drawn, which may be at once
     page.current?.scrollIntoView({ block: "start" });
   }, []);
   return (

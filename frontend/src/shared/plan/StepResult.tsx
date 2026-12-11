@@ -9,7 +9,7 @@ import { byWhen } from "./bits";
 import { CellForm } from "./CellForm";
 import { LongText } from "./LongText";
 import type { SentResult } from "./techData";
-import { outcomeLook, OUTCOMES } from "./techState";
+import { isLeft, outcomeLook, OUTCOMES } from "./techState";
 import { useTechWork } from "./techWork";
 
 /** The note's box grows to this many lines, then scrolls. */
@@ -33,13 +33,9 @@ export function StepResult({ k, t, whatId }: StepResultProps): ReactElement {
       <div className="plan-tech-result-head">
         <span className={look.badge}>{look.label}</span>
         {works && (
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={<Pencil size={14} />}
-            aria-label="Record the result"
-            aria-describedby={whatId}
-            title="Record the result"
+          <RecordButton
+            waits={isLeft(k.outcome)}
+            whatId={whatId}
             onClick={() => start({ kind: "result", row: t, stepId: k.id })}
           />
         )}
@@ -47,6 +43,30 @@ export function StepResult({ k, t, whatId }: StepResultProps): ReactElement {
       {k.note && <LongText text={k.note} className="plan-tech-said" describedBy={whatId} />}
       {recorded && k.by && <span className="plan-meta">{byWhen(k.by, k.at)}</span>}
     </>
+  );
+}
+
+interface RecordButtonProps {
+  /** Nothing has come of it yet. */
+  waits: boolean;
+  whatId: string;
+  onClick: () => void;
+}
+
+/** Records what came of a query: in words while that is the next thing to do, as a pencil once it is done. */
+function RecordButton({ waits, whatId, onClick }: RecordButtonProps): ReactElement {
+  return (
+    <Button
+      size="sm"
+      variant={waits ? "default" : "ghost"}
+      icon={waits ? undefined : <Pencil size={14} />}
+      aria-label="Record the result"
+      aria-describedby={whatId}
+      title="Record the result"
+      onClick={onClick}
+    >
+      {waits && "Record"}
+    </Button>
   );
 }
 
@@ -79,7 +99,7 @@ function ResultForm({ k, whatId }: Omit<StepResultProps, "t">): ReactElement {
     <CellForm save={save} ready={unsaved && saves}>
       {meanwhile && (
         <p className="plan-meta">
-          {k.by?.name ?? "Somebody"} recorded “{outcomeLook(k.outcome).label}” meanwhile.
+          {k.by?.name ?? "Somebody"} recorded “{outcomeLook(k.outcome).label}” meanwhile{k.note && `: “${k.note}”`}.
         </p>
       )}
       <select

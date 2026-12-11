@@ -85,8 +85,9 @@ function Words({ draft, edit, n, focus }: WordsProps): ReactElement {
         />
       </Field>
       <Field label="TTPs (optional)" hint="Technique IDs, such as T1059 or T1059.001, separated by commas.">
-        <input
-          className="input mono"
+        <AutoTextarea
+          className="mono"
+          minRows={1}
           value={draft.ttps}
           spellCheck={false}
           onChange={(e) => edit({ do: "words", set: { ttps: e.target.value } })}

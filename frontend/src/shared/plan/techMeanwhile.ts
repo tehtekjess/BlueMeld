@@ -83,6 +83,8 @@ export interface TechChange {
   after: string;
   /** It was changed here too, and stays as it is written here. */
   yours: boolean;
+  /** It was taken out here, or is of a query that was, so it goes when this is saved. */
+  out: boolean;
   /** It is one of several, a source or a query, which somebody can add or take out. */
   oneOfSeveral: boolean;
 }
@@ -116,11 +118,18 @@ function partsOf(t: SentTech): Part[] {
   ].filter((p) => p.id !== "");
 }
 
+/** What ends the id of a query's result; the rest is the query's. */
+const RESULT = "-result";
+
+function queryOf(resultId: string): string {
+  return resultId.slice(0, -RESULT.length);
+}
+
 /** What came of each query, in words: a result shows as a change, though nobody types it here. */
 function resultsOf(t: TechQuestion): Part[] {
   return t.sources.flatMap((s) =>
     s.steps.map((k) => ({
-      id: `${k.id}-result`,
+      id: k.id + RESULT,
       part: `Result on ${s.name}`,
       text: lines(outcomeLook(k.outcome).label, k.note),
       oneOfSeveral: false,
@@ -137,15 +146,16 @@ export function changedMeanwhile(opened: TechQuestion, now: TechQuestion, mine: 
   const here = byId(partsOf(sentTech(mine)));
   const words = differences(partsOf(sentTech(draftOf(opened))), partsOf(sentTech(draftOf(now)))).map((d) => {
     const written = here.get(d.id)?.text;
-    return { ...d, yours: written !== undefined && written !== d.before };
+    const out = written === undefined && d.before !== "" && d.after !== "";
+    return { ...d, yours: written !== undefined && written !== d.before, out };
   });
   // the result of a query that was added, or taken out, goes without saying
   const results = differences(resultsOf(opened), resultsOf(now)).filter((d) => d.before !== "" && d.after !== "");
-  return [...words, ...results.map((d) => ({ ...d, yours: false }))];
+  return [...words, ...results.map((d) => ({ ...d, yours: false, out: !here.has(queryOf(d.id)) }))];
 }
 
 /** The parts that differ between the two, those that only one of them has among them. */
-function differences(was: readonly Part[], is: readonly Part[]): Omit<TechChange, "yours">[] {
+function differences(was: readonly Part[], is: readonly Part[]): Omit<TechChange, "yours" | "out">[] {
   const [before, after] = [byId(was), byId(is)];
   return [...new Map([...before, ...after]).values()]
     .map(({ id, part, oneOfSeveral }) => ({

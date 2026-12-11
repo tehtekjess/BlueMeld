@@ -19,14 +19,26 @@ export interface TechAnswerProps {
   textId: string;
 }
 
+/** Its answer, or the box it is written in. */
 export function TechAnswer({ t, textId }: TechAnswerProps): ReactElement | null {
   const { works, open, start } = useTechWork();
   if (open?.kind === "answer" && open.row.id === t.id) return <AnswerForm t={t} textId={textId} />;
   const write = (): void => start({ kind: "answer", row: t });
-  if (t.answer) return <Answered answer={t.answer} textId={textId} onEdit={works ? write : undefined} />;
-  if (!works) return null;
+  return t.answer && <Answered answer={t.answer} textId={textId} onEdit={works ? write : undefined} />;
+}
+
+/** The button that answers one that isn't answered; none while its answer is being written. */
+export function WriteAnswer({ t, textId }: TechAnswerProps): ReactElement | null {
+  const { works, open, start } = useTechWork();
+  const writing = open?.kind === "answer" && open.row.id === t.id;
+  if (!works || t.answer || writing) return null;
   return (
-    <Button size="sm" className="plan-tech-answer-button" aria-describedby={textId} onClick={write}>
+    <Button
+      size="sm"
+      className="plan-tech-answer-button"
+      aria-describedby={textId}
+      onClick={() => start({ kind: "answer", row: t })}
+    >
       Answer
     </Button>
   );

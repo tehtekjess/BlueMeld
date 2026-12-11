@@ -11,7 +11,7 @@ import {
 } from "react";
 import { AutoTextarea } from "../ui/AutoTextarea";
 import { useSubmit } from "../ui/useSubmit";
-import { sentTech, techProblem, type SentTech } from "./techDraft";
+import { sentTech, techProblem, wrongTtp, type SentTech } from "./techDraft";
 import { useTechWork } from "./techWork";
 
 interface Entry {
@@ -22,6 +22,7 @@ interface Entry {
   lookingFor: string;
 }
 
+const OFF_PLAN = "The question is no longer on the plan.";
 const EMPTY: Entry = { text: "", ttps: "", source: "", what: "", lookingFor: "" };
 /** The query's box grows to this many lines, then scrolls. */
 const MAX_ROWS = 8;
@@ -33,11 +34,19 @@ function sentEntry(e: Entry): SentTech {
   return sentTech({ text: e.text, why: "", ttps: e.ttps, sources: [source] });
 }
 
+/** Why a line can't be added, and the box to put it right in. */
+interface Problem {
+  box: keyof Entry;
+  says: string;
+}
+
 /** Why a line can't be added; null when it can. */
-function entryProblem(sent: SentTech): string | null {
-  const [source] = sent.sources;
-  if (sent.text !== "" && source?.name === "") return "Name the source to look in.";
-  return techProblem(sent);
+function entryProblem(sent: SentTech): Problem | null {
+  if (sent.text !== "" && sent.sources[0]?.name === "") return { box: "source", says: "Name the source to look in." };
+  const says = techProblem(sent);
+  if (says === null) return null;
+  if (sent.text === "") return { box: "text", says };
+  return { box: wrongTtp(sent) === undefined ? "what" : "ttps", says };
 }
 
 export interface TechEntryHandle {
@@ -55,6 +64,12 @@ export function TechEntry({ onTyping, ref }: TechEntryProps): ReactElement {
   const first = useRef<HTMLInputElement | null>(null);
   const { entry, set, problem, busy, onKeyDown } = useEntry(onTyping, first);
   useImperativeHandle(ref, () => ({ focus: () => first.current?.focus() }), []);
+  const boxOf = (box: keyof Entry) => ({
+    box,
+    value: entry[box],
+    wrong: problem?.box === box,
+    onChange: (value: string) => set({ [box]: value }),
+  });
   return (
     <div
       className="plan-tech-entry"
@@ -63,28 +78,24 @@ export function TechEntry({ onTyping, ref }: TechEntryProps): ReactElement {
       role="group"
       aria-label="Add a technical question"
     >
-      <EntryField
-        name="Technical question"
-        placeholder="Add a technical question"
-        value={entry.text}
-        onChange={(text) => set({ text })}
-        ref={first}
-      />
-      <EntryField name="TTP" value={entry.ttps} onChange={(ttps) => set({ ttps })} />
-      <EntryField name="Source" value={entry.source} onChange={(source) => set({ source })} />
+      <EntryField name="Technical question" placeholder="Add a technical question" {...boxOf("text")} ref={first} />
+      <EntryField name="TTP" {...boxOf("ttps")} />
+      <EntryField name="Source" {...boxOf("source")} />
       <AutoTextarea
         className="mono"
         minRows={1}
         maxRows={MAX_ROWS}
         value={entry.what}
+        name="what"
         placeholder="Query or action"
         aria-label="Query or action"
+        aria-invalid={problem?.box === "what"}
         spellCheck={false}
         onChange={(e) => set({ what: e.target.value })}
       />
-      <EntryField name="Looking for" value={entry.lookingFor} onChange={(lookingFor) => set({ lookingFor })} />
+      <EntryField name="Looking for" {...boxOf("lookingFor")} />
       <p className={problem ? "plan-tech-problem" : "plan-meta"} role="status">
-        {problem ?? "Tab moves across. Enter adds it, and Ctrl+Enter opens it for more."}
+        {problem?.says ?? "Tab moves across. Enter adds it, and Ctrl+Enter opens it for more."}
       </p>
     </div>
   );
@@ -94,7 +105,7 @@ interface EntryForm {
   entry: Entry;
   set: (part: Partial<Entry>) => void;
   /** Why it can't be added, once that was tried. */
-  problem: string | null;
+  problem: Problem | null;
   busy: boolean;
   onKeyDown: (e: KeyboardEvent) => void;
 }
@@ -104,7 +115,7 @@ interface EntryForm {
 function useEntry(onTyping: (typing: boolean) => void, first: { current: HTMLInputElement | null }): EntryForm {
   const { changes, saves, start } = useTechWork();
   const [entry, setEntry] = useState<Entry>(EMPTY);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
   const typing = Object.values(entry).some((v: string) => v.trim() !== "");
   useEffect(() => onTyping(typing), [onTyping, typing]);
   const add = useSubmit(async (sent: SentTech, thenOpen: boolean) => {
@@ -125,30 +136,36 @@ function useEntry(onTyping: (typing: boolean) => void, first: { current: HTMLInp
       if (e.key !== "Enter" || e.shiftKey || e.repeat || e.nativeEvent.isComposing) return;
       e.preventDefault();
       const sent = sentEntry(entry);
-      const wrong = saves ? entryProblem(sent) : "The question is no longer on the plan.";
+      const wrong: Problem | null = saves ? entryProblem(sent) : { box: "text", says: OFF_PLAN };
       setProblem(wrong);
-      if (wrong === null) void add.submit(sent, e.ctrlKey || e.metaKey);
+      if (wrong) e.currentTarget.querySelector<HTMLElement>(`[name="${wrong.box}"]`)?.focus();
+      else void add.submit(sent, e.ctrlKey || e.metaKey);
     },
   };
 }
 
 interface EntryFieldProps {
   name: string;
+  box: keyof Entry;
   /** What its box says while it is empty; its name, unless given. */
   placeholder?: string;
   value: string;
+  /** What is in it can't be added. */
+  wrong: boolean;
   onChange: (value: string) => void;
   ref?: Ref<HTMLInputElement>;
 }
 
-function EntryField({ name, placeholder = name, value, onChange, ref }: EntryFieldProps): ReactElement {
+function EntryField({ name, box, placeholder = name, value, wrong, onChange, ref }: EntryFieldProps): ReactElement {
   return (
     <input
       ref={ref}
       className="input"
+      name={box}
       value={value}
       placeholder={placeholder}
       aria-label={name}
+      aria-invalid={wrong}
       onChange={(e) => onChange(e.target.value)}
     />
   );

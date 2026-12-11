@@ -178,10 +178,15 @@ export function sameTech(a: SentTech, b: SentTech): boolean {
 
 const TECHNIQUE_ID = /^T\d{4}(\.\d{3})?$/;
 
+/** The first of the TTPs that isn't a technique's id. */
+export function wrongTtp(sent: SentTech): string | undefined {
+  return sent.ttps.find((t) => !TECHNIQUE_ID.test(t));
+}
+
 /** Why it can't be sent, as a sentence; null when it can. The server says the rest. */
 export function techProblem(sent: SentTech): string | null {
   if (sent.text === "") return "Write the technical question.";
-  const wrong = sent.ttps.find((t) => !TECHNIQUE_ID.test(t));
+  const wrong = wrongTtp(sent);
   if (wrong !== undefined) return `Write a TTP as a technique's ID, such as T1059 or T1059.001, and not “${wrong}”.`;
   if (sent.sources.some((s) => s.name === "")) return "Name every source.";
   if (sent.sources.some((s) => s.steps.some((k) => k.what === "")))

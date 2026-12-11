@@ -119,15 +119,21 @@ describe("Adding a technical question", () => {
   });
 
   it.each([
-    ["no words", { Source: "EDR" }, "Write the technical question."],
-    ["a query with no source", { "Technical question": "Any?", "Query or action": "x" }, "Name the source to look in."],
+    ["no words", { Source: "EDR" }, "Write the technical question.", "Technical question"],
+    [
+      "a query with no source",
+      { "Technical question": "Any?", "Query or action": "x" },
+      "Name the source to look in.",
+      "Source",
+    ],
     [
       "a source with nothing to run",
       { "Technical question": "Any?", Source: "EDR", "Looking for": "x" },
       /^Write what/,
+      "Query or action",
     ],
-    ["a TTP that isn't one", { "Technical question": "Any?", TTP: "T1" }, /^Write a TTP .* and not “T1”/],
-  ])("is refused with %s, saying what to do, and keeps what was typed", async (_, typed, problem) => {
+    ["a TTP that isn't one", { "Technical question": "Any?", TTP: "T1" }, /^Write a TTP .* and not “T1”/, "TTP"],
+  ])("is refused with %s, saying what to do and where, and keeps what was typed", async (_, typed, problem, wrong) => {
     const api = openTwo();
     await grid();
 
@@ -136,9 +142,15 @@ describe("Adding a technical question", () => {
 
     expect(within(entry()).getByText(problem)).toBeInTheDocument();
     for (const [name, text] of Object.entries(typed)) expect(entryBox(name)).toHaveValue(text);
+    expect(entryBox(wrong)).toHaveFocus();
+    const invalid = within(entry())
+      .getAllByRole("textbox")
+      .filter((b) => b.getAttribute("aria-invalid") === "true");
+    expect(invalid).toEqual([entryBox(wrong)]);
     expect(api.called(`POST ${ROWS_AT}`)).toHaveLength(0);
     await userEvent.keyboard("y");
     expect(within(entry()).queryByText(problem)).not.toBeInTheDocument();
+    expect(entryBox(wrong)).not.toBeInvalid();
   });
 
   it("keeps what was typed when the server refuses it, and says why", async () => {

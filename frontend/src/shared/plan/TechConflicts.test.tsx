@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { TechQuestion } from "@shared/types";
+import { held } from "../../test/held";
 import { investigationPlan, techQuestion, techSource, techStep } from "../../test/investigationPlan";
 import { latestToast, nth, reply } from "../../test/render";
 import { AT } from "./planTestKit";
@@ -139,6 +140,36 @@ describe("A technical question that somebody saved first", () => {
       "Result on EDR: Not started Found something Three",
     );
     expect(button("Save")).toBeDisabled(); // nothing was typed, so there is nothing to save
+  });
+
+  it("is said of a query that was taken out here, which goes with what they recorded on it", async () => {
+    const { theirs } = openTwo();
+    await grid();
+    await editTech("Any archives?");
+    await userEvent.click(button("Remove query or action 1 on EDR"));
+    const found = { ...ZIP, what: "ext:zip OR ext:rar", outcome: "found" as const };
+    theirs([saved({ sources: [{ ...EDR, steps: [found] }] }), OTHER]);
+
+    await userEvent.click(button("Save"));
+
+    const out = "You took it out, so it goes when you save.";
+    await waitFor(() => expect(within(editor()).getAllByText(out)).toHaveLength(2)); // the query, and its result
+  });
+
+  it("brings theirs in to what was typed while the save was on its way", async () => {
+    const save = held(CONFLICT);
+    const { theirs } = openTwo({ [`PUT ${ROW}`]: save.handler });
+    await grid();
+    await editTech("Any archives?");
+    await userEvent.type(box("Technical question 1"), " Mine?");
+    theirs([saved({ why: "Theirs" }), OTHER]);
+
+    await userEvent.click(button("Save"));
+    await userEvent.type(box("Technical question 1"), " And more?");
+    save.release(0);
+
+    await waitFor(() => expect(box("Why it is asked (optional)")).toHaveValue("Theirs"));
+    expect(box("Technical question 1")).toHaveValue("Any archives? Mine? And more?");
   });
 
   it("says that it couldn't be saved when the refusal was about something else", async () => {

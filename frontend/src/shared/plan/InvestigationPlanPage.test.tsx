@@ -16,7 +16,7 @@ import {
 import { answered, LEE, question, reopened, requirementIds, underRequirement } from "../../test/planList";
 import { failOnce, latestToast, nth, reply } from "../../test/render";
 import { AT, PLAN } from "./planTestKit";
-import { grid, openQuestion, PQ, ROWS, stepRow, techListed, techRow } from "./techTestKit";
+import { editor, grid, openQuestion, PQ, ROWS, stepRow, techListed, techRow } from "./techTestKit";
 
 const LONG_WORD = "x".repeat(80);
 
@@ -63,7 +63,12 @@ describe("A question's investigation plan", () => {
     await grid();
 
     expect(techListed()).toEqual(RECORDED.hunter.rows.map((t) => t.text));
-    expect(screen.getByText("4 technical questions · 1 answered")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "4 technical questions · 1 answered · 7 queries and actions: 1 found something, 1 nothing found, 1 done, " +
+          "1 couldn't check, 1 running, 2 not started",
+      ),
+    ).toBeInTheDocument();
     const [shares, archives, reads, zip] = RECORDED.hunter.rows.map((t) => techRow(t.text));
     expect(shares).toHaveTextContent("Why: Staging needs a place the actor's account can write to.");
     expect(shares).toHaveTextContent("Answer: 14 shares. Every user can write to three of them.Lee Park,");
@@ -131,6 +136,8 @@ describe("A question's investigation plan", () => {
 
     expect(techRow("Nowhere yet?")).toHaveTextContent("No sources yet.");
     expect(techRow("Nothing yet?")).toHaveTextContent("No query or action yet.");
+    await userEvent.click(screen.getByRole("button", { name: "Add a query or action on EDR" }));
+    expect(within(editor()).getByRole("textbox", { name: "Technical question 2" })).toHaveValue("Nothing yet?");
   });
 
   it("holds its shape with long words: they are all there", async () => {
@@ -149,16 +156,22 @@ describe("A question's investigation plan", () => {
   });
 
   it("folds a technical question with many queries, and shows them all when asked", async () => {
-    const steps = (from: number) => Array.from({ length: 10 }, (_, i) => techStep({ what: `query ${from + i}` }));
+    const steps = (from: number) =>
+      Array.from({ length: 10 }, (_, i) =>
+        techStep({ what: `query ${from + i}`, outcome: i === 4 ? "found" : "nothing" }),
+      );
     const sources = [techSource({ name: "EDR", steps: steps(1) }), techSource({ name: "Proxy", steps: steps(11) })];
     openQuestion({ plan: investigationPlan([techQuestion({ text: "Many?", sources })]) });
     await grid();
 
     expect(document.querySelectorAll(".plan-tech-step")).toHaveLength(8);
     expect(techRow("Many?")).not.toHaveTextContent("Proxy");
+    // a finding among those put away isn't lost sight of
+    expect(techRow("Many?")).toHaveTextContent("Not shown: 1 found something, 11 nothing found");
     await userEvent.click(screen.getByRole("button", { name: "Show all 20 queries and actions" }));
 
     expect(document.querySelectorAll(".plan-tech-step")).toHaveLength(20);
+    expect(techRow("Many?")).not.toHaveTextContent("Not shown");
     await userEvent.click(screen.getByRole("button", { name: "Show fewer" }));
     expect(document.querySelectorAll(".plan-tech-step")).toHaveLength(8);
   });
@@ -170,7 +183,9 @@ describe("A question's investigation plan", () => {
     await grid();
 
     expect(techListed()).toEqual(rows.map((t) => t.text));
-    expect(screen.getByText("50 technical questions · 0 answered")).toBeInTheDocument();
+    expect(
+      screen.getByText("50 technical questions · 0 answered · 50 queries and actions: 50 not started"),
+    ).toBeInTheDocument();
   });
 });
 
@@ -328,6 +343,8 @@ describe("The question's answer", () => {
 
     expect(within(panel).getByRole("heading", { name: "Earlier answer" })).toBeInTheDocument();
     expect(panel).toHaveTextContent("Not actually answered: Only FS-01 was searched.");
+    expect(panel).toHaveTextContent("Management or the Fusion cell writes the answer from what the team finds.");
+    expect(panel).not.toHaveTextContent("Not answered yet.");
     expect(within(panel).queryByRole("button")).not.toBeInTheDocument(); // a hunter has nothing to do about it here
   });
 
@@ -459,6 +476,21 @@ describe("A question that leaves the plan while it is open", () => {
     expect(techListed()).toEqual(RECORDED.hunter.rows.map((t) => t.text));
     expect(controls()).toEqual([]);
     expect(screen.queryByTestId("load-error")).not.toBeInTheDocument();
+  });
+
+  it("keeps an answer that is being written to it, to be copied", async () => {
+    let gone = false;
+    const api = openQuestion({
+      plan: () => (gone ? reply(404, { detail: "The question was not found" }) : withQuestion({}, { decides: true })),
+    });
+    await userEvent.click(within(await answerPanel()).getByRole("button", { name: "Write the answer" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Answer" }), "No, only one.");
+    gone = true;
+
+    await api.reload();
+
+    expect(await screen.findByText("This question is no longer on the plan.")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Answer" })).toHaveValue("No, only one.");
   });
 
   it("goes on as before after a failure that says nothing of it", async () => {

@@ -2,9 +2,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Route, Routes, useLocation, useParams } from "react-router-dom";
+import { Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { investigationPlan, techQuestion } from "../../test/investigationPlan";
-import { answered, heaviestPlanList, hypothesis, planList, question, underRequirement } from "../../test/planList";
+import { answered, heaviestPlanList, hypothesis, LEE, planList, question, underRequirement } from "../../test/planList";
 import { mockApi, nth, renderPage } from "../../test/render";
 import requirements from "../../test/fixtures/api/workspace-plan-requirements.json";
 import { InvestigationPlanPage } from "./InvestigationPlanPage";
@@ -12,10 +12,18 @@ import { PlanLists } from "./PlanLists";
 import { asked, byPriority, hunter, loaded, openLists, PLAN, questionsListed, source } from "./planTestKit";
 
 const h = hypothesis({ text: "The actor keeps a way in", tactic: "persistence" });
-const FIRST = question({ id: "pqn_1", hypothesis_id: h.id, text: "Which tasks?", rows: 4, rows_answered: 1 });
+const FIRST = question({
+  id: "pqn_1",
+  hypothesis_id: h.id,
+  text: "Which tasks?",
+  rows: 4,
+  rows_answered: 1,
+  owner: LEE,
+});
 const LOOSE = question({ id: "pqn_2", text: "Every host?", ...underRequirement(1), rows: 1, rows_answered: 0 });
 const NONE = question({ id: "pqn_3", hypothesis_id: h.id, text: "Which services?", ...answered() });
 const SUGGESTED = question({ id: "pqn_4", hypothesis_id: h.id, text: "Which drivers?", state: "suggested" });
+const ROW = techQuestion({ id: "prw_1" });
 const LIST_OF_ALL = planList({ hypotheses: [h], questions: [FIRST, LOOSE, NONE, SUGGESTED] });
 
 const linkOf = (text: string): HTMLElement | null => within(asked(text)).queryByRole("link", { name: text });
@@ -25,10 +33,16 @@ function Question() {
   return <InvestigationPlanPage source={source} pqId={pq} />;
 }
 
-/** The address the page is at, with what its link back keeps. */
+/** The address the page is at, with what its link back keeps, and the browser's Back. */
 function Address() {
   const { pathname, search, hash } = useLocation();
-  return <p data-testid="address">{`${pathname}${search}${hash}`}</p>;
+  const navigate = useNavigate();
+  return (
+    <>
+      <p data-testid="address">{`${pathname}${search}${hash}`}</p>
+      <button onClick={() => void navigate(-1)}>Back</button>
+    </>
+  );
 }
 
 const addressNow = (): string => screen.getByTestId("address").textContent;
@@ -39,7 +53,7 @@ function openBoth(url: string, list: unknown = LIST_OF_ALL) {
   mockApi({
     [`GET ${PLAN}/list`]: list,
     [`GET ${PLAN}/requirements`]: requirements,
-    [`GET ${PLAN}/questions/:pq/rows`]: investigationPlan([techQuestion()], { question: FIRST }),
+    [`GET ${PLAN}/questions/:pq/rows`]: investigationPlan([ROW], { question: FIRST }),
   });
   renderPage(
     <>
@@ -57,7 +71,10 @@ describe("A question's words on the plan", () => {
   it.each(["by tactic", "by priority"])("lead to its investigation plan, %s", async (view) => {
     openLists({ list: LIST_OF_ALL });
     await loaded();
-    if (view === "by priority") await byPriority();
+    if (view === "by priority") {
+      await byPriority();
+      await userEvent.click(screen.getByRole("button", { name: "1 answered question" }));
+    }
 
     expect(linkOf("Which tasks?")).toHaveAttribute("href", `${source.at}/pqn_1`);
     expect(linkOf("Every host?")).toHaveAttribute("href", `${source.at}/pqn_2`);
@@ -96,7 +113,7 @@ describe("Going to a question's investigation plan and back", () => {
     await loaded();
     expect(addressNow()).toBe(`${source.at}?view=priority&mine=1#pqn_1`);
     expect(linkOf("Which tasks?")).toHaveFocus();
-    expect(scrolled.mock.contexts.at(-1)).toBe(asked("Which tasks?"));
+    expect(scrolled.mock.contexts.at(-1)).toBe(linkOf("Which tasks?"));
     expect(scrolled.mock.lastCall).toEqual([{ block: "center" }]);
   });
 
@@ -122,7 +139,7 @@ describe("Going to a question's investigation plan and back", () => {
     const shown = questionsListed();
     expect(shown).toContain(one.text);
     expect(shown.length).toBeLessThan(list.questions.length);
-    expect(document.getElementById(one.id)).toContainElement(document.activeElement as HTMLElement);
+    await waitFor(() => expect(linkOf(one.text)).toHaveFocus());
   });
 
   it("opens the group of those asked under a requirement", async () => {
@@ -132,7 +149,21 @@ describe("Going to a question's investigation plan and back", () => {
 
     await loaded();
 
-    await waitFor(() => expect(document.getElementById(one.id)).not.toBeNull());
+    await waitFor(() => expect(linkOf(one.text)).toHaveFocus());
+  });
+
+  it("comes back to a technical question, in view, when its address is followed again", async () => {
+    const scrolled = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(() => undefined);
+    openBoth(`${source.at}/pqn_1#${ROW.id}`);
+    await screen.findByText("Linked here");
+    await userEvent.click(screen.getByRole("link", { name: /^Plan · / }));
+    await loaded();
+    scrolled.mockClear();
+
+    await userEvent.click(screen.getByRole("button", { name: "Back" })); // it is drawn at once, from what was loaded
+
+    expect(await screen.findByText("Linked here")).toBeInTheDocument();
+    expect(scrolled.mock.contexts.at(-1)).toBe(document.getElementById(ROW.id));
   });
 
   it("opens the plan as usual when the question has left it", async () => {

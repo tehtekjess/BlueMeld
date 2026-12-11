@@ -97,14 +97,19 @@
   margin-left: -8px;
 }
 
-/* ---- the foot ---- */
+/* ---- the foot, which stays at the window's while the rest scrolls under it ---- */
 .plan-ed-foot {
   display: flex;
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-sticky);
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  padding-top: 10px;
+  margin-bottom: -14px;
+  padding: 10px 0 14px;
   border-top: 1px solid var(--border);
+  background: var(--surface-2);
 }
 
 .plan-ed-foot > p {

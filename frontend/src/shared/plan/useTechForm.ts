@@ -1,6 +1,6 @@
 // A technical question open for editing (SPEC 2.21): what is typed, saving it over the version that was read, and what
 // happens when somebody else saves or removes it first.
-import { useEffect, useReducer, useState, type Dispatch } from "react";
+import { useEffect, useReducer, useRef, useState, type Dispatch } from "react";
 import { ApiError, HTTP_STATUS } from "../api";
 import { toast, toastError } from "../toast";
 import type { TechQuestion } from "../types";
@@ -44,6 +44,9 @@ export function useTechForm(open: OpenPart, now: TechQuestion | undefined): Tech
   const [base, setBase] = useState(open.row); // what the edit is measured against, and its version sent back
   const [draft, edit] = useReducer(edited, open, opening);
   const [seen, setSeen] = useState<readonly TechChange[] | null>(null);
+  // a save that is refused brings in what somebody else did to what is typed by then
+  const typed = useRef(draft);
+  typed.current = draft;
   const sent = sentTech(draft);
   const removed = now === undefined;
   const unsaved = !sameTech(sent, sentTech(draftOf(base)));
@@ -51,8 +54,8 @@ export function useTechForm(open: OpenPart, now: TechQuestion | undefined): Tech
   const problem = techProblem(sent);
   const ready = saves && problem === null && (unsaved || removed);
   const bringIn = (stored: TechQuestion): void => {
-    setSeen(changedMeanwhile(base, stored, draft));
-    edit({ do: "take", draft: broughtIn(base, stored, draft) });
+    setSeen(changedMeanwhile(base, stored, typed.current));
+    edit({ do: "take", draft: broughtIn(base, stored, typed.current) });
     setBase(stored);
   };
   const { submit, busy } = useSubmit(
