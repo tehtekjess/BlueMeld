@@ -1,5 +1,5 @@
 """plan: a team's working theory, kept version by version with the changes suggested to it, what the team knows (its
-facts and assumptions), its hypotheses, and its questions (SPEC 2.21)."""
+facts and assumptions), its hypotheses, the tactics it expects none under, and its questions (SPEC 2.21)."""
 
 from __future__ import annotations
 
@@ -86,7 +86,7 @@ class PlanTheory(Base):
 
 class PlanKnown(Base):
     """A fact or an assumption on a team's plan: what it says, where it comes from (optional), who added it,
-    and, for an assumption, whether it has been ruled out."""
+    and, for an assumption, whether it has been ruled out and the question that tests it."""
 
     __tablename__ = "plan_known"
     id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("pkn"))
@@ -100,6 +100,10 @@ class PlanKnown(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     ruled_out_by: Mapped[str | None] = mapped_column(String(40), nullable=True)
     ruled_out_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    # the question last made from an assumption, whatever has become of it since (`assumptions.py` says which count)
+    question_id: Mapped[str | None] = mapped_column(
+        ForeignKey("plan_questions.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
 
 class PlanHypothesis(SuggestedRow):
@@ -126,6 +130,19 @@ class PlanHypothesisRequirement(Base):
         ForeignKey("requirements.id", ondelete="CASCADE"), primary_key=True, index=True
     )
     org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+
+
+class PlanUnexpectedTactic(Base):
+    """An ATT&CK tactic a team expects to find nothing under, with the reason: no hypothesis on its plan is under it."""
+
+    __tablename__ = "plan_unexpected_tactics"
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
+    tactic: Mapped[str] = mapped_column(String(60), primary_key=True)  # its shortname: initial-access
+    org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    reason: Mapped[str] = mapped_column(Text)
+    # who said so last, and when: whoever changes the reason says so again
+    marked_by: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    marked_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
 class PlanQuestion(SuggestedRow):

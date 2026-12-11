@@ -49,6 +49,7 @@ BLUE1_MARKERS = [
     "BLUE1-T",
     "Blue one hypothesis",
     "Blue one plan question",
+    "Blue one reason",
 ]
 
 SKIP = {
@@ -70,8 +71,8 @@ ORG_WIDE = {
 
 
 def _plan_ids(client_for: Callable[[str], UserClient], ws_id: str) -> dict[str, str]:
-    """A fact Lee adds to Blue team 1's plan, and a hypothesis and a question under it that Mara does, so they are on
-    the plan and not waiting."""
+    """A fact Lee adds to Blue team 1's plan, a hypothesis and a question under it that Mara does, so they are on the
+    plan and not waiting, and a tactic she marks as not expected."""
     url = f"/v1/workspaces/{ws_id}/plan"
     fact = client_for("lee").ok("post", f"{url}/known", json={"kind": "fact", "text": "Blue one fact"})
     hypothesis = client_for("mara").ok(
@@ -80,7 +81,9 @@ def _plan_ids(client_for: Callable[[str], UserClient], ws_id: str) -> dict[str, 
     question = client_for("mara").ok(
         "post", f"{url}/questions", json={"text": "Blue one plan question?", "hypothesis_id": hypothesis["id"]}
     )
-    return {"known_id": fact["id"], "hyp_id": hypothesis["id"], "pq_id": question["id"]}
+    tactic = "reconnaissance"
+    client_for("mara").ok("put", f"{url}/tactics/{tactic}/not-expected", json={"reason": "Blue one reason"})
+    return {"known_id": fact["id"], "hyp_id": hypothesis["id"], "pq_id": question["id"], "tactic": tactic}
 
 
 def blue1_ids(demo, db, client_for) -> dict[str, Any]:
@@ -185,6 +188,7 @@ BODIES: dict[tuple[str, str], dict[str, object]] = {
     ("POST", "/v1/workspaces/{ws_id}/plan/hypotheses"): {"tactic": "impact", "text": "cross-workspace write"},
     ("PATCH", "/v1/workspaces/{ws_id}/plan/hypotheses/{hyp_id}"): {"text": "cross-workspace write"},
     ("PUT", "/v1/workspaces/{ws_id}/plan/requirements/{req_id}/hypotheses"): {"hypothesis_ids": []},
+    ("PUT", "/v1/workspaces/{ws_id}/plan/tactics/{tactic}/not-expected"): {"reason": "cross-workspace write"},
     ("POST", "/v1/workspaces/{ws_id}/plan/questions"): {"text": "cross-workspace write", "hypothesis_id": "phy_x"},
     ("PATCH", "/v1/workspaces/{ws_id}/plan/questions/{pq_id}"): {"text": "cross-workspace write"},
     ("POST", "/v1/workspaces/{ws_id}/plan/questions/{pq_id}/move"): {"direction": "down"},

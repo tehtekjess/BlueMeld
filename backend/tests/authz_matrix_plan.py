@@ -31,6 +31,8 @@ POST   /v1/workspaces/{ws_id}/plan/hypotheses/{hyp_id}/decline #suggestion   F F
 POST   /v1/workspaces/{ws_id}/plan/hypotheses/{hyp_id}/withdraw #suggestion  F + F F F N N N N N N N U
 PUT    /v1/workspaces/{ws_id}/plan/requirements/{req_id}/hypotheses          F F + + + N N N N N N N U
 DELETE /v1/workspaces/{ws_id}/plan/hypotheses/{hyp_id}            F F + + + N N N N N N N U
+PUT    /v1/workspaces/{ws_id}/plan/tactics/{tactic}/not-expected   F F + + + N N N N N N N U
+DELETE /v1/workspaces/{ws_id}/plan/tactics/{tactic}/not-expected   F F + + + N N N N N N N U
 GET    /v1/workspaces/{ws_id}/plan/people                         + + + + + N N N N N N N U
 POST   /v1/workspaces/{ws_id}/plan/questions                      + + + + + N N N N N N N U
 PATCH  /v1/workspaces/{ws_id}/plan/questions/{pq_id}              + + + + + N N N N N N N U

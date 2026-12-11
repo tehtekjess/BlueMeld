@@ -124,6 +124,35 @@ def test_a_teams_plan_runs_the_same_queries_for_more_hypotheses(demo, client_for
     assert_same_queries(reads, add)
 
 
+def test_a_teams_plan_runs_the_same_queries_for_more_tactics_not_expected(demo, client_for):
+    ian, mara, bob = client_for("ian"), client_for("mara"), client_for("bob")
+    url = f"/v1/workspaces/{demo['ws']['blue-2'].id}/plan"
+    readers = {"the team's": bob, "the Intel cell's": ian, "Management's": mara}
+    reads = {who: get(c, f"{url}/list") for who, c in readers.items()}
+    tactics = [t["id"] for t in bob.ok("get", f"{url}/list")["tactics"]]
+
+    def add(n: int) -> None:
+        marker = ian if n % 2 else mara
+        marker.ok("put", f"{url}/tactics/{tactics[n]}/not-expected", json={"reason": f"Reason {n}"})
+
+    assert_same_queries(reads, add)
+
+
+def test_the_top_of_a_teams_plan_runs_the_same_queries_for_more_assumptions_tested(demo, client_for):
+    lee, ian = client_for("lee"), client_for("ian")
+    ws = demo["ws"]["blue-1"].id
+    url = f"/v1/workspaces/{ws}/plan"
+    reads = {who: get(c, url) for who, c in {"the team's": lee, "the Intel cell's": ian}.items()}
+    hyp = ian.ok("post", f"{url}/hypotheses", json={"tactic": "impact", "text": "Hypothesis"})["id"]
+
+    def add(n: int) -> None:
+        known = lee.ok("post", f"{url}/known", json={"kind": "assumption", "text": f"Assumption {n}"})["id"]
+        question = {"text": f"Question {n}?", "hypothesis_id": hyp, "known_id": known}
+        (ian if n else lee).ok("post", f"{url}/questions", json=question)
+
+    assert_same_queries(reads, add)
+
+
 def test_a_teams_plan_runs_the_same_queries_for_more_questions(demo, client_for):
     lee, ian, mara, admin = client_for("lee"), client_for("ian"), client_for("mara"), client_for("admin")
     ws = demo["ws"]["blue-1"].id

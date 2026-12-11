@@ -17,6 +17,7 @@ from conftest import UserClient
 from helpers import outcomes
 from plan_kit import (
     added,
+    answer,
     ask,
     decide_question,
     done,
@@ -28,6 +29,7 @@ from plan_kit import (
     plan_list,
     plan_url,
     remove_question,
+    reopen,
     requirement,
     set_level,
     set_owner,
@@ -106,6 +108,34 @@ def test_a_question_moves_past_the_edge_of_its_priority_and_keeps_its_place(org,
     assert _order(org) == ["high A", "high B", "medium C", "low D", "low E", "low F"]
 
 
+def test_a_question_passes_over_the_answered_ones(org, hyp):
+    ids = _questions(org, hyp, "high A", "high B", "high C", "high D", "medium E", "medium F")
+    for text in ("B", "C", "E"):
+        done(answer(org.mgmt, org, ids[text]))
+
+    done(move(org.mgmt, org, ids["D"], "up"))
+    assert _order(org) == ["high D", "high B", "high C", "high A", "medium E", "medium F"]
+    done(move(org.mgmt, org, ids["F"], "up"))  # none is left to answer before it at its priority
+    assert _order(org) == ["high D", "high B", "high C", "high A", "high F", "medium E"]
+    done(move(org.mgmt, org, ids["A"], "down"))
+    assert _order(org) == ["high D", "high B", "high C", "high F", "high A", "medium E"]
+    done(reopen(org.lead, org, ids["C"]))  # left to answer again, in the place it kept
+    done(move(org.mgmt, org, ids["F"], "up"))
+    assert _order(org) == ["high D", "high B", "high F", "high C", "high A", "medium E"]
+
+
+def test_an_answered_question_is_first_or_last_of_its_priority_too(org, hyp):
+    """To the top is before every other, answered or not."""
+    ids = _questions(org, hyp, "high A", "high B", "high C")
+    done(answer(org.mgmt, org, ids["A"]))
+
+    done(move(org.mgmt, org, ids["B"], "top"))
+
+    assert _order(org) == ["high B", "high A", "high C"]
+    done(move(org.mgmt, org, ids["A"], "bottom"))
+    assert _order(org) == ["high B", "high C", "high A"]
+
+
 def test_a_question_moves_from_the_priority_it_was_just_given(org, hyp, monkeypatch):
     ids = _questions(org, hyp, "high A", "medium B", "low C")
     # someone sets B to low as it is moved up: it moves from the bottom of low, where it now is
@@ -164,7 +194,59 @@ def test_a_question_moves_up_or_down(org, hyp):
 
     r = move(org.mgmt, org, ids["A"], "left")
 
-    assert outcomes([r]) == [(HTTPStatus.UNPROCESSABLE_ENTITY, "Choose whether the question moves up or down")]
+    message = "Choose whether the question moves up, down, to the top or to the bottom"
+    assert outcomes([r]) == [(HTTPStatus.UNPROCESSABLE_ENTITY, message)]
+
+
+# ---- to the end of its priority ----------------------------------------------------------------------------
+
+
+def test_a_question_moves_to_the_top_or_the_bottom_of_its_priority(org, hyp):
+    ids = _questions(org, hyp, "high A", "medium B", "medium C", "medium D", "low E")
+
+    top = done(move(org.mgmt, org, ids["C"], "top"))
+    assert top["level"] == "medium" and _order(org) == ["high A", "medium C", "medium B", "medium D", "low E"]
+    done(move(org.lead, org, ids["D"], "top"))
+    assert _order(org) == ["high A", "medium D", "medium C", "medium B", "low E"]
+    bottom = done(move(org.intel_lead, org, ids["C"], "bottom"))
+    assert bottom["level"] == "medium" and _order(org) == ["high A", "medium D", "medium B", "medium C", "low E"]
+
+
+def test_a_question_at_the_top_or_the_bottom_of_its_priority_stays_there(org, hyp):
+    ids = _questions(org, hyp, "high A", "medium B", "medium C", "low D")
+
+    refused = [
+        move(org.mgmt, org, ids[text], direction)
+        for text, direction in (("B", "top"), ("C", "bottom"), ("A", "top"), ("A", "bottom"))
+    ]
+
+    top, bottom = (
+        (HTTPStatus.CONFLICT, f"The question is already at the {end} of its priority") for end in ("top", "bottom")
+    )
+    assert outcomes(refused) == [top, bottom, top, bottom]
+    assert _order(org) == ["high A", "medium B", "medium C", "low D"]
+
+
+def test_a_question_moves_to_the_top_of_the_priority_it_was_just_given(org, hyp, monkeypatch):
+    ids = _questions(org, hyp, "high A", "high B", "low C", "low D")
+    just_before_the_lock(monkeypatch, PlanQuestion, ids["B"], level="low", position=99)
+
+    assert done(move(org.mgmt, org, ids["B"], "top"))["level"] == "low"
+
+    assert _order(org) == ["high A", "low B", "low C", "low D"]
+
+
+def test_only_a_question_on_the_plan_moves_to_the_top(org, hunter, hyp):
+    ids = _questions(org, hyp, "high A", "high B")
+    suggestion = done(ask(hunter, org, "S", hypothesis_id=hyp, level="high"))
+    change = done(edit_question(hunter, org, ids["B"], text="B?"))["change"]
+    done(remove_question(org.mgmt, org, ids["A"]))
+
+    refused = [move(org.mgmt, org, pq_id, "top") for pq_id in (suggestion["id"], change["id"], ids["A"])]
+
+    not_found = (HTTPStatus.NOT_FOUND, "The question was not found")
+    waits = (HTTPStatus.CONFLICT, "Approve the suggested question first")
+    assert outcomes(refused) == [waits, not_found, not_found]
 
 
 def test_a_question_given_a_priority_goes_to_the_end_of_it(org, hyp):
@@ -220,6 +302,9 @@ def test_a_question_is_updated_by_a_change_of_priority_and_not_by_one_of_place(o
 
     moved = done(move(org.mgmt, org, ids["B"], "up"))
     assert moved["updated_at"] == before[ids["B"]]
+    moved_far = done(move(org.mgmt, org, ids["A"], "top"))
+    assert moved_far["updated_at"] == before[ids["A"]]
+    done(move(org.mgmt, org, ids["A"], "bottom"))
     assert listed_question(org.lead, org, ids["A"])["updated_at"] == before[ids["A"]]
     crossed = done(move(org.mgmt, org, ids["A"], "down"))
     given = done(set_level(org.mgmt, org, ids["B"], "low"))
@@ -253,12 +338,14 @@ def test_nobody_else_on_the_team_sets_the_order_or_the_owners(org, hunter, hyp):
 
     refused = [
         move(hunter, org, ids["B"], "up"),
+        move(hunter, org, ids["B"], "top"),
         set_level(hunter, org, ids["B"], "low"),
         set_owner(hunter, org, ids["B"], hunter.me["user"]["id"]),
     ]
 
     only = "Only Management, the Intel cell and the team's lead"
     assert outcomes(refused) == [
+        (HTTPStatus.FORBIDDEN, f"{only} set a question's priority"),
         (HTTPStatus.FORBIDDEN, f"{only} set a question's priority"),
         (HTTPStatus.FORBIDDEN, f"{only} set a question's priority"),
         (HTTPStatus.FORBIDDEN, f"{only} choose who owns a question"),
@@ -351,11 +438,12 @@ def test_an_owner_who_left_the_team_is_still_named_until_another_is_chosen(org, 
 
 
 def test_setting_the_order_and_the_owners_is_audited_when_it_changes_something(org, hyp, db):
-    ids = _questions(org, hyp, "high A", "high B")
+    ids = _questions(org, hyp, "high A", "high B", "medium C")
     lead = org.lead.me["user"]["id"]
     changes = [
         partial(move, org.lead, org, ids["B"], "up"),
         partial(move, org.lead, org, ids["A"], "down"),
+        partial(move, org.lead, org, ids["C"], "top"),
         partial(set_level, org.lead, org, ids["B"], "low"),
         partial(set_level, org.lead, org, ids["B"], "low"),  # changes nothing
         partial(set_owner, org.lead, org, ids["B"], lead),
@@ -372,6 +460,7 @@ def test_setting_the_order_and_the_owners_is_audited_when_it_changes_something(o
     assert [(a.action, a.target_id, a.detail) for a in rows] == [
         ("plan.question_moved", ids["B"], {**detail, "level": "high", "direction": "up"}),
         ("plan.question_moved", ids["A"], {**detail, "level": "medium", "direction": "down"}),
+        ("plan.question_moved", ids["C"], {**detail, "level": "medium", "direction": "top"}),
         ("plan.question_moved", ids["B"], {**detail, "level": "low"}),
         ("plan.question_owner_set", ids["B"], {**detail, "owner": lead}),
         ("plan.question_owner_set", ids["B"], {**detail, "owner": None}),

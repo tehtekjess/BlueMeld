@@ -28,7 +28,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from bluemeld.actions.models import ActionRequest
-from bluemeld.boards.models import Card, Event, Evidence, Investigation, Technique
+from bluemeld.boards.models import Card, Event, Evidence, Investigation, Tactic, Technique
 from bluemeld.cop.models import CopSystem
 from bluemeld.core.principal import CSRF_HEADER, SESSION_COOKIE
 from bluemeld.environment.models import EnvBaseline, EnvSubnet, System
@@ -269,6 +269,7 @@ def _demo_ids(db: Session, demo: Demo) -> dict[str, list[str]]:
             PlanHypothesis.id, PlanHypothesis.workspace_id == ws1, order=[PlanHypothesis.state, PlanHypothesis.text]
         ),
         "pq_id": ids(PlanQuestion.id, PlanQuestion.workspace_id == ws1, order=[PlanQuestion.state, PlanQuestion.text]),
+        "tactic": ids(Tactic.shortname, order=[Tactic.order]),
         "gap_id": ids(ReviewGap.id, order=[ReviewGap.created_at]),
         "cop_id": ids(CopSystem.id, order=[CopSystem.label]),
         "attack_id": ids(Technique.attack_id, order=[Technique.attack_id]),

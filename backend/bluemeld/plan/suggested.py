@@ -219,17 +219,18 @@ def _store(db: Session, row: SuggestedRow, state: ItemState) -> None:
     db.flush()
 
 
-def add(db: Session, p: Principal, row: SuggestedRow) -> None:
-    """Put a new row on the team's plan. Call it with the team's row held, as every function here that stores one."""
+def add(db: Session, p: Principal, row: SuggestedRow, **detail: object) -> None:
+    """Put a new row on the team's plan; `detail` goes in its audit entry. Call it with the team's row held, as every
+    function here that stores one."""
     _store(db, row, ItemState.CURRENT)
-    record(db, p, row, Act.ADDED)
+    record(db, p, row, Act.ADDED, **detail)
 
 
-def suggest(db: Session, p: Principal, row: SuggestedRow) -> None:
+def suggest(db: Session, p: Principal, row: SuggestedRow, **detail: object) -> None:
     """Suggest a new row, for Management or the Intel cell to approve; 409 when as many suggestions as may wait are."""
     check_room(db, p, row.workspace_id)
     _store(db, row, ItemState.SUGGESTED)
-    record(db, p, row, Act.SUGGESTED)
+    record(db, p, row, Act.SUGGESTED, **detail)
 
 
 def suggest_again(db: Session, p: Principal, old: RowT, new: RowT) -> None:

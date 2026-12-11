@@ -1,5 +1,5 @@
-"""Blue team 1's hypotheses by tactic (SPEC 2.21): eight on its plan, one of them refuted; one Lee suggested; and a
-change Alice suggested to another."""
+"""Blue team 1's hypotheses by tactic (SPEC 2.21): eight on its plan, one of them refuted; one Lee suggested; a change
+Alice suggested to another; and a tactic marked as not expected."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from ...db import utcnow
 from ...plan import hypotheses as plan
+from ...plan import tactics
 from ...plan.models import PlanHypothesis, Verdict
 from ...plan.suggested import waiting_changes
 from ...requirements import service as requirements
@@ -120,9 +121,14 @@ HYPOTHESES: Final[Sequence[_Hypothesis]] = (
 # How long ago Alice suggested her change.
 CHANGE_MINUTES: Final = 20
 
+# The tactic Ian marked as not expected, why, and how many hours ago.
+NOT_EXPECTED: Final = "resource-development"
+NOT_EXPECTED_WHY: Final = "The actor set up its servers and tools outside our network, where we have no logs."
+NOT_EXPECTED_HOURS: Final = 15
+
 
 def seed_hypotheses(db: Session, demo: Demo) -> None:
-    """Blue team 1's hypotheses, Lee's suggestion and Alice's suggested change."""
+    """Blue team 1's hypotheses, Lee's suggestion, Alice's suggested change and the tactic that is not expected."""
     ws, now = demo.ws["blue-1"], utcnow()
     listed = [r.id for r in requirements.on_list(db, demo.org.id)]
     for each in HYPOTHESES:
@@ -133,6 +139,8 @@ def seed_hypotheses(db: Session, demo: Demo) -> None:
         if each.text == MOVES:
             _suggest_change(db, demo, h)
         h.created_at = h.updated_at = now - timedelta(hours=each.hours)
+    tactics.mark_not_expected(db, demo.people["ian"], ws, NOT_EXPECTED, reason=NOT_EXPECTED_WHY)
+    tactics.not_expected(db, ws.id)[NOT_EXPECTED].marked_at = now - timedelta(hours=NOT_EXPECTED_HOURS)
 
 
 def _suggest_change(db: Session, demo: Demo, h: PlanHypothesis) -> None:

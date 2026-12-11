@@ -1,5 +1,6 @@
 """Blue team 1's questions (SPEC 2.21): thirteen on its plan, at every priority, four of them answered and one that
-Mara says is not actually answered; one Alice suggested; and a change Lee suggested to another."""
+Mara says is not actually answered; one that tests an assumption; one Alice suggested; and a change Lee suggested to
+another."""
 
 from __future__ import annotations
 
@@ -13,11 +14,13 @@ from sqlalchemy.orm import Session
 from ...db import utcnow
 from ...plan import question_answers, question_owners
 from ...plan import questions as plan
+from ...plan import service as plan_top
 from ...plan.models import PlanHypothesis, PlanLevel, PlanQuestion
 from ...plan.question_parents import Parent
 from ...plan.suggested import shown, waiting_changes
 from ...requirements import service as requirements
 from .common import Demo, found
+from .plan import ONE_ACTOR
 
 # The hypotheses the questions sit under, by words only that one has; and the place on the list of the requirement
 # that one sits straight under.
@@ -35,7 +38,7 @@ AFFECTED: Final = 4
 @dataclass(frozen=True)
 class _Question:
     """A question to seed: who added it and how many hours ago, its priority and its words, what it sits under, who
-    owns it, how many hours ago it last changed, and Ian's answer, given then."""
+    owns it, how many hours ago it last changed, Ian's answer, given then, and the assumption it was made from."""
 
     who: str
     hours: float
@@ -45,6 +48,7 @@ class _Question:
     owner: str | None = None
     updated: float | None = None
     answer: str = ""
+    tests: str | None = None
 
 
 # The question whose answer Mara says doesn't answer it, why, and how many hours ago.
@@ -99,7 +103,16 @@ QUESTIONS: Final[Sequence[_Question]] = (
         "Yes: WKS-FIN-07 to 203.0.113.44, every 60 seconds.",
     ),
     _Question("mara", 19.5, PlanLevel.HIGH, TASKS_CREATED, TASKS, "lee", 0.3),
-    _Question("mara", 19, PlanLevel.HIGH, "Does upd.exe on WKS-HR-02 match the loader on WKS-FIN-07?", TASKS, None, 2),
+    _Question(
+        "mara",
+        19,
+        PlanLevel.HIGH,
+        "Does upd.exe on WKS-HR-02 match the loader on WKS-FIN-07?",
+        TASKS,
+        None,
+        2,
+        tests=ONE_ACTOR,
+    ),
     _Question(
         "mara",
         17.5,
@@ -151,8 +164,10 @@ def seed_questions(db: Session, demo: Demo) -> None:
     """Blue team 1's questions, Alice's suggestion and Lee's suggested change."""
     ws, now = demo.ws["blue-1"], utcnow()
     parents = _parents(db, demo)
+    known = {item.text: item.id for item in plan_top.known(db, ws.id)}
     for each in QUESTIONS:
-        new = plan.NewQuestion(each.text, parents[each.under], each.level)
+        assumption = known[each.tests] if each.tests else None
+        new = plan.NewQuestion(each.text, parents[each.under], each.level, assumption)
         q = plan.add(db, demo.people[each.who], ws, new)
         if each.owner:
             question_owners.set_owner(db, demo.people["lee"], ws, q, user_id=demo.users[each.owner].id)

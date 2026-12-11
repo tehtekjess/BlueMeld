@@ -40,6 +40,7 @@ SUGGESTION: Final = (
 )
 
 # (kind, who added it, how many hours ago, the text, its source), oldest first
+ONE_ACTOR: Final = "Only one actor is in the network."
 KNOWN: Final[Sequence[tuple[str, str, int, str, str]]] = (
     (
         KnownKind.FACT,
@@ -64,7 +65,7 @@ KNOWN: Final[Sequence[tuple[str, str, int, str, str]]] = (
     ),
     (KnownKind.ASSUMPTION, "ian", 23, "The actor was not inside before 21 September.", ""),
     (KnownKind.ASSUMPTION, "lee", 22, "The actor came in through the VPN.", ""),
-    (KnownKind.ASSUMPTION, "mara", 21, "Only one actor is in the network.", ""),
+    (KnownKind.ASSUMPTION, "mara", 21, ONE_ACTOR, ""),
     (KnownKind.ASSUMPTION, "mara", 20, "The backups were not touched.", ""),
     (
         KnownKind.FACT,
@@ -104,5 +105,5 @@ def seed_plan(db: Session, demo: Demo) -> None:
         item = plan.add_known(db, demo.people[who], ws, kind=kind, text=text, source=source)
         item.added_at = item.updated_at = now - timedelta(hours=hours)
         if text == RULED_OUT[0]:
-            plan.edit_known(db, demo.people["ian"], item, ruled_out=True)
+            plan.edit_known(db, demo.people["ian"], ws, item, ruled_out=True)
             item.ruled_out_at = item.updated_at = now - timedelta(hours=RULED_OUT[1])

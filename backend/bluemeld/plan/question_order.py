@@ -1,7 +1,8 @@
 """The order a team works its questions in (SPEC 2.21): by level, the high ones first, and by place within a level.
 
-Management, the Intel cell and the team's lead set it, a question at a time: one place up or down, or to the end of
-another level. Only a question on the plan has a place; a suggestion gets one when it is approved."""
+Management, the Intel cell and the team's lead set it, a question at a time: one place up or down, to the top or the
+bottom of its level, or to the end of another. Only a question on the plan has a place; a suggestion gets one when it is
+approved. One that is answered keeps its place, and is passed over by the moves of those left to answer."""
 
 from __future__ import annotations
 
@@ -19,7 +20,7 @@ from ..core.models import Workspace
 from ..core.principal import Principal
 from ..db import utcnow
 from . import service, suggested
-from .models import LEVELS, PlanQuestion
+from .models import LEVELS, PlanQuestion, PlanQuestionStatus
 from .suggested import ItemState
 
 
@@ -28,9 +29,11 @@ class Direction(StrEnum):
 
     UP = "up"
     DOWN = "down"
+    TOP = "top"
+    BOTTOM = "bottom"
 
 
-# How far each direction goes: up is sooner.
+# How far each direction that moves a question one place goes: up is sooner.
 _STEPS: Final[Mapping[str, int]] = {Direction.UP: -1, Direction.DOWN: 1}
 
 
@@ -70,43 +73,66 @@ def _start_of(db: Session, ws_id: str, level: str) -> int:
 
 
 def move(db: Session, p: Principal, ws: Workspace, q: PlanQuestion, *, direction: str) -> None:
-    """Move a question one place up or down. Past the top of its level it becomes the last of the level above, and past
-    the bottom the first of the level below, so it keeps its place in the whole order.
+    """Move a question one place up or down, past the one beside it that is left to answer, or to the top or the bottom
+    of its level. Up or down past the end of its level takes it into the next one, where it is the last or the first, so
+    it keeps its place in the whole order.
 
     Raises:
         HTTPException: 403 for anyone but those who set the order; 404 when it is not on the plan; 409 for a
-            suggestion, or when it is the first or the last of all; 422 for an unknown direction.
+            suggestion, or when there is nowhere that way to go; 422 for an unknown direction.
     """
     service.require_orderer(db, p, ws, "set a question's priority")
-    if direction not in _STEPS:
-        raise HTTPException(HTTPStatus.UNPROCESSABLE_ENTITY, "Choose whether the question moves up or down")
+    if direction not in tuple(Direction):
+        raise HTTPException(
+            HTTPStatus.UNPROCESSABLE_ENTITY,
+            "Choose whether the question moves up, down, to the top or to the bottom",
+        )
+    if direction in _STEPS:
+        _move_one(db, ws, q, _STEPS[direction])
+    else:
+        _move_far(db, ws, q, top=direction == Direction.TOP)
+    _moved(db, p, q, direction=direction)
+
+
+def _move_one(db: Session, ws: Workspace, q: PlanQuestion, step: int) -> None:
+    """Move a question one place, into the level above or below when none is left to answer that way at its own."""
     suggested.hold(db, ws)
-    beside = _beside(db, q, _STEPS[direction])
+    ids = _at_its_level(db, q, unanswered=True)
+    there = ids.index(q.id) + step if ids else -1
+    beside = db.get(PlanQuestion, ids[there]) if 0 <= there < len(ids) else None
     suggested.hold(db, ws, q, *([beside] if beside else []))
     suggested.require_current(q)
     if beside is not None:
         q.position, beside.position = beside.position, q.position
     else:
-        _cross(db, q, _STEPS[direction])
-    _moved(db, p, q, direction=direction)
+        _cross(db, q, step)
 
 
-def _beside(db: Session, q: PlanQuestion, step: int) -> PlanQuestion | None:
-    """The question one place from this one at its level; None when it is the first or the last there, or no longer on
-    the plan. Call it with the team's row held."""
+def _move_far(db: Session, ws: Workspace, q: PlanQuestion, *, top: bool) -> None:
+    """Make a question the first or the last of its level; 409 when it is already."""
+    suggested.hold_current(db, ws, q)
+    if _at_its_level(db, q, unanswered=False)[0 if top else -1] == q.id:
+        end = "top" if top else "bottom"
+        raise HTTPException(HTTPStatus.CONFLICT, f"The question is already at the {end} of its priority")
+    place = _start_of if top else end_of
+    q.position = place(db, ws.id, q.level)
+
+
+def _at_its_level(db: Session, q: PlanQuestion, *, unanswered: bool) -> list[str]:
+    """The questions at the level this one is at, by id, in their order: with `unanswered`, this one and the others
+    that are left to answer. None when it is no longer on the plan. Call it with the team's row held."""
     places = (
         db.execute(
-            select(PlanQuestion.id, PlanQuestion.level)
+            select(PlanQuestion.id, PlanQuestion.level, PlanQuestion.status)
             .where(_on_plan(q.workspace_id))
             .order_by(PlanQuestion.position, PlanQuestion.id)
         )
         .tuples()
         .all()
     )
-    level = dict(places).get(q.id)  # as it is now: `q` was read before the team's row was held
-    ids = [i for i, at in places if at == level]
-    there = ids.index(q.id) + step if level else -1
-    return db.get(PlanQuestion, ids[there]) if 0 <= there < len(ids) else None
+    level = {i: at for i, at, _ in places}.get(q.id)  # as it is now: `q` was read before the team's row was held
+    passed_over = (PlanQuestionStatus.ANSWERED,) if unanswered else ()
+    return [i for i, at, status in places if at == level and (i == q.id or status not in passed_over)]
 
 
 def _cross(db: Session, q: PlanQuestion, step: int) -> None:

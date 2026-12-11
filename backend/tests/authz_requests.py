@@ -294,6 +294,7 @@ REQUESTS: Final[Mapping[str, Req]] = {
         for decision in ("approve", "decline", "withdraw")
     },
     "PUT /v1/workspaces/{ws_id}/plan/requirements/{req_id}/hypotheses": Req(json={"hypothesis_ids": ["{hyp_id}"]}),
+    "PUT /v1/workspaces/{ws_id}/plan/tactics/{tactic}/not-expected": Req(json={"reason": "Authz reason"}),
     "POST /v1/workspaces/{ws_id}/plan/questions": Req(json={"text": "Authz question?", "hypothesis_id": "{hyp_id}"}),
     "PATCH /v1/workspaces/{ws_id}/plan/questions/{pq_id}": Req(json={"text": "Authz question, edited?"}),
     "POST /v1/workspaces/{ws_id}/plan/questions/{pq_id}/move": Req(json={"direction": "up"}),

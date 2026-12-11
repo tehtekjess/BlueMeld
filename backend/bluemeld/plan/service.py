@@ -213,11 +213,19 @@ def known(db: Session, ws_id: str) -> Sequence[PlanKnown]:
 
 
 def get_known(db: Session, ws: Workspace, known_id: str) -> PlanKnown:
-    """A fact or assumption on this team's plan; 404 otherwise."""
-    item = db.get(PlanKnown, known_id)
+    """A fact or assumption on this team's plan, as it is now; 404 otherwise."""
+    db.flush()  # what this request changed in it already is kept
+    item = db.get(PlanKnown, known_id, populate_existing=True)
     if item is None or item.workspace_id != ws.id:
         raise not_found("The fact or assumption was not found")
     return item
+
+
+def _hold_known(db: Session, ws: Workspace, item: PlanKnown) -> None:
+    """Take the team's row, so its plan is changed one request at a time, and read a fact or assumption again; 404
+    when it was removed meanwhile."""
+    lock(db, ws)
+    get_known(db, ws, item.id)
 
 
 def add_known(db: Session, p: Principal, ws: Workspace, *, kind: str, text: str, source: str) -> PlanKnown:
@@ -247,6 +255,7 @@ def add_known(db: Session, p: Principal, ws: Workspace, *, kind: str, text: str,
 def edit_known(
     db: Session,
     p: Principal,
+    ws: Workspace,
     item: PlanKnown,
     *,
     text: str | None = None,
@@ -256,8 +265,10 @@ def edit_known(
     """Change a fact or assumption: its words, its source, or whether an assumption is ruled out.
 
     Raises:
-        HTTPException: 422 for an empty or long text, a long source, or ruling out a fact.
+        HTTPException: 404 when it was removed meanwhile; 422 for an empty or long text, a long source, or ruling out
+            a fact.
     """
+    _hold_known(db, ws, item)
     what = "the fact" if item.kind == KnownKind.FACT else "the assumption"
     if text is not None:
         item.text = checked_text(text, limit=MAX_KNOWN_CHARS, empty=f"Write {what}", what=what)
@@ -276,8 +287,9 @@ def _rule_out(p: Principal, item: PlanKnown, ruled_out: bool) -> None:
     item.ruled_out_by, item.ruled_out_at = (p.id, utcnow()) if ruled_out else (None, None)
 
 
-def remove_known(db: Session, p: Principal, item: PlanKnown) -> None:
-    """Take a fact or assumption off the team's plan."""
+def remove_known(db: Session, p: Principal, ws: Workspace, item: PlanKnown) -> None:
+    """Take a fact or assumption off the team's plan; 404 when it was removed meanwhile."""
+    _hold_known(db, ws, item)
     audit(db, p, "plan.known_removed", target_type="plan_known", target_id=item.id, kind=item.kind)
     db.delete(item)
     announce(db, item.workspace_id)

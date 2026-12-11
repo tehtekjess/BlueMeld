@@ -64,7 +64,8 @@ def test_a_new_plan_lists_no_hypotheses_and_every_tactic_in_the_matrixs_order(or
 
     assert lists["hypotheses"] == [] and lists["decides"] is False
     assert [t["id"] for t in lists["tactics"]] == [short for _, short, _, _ in TACTICS]
-    assert lists["tactics"][2] == {"id": "initial-access", "name": "Initial Access", "ttp_reports": 0}
+    third = {"id": "initial-access", "name": "Initial Access", "ttp_reports": 0, "not_expected": None}
+    assert lists["tactics"][2] == third
 
 
 def test_management_and_the_intel_cell_add_a_hypothesis_to_the_plan(org):
@@ -246,7 +247,8 @@ def test_a_hypothesis_whose_tactic_left_the_catalog_still_shows_its_tactic_liste
 
     lists = plan_list(org.lead, org)
 
-    assert lists["tactics"][-1] == {"id": "defense-evasion", "name": "Defense evasion", "ttp_reports": 0}
+    gone = {"id": "defense-evasion", "name": "Defense evasion", "ttp_reports": 0, "not_expected": None}
+    assert lists["tactics"][-1] == gone
     assert len(lists["tactics"]) == len(TACTICS) and lists["hypotheses"] == [h]
     # its words still change, sent with the tactic it already has; no other comes to sit under it
     assert edited(org.mgmt, org, h["id"], tactic="defense-evasion", text="It clears logs")["text"] == "It clears logs"

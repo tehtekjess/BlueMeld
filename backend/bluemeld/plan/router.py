@@ -16,12 +16,13 @@ from ..serialize import OkOut
 from . import service, suggested
 from .access import get_plan_workspace
 from .models import PlanHypothesis, PlanQuestion
-from .routes import hypotheses, questions
-from .views import KnownOut, PlansWaitingOut, PlanTopOut, TheoryOut, names_of, ser_known, ser_theory, ser_top
+from .routes import hypotheses, questions, tactics
+from .views import KnownOut, PlansWaitingOut, PlanTopOut, TheoryOut, names_of, ser_one_known, ser_theory, ser_top
 
 router = APIRouter(prefix="/v1", tags=["plan"])
 router.include_router(hypotheses.router)
 router.include_router(questions.router)
+router.include_router(tactics.router)
 
 
 @router.get("/plans/waiting")
@@ -129,7 +130,7 @@ def add_known(
     ws = get_plan_workspace(db, p, ws_id)
     item = service.add_known(db, p, ws, kind=body.kind, text=body.text, source=body.source)
     db.commit()
-    return ser_known(names_of(db, [], [item]), item)
+    return ser_one_known(db, item)
 
 
 class KnownPatchIn(BaseModel):
@@ -150,9 +151,9 @@ def edit_known(
     """Change a fact or assumption: its words, its source, or whether an assumption is ruled out."""
     ws = get_plan_workspace(db, p, ws_id)
     item = service.get_known(db, ws, known_id)
-    service.edit_known(db, p, item, text=body.text, source=body.source, ruled_out=body.ruled_out)
+    service.edit_known(db, p, ws, item, text=body.text, source=body.source, ruled_out=body.ruled_out)
     db.commit()
-    return ser_known(names_of(db, [], [item]), item)
+    return ser_one_known(db, item)
 
 
 @router.delete("/workspaces/{ws_id}/plan/known/{known_id}")
@@ -162,6 +163,6 @@ def remove_known(
     """Take a fact or assumption off the team's plan."""
     ws = get_plan_workspace(db, p, ws_id)
     item = service.get_known(db, ws, known_id)
-    service.remove_known(db, p, item)
+    service.remove_known(db, p, ws, item)
     db.commit()
     return {"ok": True}

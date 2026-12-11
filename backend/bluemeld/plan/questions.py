@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 from ..core.models import Workspace
 from ..core.principal import Principal
 from ..core.written_text import checked_text
-from . import question_order, service, suggested
+from . import assumptions, question_order, service, suggested
 from .models import PlanLevel, PlanQuestion
 from .question_parents import Parent, require_one, require_open, require_still_open
 
@@ -43,11 +43,12 @@ class QuestionField(StrEnum):
 
 @dataclass(frozen=True)
 class NewQuestion:
-    """A question as it is sent."""
+    """A question as it is sent, and the assumption it would test, if it is made from one."""
 
     text: str
     parent: Parent
     level: str = PlanLevel.MEDIUM
+    known_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -102,18 +103,19 @@ def _check_not_full(db: Session, ws: Workspace) -> None:
 
 def add(db: Session, p: Principal, ws: Workspace, new: NewQuestion) -> PlanQuestion:
     """Add a question to the team's plan, at the end of its level: on it at once for Management and the Intel cell, as
-    a suggestion for anyone else.
+    a suggestion for anyone else. One made from an assumption tests it.
 
     Raises:
         HTTPException: 422 for an empty or long text, an unknown level, not exactly one thing to sit under, or a
             requirement that is not on the list; 404 or 409 for a hypothesis that is not on the plan; 409 when the
-            plan is full, or as many suggestions as may wait are waiting.
+            plan is full, or as many suggestions as may wait are waiting; and what `assumptions.untested` refuses.
     """
     words = _checked_words(new.text)
     question_order.check_level(new.level)
     require_one(new.parent)
     suggested.hold(db, ws)
     require_open(db, ws, new.parent)
+    assumption = assumptions.untested(db, ws, new.known_id) if new.known_id is not None else None
     q = PlanQuestion(
         org_id=ws.org_id,
         workspace_id=ws.id,
@@ -123,12 +125,15 @@ def add(db: Session, p: Principal, ws: Workspace, new: NewQuestion) -> PlanQuest
         level=new.level,
         created_by=p.id,
     )
+    detail = {"assumption": assumption.id} if assumption else {}
     if service.decides(p):
         _check_not_full(db, ws)
         q.position = question_order.end_of(db, ws.id, q.level)
-        suggested.add(db, p, q)
+        suggested.add(db, p, q, **detail)
     else:
-        suggested.suggest(db, p, q)
+        suggested.suggest(db, p, q, **detail)
+    if assumption:
+        assumptions.test_with(db, assumption, q)
     service.announce(db, ws.id)
     return q
 
@@ -179,6 +184,7 @@ def _suggest_again(db: Session, p: Principal, old: PlanQuestion, values: Mapping
     )
     _set(new, values)
     suggested.suggest_again(db, p, old, new)
+    assumptions.follow(db, old, new)
     service.announce(db, old.workspace_id)
     return new
 

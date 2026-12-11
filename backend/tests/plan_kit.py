@@ -1,5 +1,5 @@
 """What the tests of a team's plan share (test_plan_*.py, test_races_plan*.py): asking its routes about a small
-organization's team. The first functions are about its hypotheses; those about its questions say so."""
+organization's team. The first functions are about its hypotheses; those about anything else say so."""
 
 from __future__ import annotations
 
@@ -20,6 +20,8 @@ from small_org import PASSWORD, SmallOrg, another_org
 TACTIC: Final = "initial-access"
 TEXT: Final = "The actor got in through a phishing attachment"
 QUESTION: Final = "Did anyone else open the attachment?"
+ASSUMPTION: Final = "Only one mailbox was written to."
+UNEXPECTED: Final = "Nothing points there."
 
 
 def plan_url(org: SmallOrg, path: str = "") -> str:
@@ -102,6 +104,47 @@ def close_requirement(org: SmallOrg, req_id: str) -> None:
     org.mgmt.ok("patch", f"/v1/requirements/{req_id}", json={"status": "closed"})
 
 
+# ---- the tactics not expected --------------------------------------------------------------------------------
+
+
+def mark(c: UserClient, org: SmallOrg, tactic: str = TACTIC, reason: str = UNEXPECTED) -> Any:
+    """`c`'s request to mark a tactic as not expected, or to say why again: its response."""
+    return c.put(plan_url(org, f"/tactics/{tactic}/not-expected"), json={"reason": reason})
+
+
+def unmark(c: UserClient, org: SmallOrg, tactic: str = TACTIC) -> Any:
+    """`c`'s request to take the mark off a tactic: its response."""
+    return c.delete(plan_url(org, f"/tactics/{tactic}/not-expected"))
+
+
+def marked(c: UserClient, org: SmallOrg) -> dict[str, dict[str, Any]]:
+    """The tactics that are not expected, as `c` reads them in the list: each one's reason, who said so and when."""
+    return {t["id"]: t["not_expected"] for t in plan_list(c, org)["tactics"] if t["not_expected"]}
+
+
+# ---- what it knows -------------------------------------------------------------------------------------------
+
+
+def known_url(org: SmallOrg, known_id: str) -> str:
+    """The address of a fact or an assumption on the team's plan."""
+    return plan_url(org, f"/known/{known_id}")
+
+
+def assumed(c: UserClient, org: SmallOrg, text: str = ASSUMPTION) -> dict[str, Any]:
+    """An assumption `c` added, as the API returned it."""
+    return dict(c.ok("post", plan_url(org, "/known"), json={"kind": "assumption", "text": text}))
+
+
+def rule_out(c: UserClient, org: SmallOrg, known_id: str, ruled_out: bool = True) -> Any:
+    """`c`'s request to rule an assumption out, or to take that back: its response."""
+    return c.patch(known_url(org, known_id), json={"ruled_out": ruled_out})
+
+
+def assumptions(c: UserClient, org: SmallOrg) -> list[dict[str, Any]]:
+    """The assumptions on the team's plan, as `c` reads them."""
+    return list(c.ok("get", plan_url(org))["assumptions"])
+
+
 # ---- its questions ----------------------------------------------------------------------------------------
 
 
@@ -137,7 +180,8 @@ def remove_question(c: UserClient, org: SmallOrg, pq_id: str) -> Any:
 
 
 def move(c: UserClient, org: SmallOrg, pq_id: str, direction: str) -> Any:
-    """`c`'s request to move a question one place `up` or `down`: its response."""
+    """`c`'s request to move a question one place `up` or `down`, or to the `top` or `bottom` of its priority: its
+    response."""
     return c.post(question_url(org, pq_id, "/move"), json={"direction": direction})
 
 

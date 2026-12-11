@@ -14,10 +14,8 @@ from http import HTTPStatus
 from typing import Final
 
 from fastapi import HTTPException
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..boards.models import Tactic
 from ..core.audit import audit
 from ..core.models import Workspace
 from ..core.principal import Principal
@@ -25,7 +23,7 @@ from ..core.scoping import not_found
 from ..core.written_text import checked_text
 from ..db import utcnow
 from ..requirements.models import Requirement
-from . import question_parents, service, suggested, supports
+from . import question_parents, service, suggested, supports, tactics
 from .models import VERDICTS, PlanHypothesis
 from .suggested import ItemState
 
@@ -91,12 +89,6 @@ def _checked_why(why: str) -> str:
     return checked_text(why, limit=MAX_WHY_CHARS, empty=None, what="why you think so")
 
 
-def _check_tactic(db: Session, tactic: str) -> None:
-    """422 for a tactic the server's ATT&CK catalog doesn't hold."""
-    if db.scalar(select(Tactic.id).where(Tactic.shortname == tactic)) is None:
-        raise HTTPException(HTTPStatus.UNPROCESSABLE_ENTITY, "Choose a tactic from the ATT&CK matrix")
-
-
 def _checked_verdict(verdict: str) -> str:
     if verdict not in VERDICTS:
         raise HTTPException(
@@ -123,7 +115,7 @@ def _difference(db: Session, h: PlanHypothesis, wanted: Edit) -> _Difference:
         sent[HypothesisField.VERDICT] = _checked_verdict(wanted.verdict)
     values = {name: value for name, value in sent.items() if getattr(h, name) != value}
     if HypothesisField.TACTIC in values:
-        _check_tactic(db, values[HypothesisField.TACTIC])
+        tactics.check_in_catalog(db, values[HypothesisField.TACTIC])
     difference = _Difference(values, _supports_changed(db, h, wanted.requirement_ids))
     if not difference.fields():
         raise HTTPException(HTTPStatus.UNPROCESSABLE_ENTITY, "The hypothesis already says that")
@@ -157,13 +149,14 @@ def add(db: Session, p: Principal, ws: Workspace, new: NewHypothesis) -> PlanHyp
             on the list; 409 when the plan is full, or as many suggestions as may wait are waiting.
     """
     words, why = _checked_words(new.text), _checked_why(new.why)
-    _check_tactic(db, new.tactic)
+    tactics.check_in_catalog(db, new.tactic)
     supports.check_on_list(db, ws.org_id, new.requirement_ids)
     suggested.hold(db, ws)
     h = PlanHypothesis(org_id=ws.org_id, workspace_id=ws.id, tactic=new.tactic, text=words, why=why, created_by=p.id)
     if service.decides(p):
         _check_not_full(db, ws)
         suggested.add(db, p, h)
+        tactics.expect_under(db, p, h)
     else:
         suggested.suggest(db, p, h)
     supports.set_tied(db, h, set(new.requirement_ids))
@@ -204,6 +197,7 @@ def _change(db: Session, p: Principal, h: PlanHypothesis, difference: _Differenc
     if difference.supports is not None:
         supports.set_tied(db, h, difference.supports)
     suggested.changed(db, p, h, difference.fields())
+    tactics.expect_under(db, p, h)
 
 
 def _suggest_change(db: Session, p: Principal, h: PlanHypothesis, difference: _Difference) -> None:
@@ -238,6 +232,7 @@ def approve(db: Session, p: Principal, ws: Workspace, h: PlanHypothesis) -> Plan
     """
     service.require_decider(db, p, "approve or decline a suggested hypothesis")
     approved = suggested.approve(db, p, ws, h, join=lambda _new: _check_not_full(db, ws), apply=partial(_apply, db))
+    tactics.expect_under(db, p, approved)
     service.announce(db, ws.id)
     return approved
 

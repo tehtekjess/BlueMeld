@@ -33,12 +33,14 @@ def _out(db: Session, q: PlanQuestion) -> PlanQuestionOut:
 
 
 class PlanQuestionIn(BaseModel):
-    """A question to add: its words, the one hypothesis or requirement it sits under, and its priority."""
+    """A question to add: its words, the one hypothesis or requirement it sits under, its priority, and the assumption
+    it tests, if it is made from one."""
 
     text: str
     hypothesis_id: RowId | None = None
     requirement_id: RowId | None = None
     level: str = PlanLevel.MEDIUM
+    known_id: RowId | None = None
 
 
 @router.post("/workspaces/{ws_id}/plan/questions", status_code=201)
@@ -46,10 +48,10 @@ def add_plan_question(
     ws_id: str, body: PlanQuestionIn, p: Principal = Depends(current_principal), db: Session = Depends(get_db)
 ) -> PlanQuestionOut:
     """Add a question to the team's plan, at the end of its priority: Management and the Intel cell add it, anyone else
-    on the team suggests it for them to approve."""
+    on the team suggests it for them to approve. An assumption can be turned into one, once."""
     ws = get_plan_workspace(db, p, ws_id)
     parent = Parent(body.hypothesis_id, body.requirement_id)
-    q = questions.add(db, p, ws, questions.NewQuestion(body.text, parent, body.level))
+    q = questions.add(db, p, ws, questions.NewQuestion(body.text, parent, body.level, body.known_id))
     db.commit()
     return _out(db, q)
 
@@ -133,7 +135,8 @@ def withdraw_plan_question(
 
 
 class MoveIn(BaseModel):
-    """Which way a question moves in the order of work: `up` or `down`."""
+    """Which way a question moves in the order of work: `up` or `down` one place, or to the `top` or the `bottom` of
+    its priority."""
 
     direction: str
 
@@ -147,8 +150,8 @@ def move_plan_question(
     p: Principal = Depends(current_principal),
     db: Session = Depends(get_db),
 ) -> PlanQuestionOut:
-    """Move a question one place up or down in the order of work, into the next priority at the edge of its own
-    (Management, the Intel cell and the team's lead)."""
+    """Move a question one place up or down in the order of work, into the next priority at the edge of its own, or to
+    the top or the bottom of its priority (Management, the Intel cell and the team's lead)."""
     ws = get_plan_workspace(db, p, ws_id)
     q = get_question(db, ws, pq_id)
     question_order.move(db, p, ws, q, direction=body.direction)

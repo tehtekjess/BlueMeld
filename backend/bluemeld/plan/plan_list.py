@@ -4,7 +4,7 @@ hypotheses, the ATT&CK tactics they sit under, and its questions. It runs as man
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -15,20 +15,32 @@ from typing_extensions import TypedDict
 from ..boards.models import Tactic, Technique
 from ..core.models import Workspace
 from ..core.principal import Principal
+from ..serialize import iso, names_for
 from ..ttp.models import TTPReport, TTPStatus
-from . import question_order, service, suggested
+from . import question_order, service, suggested, tactics
 from .hypothesis_views import PlanHypothesisOut, ser_hypotheses
 from .models import PlanHypothesis, PlanQuestion
 from .question_views import PlanQuestionOut, ser_questions
 from .suggested import ItemState
+from .views import PlanPerson, person
+
+
+class PlanNotExpectedOut(TypedDict):
+    """Why the team expects to find nothing under a tactic, who said so, and when."""
+
+    reason: str
+    by: PlanPerson
+    at: str | None
 
 
 class PlanTacticOut(TypedDict):
-    """An ATT&CK tactic on a team's plan, with how many of the team's TTP reports fall under it."""
+    """An ATT&CK tactic on a team's plan, with how many of the team's TTP reports fall under it, and whether the team
+    expects to find nothing there."""
 
     id: str  # its shortname: initial-access
     name: str
     ttp_reports: int
+    not_expected: PlanNotExpectedOut | None
 
 
 class PlanListOut(TypedDict):
@@ -59,13 +71,30 @@ def ttp_report_counts(db: Session, ws_id: str) -> Counter[str]:
     return counts
 
 
-def _ser_tactics(db: Session, used: Iterable[str], counts: Mapping[str, int]) -> list[PlanTacticOut]:
-    """Every tactic of the server's ATT&CK catalog in the matrix's order, then any of those `used` that has left it,
-    under its short name."""
+def _ser_not_expected(db: Session, ws_id: str) -> dict[str, PlanNotExpectedOut]:
+    """The tactics the team expects to find nothing under, each with why."""
+    marks = tactics.not_expected(db, ws_id)
+    names = names_for(db, [mark.marked_by for mark in marks.values()])
+    return {
+        tactic: {"reason": mark.reason, "by": person(names, mark.marked_by), "at": iso(mark.marked_at)}
+        for tactic, mark in marks.items()
+    }
+
+
+def _ser_tactics(db: Session, ws_id: str, used: Iterable[str]) -> list[PlanTacticOut]:
+    """Every tactic of the server's ATT&CK catalog in the matrix's order, then any that has left it and is still
+    `used` or marked as not expected, under its short name."""
     catalog = {t.shortname: t.name for t in db.scalars(select(Tactic).order_by(Tactic.order, Tactic.id)).all()}
-    gone = {t: t.replace("-", " ").capitalize() for t in sorted(set(used) - set(catalog))}
+    counts, not_expected = ttp_report_counts(db, ws_id), _ser_not_expected(db, ws_id)
+    gone = {t: t.replace("-", " ").capitalize() for t in sorted({*used, *not_expected} - set(catalog))}
     return [
-        {"id": tactic, "name": name, "ttp_reports": counts.get(tactic, 0)} for tactic, name in (catalog | gone).items()
+        {
+            "id": tactic,
+            "name": name,
+            "ttp_reports": counts.get(tactic, 0),
+            "not_expected": not_expected.get(tactic),
+        }
+        for tactic, name in (catalog | gone).items()
     ]
 
 
@@ -78,7 +107,7 @@ def ser_plan_list(db: Session, p: Principal, ws: Workspace) -> PlanListOut:
         "hypotheses": ser_hypotheses(db, hypotheses),
         "questions": ser_questions(db, questions),
         # a change names a tactic only when it sets one
-        "tactics": _ser_tactics(db, {h.tactic for h in rows if h.tactic}, ttp_report_counts(db, ws.id)),
+        "tactics": _ser_tactics(db, ws.id, {h.tactic for h in rows if h.tactic}),
         "decides": service.decides(p),
         "orders": service.orders(p, ws),
     }
