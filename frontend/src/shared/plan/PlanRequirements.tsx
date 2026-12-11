@@ -117,7 +117,7 @@ function RequirementLists({ d, list, teamName, changes, onOpen }: ListsProps): R
               key={r.id}
               r={r}
               n={i + 1}
-              meta={[answerMeta(r, teamName), ...servedBy(r, list, noun)]}
+              meta={[answerMeta(r, teamName), unbroken(servedBy(r, list, noun))].filter(Boolean).join(" · ")}
               onOpen={() => onOpen({ kind: "requirement", id: r.id })}
             />
           ))}
@@ -155,8 +155,8 @@ function servedBy(r: PlanRequirement, list: PlanList | undefined, noun: Investig
 interface RequirementLineProps {
   r: PlanRequirement;
   n: number;
-  /** The line under its words, in parts. */
-  meta: readonly string[];
+  /** The line under its words. */
+  meta: string;
   onOpen: () => void;
 }
 
@@ -173,7 +173,7 @@ function RequirementLine({ r, n, meta, onOpen }: RequirementLineProps): ReactEle
             <span className="sr-only">Requirement {n}: </span>
             {r.text}
           </span>
-          <span className="plan-meta">{meta.join(" · ")}</span>
+          <span className="plan-meta">{meta}</span>
         </span>
         <span className={standing.badge}>{standing.label}</span>
       </button>
