@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from bluemeld import worker
 from bluemeld.boards import service as board_service
 from bluemeld.boards.models import Card, Investigation
-from bluemeld.plan import links, questions, row_cards, row_results, row_work, rows
+from bluemeld.plan import links, questions, row_boards, row_cards, row_results, row_work, rows
 from bluemeld.plan.row_models import PlanRow, PlanStepCard
 
 from conftest import UserClient
@@ -35,6 +35,7 @@ from plan_kit import (
     close,
     delete_card,
     done,
+    during,
     just_before_the_lock,
     link,
     merge,
@@ -350,6 +351,22 @@ def test_a_card_cited_as_its_technical_question_leaves_the_investigation_is_cite
 
     assert moved == OK and came in (OK, NO_BOARD, CARD_NOT_FOUND)
     assert cited(team.now()) == [[], []]
+    team.check()
+
+
+def test_a_technical_question_taken_out_while_a_card_is_being_cited_waits_for_it(team):
+    """The card is cited and not yet saved: taken out then, the technical question would not see it, and would be left
+    citing a card of an investigation that it has left."""
+    done(team.working(team.inv)())
+    card = post_card(team.hunter, team.inv)
+    other = board(team.hunter, team.org, "Another")
+    done(link(team.hunter, team.org, team.q, [other]))
+    calls = (row_boards, "hold_with_board")
+
+    came = during(team.patch, team.citing(card), team.working(other), calls=calls)
+
+    assert outcomes(came) == [OK, OK]
+    assert (team.works(), cited(team.now())) == (other, [[], []])
     team.check()
 
 
