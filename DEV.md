@@ -163,11 +163,11 @@ The Docker image runs exactly one uvicorn process.
 
 - **Python 3.11 or later.** The dev venv and the Docker image use 3.13.
 - **Node.** Node isn't pinned anywhere. Docker uses Node 22. Vite 7 needs Node 20.19+ or 22.12+.
-- **Python packages are pinned** in `backend/constraints.txt`, every one, the tools' too: the dev environment, CI and the Docker image install them with `-c constraints.txt`, so the image runs what the tests ran on. `backend/pyproject.toml` keeps only the lowest versions the code needs (and SQLAlchemy below 2.1, which fails `mypy --strict`). `tests/test_constraints.py` fails while the environment and the file differ. **To move a package:** `pip install <package>==<version>` in `backend/`, change its line in `constraints.txt` (and any package it moved with it), and run the merge profile. A new environment from before the pins: `pip install -c constraints.txt -e ".[dev]"` again.
-- **Optional Python extras:**
+- **Python packages are pinned** in `backend/constraints.txt`, every one, the tools' too: the dev environment, CI and the Docker image install them with `-c constraints.txt`, so the image runs what the tests ran on. `backend/pyproject.toml` keeps only the lowest versions the code needs (and SQLAlchemy below 2.1, which fails `mypy --strict`). `tests/test_constraints.py` fails while the environment and the file differ. **To move a package:** `pip install <package>==<version>` in `backend/`, change its line in `constraints.txt` (and any package it moved with it), and run the merge profile. A new environment from before the pins: `pip install -c constraints.txt -e ".[dev,postgres,s3]"` again.
+- **Python extras:** the dev environment and CI install all three, the extras the image has and the tools, so they hold what `constraints.txt` pins:
   - `.[postgres]` (psycopg 3);
   - `.[s3]` (boto3);
-  - `.[dev]` (pytest, pytest-timeout).
+  - `.[dev]` (the tests, linters, type checker and audits).
 
 The project is developed on Windows. The examples use Git Bash; PowerShell and Linux/macOS variants follow.
 
@@ -177,7 +177,7 @@ The project is developed on Windows. The examples use Git Bash; PowerShell and L
 ```bash
 cd backend
 python -m venv .venv
-.venv/Scripts/python -m pip install -c constraints.txt -e ".[dev]"
+.venv/Scripts/python -m pip install -c constraints.txt -e ".[dev,postgres,s3]"
 BLUEMELD_SEED_DEMO=true .venv/Scripts/python -m uvicorn bluemeld.main:app --reload --reload-dir bluemeld --port 8000
 ```
 
@@ -185,7 +185,7 @@ BLUEMELD_SEED_DEMO=true .venv/Scripts/python -m uvicorn bluemeld.main:app --relo
 ```powershell
 cd backend
 py -3.13 -m venv .venv
-.venv\Scripts\python -m pip install -c constraints.txt -e ".[dev]"
+.venv\Scripts\python -m pip install -c constraints.txt -e ".[dev,postgres,s3]"
 $env:BLUEMELD_SEED_DEMO='true'; .venv\Scripts\python -m uvicorn bluemeld.main:app --reload --reload-dir bluemeld --port 8000
 ```
 
@@ -225,7 +225,7 @@ The demo data has fixed September 2026 timestamps.
 ### Running against PostgreSQL
 
 The Compose `db` service publishes no port, so a backend running on the host can't reach it. Either add a `ports:` mapping, start a separate `postgres:16` container, or borrow the test server (`docker compose -f docker-compose.test.yml up -d --wait`, on `127.0.0.1:54329`, user and password `bluemeld`; it keeps its data in memory, so `down` loses it). Then:
-1. Install `.[postgres]`.
+1. Have `.[postgres]` installed: the dev environment above has it.
 2. Set `BLUEMELD_DATABASE_URL=postgresql+psycopg://user:password@127.0.0.1:5432/bluemeld`. Use `127.0.0.1`, not `localhost`: with Docker Desktop on Windows, `localhost` tries IPv6 first and a connection can hang for two minutes.
 3. Make sure the database user can run `CREATE EXTENSION pg_trgm`.
 
