@@ -405,18 +405,20 @@ test("a result cites cards from a checklist of the board's cards: found by a wor
   expect((await sent).postDataJSON()).toEqual({ add: [ids[1], ids[3]], remove: [] });
   await expect(dialog).toHaveCount(0);
 
-  // the result says how many, names them in its tooltip, and the focus is on the button that changes them
+  // the result says how many, and names them in its tooltip
   await expect(citedLink(first, board)).toHaveText(`2 cards on #${board.number}`);
   await expect(citedLink(first, board)).toHaveAttribute("title", /svc_backup signed in at 02:14/);
   await expect(citedLink(first, board)).toHaveAttribute("title", /7z\.exe started by svc_backup/);
-  await expect(first.getByRole("button", { name: "Change the cited cards" })).toBeFocused();
   await expect(citedLink(second)).toHaveCount(0);
   await expect(second.getByRole("button", { name: "Cite cards" })).toBeVisible();
   const stored = (await worked(pat, team, asked.id, row.id)).queries.map((q) => q.cards.sort());
   expect(stored).toEqual([[ids[1]!, ids[3]!].sort(), []]);
 
-  // the dialog opens with them ticked and first; one goes, another is ticked, and only those two are sent
-  await citeButton(first).click();
+  // opened from the keyboard, the dialog has them ticked and first; one goes, another is ticked, and only those two are sent
+  const change = first.getByRole("button", { name: "Change the cited cards" });
+  await change.scrollIntoViewIfNeeded();
+  await change.focus();
+  await page.keyboard.press("Enter");
   await expect(dialog.getByRole("group", { name: "Chosen" }).getByRole("checkbox")).toHaveCount(2);
   await expect(cardItem(dialog, WORDS[1]!)).toBeChecked();
   await expect(cardItem(dialog, WORDS[3]!)).toBeChecked();
@@ -426,6 +428,7 @@ test("a result cites cards from a checklist of the board's cards: found by a wor
   const again = page.waitForRequest((r) => r.method() === "PUT" && r.url().endsWith(`/steps/${steps[0]}/cards`));
   await clickForToast(saveCited(dialog), page, "Cited cards saved");
   expect((await again).postDataJSON()).toEqual({ add: [ids[5]], remove: [ids[1]] });
+  await expect(change).toBeFocused();
   await expect(citedLink(first, board)).toHaveAttribute("title", /rar\.exe seen on FS-03/);
   await expect(citedLink(first, board)).toHaveAttribute("title", /7z\.exe started by svc_backup/);
   await expect(citedLink(first, board)).not.toHaveAttribute("title", /svc_backup signed in at 02:14/);
