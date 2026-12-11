@@ -10,14 +10,14 @@
       "systems": 15,
       "ttp_lines": 0
     },
-    "id": "copr_01M9J2R27J2QR7M0KESXFHDY29",
+    "id": "copr_01M9KDE3YQS098952V2N7JXWN8",
     "layers": [
       "baseline"
     ],
     "management_only": false,
     "note": "The initial blue-space map, released at the start of the exercise.",
     "number": 1,
-    "published_at": "2026-12-11T08:15:37.202480Z",
+    "published_at": "2026-12-11T20:41:40.055258Z",
     "title": "COP v0: the exercise network",
     "tlp": "AMBER"
   },
@@ -25,7 +25,7 @@
     {
       "band": "blue",
       "changes": [],
-      "cop_system_id": "csys_01M9J2R26FDDTH8JZPX71B14H6",
+      "cop_system_id": "csys_01M9KDE3XERSQ004S7KGSXTBJB",
       "identifiers": [
         {
           "type": "host",
@@ -40,13 +40,13 @@
       "layer": "baseline",
       "status": "same",
       "subnet": "10.4.254.0/24",
-      "system_id": "sys_01M9J2R0TV1CSFR3SFWB62TXNC",
+      "system_id": "sys_01M9KDE2F96EHCEG5M5F892N6D",
       "zone": ""
     },
     {
       "band": "blue",
       "changes": [],
-      "cop_system_id": "csys_01M9J2R24Q186966W7YD8VDFNV",
+      "cop_system_id": "csys_01M9KDE3VN3DMS93E7T2GZ0MB6",
       "identifiers": [
         {
           "type": "host",
@@ -61,13 +61,13 @@
       "layer": "baseline",
       "status": "same",
       "subnet": "10.4.1.0/24",
-      "system_id": "sys_01M9J2R0QE6WKTRCA859R76BCE",
+      "system_id": "sys_01M9KDE2BG1A6VKYCR3GV1E5YA",
       "zone": ""
     },
     {
       "band": "blue",
       "changes": [],
-      "cop_system_id": "csys_01M9J2R265YEK5FGTYTW0ASH0G",
+      "cop_system_id": "csys_01M9KDE3X5CA522PYA5THG52WY",
       "identifiers": [
         {
           "type": "host",
@@ -82,13 +82,13 @@
       "layer": "baseline",
       "status": "same",
       "subnet": "10.4.254.0/24",
-      "system_id": "sys_01M9J2R0TCJYBA1DFSBPDFPCRV",
+      "system_id": "sys_01M9KDE2ESE6EKSGAC925VDKXT",
       "zone": ""
     },
     {
       "band": "blue",
       "changes": [],
-      "cop_system_id": "csys_01M9J2R252XA4ZEZS2KFMG9KA4",
+      "cop_system_id": "csys_01M9KDE3W1T9E22N48KED3C2K9",
       "identifiers": [
         {
           "type": "host",
@@ -103,13 +103,13 @@
       "layer": "baseline",
       "status": "same",
       "subnet": "10.4.0.0/24",
-      "system_id": "sys_01M9J2R0RAN1SW2E8CJTV20TQW",
+      "system_id": "sys_01M9KDE2CFGMHZCNJ63AD17K1A",
       "zone": ""
     },
     {
       "band": "blue",
       "changes": [],
-      "cop_system_id": "csys_01M9J2R24X5TJ6Q9RFTQMHKWBT",
+      "cop_system_id": "csys_01M9KDE3VW7TMEXG1WGJK3CABM",
       "identifiers": [
         {
           "type": "host",
@@ -124,13 +124,13 @@
       "layer": "baseline",
       "status": "same",
       "subnet": "10.4.1.0/24",
-      "system_id": "sys_01M9J2R0R3574RNNA4HAHG05VK",
+      "system_id": "sys_01M9KDE2C6CYYKGSXNXWMX0QYE",
       "zone": ""
     },
     {
       "band": "blue",
       "changes": [],
-      "cop_system_id": "csys_01M9J2R269N5CBJ9C1FQVZEASA",
+      "cop_system_id": "csys_01M9KDE3X91H1GMD43FZYQ9ET0",
       "identifiers": [
         {
           "type": "host",
@@ -145,13 +145,13 @@
       "layer": "baseline",
       "status": "same",
       "subnet": "10.4.254.0/24",
-      "system_id": "sys_01M9J2R0TK4PB6Q3EDY7FKGSRF",
+      "system_id": "sys_01M9KDE2F19Q80D0ZQZ17KJ1V9",
       "zone": ""
     },
     {
       "band": "blue",
       "changes": [],
-      "cop_system_id": "csys_01M9J2R256962GEHNW4YGYQPAT",
+      "cop_system_id": "csys_01M9KDE3W50PBK1BR5KCY7RRKX",
       "identifiers": [
         {
           "type": "host",
@@ -166,13 +166,13 @@
       "layer": "baseline",
       "status": "same",
       "subnet": "10.4.0.0/24",
-      "system_id": "sys_01M9J2R0RH1QY7BWKP9GM21N4Q",
+      "system_id": "sys_01M9KDE2CP2476NE8X7Y7T1A9B",
       "zone": ""
     },
     {
       "band": "blue",
       "changes": [],
-      "cop_system_id": "csys_01M9J2R26095H294KSJ8246Z5Y",
+      "cop_system_id": "csys_01M9KDE3X129S8QCVBW946MGJ5",
       "identifiers": [
         {
           "type": "host",
@@ -187,13 +187,13 @@
       "layer": "baseline",
       "status": "same",
       "subnet": "10.4.0.0/24",
-      "system_id": "sys_01M9J2R0T50711YA086CQBD51M",
+      "system_id": "sys_01M9KDE2EGCZNMRHC9RFRV0ZDE",
       "zone": ""
     },
     {
       "band": "blue",
       "changes": [],
-      "cop_system_id": "csys_01M9J2R26MXXK1DYCHR7J322WG",
+      "cop_system_id": "csys_01M9KDE3XMFMZSJEC96NBREPZ4",
       "identifiers": [
         {
           "type": "host",
@@ -208,13 +208,13 @@
       "layer": "baseline",
       "status": "same",
       "subnet": "10.4.2.0/24",
-      "system_id": "sys_01M9J2R0V28N9V6QRA70DKP80D",
+      "system_id": "sys_01M9KDE2FJB5NRFPBPTNAKMC1D",
       "zone": ""
     },
     {
       "band": "blue",
       "changes": [],
-      "cop_system_id": "csys_01M9J2R259N39HCVHV1138AD44",
+      "cop_system_id": "csys_01M9KDE3W9E9HP9FHSNKKWQGWH",
       "identifiers": [
         {
           "type": "host",
@@ -229,13 +229,13 @@
       "layer": "baseline",
       "status": "same",
       "subnet": "10.4.0.0/24",
-      "system_id": "sys_01M9J2R0RRS7M8S0E43892XNQE",
+      "system_id": "sys_01M9KDE2CY0W4W8RYTBBZ254VE",
       "zone": ""
     },
     {
       "band": "blue",
       "changes": [],
-      "cop_system_id": "csys_01M9J2R25ECG80QB5005NMF77Z",
+      "cop_system_id": "csys_01M9KDE3WE8PJKSW3MBPB4HR3Y",
       "identifiers": [
         {
           "type": "host",
@@ -250,13 +250,13 @@
       "layer": "baseline",
       "status": "same",
       "subnet": "10.4.0.0/24",
-      "system_id": "sys_01M9J2R0RZXK1JT70NANW1ARKC",
+      "system_id": "sys_01M9KDE2D7RNFCJZ55DKFANV84",
       "zone": ""
     },
     {
       "band": "blue",
       "changes": [],
-      "cop_system_id": "csys_01M9J2R25M23A3GFV8HTEBXNGE",
+      "cop_system_id": "csys_01M9KDE3WPYWHPQ9H36P7ZXVZ5",
       "identifiers": [
         {
           "type": "host",
@@ -271,13 +271,13 @@
       "layer": "baseline",
       "status": "same",
       "subnet": "10.4.2.0/24",
-      "system_id": "sys_01M9J2R0SDFM1VZ6F2XWX7DDE8",
+      "system_id": "sys_01M9KDE2DQWKES9ER66GDVM3QW",
       "zone": ""
     },
     {
       "band": "blue",
       "changes": [],
-      "cop_system_id": "csys_01M9J2R25H5BJ71X3WPHWZ4ZKQ",
+      "cop_system_id": "csys_01M9KDE3WJTKQDAWY3H7M1CFCM",
       "identifiers": [
         {
           "type": "host",
@@ -292,13 +292,13 @@
       "layer": "baseline",
       "status": "same",
       "subnet": "10.4.2.0/24",
-      "system_id": "sys_01M9J2R0S6GJMB0R6Y5NY4537K",
+      "system_id": "sys_01M9KDE2DFGXZZ86SE447PWG4E",
       "zone": ""
     },
     {
       "band": "blue",
       "changes": [],
-      "cop_system_id": "csys_01M9J2R25R73BE4G6Q38SPSQR8",
+      "cop_system_id": "csys_01M9KDE3WTC28FX5A4S9PVYEKM",
       "identifiers": [
         {
           "type": "host",
@@ -313,13 +313,13 @@
       "layer": "baseline",
       "status": "same",
       "subnet": "10.4.3.0/24",
-      "system_id": "sys_01M9J2R0SND979XPBYC2P7M1H6",
+      "system_id": "sys_01M9KDE2DZS4W8X3P7XD2CXSNZ",
       "zone": ""
     },
     {
       "band": "blue",
       "changes": [],
-      "cop_system_id": "csys_01M9J2R25WY9SRK1BFHJ79ATCD",
+      "cop_system_id": "csys_01M9KDE3WXT1TRE8CZMP2Y6XAR",
       "identifiers": [
         {
           "type": "host",
@@ -334,7 +334,7 @@
       "layer": "baseline",
       "status": "same",
       "subnet": "10.4.3.0/24",
-      "system_id": "sys_01M9J2R0SXP5C6G2VMNTYJ5H3R",
+      "system_id": "sys_01M9KDE2E7J45RBYS3SYPG5V89",
       "zone": ""
     }
   ]

@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "agent": "coach",
+    "created_at": "2026-12-11T20:41:43.336105Z",
+    "error": null,
+    "guard_hits": [],
+    "id": 1,
+    "investigation_id": null,
+    "mode": "training",
+    "model": null,
+    "prompt_hash": "",
+    "reasons": [],
+    "regenerations": 0,
+    "response": "",
+    "status": "offline",
+    "trigger": "plan_review"
+  }
+]

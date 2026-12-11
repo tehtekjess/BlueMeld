@@ -6,60 +6,60 @@
   },
   "delivered_to": [
     {
-      "imported_at": "2026-12-11T08:15:37.253860Z",
+      "imported_at": "2026-12-11T20:41:40.103527Z",
       "name": "Blue team 1",
-      "workspace_id": "ws_01M9J2R051Z19XQW33AFQ75681"
+      "workspace_id": "ws_01M9KDE1SWM0WH26BPB09RMN3W"
     },
     {
-      "imported_at": "2026-12-11T08:15:37.303401Z",
+      "imported_at": "2026-12-11T20:41:40.166378Z",
       "name": "Blue team 2",
-      "workspace_id": "ws_01M9J2R051R9Z6FK9QN2ZASZMV"
+      "workspace_id": "ws_01M9KDE1SWV4C87FH9KX71ZR3J"
     }
   ],
-  "id": "copr_01M9J2R27J2QR7M0KESXFHDY29",
+  "id": "copr_01M9KDE3YQS098952V2N7JXWN8",
   "layers": [
     "baseline"
   ],
   "management_only": false,
   "note": "The initial blue-space map, released at the start of the exercise.",
   "number": 1,
-  "published_at": "2026-12-11T08:15:37.202480Z",
+  "published_at": "2026-12-11T20:41:40.055258Z",
   "snapshot": {
     "edges": [
       {
-        "from": "csys_01M9J2R24X5TJ6Q9RFTQMHKWBT",
-        "id": "cedg_01M9J2R275F54CDYRC9VRT6Z58",
+        "from": "csys_01M9KDE3X91H1GMD43FZYQ9ET0",
+        "id": "cedg_01M9KDE3YA1HKXWFM550R60X70",
+        "kind": "link",
+        "label": "",
+        "to": "csys_01M9KDE3XERSQ004S7KGSXTBJB"
+      },
+      {
+        "from": "csys_01M9KDE3XERSQ004S7KGSXTBJB",
+        "id": "cedg_01M9KDE3YA2W13R7HC1GY2CF0C",
+        "kind": "link",
+        "label": "",
+        "to": "csys_01M9KDE3XMFMZSJEC96NBREPZ4"
+      },
+      {
+        "from": "csys_01M9KDE3VW7TMEXG1WGJK3CABM",
+        "id": "cedg_01M9KDE3YA3R24MGF1D6MMDKKJ",
         "kind": "trust",
         "label": "domain member",
-        "to": "csys_01M9J2R24Q186966W7YD8VDFNV"
+        "to": "csys_01M9KDE3VN3DMS93E7T2GZ0MB6"
       },
       {
-        "from": "csys_01M9J2R265YEK5FGTYTW0ASH0G",
-        "id": "cedg_01M9J2R2763ZHPDXJD6DN4QC2R",
+        "from": "csys_01M9KDE3X91H1GMD43FZYQ9ET0",
+        "id": "cedg_01M9KDE3YA4H5Y99J5CKNFERZ0",
         "kind": "link",
         "label": "",
-        "to": "csys_01M9J2R269N5CBJ9C1FQVZEASA"
+        "to": "csys_01M9KDE3X129S8QCVBW946MGJ5"
       },
       {
-        "from": "csys_01M9J2R269N5CBJ9C1FQVZEASA",
-        "id": "cedg_01M9J2R276B13JRBNJ39CSM2ZK",
+        "from": "csys_01M9KDE3X5CA522PYA5THG52WY",
+        "id": "cedg_01M9KDE3YA8H1D5HTF3S0ZAP4E",
         "kind": "link",
         "label": "",
-        "to": "csys_01M9J2R26095H294KSJ8246Z5Y"
-      },
-      {
-        "from": "csys_01M9J2R269N5CBJ9C1FQVZEASA",
-        "id": "cedg_01M9J2R276NAJCC5MYXNT10M1T",
-        "kind": "link",
-        "label": "",
-        "to": "csys_01M9J2R26FDDTH8JZPX71B14H6"
-      },
-      {
-        "from": "csys_01M9J2R26FDDTH8JZPX71B14H6",
-        "id": "cedg_01M9J2R276QNK769XJTRSCSF4S",
-        "kind": "link",
-        "label": "",
-        "to": "csys_01M9J2R26MXXK1DYCHR7J322WG"
+        "to": "csys_01M9KDE3X91H1GMD43FZYQ9ET0"
       }
     ],
     "layers": [
@@ -70,7 +70,7 @@
         "band": "blue",
         "criticality": "high",
         "device_type": "switch",
-        "id": "csys_01M9J2R26FDDTH8JZPX71B14H6",
+        "id": "csys_01M9KDE3XERSQ004S7KGSXTBJB",
         "identifiers": [
           {
             "type": "host",
@@ -87,7 +87,7 @@
         "owner": "IT",
         "role": "Core switch",
         "runs_on_id": null,
-        "subnet_id": "csub_01M9J2R24KBT02BCG4T8BTP34F",
+        "subnet_id": "csub_01M9KDE3VHMFB6P4PEAW5370GD",
         "x": 0.745,
         "y": 0.568,
         "zone": ""
@@ -96,7 +96,7 @@
         "band": "blue",
         "criticality": "critical",
         "device_type": "",
-        "id": "csys_01M9J2R24Q186966W7YD8VDFNV",
+        "id": "csys_01M9KDE3VN3DMS93E7T2GZ0MB6",
         "identifiers": [
           {
             "type": "host",
@@ -113,7 +113,7 @@
         "owner": "IT",
         "role": "Domain controller",
         "runs_on_id": null,
-        "subnet_id": "csub_01M9J2R24DJ25FDRHRJ6VH1SB2",
+        "subnet_id": "csub_01M9KDE3VB5GFV27J6TB868CN2",
         "x": 0.7675,
         "y": 0.724,
         "zone": ""
@@ -122,7 +122,7 @@
         "band": "blue",
         "criticality": "critical",
         "device_type": "router",
-        "id": "csys_01M9J2R265YEK5FGTYTW0ASH0G",
+        "id": "csys_01M9KDE3X5CA522PYA5THG52WY",
         "identifiers": [
           {
             "type": "host",
@@ -139,7 +139,7 @@
         "owner": "IT",
         "role": "Internet edge router",
         "runs_on_id": null,
-        "subnet_id": "csub_01M9J2R24KBT02BCG4T8BTP34F",
+        "subnet_id": "csub_01M9KDE3VHMFB6P4PEAW5370GD",
         "x": 0.835,
         "y": 0.568,
         "zone": ""
@@ -148,7 +148,7 @@
         "band": "blue",
         "criticality": "high",
         "device_type": "",
-        "id": "csys_01M9J2R252XA4ZEZS2KFMG9KA4",
+        "id": "csys_01M9KDE3W1T9E22N48KED3C2K9",
         "identifiers": [
           {
             "type": "host",
@@ -165,7 +165,7 @@
         "owner": "IT",
         "role": "VMware host (DMZ web tier)",
         "runs_on_id": null,
-        "subnet_id": "csub_01M9J2R24JM0AXM6FWTDR0ZWGD",
+        "subnet_id": "csub_01M9KDE3VG16VQSWJF800VNDG7",
         "x": 0.745,
         "y": 0.152,
         "zone": ""
@@ -174,7 +174,7 @@
         "band": "blue",
         "criticality": "high",
         "device_type": "",
-        "id": "csys_01M9J2R24X5TJ6Q9RFTQMHKWBT",
+        "id": "csys_01M9KDE3VW7TMEXG1WGJK3CABM",
         "identifiers": [
           {
             "type": "host",
@@ -191,7 +191,7 @@
         "owner": "IT",
         "role": "File server (finance share)",
         "runs_on_id": null,
-        "subnet_id": "csub_01M9J2R24DJ25FDRHRJ6VH1SB2",
+        "subnet_id": "csub_01M9KDE3VB5GFV27J6TB868CN2",
         "x": 0.9025,
         "y": 0.724,
         "zone": ""
@@ -200,7 +200,7 @@
         "band": "blue",
         "criticality": "critical",
         "device_type": "firewall",
-        "id": "csys_01M9J2R269N5CBJ9C1FQVZEASA",
+        "id": "csys_01M9KDE3X91H1GMD43FZYQ9ET0",
         "identifiers": [
           {
             "type": "host",
@@ -217,7 +217,7 @@
         "owner": "IT",
         "role": "Perimeter firewall",
         "runs_on_id": null,
-        "subnet_id": "csub_01M9J2R24KBT02BCG4T8BTP34F",
+        "subnet_id": "csub_01M9KDE3VHMFB6P4PEAW5370GD",
         "x": 0.925,
         "y": 0.568,
         "zone": ""
@@ -226,7 +226,7 @@
         "band": "blue",
         "criticality": "high",
         "device_type": "",
-        "id": "csys_01M9J2R256962GEHNW4YGYQPAT",
+        "id": "csys_01M9KDE3W50PBK1BR5KCY7RRKX",
         "identifiers": [
           {
             "type": "host",
@@ -243,7 +243,7 @@
         "owner": "IT",
         "role": "Mail gateway",
         "runs_on_id": null,
-        "subnet_id": "csub_01M9J2R24JM0AXM6FWTDR0ZWGD",
+        "subnet_id": "csub_01M9KDE3VG16VQSWJF800VNDG7",
         "x": 0.745,
         "y": 0.256,
         "zone": ""
@@ -252,7 +252,7 @@
         "band": "blue",
         "criticality": "high",
         "device_type": "vpn",
-        "id": "csys_01M9J2R26095H294KSJ8246Z5Y",
+        "id": "csys_01M9KDE3X129S8QCVBW946MGJ5",
         "identifiers": [
           {
             "type": "host",
@@ -269,7 +269,7 @@
         "owner": "IT",
         "role": "VPN gateway",
         "runs_on_id": null,
-        "subnet_id": "csub_01M9J2R24JM0AXM6FWTDR0ZWGD",
+        "subnet_id": "csub_01M9KDE3VG16VQSWJF800VNDG7",
         "x": 0.835,
         "y": 0.256,
         "zone": ""
@@ -278,7 +278,7 @@
         "band": "blue",
         "criticality": "low",
         "device_type": "access_point",
-        "id": "csys_01M9J2R26MXXK1DYCHR7J322WG",
+        "id": "csys_01M9KDE3XMFMZSJEC96NBREPZ4",
         "identifiers": [
           {
             "type": "host",
@@ -295,7 +295,7 @@
         "owner": "IT",
         "role": "Wireless access point (finance floor)",
         "runs_on_id": null,
-        "subnet_id": "csub_01M9J2R24GGJZ4EYX9PNQ7TM3Q",
+        "subnet_id": "csub_01M9KDE3VF3K5TM4CCV58CQK32",
         "x": 0.745,
         "y": 0.412,
         "zone": ""
@@ -304,7 +304,7 @@
         "band": "blue",
         "criticality": "medium",
         "device_type": "",
-        "id": "csys_01M9J2R259N39HCVHV1138AD44",
+        "id": "csys_01M9KDE3W9E9HP9FHSNKKWQGWH",
         "identifiers": [
           {
             "type": "host",
@@ -320,8 +320,8 @@
         "layer": "baseline",
         "owner": "Marketing",
         "role": "Public web server",
-        "runs_on_id": "csys_01M9J2R252XA4ZEZS2KFMG9KA4",
-        "subnet_id": "csub_01M9J2R24JM0AXM6FWTDR0ZWGD",
+        "runs_on_id": "csys_01M9KDE3W1T9E22N48KED3C2K9",
+        "subnet_id": "csub_01M9KDE3VG16VQSWJF800VNDG7",
         "x": 0.835,
         "y": 0.152,
         "zone": ""
@@ -330,7 +330,7 @@
         "band": "blue",
         "criticality": "medium",
         "device_type": "",
-        "id": "csys_01M9J2R25ECG80QB5005NMF77Z",
+        "id": "csys_01M9KDE3WE8PJKSW3MBPB4HR3Y",
         "identifiers": [
           {
             "type": "host",
@@ -346,8 +346,8 @@
         "layer": "baseline",
         "owner": "Marketing",
         "role": "Public web server (standby)",
-        "runs_on_id": "csys_01M9J2R252XA4ZEZS2KFMG9KA4",
-        "subnet_id": "csub_01M9J2R24JM0AXM6FWTDR0ZWGD",
+        "runs_on_id": "csys_01M9KDE3W1T9E22N48KED3C2K9",
+        "subnet_id": "csub_01M9KDE3VG16VQSWJF800VNDG7",
         "x": 0.925,
         "y": 0.152,
         "zone": ""
@@ -356,7 +356,7 @@
         "band": "blue",
         "criticality": "medium",
         "device_type": "",
-        "id": "csys_01M9J2R25M23A3GFV8HTEBXNGE",
+        "id": "csys_01M9KDE3WPYWHPQ9H36P7ZXVZ5",
         "identifiers": [
           {
             "type": "host",
@@ -373,7 +373,7 @@
         "owner": "Finance",
         "role": "Finance workstation",
         "runs_on_id": null,
-        "subnet_id": "csub_01M9J2R24GGJZ4EYX9PNQ7TM3Q",
+        "subnet_id": "csub_01M9KDE3VF3K5TM4CCV58CQK32",
         "x": 0.835,
         "y": 0.412,
         "zone": ""
@@ -382,7 +382,7 @@
         "band": "blue",
         "criticality": "medium",
         "device_type": "",
-        "id": "csys_01M9J2R25H5BJ71X3WPHWZ4ZKQ",
+        "id": "csys_01M9KDE3WJTKQDAWY3H7M1CFCM",
         "identifiers": [
           {
             "type": "host",
@@ -399,7 +399,7 @@
         "owner": "Finance",
         "role": "Finance workstation (accounts payable)",
         "runs_on_id": null,
-        "subnet_id": "csub_01M9J2R24GGJZ4EYX9PNQ7TM3Q",
+        "subnet_id": "csub_01M9KDE3VF3K5TM4CCV58CQK32",
         "x": 0.925,
         "y": 0.412,
         "zone": ""
@@ -408,7 +408,7 @@
         "band": "blue",
         "criticality": "medium",
         "device_type": "",
-        "id": "csys_01M9J2R25R73BE4G6Q38SPSQR8",
+        "id": "csys_01M9KDE3WTC28FX5A4S9PVYEKM",
         "identifiers": [
           {
             "type": "host",
@@ -425,7 +425,7 @@
         "owner": "HR",
         "role": "HR workstation",
         "runs_on_id": null,
-        "subnet_id": "csub_01M9J2R24HE1TBV6T01QJ7EPFR",
+        "subnet_id": "csub_01M9KDE3VFA5PKMY74JFV06MM1",
         "x": 0.7675,
         "y": 0.88,
         "zone": ""
@@ -434,7 +434,7 @@
         "band": "blue",
         "criticality": "low",
         "device_type": "",
-        "id": "csys_01M9J2R25WY9SRK1BFHJ79ATCD",
+        "id": "csys_01M9KDE3WXT1TRE8CZMP2Y6XAR",
         "identifiers": [
           {
             "type": "host",
@@ -451,7 +451,7 @@
         "owner": "Operations",
         "role": "Operations workstation",
         "runs_on_id": null,
-        "subnet_id": "csub_01M9J2R24HE1TBV6T01QJ7EPFR",
+        "subnet_id": "csub_01M9KDE3VFA5PKMY74JFV06MM1",
         "x": 0.9025,
         "y": 0.88,
         "zone": ""
@@ -461,7 +461,7 @@
       {
         "band": "blue",
         "cidr": "10.4.1.0/24",
-        "id": "csub_01M9J2R24DJ25FDRHRJ6VH1SB2",
+        "id": "csub_01M9KDE3VB5GFV27J6TB868CN2",
         "is_blue": true,
         "name": "Servers",
         "zone": ""
@@ -469,7 +469,7 @@
       {
         "band": "blue",
         "cidr": "10.4.2.0/24",
-        "id": "csub_01M9J2R24GGJZ4EYX9PNQ7TM3Q",
+        "id": "csub_01M9KDE3VF3K5TM4CCV58CQK32",
         "is_blue": true,
         "name": "Finance workstations",
         "zone": ""
@@ -477,7 +477,7 @@
       {
         "band": "blue",
         "cidr": "10.4.3.0/24",
-        "id": "csub_01M9J2R24HE1TBV6T01QJ7EPFR",
+        "id": "csub_01M9KDE3VFA5PKMY74JFV06MM1",
         "is_blue": true,
         "name": "Staff workstations",
         "zone": ""
@@ -485,7 +485,7 @@
       {
         "band": "blue",
         "cidr": "10.4.0.0/24",
-        "id": "csub_01M9J2R24JM0AXM6FWTDR0ZWGD",
+        "id": "csub_01M9KDE3VG16VQSWJF800VNDG7",
         "is_blue": true,
         "name": "DMZ",
         "zone": ""
@@ -493,7 +493,7 @@
       {
         "band": "blue",
         "cidr": "10.4.254.0/24",
-        "id": "csub_01M9J2R24KBT02BCG4T8BTP34F",
+        "id": "csub_01M9KDE3VHMFB6P4PEAW5370GD",
         "is_blue": true,
         "name": "Network core",
         "zone": ""

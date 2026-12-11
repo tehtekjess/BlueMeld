@@ -15,13 +15,13 @@
       "observables": 4,
       "systems": 1
     },
-    "created_at": "2026-12-11T08:15:36.761565Z",
-    "created_by": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
+    "created_at": "2026-12-11T20:41:39.536279Z",
+    "created_by": "usr_01M9KDE22P44K72WAN940GX51T",
     "created_by_name": "Ian Walsh",
     "event_count": 1,
     "first_seen": "2026-09-21T16:05:02Z",
-    "id": "ver_01M9J2R1SSWSSTHP7WKMWXNHSG",
-    "investigation_id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
+    "id": "ver_01M9KDE3EGB4M35QB2AMXRN7P9",
+    "investigation_id": "inv_01M9KDE2NKQQB0TB0SP1HR0DHD",
     "key": "BLUE1-T5",
     "last_seen": "2026-09-21T16:05:02Z",
     "management_text": "The attacker packed the finance share into a password-protected archive.",
@@ -38,7 +38,7 @@
         "band": "blue",
         "label": "FS-01",
         "role": "target",
-        "system_id": "sys_01M9J2R0R3574RNNA4HAHG05VK"
+        "system_id": "sys_01M9KDE2C6CYYKGSXNXWMX0QYE"
       }
     ],
     "technique": {
@@ -51,16 +51,16 @@
     },
     "threat_actor": {
       "curation": "curated",
-      "id": "ta_01M9J2R10GWSHGAZY0MYR8VZDM",
+      "id": "ta_01M9KDE2N4HFDFFG7S760MVJJV",
       "is_default": false,
       "kind": "cluster",
       "name": "INVOICE SPIDER"
     },
-    "threat_actor_id": "ta_01M9J2R10GWSHGAZY0MYR8VZDM",
+    "threat_actor_id": "ta_01M9KDE2N4HFDFFG7S760MVJJV",
     "title": "BLUE1-T5 Archive via Utility on FS-01",
     "tlp": "AMBER",
-    "ttp_report_id": "ttp_01M9J2R1G079E8V18J8MCW7BXC",
-    "workspace_id": "ws_01M9J2R051Z19XQW33AFQ75681",
+    "ttp_report_id": "ttp_01M9KDE33Q8JANEJVBH30X8DD6",
+    "workspace_id": "ws_01M9KDE1SWM0WH26BPB09RMN3W",
     "workspace_name": "Blue team 1"
   }
 ]

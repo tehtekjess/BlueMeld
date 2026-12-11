@@ -1,0 +1,49 @@
+{
+  "allowance": {
+    "per_day": 50,
+    "per_hour": 10,
+    "used_day": 0,
+    "used_hour": 0
+  },
+  "busy": null,
+  "mode": "training",
+  "model_available": false,
+  "paused": false,
+  "runs": [
+    {
+      "answer": null,
+      "asked_at": "2026-12-11T20:41:43.336105Z",
+      "checks": [
+        {
+          "kind": "tactic_reports",
+          "reports": 1,
+          "tactic": "execution"
+        },
+        {
+          "kind": "assumption_untested",
+          "known_id": "pkn_01M9KDE49JP7P31E0GBM0R2DS4",
+          "text": "The scheduled task on WKS-HR-02 belongs to the same actor."
+        },
+        {
+          "kind": "assumption_untested",
+          "known_id": "pkn_01M9KDE49FKH37XF4YA6PCPFQW",
+          "text": "The backups were not touched."
+        },
+        {
+          "kind": "assumption_untested",
+          "known_id": "pkn_01M9KDE497FMTJQ816AYR3P46Y",
+          "text": "The actor was not inside before 21 September."
+        }
+      ],
+      "error": null,
+      "id": 1,
+      "kind": "review",
+      "model": null,
+      "observations": [],
+      "question": null,
+      "reading": null,
+      "status": "offline"
+    }
+  ],
+  "source": "model"
+}

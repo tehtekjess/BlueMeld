@@ -5,16 +5,16 @@
     "current_version_number": 1,
     "first_seen": "2026-09-21T16:05:02Z",
     "held": false,
-    "id": "ttp_01M9J2R1G079E8V18J8MCW7BXC",
+    "id": "ttp_01M9KDE33Q8JANEJVBH30X8DD6",
     "investigation": {
-      "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
+      "id": "inv_01M9KDE2NKQQB0TB0SP1HR0DHD",
       "number": 1,
       "title": "Finance workstation beaconing to cdn-update-service[.]net"
     },
     "key": "BLUE1-T5",
     "number": 5,
     "stage": {
-      "id": "stg_01M9J2R03G255QEJ7D3VKVMEDD",
+      "id": "stg_01M9KDE1RF3WMH6XDV1BF6E6Y0",
       "key": "management",
       "kind": "internal",
       "label": "Management"
@@ -25,7 +25,7 @@
       "label": "Under review: Management",
       "stage": "Management"
     },
-    "submitted_at": "2026-12-11T08:15:36.735190Z",
+    "submitted_at": "2026-12-11T20:41:39.508543Z",
     "technique": {
       "gloss": "Packing stolen data with a compression tool",
       "id": "T1560.001",
@@ -36,15 +36,15 @@
     },
     "threat_actor": {
       "curation": "curated",
-      "id": "ta_01M9J2R10GWSHGAZY0MYR8VZDM",
+      "id": "ta_01M9KDE2N4HFDFFG7S760MVJJV",
       "is_default": false,
       "name": "INVOICE SPIDER"
     },
     "title": "Archive via Utility on FS-01",
     "tlp": "AMBER",
-    "updated_at": "2026-12-11T08:15:36.466413Z",
+    "updated_at": "2026-12-11T20:41:39.209123Z",
     "waived_gaps": 0,
-    "workspace_id": "ws_01M9J2R051Z19XQW33AFQ75681",
+    "workspace_id": "ws_01M9KDE1SWM0WH26BPB09RMN3W",
     "workspace_name": "Blue team 1"
   },
   {
@@ -53,16 +53,16 @@
     "current_version_number": null,
     "first_seen": "2026-09-21T16:22:29Z",
     "held": false,
-    "id": "ttp_01M9J2R1GPYCV8FKE1V11N2M4H",
+    "id": "ttp_01M9KDE34CHHG2M0BEWS7FYH2B",
     "investigation": {
-      "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
+      "id": "inv_01M9KDE2NKQQB0TB0SP1HR0DHD",
       "number": 1,
       "title": "Finance workstation beaconing to cdn-update-service[.]net"
     },
     "key": "BLUE1-T6",
     "number": 6,
     "stage": {
-      "id": "stg_01M9J2R03F7XC41J3NPF0SSTRZ",
+      "id": "stg_01M9KDE1RFHVCP08QY85RH9Z67",
       "key": "intel",
       "kind": "internal",
       "label": "Fusion cell"
@@ -73,7 +73,7 @@
       "label": "Under review: Fusion cell",
       "stage": "Fusion cell"
     },
-    "submitted_at": "2026-12-11T08:15:36.776458Z",
+    "submitted_at": "2026-12-11T20:41:39.554555Z",
     "technique": {
       "gloss": "Sending stolen data out over another protocol",
       "id": "T1048",
@@ -84,15 +84,15 @@
     },
     "threat_actor": {
       "curation": "curated",
-      "id": "ta_01M9J2R10GWSHGAZY0MYR8VZDM",
+      "id": "ta_01M9KDE2N4HFDFFG7S760MVJJV",
       "is_default": false,
       "name": "INVOICE SPIDER"
     },
     "title": "Exfiltration Over Alternative Protocol on 198.51.100.23",
     "tlp": null,
-    "updated_at": "2026-12-11T08:15:36.483472Z",
+    "updated_at": "2026-12-11T20:41:39.224767Z",
     "waived_gaps": 0,
-    "workspace_id": "ws_01M9J2R051Z19XQW33AFQ75681",
+    "workspace_id": "ws_01M9KDE1SWM0WH26BPB09RMN3W",
     "workspace_name": "Blue team 1"
   },
   {
@@ -101,16 +101,16 @@
     "current_version_number": null,
     "first_seen": "2026-09-22T02:10:00Z",
     "held": false,
-    "id": "ttp_01M9J2R1YCPAKZH4FN7SCDGX0V",
+    "id": "ttp_01M9KDE3M009KVPQ04742XAKBZ",
     "investigation": {
-      "id": "inv_01M9J2R1WRQRW5Z2XHCWDE0PHY",
+      "id": "inv_01M9KDE3J1ZQCQAJCKBD9251PQ",
       "number": 3,
       "title": "Password spraying against the VPN gateway"
     },
     "key": "BLUE1-T8",
     "number": 8,
     "stage": {
-      "id": "stg_01M9J2R03F7XC41J3NPF0SSTRZ",
+      "id": "stg_01M9KDE1RFHVCP08QY85RH9Z67",
       "key": "intel",
       "kind": "internal",
       "label": "Fusion cell"
@@ -121,7 +121,7 @@
       "label": "Under review: Fusion cell",
       "stage": "Fusion cell"
     },
-    "submitted_at": "2026-12-11T08:15:36.924823Z",
+    "submitted_at": "2026-12-11T20:41:39.733784Z",
     "technique": {
       "gloss": "Trying a few common passwords against many accounts",
       "id": "T1110.003",
@@ -132,15 +132,15 @@
     },
     "threat_actor": {
       "curation": "proposed",
-      "id": "ta_01M9J2R1WQ5FW383DDYHX5FG93",
+      "id": "ta_01M9KDE3HZDX9YC16E7BYFAC6V",
       "is_default": false,
       "name": "VPN sprayer (192.0.2.x)"
     },
     "title": "Password Spraying on VPN-GW",
     "tlp": null,
-    "updated_at": "2026-12-11T08:15:36.918588Z",
+    "updated_at": "2026-12-11T20:41:39.724911Z",
     "waived_gaps": 0,
-    "workspace_id": "ws_01M9J2R051Z19XQW33AFQ75681",
+    "workspace_id": "ws_01M9KDE1SWM0WH26BPB09RMN3W",
     "workspace_name": "Blue team 1"
   },
   {
@@ -149,16 +149,16 @@
     "current_version_number": 1,
     "first_seen": "2026-09-22T11:02:10Z",
     "held": false,
-    "id": "ttp_01M9J2R203T4CT560YKWQZNMYS",
+    "id": "ttp_01M9KDE3P51P9MMYG4QX7JETVB",
     "investigation": {
-      "id": "inv_01M9J2R1Z1GQZTQXSNH17GXKB0",
+      "id": "inv_01M9KDE3MV7A4FHDZAJ8FSJHPR",
       "number": 4,
       "title": "Kerberoasting from WKS-FIN-03"
     },
     "key": "BLUE1-T9",
     "number": 9,
     "stage": {
-      "id": "stg_01M9J2R03G255QEJ7D3VKVMEDD",
+      "id": "stg_01M9KDE1RF3WMH6XDV1BF6E6Y0",
       "key": "management",
       "kind": "internal",
       "label": "Management"
@@ -169,7 +169,7 @@
       "label": "Under review: Management",
       "stage": "Management"
     },
-    "submitted_at": "2026-12-11T08:15:36.999397Z",
+    "submitted_at": "2026-12-11T20:41:39.828016Z",
     "technique": {
       "gloss": "Requesting service tickets to crack service passwords offline",
       "id": "T1558.003",
@@ -180,15 +180,15 @@
     },
     "threat_actor": {
       "curation": "curated",
-      "id": "ta_01M9J2R0432TNQ1ZH1MS0XGKJG",
+      "id": "ta_01M9KDE1S73Z2B5JWRTD88DQHB",
       "is_default": true,
       "name": "Unknown actor"
     },
     "title": "Kerberoasting on DC-01",
     "tlp": "RED",
-    "updated_at": "2026-12-11T08:15:36.984760Z",
+    "updated_at": "2026-12-11T20:41:39.808614Z",
     "waived_gaps": 0,
-    "workspace_id": "ws_01M9J2R051Z19XQW33AFQ75681",
+    "workspace_id": "ws_01M9KDE1SWM0WH26BPB09RMN3W",
     "workspace_name": "Blue team 1"
   }
 ]

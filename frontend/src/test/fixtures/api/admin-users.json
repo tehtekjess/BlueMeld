@@ -5,8 +5,8 @@
     "email": "admin@demo.test",
     "executor_groups": [],
     "has_password": true,
-    "id": "usr_01M9J2R0Q6J820XHT4EP017HF4",
-    "last_login_at": "2026-12-11T08:15:38.390511Z",
+    "id": "usr_01M9KDE2B8DFAEFWGG2ASBQEZ5",
+    "last_login_at": "2026-12-11T20:41:41.295718Z",
     "roles": [
       {
         "role": "admin",
@@ -22,12 +22,12 @@
     "email": "alice@demo.test",
     "executor_groups": [],
     "has_password": true,
-    "id": "usr_01M9J2R06P9Z937KPEG767A726",
+    "id": "usr_01M9KDE1VNZ7QM5S7WS8X6M12W",
     "last_login_at": null,
     "roles": [
       {
         "role": "investigator",
-        "workspace_id": "ws_01M9J2R051Z19XQW33AFQ75681"
+        "workspace_id": "ws_01M9KDE1SWM0WH26BPB09RMN3W"
       }
     ],
     "sso": false,
@@ -39,12 +39,12 @@
     "email": "bob@demo.test",
     "executor_groups": [],
     "has_password": true,
-    "id": "usr_01M9J2R0A9KBNVF55GPJGWRTXV",
+    "id": "usr_01M9KDE1Z69NAMVRHE5HC4FTJ8",
     "last_login_at": null,
     "roles": [
       {
         "role": "lead",
-        "workspace_id": "ws_01M9J2R051R9Z6FK9QN2ZASZMV"
+        "workspace_id": "ws_01M9KDE1SWV4C87FH9KX71ZR3J"
       }
     ],
     "sso": false,
@@ -56,7 +56,7 @@
     "email": "casey@demo.test",
     "executor_groups": [],
     "has_password": true,
-    "id": "usr_01M9J2R0HW9TWZGD9XD3WS6PWJ",
+    "id": "usr_01M9KDE2638E591K6AV88J2JND",
     "last_login_at": null,
     "roles": [
       {
@@ -75,8 +75,8 @@
       "gold"
     ],
     "has_password": true,
-    "id": "usr_01M9J2R0KMBJSPDMBVVXZWQ8Q5",
-    "last_login_at": "2026-12-11T08:15:38.319146Z",
+    "id": "usr_01M9KDE27S4EEMEQ1WJGVXAWHM",
+    "last_login_at": "2026-12-11T20:41:41.226700Z",
     "roles": [
       {
         "role": "gold",
@@ -92,8 +92,8 @@
     "email": "ian@demo.test",
     "executor_groups": [],
     "has_password": true,
-    "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
-    "last_login_at": "2026-12-11T08:15:38.159221Z",
+    "id": "usr_01M9KDE22P44K72WAN940GX51T",
+    "last_login_at": "2026-12-11T20:41:41.087340Z",
     "roles": [
       {
         "role": "intel_lead",
@@ -109,7 +109,7 @@
     "email": "ivy@demo.test",
     "executor_groups": [],
     "has_password": true,
-    "id": "usr_01M9J2R0C55YKQ895VTDW0WQM5",
+    "id": "usr_01M9KDE20X3V0G6FS2ZND04R5H",
     "last_login_at": null,
     "roles": [
       {
@@ -126,12 +126,12 @@
     "email": "lee@demo.test",
     "executor_groups": [],
     "has_password": true,
-    "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
-    "last_login_at": "2026-12-11T08:15:38.069827Z",
+    "id": "usr_01M9KDE1XEVZERFJXPHK1CJRKW",
+    "last_login_at": "2026-12-11T20:41:41.009005Z",
     "roles": [
       {
         "role": "lead",
-        "workspace_id": "ws_01M9J2R051Z19XQW33AFQ75681"
+        "workspace_id": "ws_01M9KDE1SWM0WH26BPB09RMN3W"
       }
     ],
     "sso": false,
@@ -143,8 +143,8 @@
     "email": "mara@demo.test",
     "executor_groups": [],
     "has_password": true,
-    "id": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
-    "last_login_at": "2026-12-11T08:15:38.242739Z",
+    "id": "usr_01M9KDE24EAFB1J5Z1K3Z4X84P",
+    "last_login_at": "2026-12-11T20:41:41.157510Z",
     "roles": [
       {
         "role": "management",
@@ -162,7 +162,7 @@
       "netops"
     ],
     "has_password": true,
-    "id": "usr_01M9J2R0NDM7Y6ME2AADVYFYRN",
+    "id": "usr_01M9KDE29GDZVFCVQTXBKR8VGB",
     "last_login_at": null,
     "roles": [
       {

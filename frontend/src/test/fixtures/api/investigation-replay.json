@@ -2,12 +2,12 @@
   "cluster_window_s": 0,
   "draft": true,
   "first_contact_step": 1,
-  "generated_at": "2026-12-11T08:15:42.710106Z",
+  "generated_at": "2026-12-11T20:41:45.837008Z",
   "nodes": [
     {
       "band": "grey",
       "device_type": "",
-      "id": "sys_01M9J2R1XH0NRCH1TX47FR2971",
+      "id": "sys_01M9KDE3JXT49TCW063K9MSA4V",
       "kind": "unknown",
       "label": "192.0.2.200",
       "role": "",
@@ -20,7 +20,7 @@
     {
       "band": "red",
       "device_type": "",
-      "id": "sys_01M9J2R10AYNDK1PD9A7QA3Z6Y",
+      "id": "sys_01M9KDE2MXPF2SMA5T2J1C9AHV",
       "kind": "unknown",
       "label": "198.51.100.23",
       "role": "",
@@ -33,7 +33,7 @@
     {
       "band": "grey",
       "device_type": "",
-      "id": "sys_01M9J2R167HJ1SB2DFYFQW62SX",
+      "id": "sys_01M9KDE2TW571BPFHH3G4MYVV4",
       "kind": "unknown",
       "label": "198.51.100.7",
       "role": "",
@@ -46,7 +46,7 @@
     {
       "band": "red",
       "device_type": "",
-      "id": "sys_01M9J2R104HDY72Y080CQWBG5J",
+      "id": "sys_01M9KDE2MQVV3VM5J1A2K9ET75",
       "kind": "unknown",
       "label": "203.0.113.44",
       "role": "",
@@ -59,202 +59,202 @@
     {
       "band": "blue",
       "device_type": "switch",
-      "id": "sys_01M9J2R0TV1CSFR3SFWB62TXNC",
+      "id": "sys_01M9KDE2F96EHCEG5M5F892N6D",
       "kind": "network_device",
       "label": "CORE-SW-01",
       "role": "Core switch",
       "runs_on_id": null,
       "subnet": "10.4.254.0/24",
-      "subnet_id": "sub_01M9J2R0QDTFS7VKYR2D6M2NV2",
+      "subnet_id": "sub_01M9KDE2BF9H3E17SYPTH570SJ",
       "x": 0.745,
       "y": 0.568
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9J2R0QE6WKTRCA859R76BCE",
+      "id": "sys_01M9KDE2BG1A6VKYCR3GV1E5YA",
       "kind": "host",
       "label": "DC-01",
       "role": "Domain controller",
       "runs_on_id": null,
       "subnet": "10.4.1.0/24",
-      "subnet_id": "sub_01M9J2R0QB7THYBAWWTHTXHDEB",
+      "subnet_id": "sub_01M9KDE2BETHCJCA9HD8KXCDBY",
       "x": 0.7675,
       "y": 0.724
     },
     {
       "band": "blue",
       "device_type": "router",
-      "id": "sys_01M9J2R0TCJYBA1DFSBPDFPCRV",
+      "id": "sys_01M9KDE2ESE6EKSGAC925VDKXT",
       "kind": "network_device",
       "label": "EDGE-RTR-01",
       "role": "Internet edge router",
       "runs_on_id": null,
       "subnet": "10.4.254.0/24",
-      "subnet_id": "sub_01M9J2R0QDTFS7VKYR2D6M2NV2",
+      "subnet_id": "sub_01M9KDE2BF9H3E17SYPTH570SJ",
       "x": 0.835,
       "y": 0.568
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9J2R0RAN1SW2E8CJTV20TQW",
+      "id": "sys_01M9KDE2CFGMHZCNJ63AD17K1A",
       "kind": "host",
       "label": "ESX-01",
       "role": "VMware host (DMZ web tier)",
       "runs_on_id": null,
       "subnet": "10.4.0.0/24",
-      "subnet_id": "sub_01M9J2R0QCEFJFFNGHPSDMQ6M8",
+      "subnet_id": "sub_01M9KDE2BF31EPT57AV6B84X9P",
       "x": 0.745,
       "y": 0.152
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9J2R0R3574RNNA4HAHG05VK",
+      "id": "sys_01M9KDE2C6CYYKGSXNXWMX0QYE",
       "kind": "host",
       "label": "FS-01",
       "role": "File server (finance share)",
       "runs_on_id": null,
       "subnet": "10.4.1.0/24",
-      "subnet_id": "sub_01M9J2R0QB7THYBAWWTHTXHDEB",
+      "subnet_id": "sub_01M9KDE2BETHCJCA9HD8KXCDBY",
       "x": 0.9025,
       "y": 0.724
     },
     {
       "band": "blue",
       "device_type": "firewall",
-      "id": "sys_01M9J2R0TK4PB6Q3EDY7FKGSRF",
+      "id": "sys_01M9KDE2F19Q80D0ZQZ17KJ1V9",
       "kind": "network_device",
       "label": "FW-01",
       "role": "Perimeter firewall",
       "runs_on_id": null,
       "subnet": "10.4.254.0/24",
-      "subnet_id": "sub_01M9J2R0QDTFS7VKYR2D6M2NV2",
+      "subnet_id": "sub_01M9KDE2BF9H3E17SYPTH570SJ",
       "x": 0.925,
       "y": 0.568
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9J2R0RH1QY7BWKP9GM21N4Q",
+      "id": "sys_01M9KDE2CP2476NE8X7Y7T1A9B",
       "kind": "host",
       "label": "MAIL-01",
       "role": "Mail gateway",
       "runs_on_id": null,
       "subnet": "10.4.0.0/24",
-      "subnet_id": "sub_01M9J2R0QCEFJFFNGHPSDMQ6M8",
+      "subnet_id": "sub_01M9KDE2BF31EPT57AV6B84X9P",
       "x": 0.745,
       "y": 0.256
     },
     {
       "band": "blue",
       "device_type": "vpn",
-      "id": "sys_01M9J2R0T50711YA086CQBD51M",
+      "id": "sys_01M9KDE2EGCZNMRHC9RFRV0ZDE",
       "kind": "host",
       "label": "VPN-GW",
       "role": "VPN gateway",
       "runs_on_id": null,
       "subnet": "10.4.0.0/24",
-      "subnet_id": "sub_01M9J2R0QCEFJFFNGHPSDMQ6M8",
+      "subnet_id": "sub_01M9KDE2BF31EPT57AV6B84X9P",
       "x": 0.835,
       "y": 0.256
     },
     {
       "band": "blue",
       "device_type": "access_point",
-      "id": "sys_01M9J2R0V28N9V6QRA70DKP80D",
+      "id": "sys_01M9KDE2FJB5NRFPBPTNAKMC1D",
       "kind": "network_device",
       "label": "WAP-FIN-01",
       "role": "Wireless access point (finance floor)",
       "runs_on_id": null,
       "subnet": "10.4.2.0/24",
-      "subnet_id": "sub_01M9J2R0QCYPAC4EN7B17WVH8R",
+      "subnet_id": "sub_01M9KDE2BECC7VASX2795B7B92",
       "x": 0.745,
       "y": 0.412
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9J2R0RRS7M8S0E43892XNQE",
+      "id": "sys_01M9KDE2CY0W4W8RYTBBZ254VE",
       "kind": "vm",
       "label": "WEB-01",
       "role": "Public web server",
-      "runs_on_id": "sys_01M9J2R0RAN1SW2E8CJTV20TQW",
+      "runs_on_id": "sys_01M9KDE2CFGMHZCNJ63AD17K1A",
       "subnet": "10.4.0.0/24",
-      "subnet_id": "sub_01M9J2R0QCEFJFFNGHPSDMQ6M8",
+      "subnet_id": "sub_01M9KDE2BF31EPT57AV6B84X9P",
       "x": 0.835,
       "y": 0.152
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9J2R0RZXK1JT70NANW1ARKC",
+      "id": "sys_01M9KDE2D7RNFCJZ55DKFANV84",
       "kind": "vm",
       "label": "WEB-02",
       "role": "Public web server (standby)",
-      "runs_on_id": "sys_01M9J2R0RAN1SW2E8CJTV20TQW",
+      "runs_on_id": "sys_01M9KDE2CFGMHZCNJ63AD17K1A",
       "subnet": "10.4.0.0/24",
-      "subnet_id": "sub_01M9J2R0QCEFJFFNGHPSDMQ6M8",
+      "subnet_id": "sub_01M9KDE2BF31EPT57AV6B84X9P",
       "x": 0.925,
       "y": 0.152
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9J2R0SDFM1VZ6F2XWX7DDE8",
+      "id": "sys_01M9KDE2DQWKES9ER66GDVM3QW",
       "kind": "host",
       "label": "WKS-FIN-03",
       "role": "Finance workstation",
       "runs_on_id": null,
       "subnet": "10.4.2.0/24",
-      "subnet_id": "sub_01M9J2R0QCYPAC4EN7B17WVH8R",
+      "subnet_id": "sub_01M9KDE2BECC7VASX2795B7B92",
       "x": 0.835,
       "y": 0.412
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9J2R0S6GJMB0R6Y5NY4537K",
+      "id": "sys_01M9KDE2DFGXZZ86SE447PWG4E",
       "kind": "host",
       "label": "WKS-FIN-07",
       "role": "Finance workstation (accounts payable)",
       "runs_on_id": null,
       "subnet": "10.4.2.0/24",
-      "subnet_id": "sub_01M9J2R0QCYPAC4EN7B17WVH8R",
+      "subnet_id": "sub_01M9KDE2BECC7VASX2795B7B92",
       "x": 0.925,
       "y": 0.412
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9J2R0SND979XPBYC2P7M1H6",
+      "id": "sys_01M9KDE2DZS4W8X3P7XD2CXSNZ",
       "kind": "host",
       "label": "WKS-HR-02",
       "role": "HR workstation",
       "runs_on_id": null,
       "subnet": "10.4.3.0/24",
-      "subnet_id": "sub_01M9J2R0QC3FPKVQ7YJ4G8KSG4",
+      "subnet_id": "sub_01M9KDE2BEFXCQJM3QM8BADKBF",
       "x": 0.7675,
       "y": 0.88
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9J2R0SXP5C6G2VMNTYJ5H3R",
+      "id": "sys_01M9KDE2E7J45RBYS3SYPG5V89",
       "kind": "host",
       "label": "WKS-OPS-11",
       "role": "Operations workstation",
       "runs_on_id": null,
       "subnet": "10.4.3.0/24",
-      "subnet_id": "sub_01M9J2R0QC3FPKVQ7YJ4G8KSG4",
+      "subnet_id": "sub_01M9KDE2BEFXCQJM3QM8BADKBF",
       "x": 0.9025,
       "y": 0.88
     },
     {
       "band": "grey",
       "device_type": "",
-      "id": "sys_01M9J2R17F5K0BQHBT61YQGPK7",
+      "id": "sys_01M9KDE2W0Q7CPZEBVSJB8P0SV",
       "kind": "unknown",
       "label": "cdn-update-service.net",
       "role": "",
@@ -266,56 +266,56 @@
     }
   ],
   "scope": {
-    "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
+    "id": "inv_01M9KDE2NKQQB0TB0SP1HR0DHD",
     "kind": "investigation"
   },
   "static_edges": [
     {
       "count": 1,
-      "from": "sys_01M9J2R0TV1CSFR3SFWB62TXNC",
+      "from": "sys_01M9KDE2F19Q80D0ZQZ17KJ1V9",
       "kind": "link",
-      "to": "sys_01M9J2R0V28N9V6QRA70DKP80D"
+      "to": "sys_01M9KDE2F96EHCEG5M5F892N6D"
     },
     {
       "count": 1,
-      "from": "sys_01M9J2R0R3574RNNA4HAHG05VK",
+      "from": "sys_01M9KDE2C6CYYKGSXNXWMX0QYE",
       "kind": "trust",
-      "to": "sys_01M9J2R0QE6WKTRCA859R76BCE"
+      "to": "sys_01M9KDE2BG1A6VKYCR3GV1E5YA"
     },
     {
       "count": 1,
-      "from": "sys_01M9J2R0TK4PB6Q3EDY7FKGSRF",
+      "from": "sys_01M9KDE2F96EHCEG5M5F892N6D",
       "kind": "link",
-      "to": "sys_01M9J2R0T50711YA086CQBD51M"
+      "to": "sys_01M9KDE2FJB5NRFPBPTNAKMC1D"
     },
     {
       "count": 1,
-      "from": "sys_01M9J2R0TCJYBA1DFSBPDFPCRV",
+      "from": "sys_01M9KDE2ESE6EKSGAC925VDKXT",
       "kind": "link",
-      "to": "sys_01M9J2R0TK4PB6Q3EDY7FKGSRF"
+      "to": "sys_01M9KDE2F19Q80D0ZQZ17KJ1V9"
     },
     {
       "count": 1,
-      "from": "sys_01M9J2R0TK4PB6Q3EDY7FKGSRF",
+      "from": "sys_01M9KDE2F19Q80D0ZQZ17KJ1V9",
       "kind": "link",
-      "to": "sys_01M9J2R0TV1CSFR3SFWB62TXNC"
+      "to": "sys_01M9KDE2EGCZNMRHC9RFRV0ZDE"
     }
   ],
   "steps": [
     {
       "animations": [
         {
-          "event": "evt_01M9J2R16M8EDJJ7723FR36YA9",
-          "from": "sys_01M9J2R167HJ1SB2DFYFQW62SX",
+          "event": "evt_01M9KDE2V7JW2WPZJ6SD9N8A7V",
+          "from": "sys_01M9KDE2TW571BPFHH3G4MYVV4",
           "style": "first_contact",
-          "to": "sys_01M9J2R0RH1QY7BWKP9GM21N4Q",
+          "to": "sys_01M9KDE2CP2476NE8X7Y7T1A9B",
           "type": "edge"
         }
       ],
       "camera": {
         "fit": [
-          "sys_01M9J2R167HJ1SB2DFYFQW62SX",
-          "sys_01M9J2R0RH1QY7BWKP9GM21N4Q"
+          "sys_01M9KDE2TW571BPFHH3G4MYVV4",
+          "sys_01M9KDE2CP2476NE8X7Y7T1A9B"
         ]
       },
       "card": {
@@ -325,7 +325,7 @@
         "evidence_thumbs": [
           {
             "caption": "Mail gateway log: the phishing message",
-            "id": "ev_01M9J2R11TSW7PM1YVW5YA64J0",
+            "id": "ev_01M9KDE2PSKFB73SD5AGAQG9MD",
             "kind": "text"
           }
         ],
@@ -338,29 +338,29 @@
       },
       "elapsed_s": 0,
       "events": [
-        "evt_01M9J2R16M8EDJJ7723FR36YA9"
+        "evt_01M9KDE2V7JW2WPZJ6SD9N8A7V"
       ],
       "index": 1,
       "node_states": {
-        "sys_01M9J2R0RH1QY7BWKP9GM21N4Q": "touched",
-        "sys_01M9J2R167HJ1SB2DFYFQW62SX": "touched"
+        "sys_01M9KDE2CP2476NE8X7Y7T1A9B": "touched",
+        "sys_01M9KDE2TW571BPFHH3G4MYVV4": "touched"
       },
       "t": "2026-09-21T13:58:40Z"
     },
     {
       "animations": [
         {
-          "event": "evt_01M9J2R172GGT4GB2X64235XBM",
-          "node": "sys_01M9J2R0S6GJMB0R6Y5NY4537K",
+          "event": "evt_01M9KDE2VMX3SW2ECPD5PXQRB4",
+          "node": "sys_01M9KDE2DFGXZZ86SE447PWG4E",
           "style": "execution",
           "type": "pulse"
         }
       ],
       "camera": {
         "fit": [
-          "sys_01M9J2R0S6GJMB0R6Y5NY4537K",
-          "sys_01M9J2R167HJ1SB2DFYFQW62SX",
-          "sys_01M9J2R0RH1QY7BWKP9GM21N4Q"
+          "sys_01M9KDE2DFGXZZ86SE447PWG4E",
+          "sys_01M9KDE2TW571BPFHH3G4MYVV4",
+          "sys_01M9KDE2CP2476NE8X7Y7T1A9B"
         ]
       },
       "card": {
@@ -370,7 +370,7 @@
         "evidence_thumbs": [
           {
             "caption": "Sysmon: Word spawning encoded PowerShell",
-            "id": "ev_01M9J2R124DXMVG7A1DBKT0R72",
+            "id": "ev_01M9KDE2Q40YEX12MFNBN9K1B0",
             "kind": "text"
           }
         ],
@@ -383,30 +383,30 @@
       },
       "elapsed_s": 271,
       "events": [
-        "evt_01M9J2R172GGT4GB2X64235XBM"
+        "evt_01M9KDE2VMX3SW2ECPD5PXQRB4"
       ],
       "index": 2,
       "node_states": {
-        "sys_01M9J2R0RH1QY7BWKP9GM21N4Q": "touched",
-        "sys_01M9J2R0S6GJMB0R6Y5NY4537K": "compromised",
-        "sys_01M9J2R167HJ1SB2DFYFQW62SX": "touched"
+        "sys_01M9KDE2CP2476NE8X7Y7T1A9B": "touched",
+        "sys_01M9KDE2DFGXZZ86SE447PWG4E": "compromised",
+        "sys_01M9KDE2TW571BPFHH3G4MYVV4": "touched"
       },
       "t": "2026-09-21T14:03:11Z"
     },
     {
       "animations": [
         {
-          "event": "evt_01M9J2R17N8WZJS3TMK5DHECXW",
-          "from": "sys_01M9J2R0S6GJMB0R6Y5NY4537K",
+          "event": "evt_01M9KDE2W5MQ39WT5KGVSF6J2W",
+          "from": "sys_01M9KDE2DFGXZZ86SE447PWG4E",
           "style": "outbound",
-          "to": "sys_01M9J2R17F5K0BQHBT61YQGPK7",
+          "to": "sys_01M9KDE2W0Q7CPZEBVSJB8P0SV",
           "type": "edge"
         }
       ],
       "camera": {
         "fit": [
-          "sys_01M9J2R0S6GJMB0R6Y5NY4537K",
-          "sys_01M9J2R17F5K0BQHBT61YQGPK7"
+          "sys_01M9KDE2DFGXZZ86SE447PWG4E",
+          "sys_01M9KDE2W0Q7CPZEBVSJB8P0SV"
         ]
       },
       "card": {
@@ -416,7 +416,7 @@
         "evidence_thumbs": [
           {
             "caption": "Proxy: stage-two download and beaconing",
-            "id": "ev_01M9J2R12DCKTGGMZJ825G9J4P",
+            "id": "ev_01M9KDE2QE8CWPW4SM55GJ1VNA",
             "kind": "text"
           }
         ],
@@ -429,32 +429,32 @@
       },
       "elapsed_s": 1947,
       "events": [
-        "evt_01M9J2R17N8WZJS3TMK5DHECXW"
+        "evt_01M9KDE2W5MQ39WT5KGVSF6J2W"
       ],
       "index": 3,
       "node_states": {
-        "sys_01M9J2R0RH1QY7BWKP9GM21N4Q": "touched",
-        "sys_01M9J2R0S6GJMB0R6Y5NY4537K": "compromised",
-        "sys_01M9J2R167HJ1SB2DFYFQW62SX": "touched",
-        "sys_01M9J2R17F5K0BQHBT61YQGPK7": "touched"
+        "sys_01M9KDE2CP2476NE8X7Y7T1A9B": "touched",
+        "sys_01M9KDE2DFGXZZ86SE447PWG4E": "compromised",
+        "sys_01M9KDE2TW571BPFHH3G4MYVV4": "touched",
+        "sys_01M9KDE2W0Q7CPZEBVSJB8P0SV": "touched"
       },
       "t": "2026-09-21T14:31:07Z"
     },
     {
       "animations": [
         {
-          "event": "evt_01M9J2R180F90AD3KJTR548T0F",
-          "from": "sys_01M9J2R0S6GJMB0R6Y5NY4537K",
+          "event": "evt_01M9KDE2WGFB0504A9JTKJKHZ1",
+          "from": "sys_01M9KDE2DFGXZZ86SE447PWG4E",
           "style": "outbound",
-          "to": "sys_01M9J2R104HDY72Y080CQWBG5J",
+          "to": "sys_01M9KDE2MQVV3VM5J1A2K9ET75",
           "type": "edge"
         }
       ],
       "camera": {
         "fit": [
-          "sys_01M9J2R0S6GJMB0R6Y5NY4537K",
-          "sys_01M9J2R104HDY72Y080CQWBG5J",
-          "sys_01M9J2R17F5K0BQHBT61YQGPK7"
+          "sys_01M9KDE2DFGXZZ86SE447PWG4E",
+          "sys_01M9KDE2MQVV3VM5J1A2K9ET75",
+          "sys_01M9KDE2W0Q7CPZEBVSJB8P0SV"
         ]
       },
       "card": {
@@ -464,7 +464,7 @@
         "evidence_thumbs": [
           {
             "caption": "Proxy: stage-two download and beaconing",
-            "id": "ev_01M9J2R12DCKTGGMZJ825G9J4P",
+            "id": "ev_01M9KDE2QE8CWPW4SM55GJ1VNA",
             "kind": "text"
           }
         ],
@@ -477,31 +477,31 @@
       },
       "elapsed_s": 2479,
       "events": [
-        "evt_01M9J2R180F90AD3KJTR548T0F"
+        "evt_01M9KDE2WGFB0504A9JTKJKHZ1"
       ],
       "index": 4,
       "node_states": {
-        "sys_01M9J2R0RH1QY7BWKP9GM21N4Q": "touched",
-        "sys_01M9J2R0S6GJMB0R6Y5NY4537K": "compromised",
-        "sys_01M9J2R104HDY72Y080CQWBG5J": "touched",
-        "sys_01M9J2R167HJ1SB2DFYFQW62SX": "touched",
-        "sys_01M9J2R17F5K0BQHBT61YQGPK7": "touched"
+        "sys_01M9KDE2CP2476NE8X7Y7T1A9B": "touched",
+        "sys_01M9KDE2DFGXZZ86SE447PWG4E": "compromised",
+        "sys_01M9KDE2MQVV3VM5J1A2K9ET75": "touched",
+        "sys_01M9KDE2TW571BPFHH3G4MYVV4": "touched",
+        "sys_01M9KDE2W0Q7CPZEBVSJB8P0SV": "touched"
       },
       "t": "2026-09-21T14:39:59Z"
     },
     {
       "animations": [
         {
-          "event": "evt_01M9J2R18CWV1XTWSGBWXR3379",
-          "node": "sys_01M9J2R0S6GJMB0R6Y5NY4537K",
+          "event": "evt_01M9KDE2WSN16HYJXP52ERH7RV",
+          "node": "sys_01M9KDE2DFGXZZ86SE447PWG4E",
           "style": "discovery",
           "type": "pulse"
         }
       ],
       "camera": {
         "fit": [
-          "sys_01M9J2R0S6GJMB0R6Y5NY4537K",
-          "sys_01M9J2R104HDY72Y080CQWBG5J"
+          "sys_01M9KDE2DFGXZZ86SE447PWG4E",
+          "sys_01M9KDE2MQVV3VM5J1A2K9ET75"
         ]
       },
       "card": {
@@ -511,7 +511,7 @@
         "evidence_thumbs": [
           {
             "caption": "Discovery commands",
-            "id": "ev_01M9J2R12N1BDXR10FC14VEBSF",
+            "id": "ev_01M9KDE2QPFS611D9821CAQRNA",
             "kind": "text"
           }
         ],
@@ -524,32 +524,32 @@
       },
       "elapsed_s": 4444,
       "events": [
-        "evt_01M9J2R18CWV1XTWSGBWXR3379"
+        "evt_01M9KDE2WSN16HYJXP52ERH7RV"
       ],
       "index": 5,
       "node_states": {
-        "sys_01M9J2R0RH1QY7BWKP9GM21N4Q": "touched",
-        "sys_01M9J2R0S6GJMB0R6Y5NY4537K": "compromised",
-        "sys_01M9J2R104HDY72Y080CQWBG5J": "touched",
-        "sys_01M9J2R167HJ1SB2DFYFQW62SX": "touched",
-        "sys_01M9J2R17F5K0BQHBT61YQGPK7": "touched"
+        "sys_01M9KDE2CP2476NE8X7Y7T1A9B": "touched",
+        "sys_01M9KDE2DFGXZZ86SE447PWG4E": "compromised",
+        "sys_01M9KDE2MQVV3VM5J1A2K9ET75": "touched",
+        "sys_01M9KDE2TW571BPFHH3G4MYVV4": "touched",
+        "sys_01M9KDE2W0Q7CPZEBVSJB8P0SV": "touched"
       },
       "t": "2026-09-21T15:12:44Z"
     },
     {
       "animations": [
         {
-          "event": "evt_01M9J2R18T0B6PJW6EQYF6Q6CK",
-          "from": "sys_01M9J2R0S6GJMB0R6Y5NY4537K",
+          "event": "evt_01M9KDE2X5KMQ52WXY8FFQ94T2",
+          "from": "sys_01M9KDE2DFGXZZ86SE447PWG4E",
           "style": "lateral",
-          "to": "sys_01M9J2R0R3574RNNA4HAHG05VK",
+          "to": "sys_01M9KDE2C6CYYKGSXNXWMX0QYE",
           "type": "edge"
         }
       ],
       "camera": {
         "fit": [
-          "sys_01M9J2R0S6GJMB0R6Y5NY4537K",
-          "sys_01M9J2R0R3574RNNA4HAHG05VK"
+          "sys_01M9KDE2DFGXZZ86SE447PWG4E",
+          "sys_01M9KDE2C6CYYKGSXNXWMX0QYE"
         ]
       },
       "card": {
@@ -559,7 +559,7 @@
         "evidence_thumbs": [
           {
             "caption": "FS-01 security log: network logon over SMB",
-            "id": "ev_01M9J2R12X8CEBKD04C5JX87WN",
+            "id": "ev_01M9KDE2QYNPG8XQ3V9B8F2PZ3",
             "kind": "text"
           }
         ],
@@ -572,32 +572,32 @@
       },
       "elapsed_s": 6519,
       "events": [
-        "evt_01M9J2R18T0B6PJW6EQYF6Q6CK"
+        "evt_01M9KDE2X5KMQ52WXY8FFQ94T2"
       ],
       "index": 6,
       "node_states": {
-        "sys_01M9J2R0R3574RNNA4HAHG05VK": "compromised",
-        "sys_01M9J2R0RH1QY7BWKP9GM21N4Q": "touched",
-        "sys_01M9J2R0S6GJMB0R6Y5NY4537K": "compromised",
-        "sys_01M9J2R104HDY72Y080CQWBG5J": "touched",
-        "sys_01M9J2R167HJ1SB2DFYFQW62SX": "touched",
-        "sys_01M9J2R17F5K0BQHBT61YQGPK7": "touched"
+        "sys_01M9KDE2C6CYYKGSXNXWMX0QYE": "compromised",
+        "sys_01M9KDE2CP2476NE8X7Y7T1A9B": "touched",
+        "sys_01M9KDE2DFGXZZ86SE447PWG4E": "compromised",
+        "sys_01M9KDE2MQVV3VM5J1A2K9ET75": "touched",
+        "sys_01M9KDE2TW571BPFHH3G4MYVV4": "touched",
+        "sys_01M9KDE2W0Q7CPZEBVSJB8P0SV": "touched"
       },
       "t": "2026-09-21T15:47:19Z"
     },
     {
       "animations": [
         {
-          "event": "evt_01M9J2R194GXYDBQT95M9S5X38",
-          "node": "sys_01M9J2R0R3574RNNA4HAHG05VK",
+          "event": "evt_01M9KDE2XG988PCVSHB1AZC29D",
+          "node": "sys_01M9KDE2C6CYYKGSXNXWMX0QYE",
           "style": "execution",
           "type": "pulse"
         }
       ],
       "camera": {
         "fit": [
-          "sys_01M9J2R0R3574RNNA4HAHG05VK",
-          "sys_01M9J2R0S6GJMB0R6Y5NY4537K"
+          "sys_01M9KDE2C6CYYKGSXNXWMX0QYE",
+          "sys_01M9KDE2DFGXZZ86SE447PWG4E"
         ]
       },
       "card": {
@@ -607,7 +607,7 @@
         "evidence_thumbs": [
           {
             "caption": "7-Zip archiving the finance share",
-            "id": "ev_01M9J2R136NC153SAJ92EE2NWH",
+            "id": "ev_01M9KDE2R64TEWRCCRJ818X5WZ",
             "kind": "text"
           }
         ],
@@ -620,33 +620,33 @@
       },
       "elapsed_s": 7582,
       "events": [
-        "evt_01M9J2R194GXYDBQT95M9S5X38"
+        "evt_01M9KDE2XG988PCVSHB1AZC29D"
       ],
       "index": 7,
       "node_states": {
-        "sys_01M9J2R0R3574RNNA4HAHG05VK": "compromised",
-        "sys_01M9J2R0RH1QY7BWKP9GM21N4Q": "touched",
-        "sys_01M9J2R0S6GJMB0R6Y5NY4537K": "compromised",
-        "sys_01M9J2R104HDY72Y080CQWBG5J": "touched",
-        "sys_01M9J2R167HJ1SB2DFYFQW62SX": "touched",
-        "sys_01M9J2R17F5K0BQHBT61YQGPK7": "touched"
+        "sys_01M9KDE2C6CYYKGSXNXWMX0QYE": "compromised",
+        "sys_01M9KDE2CP2476NE8X7Y7T1A9B": "touched",
+        "sys_01M9KDE2DFGXZZ86SE447PWG4E": "compromised",
+        "sys_01M9KDE2MQVV3VM5J1A2K9ET75": "touched",
+        "sys_01M9KDE2TW571BPFHH3G4MYVV4": "touched",
+        "sys_01M9KDE2W0Q7CPZEBVSJB8P0SV": "touched"
       },
       "t": "2026-09-21T16:05:02Z"
     },
     {
       "animations": [
         {
-          "event": "evt_01M9J2R19F9ZX3TVVB507WGVXC",
-          "from": "sys_01M9J2R0R3574RNNA4HAHG05VK",
+          "event": "evt_01M9KDE2XV8K5B94MV08T5TFQN",
+          "from": "sys_01M9KDE2C6CYYKGSXNXWMX0QYE",
           "style": "outbound",
-          "to": "sys_01M9J2R10AYNDK1PD9A7QA3Z6Y",
+          "to": "sys_01M9KDE2MXPF2SMA5T2J1C9AHV",
           "type": "edge"
         }
       ],
       "camera": {
         "fit": [
-          "sys_01M9J2R0R3574RNNA4HAHG05VK",
-          "sys_01M9J2R10AYNDK1PD9A7QA3Z6Y"
+          "sys_01M9KDE2C6CYYKGSXNXWMX0QYE",
+          "sys_01M9KDE2MXPF2SMA5T2J1C9AHV"
         ]
       },
       "card": {
@@ -656,7 +656,7 @@
         "evidence_thumbs": [
           {
             "caption": "Firewall: 412 MB out from FS-01",
-            "id": "ev_01M9J2R13FN786EHB8AX0WM48D",
+            "id": "ev_01M9KDE2RERDFEH0R2VF5GQY6A",
             "kind": "text"
           }
         ],
@@ -669,34 +669,34 @@
       },
       "elapsed_s": 8629,
       "events": [
-        "evt_01M9J2R19F9ZX3TVVB507WGVXC"
+        "evt_01M9KDE2XV8K5B94MV08T5TFQN"
       ],
       "index": 8,
       "node_states": {
-        "sys_01M9J2R0R3574RNNA4HAHG05VK": "compromised",
-        "sys_01M9J2R0RH1QY7BWKP9GM21N4Q": "touched",
-        "sys_01M9J2R0S6GJMB0R6Y5NY4537K": "compromised",
-        "sys_01M9J2R104HDY72Y080CQWBG5J": "touched",
-        "sys_01M9J2R10AYNDK1PD9A7QA3Z6Y": "touched",
-        "sys_01M9J2R167HJ1SB2DFYFQW62SX": "touched",
-        "sys_01M9J2R17F5K0BQHBT61YQGPK7": "touched"
+        "sys_01M9KDE2C6CYYKGSXNXWMX0QYE": "compromised",
+        "sys_01M9KDE2CP2476NE8X7Y7T1A9B": "touched",
+        "sys_01M9KDE2DFGXZZ86SE447PWG4E": "compromised",
+        "sys_01M9KDE2MQVV3VM5J1A2K9ET75": "touched",
+        "sys_01M9KDE2MXPF2SMA5T2J1C9AHV": "touched",
+        "sys_01M9KDE2TW571BPFHH3G4MYVV4": "touched",
+        "sys_01M9KDE2W0Q7CPZEBVSJB8P0SV": "touched"
       },
       "t": "2026-09-21T16:22:29Z"
     },
     {
       "animations": [
         {
-          "event": "evt_01M9J2R1AT7EA8BHRR02VG5RHB",
-          "node": "sys_01M9J2R104HDY72Y080CQWBG5J",
+          "event": "evt_01M9KDE2Z3ZCG2QYH6JJ4DSMD1",
+          "node": "sys_01M9KDE2MQVV3VM5J1A2K9ET75",
           "style": "containment",
           "type": "pulse"
         }
       ],
       "camera": {
         "fit": [
-          "sys_01M9J2R104HDY72Y080CQWBG5J",
-          "sys_01M9J2R0R3574RNNA4HAHG05VK",
-          "sys_01M9J2R10AYNDK1PD9A7QA3Z6Y"
+          "sys_01M9KDE2MQVV3VM5J1A2K9ET75",
+          "sys_01M9KDE2C6CYYKGSXNXWMX0QYE",
+          "sys_01M9KDE2MXPF2SMA5T2J1C9AHV"
         ]
       },
       "card": {
@@ -706,7 +706,7 @@
         "evidence_thumbs": [
           {
             "caption": "Proxy: stage-two download and beaconing",
-            "id": "ev_01M9J2R12DCKTGGMZJ825G9J4P",
+            "id": "ev_01M9KDE2QE8CWPW4SM55GJ1VNA",
             "kind": "text"
           }
         ],
@@ -719,33 +719,33 @@
       },
       "elapsed_s": 9000,
       "events": [
-        "evt_01M9J2R1AT7EA8BHRR02VG5RHB"
+        "evt_01M9KDE2Z3ZCG2QYH6JJ4DSMD1"
       ],
       "index": 9,
       "node_states": {
-        "sys_01M9J2R0R3574RNNA4HAHG05VK": "compromised",
-        "sys_01M9J2R0RH1QY7BWKP9GM21N4Q": "touched",
-        "sys_01M9J2R0S6GJMB0R6Y5NY4537K": "compromised",
-        "sys_01M9J2R104HDY72Y080CQWBG5J": "contained",
-        "sys_01M9J2R10AYNDK1PD9A7QA3Z6Y": "touched",
-        "sys_01M9J2R167HJ1SB2DFYFQW62SX": "touched",
-        "sys_01M9J2R17F5K0BQHBT61YQGPK7": "touched"
+        "sys_01M9KDE2C6CYYKGSXNXWMX0QYE": "compromised",
+        "sys_01M9KDE2CP2476NE8X7Y7T1A9B": "touched",
+        "sys_01M9KDE2DFGXZZ86SE447PWG4E": "compromised",
+        "sys_01M9KDE2MQVV3VM5J1A2K9ET75": "contained",
+        "sys_01M9KDE2MXPF2SMA5T2J1C9AHV": "touched",
+        "sys_01M9KDE2TW571BPFHH3G4MYVV4": "touched",
+        "sys_01M9KDE2W0Q7CPZEBVSJB8P0SV": "touched"
       },
       "t": "2026-09-21T16:28:40Z"
     },
     {
       "animations": [
         {
-          "event": "evt_01M9J2R1BT2SKQ5BEZCJZFMJ7J",
-          "node": "sys_01M9J2R0S6GJMB0R6Y5NY4537K",
+          "event": "evt_01M9KDE2ZYZNFMQV0NFBSFTQKW",
+          "node": "sys_01M9KDE2DFGXZZ86SE447PWG4E",
           "style": "containment",
           "type": "pulse"
         }
       ],
       "camera": {
         "fit": [
-          "sys_01M9J2R0S6GJMB0R6Y5NY4537K",
-          "sys_01M9J2R104HDY72Y080CQWBG5J"
+          "sys_01M9KDE2DFGXZZ86SE447PWG4E",
+          "sys_01M9KDE2MQVV3VM5J1A2K9ET75"
         ]
       },
       "card": {
@@ -755,7 +755,7 @@
         "evidence_thumbs": [
           {
             "caption": "Sysmon: Word spawning encoded PowerShell",
-            "id": "ev_01M9J2R124DXMVG7A1DBKT0R72",
+            "id": "ev_01M9KDE2Q40YEX12MFNBN9K1B0",
             "kind": "text"
           }
         ],
@@ -768,17 +768,17 @@
       },
       "elapsed_s": 9180,
       "events": [
-        "evt_01M9J2R1BT2SKQ5BEZCJZFMJ7J"
+        "evt_01M9KDE2ZYZNFMQV0NFBSFTQKW"
       ],
       "index": 10,
       "node_states": {
-        "sys_01M9J2R0R3574RNNA4HAHG05VK": "compromised",
-        "sys_01M9J2R0RH1QY7BWKP9GM21N4Q": "touched",
-        "sys_01M9J2R0S6GJMB0R6Y5NY4537K": "contained",
-        "sys_01M9J2R104HDY72Y080CQWBG5J": "contained",
-        "sys_01M9J2R10AYNDK1PD9A7QA3Z6Y": "touched",
-        "sys_01M9J2R167HJ1SB2DFYFQW62SX": "touched",
-        "sys_01M9J2R17F5K0BQHBT61YQGPK7": "touched"
+        "sys_01M9KDE2C6CYYKGSXNXWMX0QYE": "compromised",
+        "sys_01M9KDE2CP2476NE8X7Y7T1A9B": "touched",
+        "sys_01M9KDE2DFGXZZ86SE447PWG4E": "contained",
+        "sys_01M9KDE2MQVV3VM5J1A2K9ET75": "contained",
+        "sys_01M9KDE2MXPF2SMA5T2J1C9AHV": "touched",
+        "sys_01M9KDE2TW571BPFHH3G4MYVV4": "touched",
+        "sys_01M9KDE2W0Q7CPZEBVSJB8P0SV": "touched"
       },
       "t": "2026-09-21T16:31:40Z"
     }
@@ -786,36 +786,36 @@
   "subnets": [
     {
       "band": "blue",
-      "cidr": "10.4.1.0/24",
-      "id": "sub_01M9J2R0QB7THYBAWWTHTXHDEB",
-      "is_blue": true,
-      "name": "Servers"
-    },
-    {
-      "band": "blue",
-      "cidr": "10.4.3.0/24",
-      "id": "sub_01M9J2R0QC3FPKVQ7YJ4G8KSG4",
-      "is_blue": true,
-      "name": "Staff workstations"
-    },
-    {
-      "band": "blue",
-      "cidr": "10.4.0.0/24",
-      "id": "sub_01M9J2R0QCEFJFFNGHPSDMQ6M8",
-      "is_blue": true,
-      "name": "DMZ"
-    },
-    {
-      "band": "blue",
       "cidr": "10.4.2.0/24",
-      "id": "sub_01M9J2R0QCYPAC4EN7B17WVH8R",
+      "id": "sub_01M9KDE2BECC7VASX2795B7B92",
       "is_blue": true,
       "name": "Finance workstations"
     },
     {
       "band": "blue",
+      "cidr": "10.4.3.0/24",
+      "id": "sub_01M9KDE2BEFXCQJM3QM8BADKBF",
+      "is_blue": true,
+      "name": "Staff workstations"
+    },
+    {
+      "band": "blue",
+      "cidr": "10.4.1.0/24",
+      "id": "sub_01M9KDE2BETHCJCA9HD8KXCDBY",
+      "is_blue": true,
+      "name": "Servers"
+    },
+    {
+      "band": "blue",
+      "cidr": "10.4.0.0/24",
+      "id": "sub_01M9KDE2BF31EPT57AV6B84X9P",
+      "is_blue": true,
+      "name": "DMZ"
+    },
+    {
+      "band": "blue",
       "cidr": "10.4.254.0/24",
-      "id": "sub_01M9J2R0QDTFS7VKYR2D6M2NV2",
+      "id": "sub_01M9KDE2BF9H3E17SYPTH570SJ",
       "is_blue": true,
       "name": "Network core"
     }
