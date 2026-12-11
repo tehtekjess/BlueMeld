@@ -1,6 +1,6 @@
 """A question's investigation plan (SPEC 2.21): the team and the Intel cell write its technical questions, and
-Management reads them. Saving and removing one is in test_plan_row_saving.py, what came of a query and the answer to one in
-test_plan_row_results.py, and what happens at the same instant in test_races_plan_rows.py."""
+Management reads them. Saving and removing one is in test_plan_row_saving.py, what came of a query and the answer to one
+in test_plan_row_results.py, and what happens at the same instant in test_races_plan_rows.py."""
 
 from __future__ import annotations
 
