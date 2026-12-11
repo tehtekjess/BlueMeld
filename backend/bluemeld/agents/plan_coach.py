@@ -7,10 +7,10 @@ facts (`plan_coach_job.py`); otherwise it ends at once with the checks alone: `o
 
 The board's rules hold on a plan: the pause, one question at a time for each person (a board's or a plan's), the
 model allowance, and a rate limit, here for each team's plan, which counts only the runs that may ask a model (a
-review that ends with its checks alone costs no model, so it neither counts nor is refused). A request holds the team's row, then the person's,
-while it reads what it decides on, so two requests at the same instant count each other. A run is logged when it is
-asked for, as on a board, with its workspace and no investigation. The coach never changes the plan: it writes no
-audit entry, and publishes no live update. Nothing here commits."""
+review that ends with its checks alone costs no model, so it neither counts nor is refused). A request holds the
+team's row, then the person's, while it reads what it decides on, so two requests at the same instant count each
+other. A run is logged when it is asked for, as on a board, with its workspace and no investigation. The coach never
+changes the plan: it writes no audit entry, and publishes no live update. Nothing here commits."""
 
 from __future__ import annotations
 

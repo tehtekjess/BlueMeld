@@ -21,7 +21,7 @@ from ..serialize import iso
 from .coach_status import AllowanceOut, BusyOut, allowance_of, busy_of, source_of
 from .models import AgentMessage, AgentName, AgentStatus, CoachTrigger
 from .plan_coach import PLAN_TRIGGERS, model_answers, team_mode
-from .plan_records import CoachObservation, PlanCheck
+from .plan_records import CoachObservation, PlanCheck, PlanReviewRecord
 
 # The person's runs the panel shows: the newest, from the last day.
 MAX_RUNS: Final = 20
@@ -99,7 +99,6 @@ def plan_coach_view(db: Session, p: Principal, ws: Workspace) -> PlanCoachOut:
 def ser_run(run: AgentMessage) -> PlanCoachRunOut:
     """A run as the panel shows it."""
     review = run.trigger == CoachTrigger.PLAN_REVIEW
-    record = run.review if review else None
     answered = run.status in (AgentStatus.OK, AgentStatus.REDACTED)
     return {
         "id": run.id,
@@ -107,13 +106,31 @@ def ser_run(run: AgentMessage) -> PlanCoachRunOut:
         "question": run.question,
         "status": run.status,
         "asked_at": iso(run.created_at),
-        "checks": list(record["checks"]) if record else None,
-        "alone": record.get("alone") if record else None,
-        "observations": list(record["observations"]) if record and answered else [],
-        "reading": record["reading"] if record and answered else None,
+        **_review_parts(run.review if review else None, answered=answered),
         "answer": run.response if not review and answered else None,
         "model": run.model,
         "error": _failed(run, review=review),
+    }
+
+
+class _ReviewParts(TypedDict):
+    """What a run shows of its review; a question's run has none."""
+
+    checks: list[PlanCheck] | None
+    alone: str | None
+    observations: list[CoachObservation]
+    reading: str | None
+
+
+def _review_parts(record: PlanReviewRecord | None, *, answered: bool) -> _ReviewParts:
+    """A review's checks and why it has them alone, and, once a model has answered, its observations and reading."""
+    if record is None:
+        return {"checks": None, "alone": None, "observations": [], "reading": None}
+    return {
+        "checks": list(record["checks"]),
+        "alone": record.get("alone"),
+        "observations": list(record["observations"]) if answered else [],
+        "reading": record["reading"] if answered else None,
     }
 
 
