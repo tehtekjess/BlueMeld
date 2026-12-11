@@ -1,6 +1,15 @@
 // What is open for writing on an investigation plan (SPEC 2.21): one thing at a time, and what is typed in it isn't lost
 // without asking.
-import { createContext, useContext, useState, type KeyboardEvent, type ReactElement } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactElement,
+} from "react";
 import type { TechQuestion } from "../types";
 import { useLeaveGuard } from "../ui/useLeaveGuard";
 import type { TechChanges } from "./techData";
@@ -35,14 +44,17 @@ export interface TechWork {
   saves: boolean;
   changes: TechChanges;
   open: OpenPart | null;
-  /** Open a part, in place of the one that is open: what was typed there asks first. */
+  /** Open a part, in place of the one that is open: what was typed there asks first, and what is being saved there is
+   * saved first. */
   start: (part: OpenPart) => void;
-  /** Put the open part away: what was typed in it asks first. */
+  /** Put the open part away: the same. */
   cancel: () => void;
   /** Put it away once it is saved. */
   done: () => void;
   /** Whether what is typed in the open part differs from what is stored. */
   setUnsaved: (unsaved: boolean) => void;
+  /** Whether it is being saved. */
+  setSaving: (saving: boolean) => void;
 }
 
 const TechWorkContext = createContext<TechWork | null>(null);
@@ -63,22 +75,41 @@ export function useOpenPart(typing: boolean): Omit<TechWork, "works" | "saves" |
   const [open, setOpen] = useState<OpenPart | null>(null);
   const [unsaved, setUnsaved] = useState(false);
   const { leave, asking } = useLeaveGuard(unsaved || typing);
+  const saving = useRef(false);
+  // what was asked for while the open part was being saved: it waits for that, and is dropped if it is refused
+  const next = useRef<OpenPart | null>(null);
   const put = (part: OpenPart | null): void => {
+    saving.current = false;
+    next.current = null;
     setUnsaved(false);
     setOpen(part);
   };
   const askThenPut = (part: OpenPart | null): void => {
-    if (unsaved) leave(() => put(part));
+    if (saving.current) next.current = part;
+    else if (unsaved) leave(() => put(part));
     else put(part);
   };
+  const setSaving = useCallback((now: boolean): void => {
+    saving.current = now;
+    if (!now) next.current = null;
+  }, []);
   return {
     open,
     start: askThenPut,
     cancel: () => askThenPut(null),
-    done: () => put(null),
+    done: () => put(next.current),
     setUnsaved,
+    setSaving,
     asking,
   };
+}
+
+/** Tells the grid how the form that is open in it stands: whether something is typed in it, and whether that is being
+ * saved. */
+export function useFormStands(unsaved: boolean, saving: boolean): void {
+  const { setUnsaved, setSaving } = useTechWork();
+  useEffect(() => setUnsaved(unsaved), [setUnsaved, unsaved]);
+  useEffect(() => setSaving(saving), [setSaving, saving]);
 }
 
 /** The keys of a form that is open in place: Ctrl+Enter saves it, and Escape puts it away. Those pressed in a dialog

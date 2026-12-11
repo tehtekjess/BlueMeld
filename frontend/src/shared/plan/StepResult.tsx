@@ -1,5 +1,5 @@
 // What came of a query or an action (SPEC 2.21), and recording it from its cell, without opening the technical question.
-import { useEffect, useState, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { Pencil } from "lucide-react";
 import type { StepOutcome, TechQuestion, TechStep } from "../types";
 import { AutoTextarea } from "../ui/AutoTextarea";
@@ -11,7 +11,7 @@ import { CitedCards } from "./CitedCards";
 import { LongText } from "./LongText";
 import type { SentResult } from "./techData";
 import { isLeft, outcomeLook, OUTCOMES } from "./techState";
-import { useTechWork } from "./techWork";
+import { useFormStands, useTechWork } from "./techWork";
 
 /** The note's box grows to this many lines, then scrolls. */
 const MAX_ROWS = 8;
@@ -82,13 +82,12 @@ function changedResult(opened: TechStep, outcome: StepOutcome, note: string): Se
 
 /** The result opened in its cell: what came of the query, and a note. */
 function ResultForm({ k, whatId }: Omit<StepResultProps, "t">): ReactElement {
-  const { changes, saves, done, setUnsaved } = useTechWork();
+  const { changes, saves, done } = useTechWork();
   const [opened] = useState(k); // somebody else may record one while this one is written
   const [outcome, setOutcome] = useState(k.outcome);
   const [note, setNote] = useState(k.note);
   const sent = changedResult(opened, outcome, note);
   const unsaved = Object.keys(sent).length > 0;
-  useEffect(() => setUnsaved(unsaved), [setUnsaved, unsaved]);
   const save = useSubmit(
     async () => {
       await changes.record(k.id, sent);
@@ -96,6 +95,7 @@ function ResultForm({ k, whatId }: Omit<StepResultProps, "t">): ReactElement {
     },
     { ready: unsaved && saves },
   );
+  useFormStands(unsaved, save.busy);
   const meanwhile = k.at !== opened.at && !save.busy;
   return (
     <CellForm save={save} ready={unsaved && saves}>

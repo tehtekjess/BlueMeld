@@ -169,6 +169,40 @@ describe("What came of a query", () => {
     await waitFor(() => expect(screen.queryByRole("combobox")).not.toBeInTheDocument());
   });
 
+  it("opens another once the one that is being saved is, without asking about it", async () => {
+    const save = held(STORED);
+    openTwo({ [`PATCH ${STEP}`]: save.handler });
+    await grid();
+    await userEvent.type(note(await recordOn("ext:zip")), "Three{Control>}{Enter}{/Control}");
+
+    await recordOn("ext:rar");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(note(stepRow("ext:zip"))).toHaveValue("Three"); // until it is saved
+    save.release(0);
+
+    await waitFor(() => expect(note(stepRow("ext:rar"))).toHaveValue("Started"));
+    expect(screen.getAllByRole("combobox")).toHaveLength(1);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("stays, with what was typed, when it is refused as another was asked for", async () => {
+    const save = held(reply(422, { detail: "Keep the note on a result to 4000 characters" }));
+    openTwo({ [`PATCH ${STEP}`]: save.handler });
+    await grid();
+    await userEvent.type(note(await recordOn("ext:zip")), "Three{Control>}{Enter}{/Control}");
+    await recordOn("ext:rar");
+
+    save.release(0);
+
+    await waitFor(() => expect(latestToast()).toHaveTextContent("Keep the note on a result to 4000 characters"));
+    expect(note(stepRow("ext:zip"))).toHaveValue("Three");
+    expect(screen.getAllByRole("combobox")).toHaveLength(1);
+    // what was asked for is forgotten: saving it now opens nothing else
+    await userEvent.type(note(stepRow("ext:zip")), "{Control>}{Enter}{/Control}");
+    save.release(1, STORED);
+    await waitFor(() => expect(screen.queryByRole("combobox")).not.toBeInTheDocument());
+  });
+
   it("keeps what is being typed as somebody else records one, and says so", async () => {
     let now = STORED;
     const api = openQuestion({ plan: () => investigationPlan([now]) });

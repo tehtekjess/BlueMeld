@@ -1,5 +1,5 @@
 // The answer to a technical question (SPEC 2.21), and writing it in its row.
-import { useEffect, useState, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { Pencil } from "lucide-react";
 import type { TechQuestion } from "../types";
 import { AutoTextarea } from "../ui/AutoTextarea";
@@ -8,7 +8,7 @@ import { useSubmit } from "../ui/useSubmit";
 import { byWhen } from "./bits";
 import { CellForm } from "./CellForm";
 import { LongText } from "./LongText";
-import { useTechWork } from "./techWork";
+import { useFormStands, useTechWork } from "./techWork";
 
 /** The box grows to this many lines, then scrolls. */
 const MAX_ROWS = 10;
@@ -75,12 +75,11 @@ function Answered({ answer, textId, onEdit }: AnsweredProps): ReactElement {
 
 /** The answer opened for writing in its row. An empty one takes the answer back. */
 function AnswerForm({ t, textId }: TechAnswerProps): ReactElement {
-  const { changes, saves, done, setUnsaved } = useTechWork();
+  const { changes, saves, done } = useTechWork();
   const [opened] = useState(t.answer); // somebody else may answer it while this one is written
   const was = opened?.text ?? "";
   const [text, setText] = useState(was);
   const unsaved = text.trim() !== was;
-  useEffect(() => setUnsaved(unsaved), [setUnsaved, unsaved]);
   const save = useSubmit(
     async () => {
       await changes.answer(t.id, text.trim());
@@ -88,6 +87,7 @@ function AnswerForm({ t, textId }: TechAnswerProps): ReactElement {
     },
     { ready: unsaved && saves },
   );
+  useFormStands(unsaved, save.busy);
   const takesBack = unsaved && text.trim() === "";
   return (
     <CellForm save={save} ready={unsaved && saves} button={takesBack ? "Take the answer back" : "Save"}>
