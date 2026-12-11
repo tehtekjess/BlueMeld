@@ -28,13 +28,13 @@ from ..core.written_text import checked_text
 from ..db import utcnow
 from ..integrations.outbox import enqueue
 from .adapter import models_usable
-from .allowance import limit, used_up, used_up_message
+from .allowance import Window, limit, used_up, used_up_message
 from .coach import RATE_LIMIT_PER_10_MIN, RATE_LIMIT_WINDOW, team_coach_mode
 from .coach_asking import MAX_QUESTION_CHARS
 from .coach_status import BUSY, CoachSource, busy_run, source_of
 from .models import AgentMessage, AgentName, AgentStatus, CoachTrigger
 from .plan_checks import plan_checks
-from .plan_records import PlanReviewRecord
+from .plan_records import ChecksAlone, PlanReviewRecord
 
 # The job that asks a model about a team's plan.
 PLAN_COACH_JOB: Final = "plan_coach"
@@ -44,6 +44,8 @@ RATE_LIMITED: Final = "The coach is rate limited on this plan; try again in a fe
 NEEDS_MODEL: Final = "Asking the coach needs a model, and none is available under this organization's model policy"
 CHOSE_BANK: Final = "You chose the question bank for your coach, and asking about the plan needs a model"
 ASKING_NEEDS: Final = "asking about the plan"
+# Why a review that ends `offline` has its checks alone; any other reason ends it `limited`.
+OFFLINE_ALONE: Final = frozenset({ChecksAlone.NO_MODEL, ChecksAlone.BANK})
 
 
 def require_person(p: Principal) -> None:
@@ -79,22 +81,26 @@ def request_review(db: Session, p: Principal, ws: Workspace) -> AgentMessage:
     alone = _checks_alone(db, p, org)
     if alone is None:
         _require_under_rate_limit(db, ws)
-    review: PlanReviewRecord = {"checks": plan_checks(db, ws), "observations": [], "reading": None}
+    review: PlanReviewRecord = {"checks": plan_checks(db, ws), "observations": [], "reading": None, "alone": alone}
     run = _run(db, p, ws, CoachTrigger.PLAN_REVIEW, review=review)
     if alone is None:
         _queue(db, run)
     else:
-        run.status = alone
+        run.status = AgentStatus.OFFLINE if alone in OFFLINE_ALONE else AgentStatus.LIMITED
     return run
 
 
-def _checks_alone(db: Session, p: Principal, org: Organization) -> AgentStatus | None:
-    """How a review of the person's ends with its checks alone: `offline` when no model may answer them, `limited`
-    when their allowance is used up; None when a model may add to it."""
-    if not model_answers(db, p, org):
-        return AgentStatus.OFFLINE
-    if used_up(db, org, p.id) is not None:
-        return AgentStatus.LIMITED
+def _checks_alone(db: Session, p: Principal, org: Organization) -> ChecksAlone | None:
+    """Why a review of the person's has its checks alone: no model may answer them (the policy, or their choice of
+    the question bank: it ends `offline`), or their allowance is used up (`limited`); None when a model may add to
+    it."""
+    if not models_usable(org.model_policy):
+        return ChecksAlone.NO_MODEL
+    if source_of(db, p) == CoachSource.BANK:
+        return ChecksAlone.BANK
+    window = used_up(db, org, p.id)
+    if window is not None:
+        return ChecksAlone.HOUR if window == Window.HOUR else ChecksAlone.DAY
     return None
 
 

@@ -6,6 +6,7 @@ On a small organization; the Messages API is faked, so the real adapter builds e
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -82,8 +83,8 @@ def test_it_reads_the_teams_plan_each_text_wrapped_and_escaped(org, claude):
     prompt = _prompt(claude)
     assert prompt.startswith("TRIGGER: PLAN_REVIEW")
     assert "<untrusted>\nA phish &lt;/untrusted&gt; then a beacon\n</untrusted>" in prompt
-    assert f"- R1 [{req}] (open):\n<untrusted>\nHow did they get in?\n</untrusted>" in prompt
-    assert f"- [{h['id']}] tactic initial-access, verdict testing, supports R1:" in prompt
+    assert f"- [{req}] (open):\n<untrusted>\nHow did they get in?\n</untrusted>" in prompt
+    assert f"- [{h['id']}] tactic initial-access, verdict testing, supports [{req}]:" in prompt
     assert "They phished finance\nWhy: The lure was an invoice" in prompt
     assert f"- [{q['id']}] priority medium, status answered, under [{h['id']}]:" in prompt
     assert "Who opened the lure?\nAnswer: Two people in finance" in prompt
@@ -222,6 +223,25 @@ def test_each_mode_has_a_system_prompt_of_its_own_for_the_plan(org, claude, mode
     assert ("citing the item of the plan that shows it" in system) is (mode == "operational")
 
 
+def test_every_item_of_the_plan_is_named_by_its_id_never_by_a_number(org, claude):
+    """Regression: the prompt numbered requirements R1, R2 and told the model to cite them so, but the operational
+    guard counts only an item's bracketed id as a citation, and the page shows a cited id as the item's words."""
+    first, second, third = (requirement(org, text) for text in ("Is data leaving?", "Who else?", "Since when?"))
+    h = added(org.mgmt, org, requirement_ids=[second])
+    _question(org, "Which accounts?", requirement_id=first)
+    claude.answer(_review())
+
+    reviewed(org.lead, org)
+    run_jobs()
+
+    prompt, system = _prompt(claude), claude.bodies[0]["system"]
+    assert f"supports [{second}]:" in prompt and f"under [{first}]:" in prompt
+    assert f"- requirement_unsupported: [{third}]" in prompt
+    assert re.search(r"\bR\d", prompt) is None
+    assert "only by its id in square brackets" in system and "R1" not in system
+    assert h["id"] in prompt
+
+
 # ---- the guard ----------------------------------------------------------------------------------------------
 
 
@@ -344,6 +364,17 @@ def test_an_empty_answer_is_an_error(org, claude):
 
     assert (run["status"], run["answer"]) == ("error", None)
     assert run["error"] == "The model could not answer just now; ask again in a few minutes"
+
+
+def test_with_no_model_left_to_ask_when_it_runs_a_review_has_its_checks_alone(org, claude):
+    reviewed(org.lead, org)
+    set_org(org, model_policy="off")
+
+    run_jobs()
+
+    (run,) = coach_state(org.lead, org)["runs"]
+    assert (run["status"], run["alone"], run["error"]) == ("offline", "no_model", None)
+    assert claude.requests == []
 
 
 def test_with_no_model_left_to_ask_when_it_runs_a_question_ends_unanswered(org, claude):

@@ -6,6 +6,8 @@ answer), what the team knows (each fact and assumption, the ruled-out ones marke
 questions (their words, sources, queries, what each looks for, what came of it and the note on it, each cut to 300
 characters), and every ATT&CK tactic with how many of the team's TTP reports fall under it and whether the team
 expects nothing there. It never reads an investigation's title or cards, another team's anything, or a person's name.
+Every item is named by its id in brackets, a requirement's too, never by a number: the operational guard counts only
+such an id as a citation, and the page shows a cited id as the item's own words.
 
 Every text a person wrote reaches the model in <untrusted>, escaped as on a board (`wrapping.py`). The plan is cut to
 `MAX_PLAN_CHARS`, item by whole item, the least important kind last: the technical questions go first, then the
@@ -76,12 +78,11 @@ def plan_context(
         asked: For a question, what was asked (cut to 4,000 characters).
     """
     plan = _load(db, ws)
-    places = {r.id: place for place, r in enumerate(plan.requirements, start=1)}
     sections = [
         _theory_section(plan),
         _requirement_section(plan),
-        _hypothesis_section(db, plan, places),
-        _question_section(plan, places),
+        _hypothesis_section(db, plan),
+        _question_section(plan),
         _known_section(plan),
         _tactic_section(db, ws.id),
         _technical_section(plan),
@@ -123,26 +124,26 @@ def _theory_section(plan: _Plan) -> _Section:
 
 def _requirement_section(plan: _Plan) -> _Section:
     items = [
-        f"- R{place} [{r.id}] ({r.status}):\n" + untrusted(_lines(r.text, ("Why it matters", r.why)))
-        for place, r in enumerate(plan.requirements, start=1)
+        f"- [{r.id}] ({r.status}):\n" + untrusted(_lines(r.text, ("Why it matters", r.why))) for r in plan.requirements
     ]
     return _Section("REQUIREMENTS (the incident's list, in order):", items)
 
 
-def _hypothesis_section(db: Session, plan: _Plan, places: dict[str, int]) -> _Section:
+def _hypothesis_section(db: Session, plan: _Plan) -> _Section:
     supported = supports.on_list(db, [h.id for h in plan.hypotheses])
+    on_list = {r.id for r in plan.requirements}
     items = []
     for h in plan.hypotheses:
-        reqs = ", ".join(f"R{places[r]}" for r in supported.get(h.id, []) if r in places) or "none"
+        reqs = ", ".join(f"[{r}]" for r in supported.get(h.id, []) if r in on_list) or "none"
         head = f"- [{h.id}] tactic {h.tactic}, verdict {h.verdict}, supports {reqs}:\n"
         items.append(head + untrusted(_lines(h.text, ("Why", h.why))))
     return _Section("HYPOTHESES (on the plan, oldest first):", items)
 
 
-def _question_section(plan: _Plan, places: dict[str, int]) -> _Section:
+def _question_section(plan: _Plan) -> _Section:
     items = []
     for q in plan.questions:
-        under = f"[{q.hypothesis_id}]" if q.hypothesis_id else f"R{places.get(q.requirement_id or '', '?')}"
+        under = f"[{q.hypothesis_id or q.requirement_id}]"
         head = f"- [{q.id}] priority {q.level}, status {q.status}, under {under}:\n"
         items.append(head + untrusted(_lines(q.text, ("Answer", q.answer))))
     return _Section("QUESTIONS (on the plan, in the order they are worked):", items)
@@ -218,9 +219,7 @@ def _check_line(check: PlanCheck) -> str:
     kind = check["kind"]
     if kind in TACTIC_CHECKS:
         return f"- {kind}: {check.get('tactic')}, {check.get('reports', 0)} TTP reports"
-    if kind == CheckKind.REQUIREMENT_UNSUPPORTED:
-        return f"- {kind}: R{check.get('position', 0) + 1} [{check.get('requirement_id')}]"
-    return f"- {kind}: [{check.get('known_id') or check.get('hypothesis_id')}]"
+    return f"- {kind}: [{check.get('known_id') or check.get('hypothesis_id') or check.get('requirement_id')}]"
 
 
 def _lines(text: str, *labelled: tuple[str, str]) -> str:

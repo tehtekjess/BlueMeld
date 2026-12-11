@@ -31,7 +31,7 @@ from .models import AgentMessage, AgentStatus, CoachTrigger
 from .plan_coach import team_mode
 from .plan_context import plan_context
 from .plan_prompts import MAX_OBSERVATIONS, REVIEW_SCHEMA, plan_system_prompt
-from .plan_records import CoachObservation, PlanReviewRecord
+from .plan_records import ChecksAlone, CoachObservation, PlanReviewRecord
 from .redaction import Redactor
 from .routing import MODELS_SETTING
 
@@ -71,6 +71,8 @@ def _answer(db: Session, run: AgentMessage, org: Organization, ws: Workspace) ->
         texts = _ask(db, run, org=org, guarded=guarded, prompt=ctx["prompt"])
     except ModelDisabled:
         run.status, run.error = AgentStatus.OFFLINE, NO_MODEL
+        if review:
+            run.review = {**review, "alone": ChecksAlone.NO_MODEL}
         count_only_if_answered(run)  # no model could be asked
         return
     except ModelError as e:
@@ -231,7 +233,8 @@ def _reviewed(review: PlanReviewRecord | None, texts: Sequence[str]) -> PlanRevi
     observations: list[CoachObservation] = [
         {"text": pairs[i], "read": pairs[i + 1]} for i in range(0, len(pairs) - 1, 2) if pairs[i]
     ]
-    return {"checks": review["checks"] if review else [], "observations": observations, "reading": reading or None}
+    checks = review["checks"] if review else []
+    return {"checks": checks, "observations": observations, "reading": reading or None, "alone": None}
 
 
 def _part(text: str) -> str:

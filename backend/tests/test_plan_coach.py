@@ -109,7 +109,7 @@ def test_with_no_model_a_review_ends_at_once_with_its_checks(org, db):
 
     run = reviewed(org.lead, org)
 
-    assert run["kind"] == "review" and run["status"] == "offline"
+    assert (run["kind"], run["status"], run["alone"]) == ("review", "offline", "no_model")
     assert [c["kind"] for c in run["checks"]] == ["assumption_untested"]
     assert (run["observations"], run["reading"], run["answer"], run["error"]) == ([], None, None, None)
     assert coach_state(org.lead, org)["runs"] == [run]
@@ -123,10 +123,20 @@ def test_a_person_who_chose_the_question_bank_gets_the_checks_alone_and_uses_no_
 
     run = reviewed(org.lead, org)
 
-    assert run["status"] == "offline"
+    assert (run["status"], run["alone"]) == ("offline", "bank")
     assert claude.requests == []
     assert coach_state(org.lead, org)["model_available"] is False
     assert coach_state(org.lead, org)["allowance"]["used_hour"] == 0
+
+
+def test_a_review_keeps_why_it_had_its_checks_alone_after_the_person_changes_their_coach(org, monkeypatch, claude):
+    allow_models(org, monkeypatch)
+    org.lead.ok("put", "/v1/me/coach", json={"source": "bank"})
+    reviewed(org.lead, org)
+
+    org.lead.ok("put", "/v1/me/coach", json={"source": "model"})
+
+    assert coach_state(org.lead, org)["runs"][0]["alone"] == "bank"
 
 
 def test_with_a_model_a_review_is_queued_then_gets_observations_and_another_reading(org, monkeypatch, claude):
@@ -137,7 +147,7 @@ def test_with_a_model_a_review_is_queued_then_gets_observations_and_another_read
     run_jobs()
 
     (run,) = coach_state(org.lead, org)["runs"]
-    assert run["status"] == "ok"
+    assert (run["status"], run["alone"]) == ("ok", None)
     assert run["observations"] == [{"text": "Two questions test the same thing.", "read": "The questions"}]
     assert run["reading"] == "What if the first host was only a relay?"
     assert run["model"] == "anthropic/claude-sonnet-5-5"
@@ -150,7 +160,7 @@ def test_a_review_past_the_model_allowance_ends_limited_with_its_checks(org, mon
 
     run = reviewed(org.lead, org)
 
-    assert run["status"] == "limited"
+    assert (run["status"], run["alone"]) == ("limited", "hour")
     assert len(claude.requests) == 1
     assert coach_state(org.lead, org)["allowance"]["used_hour"] == 1
 

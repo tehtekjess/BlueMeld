@@ -8,7 +8,7 @@ from enum import StrEnum
 from typing import Final
 
 # pydantic accepts only typing_extensions.TypedDict on Python < 3.12 (see `bluemeld.serialize`).
-from typing_extensions import Required, TypedDict
+from typing_extensions import NotRequired, Required, TypedDict
 
 
 class CheckKind(StrEnum):
@@ -22,6 +22,15 @@ class CheckKind(StrEnum):
 
 
 CHECK_KINDS: Final = tuple(CheckKind)
+
+
+class ChecksAlone(StrEnum):
+    """Why a review has its checks alone, as it was when it was asked for (or, for `no_model`, when it ran)."""
+
+    BANK = "bank"  # the person had chosen the question bank for their coach
+    NO_MODEL = "no_model"  # no model could answer under the organization's model policy
+    HOUR = "hour"  # the person had used their model allowance for the hour
+    DAY = "day"  # the person had used their model allowance for the last 24 hours
 
 
 class PlanCheck(TypedDict, total=False):
@@ -46,8 +55,9 @@ class CoachObservation(TypedDict):
 
 class PlanReviewRecord(TypedDict):
     """A review of a team's plan: its checks, which need no model, then, once a model has answered, what it observed
-    (at most five) and one other reading of the facts."""
+    (at most five) and one other reading of the facts; or why it has its checks alone (`ChecksAlone`)."""
 
     checks: list[PlanCheck]
     observations: list[CoachObservation]
     reading: str | None
+    alone: NotRequired[str | None]  # ChecksAlone; absent on a review recorded before it was kept

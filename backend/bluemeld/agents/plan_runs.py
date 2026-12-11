@@ -47,6 +47,7 @@ class PlanCoachRunOut(TypedDict):
     status: str  # AgentStatus: queued until it has run
     asked_at: str
     checks: list[PlanCheck] | None  # a review's, as they were when it was asked for
+    alone: str | None  # ChecksAlone: why a review has its checks alone, as it was then
     observations: list[CoachObservation]
     reading: str | None
     answer: str | None
@@ -107,6 +108,7 @@ def ser_run(run: AgentMessage) -> PlanCoachRunOut:
         "status": run.status,
         "asked_at": iso(run.created_at),
         "checks": list(record["checks"]) if record else None,
+        "alone": record.get("alone") if record else None,
         "observations": list(record["observations"]) if record and answered else [],
         "reading": record["reading"] if record and answered else None,
         "answer": run.response if not review and answered else None,
