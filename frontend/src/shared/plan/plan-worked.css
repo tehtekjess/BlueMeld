@@ -72,6 +72,10 @@
     grid-column: 1 / -1;
   }
 
+  .plan-question-worked > .plan-show-all {
+    justify-self: start;
+  }
+
   .plan-question-worked > .plan-sub {
     grid-column: 1;
     grid-row: 1;
