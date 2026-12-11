@@ -1,12 +1,15 @@
 // One question on a team's plan (SPEC 2.21): its words, its priority, status, owner and when it last changed, in
 // columns that line up down the list; then its answer, and what waits for approval on it.
 import { useId, type ReactElement, type ReactNode } from "react";
-import { ago, fmtTime } from "../format";
+import { Link } from "react-router-dom";
+import { ago, fmtTime, plural } from "../format";
 import type { PlanQuestion } from "../types";
 import { cx } from "../ui/cx";
 import { PriorityTag, StatusBadge } from "./badges";
 import { byWhen, type DecisionWords } from "./bits";
 import { ClampedText } from "./ClampedText";
+import { OwnerName } from "./OwnerName";
+import { useQuestionLink } from "./planPlace";
 import { placeOf, type Place, type PlanRows } from "./planRows";
 import { QuestionMenu } from "./QuestionMenu";
 import { isOpen, type Reader } from "./questions";
@@ -47,8 +50,9 @@ export function QuestionRow({ q, plan, placed, move }: QuestionRowProps): ReactE
     <li className={lookOf(q, plan)} data-keeps-focus={q.id}>
       {place && <Crumb place={place} />}
       {move !== undefined && <div className="plan-q-move">{move?.(textId)}</div>}
-      <div id={textId} className="plan-q-main plan-q-text" tabIndex={-1}>
-        {q.text}
+      <div className="plan-q-main">
+        <Words q={q} plan={plan} textId={textId} />
+        {q.rows > 0 && <Progress q={q} />}
       </div>
       <Cells q={q} reader={plan.reader} />
       <div className="plan-q-actions">
@@ -59,6 +63,31 @@ export function QuestionRow({ q, plan, placed, move }: QuestionRowProps): ReactE
   );
 }
 
+/** Its words: the way to its investigation plan, once it is on the plan. */
+function Words({ q, plan, textId }: { q: PlanQuestion; plan: PlanRows; textId: string }): ReactElement {
+  const link = useQuestionLink(plan.source, q.id);
+  if (q.state === "suggested")
+    return (
+      <div id={textId} className="plan-q-text" tabIndex={-1}>
+        {q.text}
+      </div>
+    );
+  return (
+    <Link id={textId} className="plan-q-text plan-q-link" data-takes-focus {...link}>
+      {q.text}
+    </Link>
+  );
+}
+
+/** How far its investigation plan has come. */
+function Progress({ q }: { q: PlanQuestion }): ReactElement {
+  return (
+    <div className="plan-meta">
+      {q.rows_answered} of {plural(q.rows, "technical question")} answered
+    </div>
+  );
+}
+
 /** What it sits under, on one line over the row; the whole of it is its tooltip. */
 function Crumb({ place }: { place: Place }): ReactElement {
   return (
@@ -66,12 +95,6 @@ function Crumb({ place }: { place: Place }): ReactElement {
       {place.closed ? <span className="badge">{place.head}</span> : `${place.head} ›`} {place.text}
     </div>
   );
-}
-
-/** Who owns it: "You", for the reader. */
-function ownerWords({ owner }: PlanQuestion, reader: Reader): ReactNode {
-  if (!owner) return "Nobody";
-  return owner.id === reader.id ? <strong>You</strong> : (owner.name ?? "Someone");
 }
 
 /** Its columns. Each says what it is for someone who can't see the heading over it. */
@@ -92,7 +115,7 @@ function Cells({ q, reader }: { q: PlanQuestion; reader: Reader }): ReactElement
       </div>
       <div className={cx("plan-q-owner", !q.owner && "muted")}>
         <span className="sr-only">Owner: </span>
-        {ownerWords(q, reader)}
+        <OwnerName owner={q.owner} readerId={reader.id} />
       </div>
       <div className="plan-q-updated" title={fmtTime(q.updated_at)}>
         <span className="sr-only">Updated: </span>

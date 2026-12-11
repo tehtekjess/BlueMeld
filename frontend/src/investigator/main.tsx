@@ -18,6 +18,7 @@ import { AttackPage } from "./AttackPage";
 import { BriefsPage } from "./BriefsPage";
 import { TechniquePage } from "./TechniquePage";
 import { TeamPlanPage } from "./plan/TeamPlanPage";
+import { TeamQuestionPage } from "./plan/TeamQuestionPage";
 
 const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error("The page has no root element to render the investigator into.");
@@ -33,6 +34,7 @@ createRoot(rootElement).render(
             <Route index element={<SpaceView />} />
             <Route path="i/:invId" element={<InvestigationPage />} />
             <Route path="plan" element={<TeamPlanPage />} />
+            <Route path="plan/:pqId" element={<TeamQuestionPage />} />
             <Route path="environment" element={<EnvironmentPage />} />
             <Route path="bulletins" element={<BulletinsPage />} />
             <Route path="attack" element={<AttackPage />} />

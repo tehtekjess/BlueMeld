@@ -21,6 +21,8 @@ export const TERM_IDS = [
   "plan",
   "working_theory",
   "requirement",
+  "investigation_plan",
+  "technical_question",
   "technical_summary",
   "management_summary",
   "system",
@@ -333,6 +335,20 @@ const ENTRIES: Readonly<Record<TermId, EntryOf>> = {
     long:
       `${n.management} keeps a short list of them, in order, with why each matters; anyone else suggests one. ` +
       `${n.management} and the ${n.intel} answer each, for the incident or for one team, with how sure they are.`,
+  }),
+  investigation_plan: () => ({
+    term: "Investigation plan",
+    short: "How the team sets about answering one question on its plan.",
+    long:
+      "It breaks the question down into technical questions, each with where to look, what to run there and what came " +
+      "back. It needs no investigation: one is opened for what takes evidence, observables or a TTP report.",
+  }),
+  technical_question: (n) => ({
+    term: "Technical question",
+    short: "A small question that a search, or a look at a system, can answer.",
+    long:
+      "It belongs to the investigation plan of a bigger question, and lists the sources to look in and the queries or " +
+      `actions to run on each. ${n.management} or the ${n.intel} answers the bigger question from what the team finds.`,
   }),
   intel_cell: (n) => ({
     term: n.intel,

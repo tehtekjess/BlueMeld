@@ -1,0 +1,176 @@
+/* A technical question open for editing in its place on an investigation plan's grid (shared/plan/TechEditor.tsx). */
+
+/* it keeps the row's place, with the bar of one that the page's address names */
+.plan-tech-row.editing {
+  display: block;
+  background: var(--surface-2);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.plan-tech-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 14px 19px;
+}
+
+/* a box of one line is as tall as the one-line inputs beside it, and grows as it is typed in */
+.plan-tech-editor .textarea {
+  min-height: 32px;
+  resize: none;
+}
+
+.plan-ed-words {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 10px 14px;
+  align-items: start;
+}
+
+/* ---- a source ---- */
+.plan-ed-source {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.plan-ed-source-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 10px 14px;
+  align-items: end;
+}
+
+/* the kit's small button, level with the inputs beside it */
+.plan-ed-source-head > .btn {
+  margin-bottom: 3px;
+}
+
+.plan-ed-steps-head,
+.plan-ed-step {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) 130px 26px;
+  gap: 8px;
+  align-items: start;
+}
+
+/* the names of the columns, as the form's own labels */
+.plan-ed-steps-head {
+  margin-bottom: -4px;
+  color: var(--text-2);
+  font-size: 0.82em;
+  font-weight: 600;
+}
+
+/* what is beside a box lines up with its first line */
+.plan-ed-result {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+}
+
+.plan-ed-step > .btn {
+  margin-top: 3px;
+}
+
+.plan-ed-add {
+  align-self: flex-start;
+  margin-left: -8px;
+}
+
+/* ---- the foot ---- */
+.plan-ed-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.plan-ed-foot > p {
+  flex: 1 1 240px;
+  text-align: right;
+}
+
+.plan-ed-foot > .plan-row-actions {
+  gap: 8px;
+  margin-left: auto;
+}
+
+.plan-ed-remove {
+  margin-left: -12px;
+  color: var(--danger);
+}
+
+/* ---- somebody else saved it ---- */
+.plan-ed-meanwhile {
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.plan-ed-meanwhile .btn {
+  flex: none;
+}
+
+.plan-ed-seen {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.plan-ed-seen ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.plan-ed-seen li {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 1100px) {
+  .plan-ed-words {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .plan-ed-words > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .plan-ed-steps-head {
+    display: none;
+  }
+
+  /* the query across, then what it looks for beside its result */
+  .plan-ed-step {
+    grid-template-columns: minmax(0, 1fr) 130px 26px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .plan-ed-step > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width <= 860px) {
+  .plan-ed-source-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .plan-ed-source-head > :nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

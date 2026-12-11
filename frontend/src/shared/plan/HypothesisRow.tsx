@@ -2,7 +2,7 @@
 // answer; its questions, beside it on a wide screen; and what waits for approval on it.
 import { useId, type ReactElement } from "react";
 import { Pencil, Plus } from "lucide-react";
-import type { PlanHypothesis, PlanHypothesisChange, PlanQuestion, PlanRequirement } from "../types";
+import type { PlanHypothesis, PlanHypothesisChange, PlanQuestion } from "../types";
 import { Button } from "../ui/Button";
 import { cx } from "../ui/cx";
 import type { DecisionWords } from "./bits";
@@ -11,6 +11,7 @@ import { addLabel } from "./hypotheses";
 import { placesOf, type PlanRows } from "./planRows";
 import { QuestionRow } from "./QuestionRow";
 import { underHypothesis, type Reader } from "./questions";
+import { RequirementChips } from "./RequirementChips";
 import { SuggestedChange } from "./SuggestedChange";
 import { mayWriteAgain } from "./suggestForm";
 import { Suggestion, type SuggestionProps } from "./Suggestion";
@@ -126,22 +127,6 @@ function WaitingChange({ h, change, plan, textId }: PartProps & { change: PlanHy
         places={plan.requirements && placesOf(plan.requirements)}
       />
     </div>
-  );
-}
-
-/** The requirements it supports, by their place on the list; each one's words are its tooltip. */
-function RequirementChips({ ids, requirements }: { ids: readonly string[]; requirements: readonly PlanRequirement[] }) {
-  const places = placesOf(requirements);
-  const shown = requirements.filter((r) => ids.includes(r.id));
-  if (shown.length === 0) return null;
-  return (
-    <ul className="plan-chips" aria-label="Requirements it would help answer">
-      {shown.map((r) => (
-        <li key={r.id} className="badge badge-outline" title={r.text}>
-          Requirement {places.get(r.id)}
-        </li>
-      ))}
-    </ul>
   );
 }
 

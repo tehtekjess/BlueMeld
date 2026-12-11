@@ -25,6 +25,7 @@ export const source: PlanSource = {
   planKey: ["plan", team.id],
   listKey: ["requirements"],
   team: { id: team.id, name: team.name },
+  at: `/w/${team.id}/plan`,
 };
 
 /** The plan's path, as the tests mock it and as they read it back. */

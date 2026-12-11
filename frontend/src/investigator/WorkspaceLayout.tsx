@@ -5,6 +5,7 @@ import { BookOpen, ClipboardList, Megaphone, Network, Server, Users } from "luci
 import { api } from "@shared/api";
 import { useMe } from "@shared/auth";
 import { planListKey } from "@shared/plan/listData";
+import { investigationPlansKey } from "@shared/plan/techData";
 import { AppShell } from "@shared/shell";
 import { Menu } from "@shared/ui/Menu";
 import { useLiveInvalidate } from "@shared/live";
@@ -107,11 +108,13 @@ function useWorkspaceLive(wsId: string, active: boolean, userId: string): void {
       filter: (m) => !(m.type === "chart_positions" && m.by === userId) && !reloadsOnlyItsOwn(m),
     },
   );
-  // What Management needs to know, and the plan's hypotheses, which name the requirements on the list: only when the
-  // requirements change.
-  useLiveInvalidate([active ? `ws:${wsId}` : null], [qk.requirements, planListKey(qk.plan(wsId))], {
-    filter: (m) => m.type === "requirements",
-  });
+  // What Management needs to know, and the plan's hypotheses and questions, which name the requirements on the list:
+  // only when the requirements change.
+  useLiveInvalidate(
+    [active ? `ws:${wsId}` : null],
+    [qk.requirements, planListKey(qk.plan(wsId)), investigationPlansKey(qk.plan(wsId))],
+    { filter: (m) => m.type === "requirements" },
+  );
   // The team's plan: only when it changes; and what it lists, which counts the team's TTP reports, when one does.
   useLiveInvalidate([active ? `ws:${wsId}` : null], [qk.plan(wsId)], { filter: (m) => m.type === "plan" });
   useLiveInvalidate([active ? `ws:${wsId}` : null], [planListKey(qk.plan(wsId))], { filter: isReportChange });

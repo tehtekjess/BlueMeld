@@ -1817,6 +1817,9 @@ export interface PlanQuestion {
   answer: { text: string; by: PlanPerson; at: string | null } | null;
   /** Why it was reopened; null unless it is. */
   reopened: { why: string; by: PlanPerson; at: string | null } | null;
+  /** How many technical questions are on its investigation plan, and how many of them are answered. */
+  rows: number;
+  rows_answered: number;
   by: PlanPerson;
   at: string | null;
   updated_at: string | null;
@@ -1824,6 +1827,57 @@ export interface PlanQuestion {
   decided_at: string | null;
   /** The change waiting for approval, if one is. */
   change: PlanQuestionChange | null;
+}
+
+/** What came of a query or an action on an investigation plan (SPEC 2.21). */
+export type StepOutcome = "todo" | "running" | "done" | "found" | "nothing" | "cant";
+
+/** A query or an action on a source, and what came of it. */
+export interface TechStep {
+  id: string;
+  what: string;
+  looking_for: string;
+  outcome: StepOutcome;
+  note: string;
+  /** Who recorded its result last, and when; null before anyone does. */
+  by: PlanPerson | null;
+  at: string | null;
+}
+
+/** A source a technical question is looked into. */
+export interface TechSource {
+  id: string;
+  name: string;
+  /** What is missing from it; empty when nothing is. */
+  gap: string;
+  steps: TechStep[];
+}
+
+/** A technical question: a row of a question's investigation plan. */
+export interface TechQuestion {
+  id: string;
+  text: string;
+  why: string;
+  /** Techniques by their id ("T1059.001"); `name` is null for one the server's catalog doesn't hold. */
+  ttps: { id: string; name: string | null }[];
+  sources: TechSource[];
+  answer: { text: string; by: PlanPerson; at: string | null } | null;
+  /** Raised each time it is saved or a result on it is recorded; saving it sends back the one that was read. */
+  version: number;
+}
+
+/** A question's investigation plan (GET /workspaces/{id}/plan/questions/{id}/rows). */
+export interface InvestigationPlan {
+  question: PlanQuestion;
+  /** What the question sits under: one of the two; the other is null. */
+  hypothesis: PlanHypothesis | null;
+  requirement: PlanQuestion["requirement"];
+  /** Its technical questions, in order. */
+  rows: TechQuestion[];
+  /** Adds and changes technical questions, and records results: the team and the Intel cell. */
+  works: boolean;
+  decides: boolean;
+  orders: boolean;
 }
 
 /** Someone who can own a question (GET /workspaces/{id}/plan/people): on the team, or in the Intel cell. */

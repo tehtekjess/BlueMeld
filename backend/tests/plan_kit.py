@@ -1,6 +1,5 @@
 """What the tests of a team's plan share (test_plan_*.py, test_races_plan*.py): asking its routes about a small
-organization's team. The first functions are about its hypotheses; those about its questions, and about a question's
-investigation plan, say so."""
+organization's team. The first functions are about its hypotheses; those about anything else say so."""
 
 from __future__ import annotations
 

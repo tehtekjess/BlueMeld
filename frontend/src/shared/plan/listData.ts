@@ -19,6 +19,8 @@ export interface PlanSource {
   /** The area's key of the requirements list: a change to the requirements reloads what shows them. */
   listKey: RequirementsKey;
   team: PlanTeam;
+  /** The plan's address in the area: "/plan/ws_1". A question's investigation plan is under it. */
+  at: string;
 }
 
 /** The query key of what a plan lists, under the plan's own key. */

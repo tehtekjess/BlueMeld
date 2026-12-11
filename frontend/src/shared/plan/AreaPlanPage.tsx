@@ -1,17 +1,17 @@
 // A team's plan in the Intel console and Management (SPEC 2.21): the team picked at the top, then its plan as the team
 // sees it, with what the reader may do there. The area gives the query keys, so its own live topic reloads them.
 import { useEffect, type ReactElement, type ReactNode } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { ClipboardList } from "lucide-react";
 import { useLabels } from "@shared/auth";
-import type { RequirementsKey } from "@shared/requirements/data";
 import { useTeams } from "@shared/teams";
 import type { Team } from "@shared/types";
 import { Empty } from "@shared/ui/Empty";
 import { QueryView } from "@shared/ui/QueryView";
 import { AddToPlan } from "./AddToPlan";
+import { areaSource, type AreaKeys } from "./areaSource";
 import { teamsWaiting, usePlansWaiting, type PlanKey } from "./data";
-import type { PlanSource } from "./listData";
+import { TeamGone } from "./TeamGone";
 import { TeamPlan } from "./TeamPlan";
 import { YourQuestions } from "./YourQuestions";
 
@@ -38,11 +38,7 @@ function rememberTeam(id: string): void {
  * these areas that a team drafted a report. */
 const REPORT_COUNTS_POLL_MS = 30_000;
 
-interface AreaPlanPageProps {
-  /** A team's plan under this area's query keys. */
-  planKey: (wsId: string) => PlanKey;
-  /** This area's requirements list. */
-  listKey: RequirementsKey;
+interface AreaPlanPageProps extends AreaKeys {
   /** The teams with a change waiting, under this area's query keys. */
   waitingKey: PlanKey;
 }
@@ -72,11 +68,7 @@ function PlanOfTeam({ teams, planKey, listKey, waitingKey }: AreaPlanPageProps &
     const opened = teams.find((t) => t.id === lastTeam()) ?? first;
     return <Navigate to={`/plan/${opened.id}`} replace />;
   }
-  const source: PlanSource | undefined = team && {
-    planKey: planKey(team.id),
-    listKey,
-    team: { id: team.id, name: team.name },
-  };
+  const source = team && areaSource(team, { planKey, listKey });
   // the plan and its button have the team's own key, so an editor or a dialog left open doesn't carry over to the next
   return (
     <>
@@ -156,18 +148,6 @@ function NoTeams(): ReactElement {
     <div className="panel">
       <Empty icon={<ClipboardList size={28} />} title={`No ${many.toLowerCase()} yet`}>
         Each {(labels.workspace || "team").toLowerCase()} has a plan. It appears here once the admin adds one.
-      </Empty>
-    </div>
-  );
-}
-
-/** A link to a team that isn't in this incident (removed, or mistyped). */
-function TeamGone(): ReactElement {
-  const one = (useLabels().workspace || "team").toLowerCase();
-  return (
-    <div className="panel">
-      <Empty title="Plan not found">
-        That {one} isn't in this incident. <Link to="/plan">Open another {one}'s plan</Link>.
       </Empty>
     </div>
   );

@@ -1,0 +1,512 @@
+/* A question's investigation plan (shared/plan/InvestigationPlanPage.tsx): the question and its answer, and the grid of
+   technical questions. Above 1100px the grid's columns line up under their names; at 1100px each technical question
+   becomes a card whose cells say their own names. */
+
+.plan-page-wide {
+  max-width: 1560px;
+}
+
+.plan-question {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---- the question ---- */
+.plan-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+
+.plan-breadcrumb svg {
+  flex: none;
+}
+
+.plan-breadcrumb-back {
+  font-weight: 600;
+}
+
+.plan-breadcrumb-head {
+  flex: none;
+}
+
+.plan-kicker {
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 0.86em;
+}
+
+.plan-question-title {
+  max-width: 70ch;
+  overflow-wrap: anywhere;
+}
+
+.plan-question-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 8px;
+}
+
+.plan-question-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.plan-question-answer-text {
+  max-width: 110ch;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* ---- the grid ---- */
+.plan-tech-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.plan-tech {
+  overflow: clip;
+}
+
+.plan-tech-cols,
+.plan-tech-entry {
+  display: grid;
+  grid-template-columns: 290px 100px 160px minmax(0, 1fr) 200px 200px;
+}
+
+.plan-tech-cols {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.76em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.plan-tech-cols > span {
+  padding: 8px 12px;
+}
+
+.plan-tech-list,
+.plan-tech-source-list,
+.plan-tech-steps,
+.plan-tech-ttp-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-tech-row {
+  display: grid;
+  grid-template-columns: 290px 100px minmax(0, 1fr);
+  border-top: 1px solid var(--border-strong);
+  scroll-margin: 44px 0 12px;
+}
+
+.plan-tech-row:first-child {
+  border-top: 0;
+}
+
+/* the one that the page's address names */
+.plan-tech-row.addressed {
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface));
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* ---- the technical question ---- */
+.plan-tech-q {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 8px 12px 12px;
+}
+
+.plan-tech-n {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: 0.8em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-tech-qbody {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.plan-tech-text {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.plan-tech-why {
+  color: var(--text-2);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+
+.plan-tech-linked {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* the pencil is taller than a line of words, so it hangs over the cell's top */
+.plan-tech-edit {
+  flex: none;
+  margin-top: -2px;
+}
+
+.plan-tech-answer {
+  display: flex;
+  align-items: flex-start;
+  align-self: stretch;
+  gap: 4px;
+  padding: 6px 4px 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--ok-soft);
+}
+
+.plan-tech-answer-said {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.plan-tech-answer .plan-meta {
+  color: var(--text-2);
+}
+
+/* ---- its TTPs, and its sources ---- */
+.plan-tech-ttps {
+  padding: 12px 8px 12px 12px;
+  border-left: 1px solid var(--border);
+}
+
+.plan-tech-ttp-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.plan-tech-ttp-list code {
+  padding: 1px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+}
+
+/* the sources and their queries fill the row's height, so the grid's lines run to the row's foot */
+.plan-tech-sources,
+.plan-tech-source-list,
+.plan-tech-steps {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.plan-tech-sources {
+  border-left: 1px solid var(--border);
+}
+
+.plan-tech-source-list,
+.plan-tech-source,
+.plan-tech-step {
+  flex: 1 1 auto;
+}
+
+.plan-tech-source {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  border-top: 1px solid var(--border);
+}
+
+.plan-tech-source:first-child {
+  border-top: 0;
+}
+
+.plan-tech-sname {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+/* what is missing from a source: the data that would answer the question isn't there */
+.plan-gap {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.82em;
+  font-weight: 600;
+}
+
+.plan-tech-steps,
+.plan-tech-no-steps {
+  border-left: 1px solid var(--border);
+}
+
+.plan-tech-no-steps,
+.plan-tech-no-sources {
+  padding: 12px;
+}
+
+.plan-tech-no-sources {
+  flex-flow: row wrap;
+  gap: 4px 8px;
+  align-items: flex-start;
+}
+
+.plan-tech-all {
+  align-self: flex-start;
+  margin: 4px 8px;
+}
+
+/* ---- a query or an action ---- */
+.plan-tech-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px 200px;
+  border-top: 1px solid var(--border);
+}
+
+.plan-tech-step:first-child {
+  border-top: 0;
+}
+
+.plan-tech-what,
+.plan-tech-look,
+.plan-tech-result {
+  min-width: 0;
+  padding: 12px;
+}
+
+.plan-tech-look,
+.plan-tech-result {
+  border-left: 1px solid var(--border);
+  font-size: 0.93em;
+}
+
+.plan-tech-query {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.plan-tech-said {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.plan-tech-query.clamped,
+.plan-tech-said.clamped,
+.plan-tech-why.clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.plan-tech-why.clamped {
+  -webkit-line-clamp: 4;
+}
+
+.plan-tech-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* the badge, and the pencil at the cell's edge; the pencil is the taller, so it hangs over the badge's line */
+.plan-tech-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  gap: 4px;
+  margin: -3px -4px -3px 0;
+}
+
+/* a form open in a cell: the result of a query, or an answer */
+.plan-tech-form {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 6px;
+}
+
+.plan-cell-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---- the line that adds one, under the columns it fills ---- */
+.plan-tech-entry {
+  align-items: start;
+  gap: 8px 0;
+  padding: 8px 0;
+  border-top: 1px solid var(--border-strong);
+  background: var(--surface-2);
+}
+
+.plan-tech > .plan-tech-entry:first-child {
+  border-top: 0;
+}
+
+.plan-tech-entry > .input,
+.plan-tech-entry > .textarea {
+  width: auto;
+  min-width: 0;
+  min-height: 32px;
+  margin: 0 6px;
+  resize: none;
+}
+
+.plan-tech-entry > p {
+  padding: 0 12px;
+}
+
+.plan-tech-problem {
+  color: var(--danger);
+  font-size: 0.86em;
+}
+
+@media (width <= 1100px) {
+  .plan-tech-cols {
+    display: none;
+  }
+
+  .plan-tech-row {
+    scroll-margin-top: 12px;
+  }
+
+  .plan-tech-row,
+  .plan-tech-source,
+  .plan-tech-step {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .plan-tech-ttps,
+  .plan-tech-sources,
+  .plan-tech-steps,
+  .plan-tech-no-steps,
+  .plan-tech-look,
+  .plan-tech-result {
+    border-left: 0;
+  }
+
+  .plan-tech-ttps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 0 12px 10px 42px;
+  }
+
+  .plan-tech-ttp-list {
+    flex-flow: row wrap;
+  }
+
+  .plan-tech-sources {
+    margin: 0 12px 12px 42px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .plan-tech-sname {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--surface-2);
+  }
+
+  /* what it looks for, and what came of it, side by side under the query */
+  .plan-tech-step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .plan-tech-what {
+    grid-column: 1 / -1;
+  }
+
+  .plan-tech-what,
+  .plan-tech-look,
+  .plan-tech-result,
+  .plan-tech-no-steps {
+    padding: 8px 12px;
+  }
+
+  .plan-cell-label {
+    display: block;
+    position: static;
+    width: auto;
+    height: auto;
+    margin-bottom: 2px;
+    overflow: visible;
+    clip: auto;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .plan-tech-ttps .plan-cell-label,
+  .plan-tech-sname .plan-cell-label {
+    margin-bottom: 0;
+  }
+
+  .plan-tech-entry {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding: 8px 6px;
+  }
+
+  .plan-tech-entry > .input:first-child,
+  .plan-tech-entry > .textarea,
+  .plan-tech-entry > p {
+    grid-column: 1 / -1;
+  }
+
+  .plan-tech-entry > p {
+    padding: 0 6px;
+  }
+}

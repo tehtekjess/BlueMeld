@@ -19,8 +19,11 @@ import actors from "../test/fixtures/api/threat-actors.json";
 import { AttackPage } from "./AttackPage";
 import { BulletinsPage } from "./BulletinsPage";
 import { usePlanList } from "@shared/plan/listData";
+import { useInvestigationPlan } from "@shared/plan/techData";
 import { useTeamRequirements } from "@shared/requirements/data";
+import { investigationPlan } from "../test/investigationPlan";
 import { planList } from "../test/planList";
+import { useTeamPlan } from "./plan/useTeamPlan";
 import { qk, useSystems } from "./data";
 import { WorkspaceLayout } from "./WorkspaceLayout";
 
@@ -67,6 +70,13 @@ function DraftProbe() {
   );
 }
 
+/** An outlet page that reads a question's investigation plan. */
+function InvestigationPlanProbe() {
+  const { pqId = "" } = useParams();
+  const q = useInvestigationPlan(useTeamPlan(), pqId);
+  return <p>{q.data?.rows.length === 0 ? "No technical questions" : "Loading"}</p>;
+}
+
 /** An outlet page that shows the workspace's systems. */
 function SystemsProbe() {
   const { wsId = "" } = useParams();
@@ -110,6 +120,7 @@ function layout(who: Me, url: string, routes: Record<string, unknown> = {}) {
         <Route path="attack" element={<AttackPage />} />
         <Route path="requirements" element={<RequirementsProbe />} />
         <Route path="plan-list" element={<PlanListProbe />} />
+        <Route path="plan/:pqId" element={<InvestigationPlanProbe />} />
       </Route>
     </Routes>,
     { me: who, path: "*", url },
@@ -334,6 +345,22 @@ describe("workspace live updates", () => {
     await new Promise((settle) => window.setTimeout(settle, 400)); // past the 150 ms debounce
 
     expect(api.called("GET /workspaces/ws_1/plan/list")).toHaveLength(calls);
+  });
+
+  it.each([
+    { change: "the plan changed", type: "plan", calls: 2 },
+    { change: "the requirements, which a question may sit under, changed", type: "requirements", calls: 2 },
+    { change: "a card posted", type: "investigation", calls: 1 },
+  ])("after $change, fetches a question's investigation plan $calls time(s) in all", async ({ type, calls }) => {
+    const rows = "GET /workspaces/ws_1/plan/questions/pqn_1/rows";
+    const api = layout(me, "/w/ws_1/plan/pqn_1", { [rows]: investigationPlan([]) });
+
+    await screen.findByText("No technical questions");
+    await waitFor(() => expect(stream("ws_1")).toBeDefined());
+    stream("ws_1").emit("message", { topic: "ws:ws_1", type });
+    await new Promise((settle) => window.setTimeout(settle, 400)); // past the 150 ms debounce
+
+    expect(api.called(rows)).toHaveLength(calls);
   });
 
   it.each([

@@ -103,6 +103,8 @@ export function question(o: Partial<PlanQuestion> = {}): PlanQuestion {
     owner: null,
     answer: null,
     reopened: null,
+    rows: 0,
+    rows_answered: 0,
     by: MARA,
     at,
     updated_at: at,

@@ -1,0 +1,63 @@
+// A question's investigation plan: loading it and changing it (SPEC 2.21). Its query sits under the plan's own key, so
+// the plan's live messages reload it.
+import { useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
+import { api } from "../api";
+import type { InvestigationPlan, StepOutcome, TechQuestion } from "../types";
+import { useReloading, type PlanKey } from "./data";
+import type { PlanSource } from "./listData";
+import type { SentTech } from "./techDraft";
+
+/** The query key of every investigation plan on a team's plan, under the plan's own key. */
+export function investigationPlansKey(planKey: PlanKey): PlanKey {
+  return [...planKey, "question"];
+}
+
+function investigationPlanKey(planKey: PlanKey, pqId: string): PlanKey {
+  return [...investigationPlansKey(planKey), pqId];
+}
+
+/** A question with its investigation plan. */
+export function useInvestigationPlan({ planKey, team }: PlanSource, pqId: string): UseQueryResult<InvestigationPlan> {
+  return useQuery({
+    queryKey: investigationPlanKey(planKey, pqId),
+    queryFn: () => api.get<InvestigationPlan>(`/workspaces/${team.id}/plan/questions/${pqId}/rows`),
+  });
+}
+
+/** What came of a query or an action; what is left out stays as it is. */
+export interface SentResult {
+  outcome?: StepOutcome;
+  note?: string;
+}
+
+/** The changes to an investigation plan, each reloading it once it is saved or refused. */
+export interface TechChanges {
+  /** Added as the last. */
+  add: (t: SentTech) => Promise<TechQuestion>;
+  /** Saved whole, over the version that was read. */
+  save: (id: string, t: SentTech & { version: number }) => Promise<TechQuestion>;
+  remove: (id: string) => Promise<unknown>;
+  /** Answer it; with no text, take its answer back. */
+  answer: (id: string, text: string) => Promise<unknown>;
+  /** Record what came of a query or an action. */
+  record: (stepId: string, result: SentResult) => Promise<unknown>;
+  /** A technical question as it was last loaded; undefined once it is gone. */
+  latest: (id: string) => TechQuestion | undefined;
+}
+
+/** Changing a question's investigation plan. */
+export function useTechChanges({ planKey, team }: PlanSource, pqId: string): TechChanges {
+  const client = useQueryClient();
+  const reload = useReloading(planKey);
+  const base = `/workspaces/${team.id}/plan`;
+  const one = (id: string): string => `${base}/rows/${id}`;
+  return {
+    add: (t) => reload(api.post<TechQuestion>(`${base}/questions/${pqId}/rows`, t)),
+    save: (id, t) => reload(api.put<TechQuestion>(one(id), t)),
+    remove: (id) => reload(api.del(one(id))),
+    answer: (id, text) => reload(api.put(`${one(id)}/answer`, { text })),
+    record: (stepId, result) => reload(api.patch(`${base}/steps/${stepId}`, result)),
+    latest: (id) =>
+      client.getQueryData<InvestigationPlan>(investigationPlanKey(planKey, pqId))?.rows.find((t) => t.id === id),
+  };
+}

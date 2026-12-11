@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useLabels } from "@shared/auth";
 import { AreaPlanPage } from "@shared/plan/AreaPlanPage";
+import { AreaQuestionPage } from "@shared/plan/AreaQuestionPage";
 import { teamsWaiting, usePlansWaiting } from "@shared/plan/data";
 import { RequirementsPage } from "@shared/requirements/RequirementsPage";
 import { AppShell, type NavItem } from "@shared/shell";
@@ -103,6 +104,7 @@ export function IntelApp(): ReactElement {
           path="/plan/:wsId"
           element={<AreaPlanPage planKey={ik.plan} listKey={ik.requirements} waitingKey={ik.plansWaiting} />}
         />
+        <Route path="/plan/:wsId/:pqId" element={<AreaQuestionPage planKey={ik.plan} listKey={ik.requirements} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

@@ -7,7 +7,7 @@ carry the organization, so export, handover and purge cover them.
 Three new tables, nothing else changed; the downgrade drops them, their indexes first.
 
 Revision ID: 0028_plan_rows
-Revises: 0026_plan_questions
+Revises: 0027_plan_unexpected_tactics
 Create Date: 2026-12-10 15:12:40
 """
 

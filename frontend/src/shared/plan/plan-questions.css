@@ -171,6 +171,14 @@
   margin: -3px 0;
 }
 
+.plan-q-link {
+  color: inherit;
+}
+
+.plan-q-link:hover {
+  color: var(--accent);
+}
+
 .plan-q-text {
   font-weight: 550;
   line-height: 1.4rem;

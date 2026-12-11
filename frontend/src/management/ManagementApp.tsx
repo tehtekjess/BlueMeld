@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useLabels, useMe } from "@shared/auth";
 import { AreaPlanPage } from "@shared/plan/AreaPlanPage";
+import { AreaQuestionPage } from "@shared/plan/AreaQuestionPage";
 import { teamsWaiting, usePlansWaiting } from "@shared/plan/data";
 import { RequirementsPage } from "@shared/requirements/RequirementsPage";
 import { AppShell, type NavItem } from "@shared/shell";
@@ -95,6 +96,7 @@ export function ManagementApp(): ReactElement {
           path="/plan/:wsId"
           element={<AreaPlanPage planKey={mk.plan} listKey={mk.requirements} waitingKey={mk.plansWaiting} />}
         />
+        <Route path="/plan/:wsId/:pqId" element={<AreaQuestionPage planKey={mk.plan} listKey={mk.requirements} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

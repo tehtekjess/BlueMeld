@@ -32,16 +32,19 @@ function sameControl({ name, parts }: Had): HTMLElement | null {
   return partOf(parts[0])?.querySelector<HTMLElement>(`[aria-label="${CSS.escape(name)}"]`) ?? null;
 }
 
+/** What takes the focus for a part of the list: its heading, or a link marked so. */
+const TAKES_FOCUS = "[tabindex='-1'], [data-takes-focus]";
+
 /** The place a lost focus goes otherwise: the heading of the closest part it was in that is still there, else the
  * list's own. */
 function placeFor({ parts }: Had, fallback: HTMLElement | null): HTMLElement | null {
   const part = parts.map(partOf).find((p) => p !== null);
-  return part?.querySelector<HTMLElement>("[tabindex='-1']") ?? fallback;
+  return part?.querySelector<HTMLElement>(TAKES_FOCUS) ?? fallback;
 }
 
 /** Give the focus to a row of the list, by its id, where the reader sees it. Nothing happens when it isn't there. */
 export function focusRow(id: string): void {
-  const words = partOf(id)?.querySelector<HTMLElement>("[tabindex='-1']");
+  const words = partOf(id)?.querySelector<HTMLElement>(TAKES_FOCUS);
   words?.focus({ preventScroll: true });
   words?.scrollIntoView({ block: "center" });
 }

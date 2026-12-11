@@ -19,6 +19,7 @@ export interface PlanRows {
   reader: Reader;
   /** The reader is someone who can own a question. */
   owns: boolean;
+  source: PlanSource;
   list: PlanList;
   /** Every tactic, with all that is under it. */
   groups: readonly TacticGroup[];
@@ -54,6 +55,7 @@ export function usePlanRows({ list, requirements, source, open }: PlanRowsOption
   return {
     reader: { id: me.user.id, decides: list.decides, orders: list.orders },
     owns: canOwn(me, team.id),
+    source,
     list,
     groups: tacticGroups(list),
     requirements,

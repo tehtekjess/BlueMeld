@@ -9,6 +9,7 @@ import investigationSample from "../test/fixtures/api/management-investigation.j
 import teamsSample from "../test/fixtures/api/teams.json";
 import mgmtPlanSample from "../test/fixtures/api/management-workspace-plan.json";
 import mgmtRequirements from "../test/fixtures/api/management-workspace-plan-requirements.json";
+import { RECORDED } from "../test/investigationPlan";
 import { deciderPlanList, plansWaiting } from "../test/planList";
 import userEvent from "@testing-library/user-event";
 import type { Bulletin, ManagementInvestigation, PlanTop, Team } from "@shared/types";
@@ -208,5 +209,35 @@ describe("Management portal: a team's plan", () => {
     await waitFor(() => expect(api.called(`${plan}/list`).length).toBeGreaterThan(1)); // and its hypotheses
     act(() => FakeEventSource.instances.at(-1)!.emit("message", { topic: "mgmt", type: "requirements" }));
     await waitFor(() => expect(api.called(requirements).length).toBeGreaterThan(1));
+  });
+
+  it("opens the investigation plan of a question on a team's plan, and reloads it when the plan changes", async () => {
+    const team = nth(teams, 0);
+    const { question } = RECORDED.management;
+    const api = renderManagement(`/plan/${team.id}/${question.id}`, {
+      "GET /teams": teams,
+      "GET /workspaces/:ws/plan/questions/:pq/rows": RECORDED.management,
+      "GET /workspaces/:ws/plan/requirements": mgmtRequirements,
+    });
+
+    expect(await screen.findByRole("heading", { level: 1, name: question.text })).toBeInTheDocument();
+    expect(link(/^Plans/)).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: `Plan · ${team.name}` })).toHaveAttribute(
+      "href",
+      `/plan/${team.id}#${question.id}`,
+    );
+    const rows = `GET /workspaces/${team.id}/plan/questions/${question.id}/rows`;
+    await waitFor(() => expect(FakeEventSource.instances.at(-1)?.url).toContain("mgmt"));
+    const before = api.called(rows).length;
+    act(() =>
+      FakeEventSource.instances.at(-1)!.emit("message", { topic: "mgmt", type: "plan", workspace_id: team.id }),
+    );
+    await waitFor(() => expect(api.called(rows).length).toBeGreaterThan(before));
+  });
+
+  it("says when the team of a question's investigation plan isn't in the incident", async () => {
+    renderManagement("/plan/ws_gone/pqn_1", { "GET /teams": teams });
+
+    expect(await screen.findByText("Plan not found")).toBeInTheDocument();
   });
 });
