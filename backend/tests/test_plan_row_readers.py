@@ -119,10 +119,12 @@ def test_management_reads_no_raw_evidence_in_the_name_of_a_card(org, mgmt, q):
     note = post_card(org.lead, made["id"], "Looks like a beacon")
     _worked(org, q, made["id"], [made["card"]["id"], note])
     _view(org, "live")
-
     assert _labels(only_row(mgmt, org, q)) == ["proxy log", "Looks like a beacon"]
-    mine, _ = _labels(only_row(org.lead, org, q))
-    assert mine.startswith(RAW)
+
+    org.lead.ok("patch", f"/v1/evidence/{made['evidence']['id']}", json={"caption": ""})
+
+    assert _labels(only_row(mgmt, org, q)) == ["Evidence", "Looks like a beacon"]
+    assert _labels(only_row(org.lead, org, q))[0].startswith(RAW)
     live = mgmt.ok("get", f"/v1/management/investigations/{made['id']}")
     assert RAW not in json.dumps(live)  # the rule it follows
 
@@ -143,6 +145,7 @@ def test_management_is_not_told_of_the_coachs_cards(org, db, mgmt, q):
 def test_someone_in_management_who_is_on_the_team_reads_it_as_the_team(org, q):
     both = org.person("both@other.test", [{"role": "management"}, {"role": "investigator", "workspace_id": org.ws_id}])
     made = new_board(org.lead, org.ws_id)
+    org.lead.ok("patch", f"/v1/evidence/{made['evidence']['id']}", json={"caption": ""})
     row = _worked(org, q, made["id"], [made["card"]["id"]])
 
     assert only_row(both, org, q) == row

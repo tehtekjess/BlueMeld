@@ -208,6 +208,16 @@ def test_a_card_is_named_by_a_few_of_its_words(org, hunter, q, inv, step):
     assert shown["label"].endswith("…") and len(shown["label"]) <= 80
 
 
+def test_a_card_that_is_evidence_is_named_by_its_caption(org, hunter, q, inv, step):
+    """Not by the line of a log it is."""
+    card = post_card(hunter, inv, "2026-09-20T10:00:00Z proxy src=WKS-OPS-11", kind="excerpt")
+    hunter.ok("post", f"/v1/cards/{card}/promote-evidence", json={"caption": "Proxy log: the first call"})
+
+    done(cite(hunter, org, step, [card]))
+
+    assert steps_of(only_row(hunter, org, q))[0]["cards"] == [{"id": card, "label": "Proxy log: the first call"}]
+
+
 def test_a_card_with_no_text_is_named_by_its_file(org, hunter, q, inv, step):
     """A screenshot or a file dropped on the investigation, with a caption or without."""
     for caption in ("", "What the mail looked like"):
