@@ -568,7 +568,9 @@ describe("Intel board reader: moving to another board", () => {
 });
 
 describe("Intel board reader: the questions on the team's plan it serves", () => {
-  const plan = planSample as unknown as BoardPlan;
+  // it works none of their technical questions, or unlinking one would ask first (BoardPlan.test.tsx)
+  const recorded = planSample as unknown as BoardPlan;
+  const plan: BoardPlan = { ...recorded, questions: recorded.questions.map((q) => ({ ...q, worked_rows: [] })) };
   const [first, second] = plan.questions as [BoardPlanQuestion, BoardPlanQuestion];
   const planUrl = `PUT /investigations/${inv.id}/plan`;
 
