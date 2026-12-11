@@ -3581,7 +3581,7 @@ Query parameters:
 - **Layout:**
   - A reply banner, when replying: **Replying to {name}:** {first 80 chars} **cancel**.
   - **The coach line**, above the textarea (not while the coach is paused), from `GET /me/coach` (5), read every 2 seconds while the coach is answering the person's question and every 30 seconds otherwise, and again whenever a card changes on the board. The page counts the coach as answering only until the time `busy` gives (`until`; the line clears then, even with no new read) and not while the status can't be read (a failed read keeps the last one); this holds for the line, the badge below and the **@coach** dialog:
-    - while it is answering their question: a spinner and **The coach is answering your question… You can ask again once it has answered.** (**…your question on another board…** when it is another board's);
+    - while it is answering their question: a spinner and **The coach is answering your question… You can ask again once it has answered.** (**…your question on another board…** when it is another board's, **…your question on a team's plan…** when it is about a plan, 5);
     - when a model may answer: **Coach answers from** and a switch **Model** / **Question bank** (their choice, saved at once with `PUT /me/coach`), then, for Model, **Model answers left: {n} of {limit} this hour · {n} of {limit} today** (a part without a limit left out; **No limit on model answers** with neither), or, for Question bank, **No model is asked**;
     - when no model may answer: **The coach answers from the question bank.**
   - The textarea (aria "New card"). It grows with its lines from 2 to 10 rows, and is monospace in Excerpt and Query modes.

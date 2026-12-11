@@ -24,14 +24,20 @@ export function allowanceText(a: CoachStatus["allowance"]): string {
   return parts.length ? `Model answers left: ${parts.join(" · ")}` : "No limit on model answers";
 }
 
+/** Where the question being answered was asked, when it isn't this board: another board, or a team's plan (which has
+ * no board). */
+function whereAsked(busy: CoachStatus["busy"], invId: string): string {
+  if (!busy) return "";
+  if (busy.investigation_id === null) return " on a team's plan";
+  return busy.investigation_id === invId ? "" : " on another board";
+}
+
 function Busy({ status, invId }: { status: CoachStatus; invId: string }): ReactElement {
-  const elsewhere = status.busy?.investigation_id && status.busy.investigation_id !== invId;
   return (
     <div className="coach-line busy" role="status">
       <Spinner size={12} />
       <span>
-        The coach is answering your question{elsewhere ? " on another board" : ""}… You can ask again once it has
-        answered.
+        The coach is answering your question{whereAsked(status.busy, invId)}… You can ask again once it has answered.
       </span>
     </div>
   );

@@ -103,6 +103,15 @@ describe("The coach line above the composer", () => {
     );
   });
 
+  it("says when the question being answered is about a team's plan", async () => {
+    mockApi({ "GET /me/coach": { ...answering, busy: { ...answering.busy!, investigation_id: null } } });
+    renderInBoard(<CoachLine invId={inv.id} />);
+
+    expect((await screen.findByText(/The coach is answering your question/)).closest(".coach-line")).toHaveTextContent(
+      "answering your question on a team's plan…",
+    );
+  });
+
   it("stops saying the coach is answering when its time is up, with no new read (regression: the line stayed)", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     mockApi({ "GET /me/coach": answeringFor(MINUTE_MS) });
