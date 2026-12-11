@@ -55,8 +55,8 @@ class Parts:
         return [source for each in self.sources.values() for source in each]
 
     def all_steps(self) -> list[PlanStep]:
-        """The steps, whatever source they are on."""
-        return [step for each in self.steps.values() for step in each]
+        """The steps, whatever source they are on, in the order of the sources."""
+        return [step for source in self.all_sources() for step in self.steps.get(source.id, ())]
 
 
 def parts_of(db: Session, rows: Sequence[PlanRow]) -> Parts:
