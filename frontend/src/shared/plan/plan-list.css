@@ -61,8 +61,11 @@
   flex: 1 1 auto;
 }
 
-/* a button that wraps to a line of its own keeps to the right */
-.plan-list-head > .btn:last-child {
+/* at the right, and there too when they wrap to a line of their own: folding every tactic, and the Download menu */
+.plan-list-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin-left: auto;
 }
 

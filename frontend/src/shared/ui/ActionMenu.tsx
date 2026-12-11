@@ -1,4 +1,4 @@
-import { Fragment, useId, useRef, type ReactElement, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, type ReactElement, type ReactNode, type RefObject } from "react";
 import { Check } from "lucide-react";
 import { Button } from "./Button";
 import { Menu, type MenuPlacement } from "./Menu";
@@ -30,6 +30,8 @@ export interface ActionMenuProps {
     describedBy?: string;
     variant?: "primary" | "ghost" | "default";
     size?: "sm" | "md";
+    /** What was picked is still under way: it shows a spinner, and is disabled until it ends. */
+    busy?: boolean;
   };
   /** The actions, in groups; a group with none is left out. */
   groups: readonly MenuActions[];
@@ -39,9 +41,10 @@ export interface ActionMenuProps {
 }
 
 /** A button that opens a menu of actions. Picking one closes the menu and gives the focus back to the button first, so
- * a dialog it opens gives the focus back there too. */
+ * a dialog it opens gives the focus back there too, and so does an action that keeps the button busy. */
 export function ActionMenu({ button, groups, align, placement, width }: ActionMenuProps): ReactElement {
   const opener = useRef<HTMLButtonElement | null>(null);
+  const picked = useFocusBackWhenDone(opener, button.busy);
   const shown = groups.filter((g) => g.actions.length > 0);
   return (
     <Menu
@@ -54,6 +57,7 @@ export function ActionMenu({ button, groups, align, placement, width }: ActionMe
           size={button.size}
           variant={button.variant}
           icon={button.icon}
+          busy={button.busy}
           aria-label={button.label}
           aria-describedby={button.describedBy}
           aria-expanded={isOpen}
@@ -72,6 +76,7 @@ export function ActionMenu({ button, groups, align, placement, width }: ActionMe
               onPick={(a) => {
                 close();
                 opener.current?.focus();
+                picked();
                 a.onPick();
               }}
             />
@@ -80,6 +85,21 @@ export function ActionMenu({ button, groups, align, placement, width }: ActionMe
       }
     </Menu>
   );
+}
+
+/** A browser takes the focus off a button while it is disabled, as a busy one is. Once the action picked is no longer
+ * busy, the focus comes back to the button, unless something else has taken it meanwhile. Returns what a pick calls. */
+function useFocusBackWhenDone(opener: RefObject<HTMLButtonElement | null>, busy: boolean | undefined): () => void {
+  const picking = useRef(false);
+  useEffect(() => {
+    if (busy) return;
+    const lost = document.activeElement === null || document.activeElement === document.body;
+    if (picking.current && lost) opener.current?.focus();
+    picking.current = false;
+  }, [busy, opener]);
+  return () => {
+    picking.current = true;
+  };
 }
 
 function Group({ group, onPick }: { group: MenuActions; onPick: (a: MenuAction) => void }): ReactElement {

@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { Button } from "../ui/Button";
 import { Seg } from "../ui/Seg";
 import { waitingCount, type PlanFilter } from "./planFilter";
+import { PlanDownload } from "./PlanDownload";
 import { PlanFilters } from "./PlanFilters";
 import type { PlanRows } from "./planRows";
 import { countsLine, type PlanView, type Shown } from "./planShown";
@@ -28,8 +29,8 @@ export const LIST_TITLE_ID = "plan-list-title";
 const VIEW_LABEL_ID = "plan-view-label";
 
 /** The list's heading; how it is arranged, and what it can be narrowed to; how much of the plan it shows, with a button
- * that shows all of it again; how much waits (a button that shows that alone); and a button that folds or opens every
- * tactic. */
+ * that shows all of it again; how much waits (a button that shows that alone); and at the right, a button that folds or
+ * opens every tactic, and the plan's Download menu. */
 export function PlanListHead(props: PlanListHeadProps): ReactElement {
   const { plan, shown, view, onView, filter, onFilter, onAll, titleRef } = props;
   const { list } = plan;
@@ -52,8 +53,10 @@ export function PlanListHead(props: PlanListHeadProps): ReactElement {
         </Button>
       )}
       <WaitingLink {...props} />
-      <span className="spacer" />
-      <FoldAll {...props} />
+      <span className="plan-list-tools">
+        <FoldAll {...props} />
+        <PlanDownload wsId={plan.source.team.id} />
+      </span>
     </div>
   );
 }
