@@ -39,7 +39,7 @@ from bluemeld.integrations.models import Job, JobStatus
 from bluemeld.worker import MAX_JOB_ATTEMPTS
 
 from agents_testkit import FakeClaude
-from conftest import run_jobs
+from conftest import UserClient, run_jobs
 from helpers import new_board
 from small_org import SmallOrg
 
@@ -347,10 +347,16 @@ def test_a_question_holds_the_person_for_three_minutes_at_most(org, monkeypatch,
     assert ask(org.lead, org).status_code == HTTPStatus.CREATED
 
 
-def test_a_plan_takes_twelve_runs_in_ten_minutes(org, monkeypatch, db):
-    for _ in range(12):
-        reviewed(org.mgmt, org)  # with no model, each ends at once
+def _reviewed_by_a_model(c: UserClient, org: SmallOrg, times: int) -> None:
+    """`times` reviews by `c`, each answered by the model before the next is asked for."""
+    for _ in range(times):
+        reviewed(c, org)
+        run_jobs()
+
+
+def test_a_plan_takes_twelve_runs_that_may_ask_a_model_in_ten_minutes(org, monkeypatch, db, claude):
     allow_models(org, monkeypatch)
+    _reviewed_by_a_model(org.mgmt, org, 12)
 
     for r in (review(org.lead, org), ask(org.lead, org)):
         assert (r.status_code, r.json()["detail"]) == (HTTPStatus.TOO_MANY_REQUESTS, RATE_LIMITED)
@@ -360,11 +366,29 @@ def test_a_plan_takes_twelve_runs_in_ten_minutes(org, monkeypatch, db):
     assert review(org.lead, org).status_code == HTTPStatus.CREATED
 
 
-def test_each_plan_has_a_rate_limit_of_its_own_and_a_board_is_not_held_by_it(org):
+def test_reviews_that_ask_no_model_dont_count_toward_the_plans_rate_limit(org, monkeypatch, claude):
+    for _ in range(13):
+        reviewed(org.mgmt, org)  # with no model, each ends at once with its checks
+
+    allow_models(org, monkeypatch)
+
+    assert ask(org.lead, org).status_code == HTTPStatus.CREATED
+
+
+def test_at_the_plans_rate_limit_a_review_that_asks_no_model_is_still_given(org, monkeypatch, claude):
+    allow_models(org, monkeypatch)
+    _reviewed_by_a_model(org.mgmt, org, 12)
+    org.lead.ok("put", "/v1/me/coach", json={"source": "bank"})
+
+    assert reviewed(org.lead, org)["status"] == "offline"
+
+
+def test_each_plan_has_a_rate_limit_of_its_own_and_a_board_is_not_held_by_it(org, monkeypatch, claude):
+    allow_models(org, monkeypatch)
     other_ws = org.workspace("Second team")
     board = new_board(org.lead, org.ws_id, complete=False)["id"]
-    for _ in range(12):
-        reviewed(org.mgmt, org)
+    run_jobs()  # the new board's opening question
+    _reviewed_by_a_model(org.mgmt, org, 12)
 
     assert org.mgmt.post(f"/v1/workspaces/{other_ws}/plan/coach/review").status_code == HTTPStatus.CREATED
     assert org.lead.post(f"/v1/investigations/{board}/coach", json={}).status_code == HTTPStatus.ACCEPTED

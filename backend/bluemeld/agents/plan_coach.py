@@ -6,7 +6,8 @@ facts (`plan_coach_job.py`); otherwise it ends at once with the checks alone: `o
 `limited` (their allowance is used up). A question needs a model, and is refused when none may answer.
 
 The board's rules hold on a plan: the pause, one question at a time for each person (a board's or a plan's), the
-model allowance, and a rate limit, here for each team's plan. A request holds the team's row, then the person's,
+model allowance, and a rate limit, here for each team's plan, which counts only the runs that may ask a model (a
+review that ends with its checks alone costs no model, so it neither counts nor is refused). A request holds the team's row, then the person's,
 while it reads what it decides on, so two requests at the same instant count each other. A run is logged when it is
 asked for, as on a board, with its workspace and no investigation. The coach never changes the plan: it writes no
 audit entry, and publishes no live update. Nothing here commits."""
@@ -69,20 +70,32 @@ def request_review(db: Session, p: Principal, ws: Workspace) -> AgentMessage:
 
     Raises:
         HTTPException: 409 while the coach is paused, or the person's last question is still being answered; 429
-            when the plan reached its rate limit.
+            when the plan reached its rate limit and a model would add to the review.
     """
     org = org_of(db, p)
     _hold(db, p, ws)
-    _require_free(db, p, ws, org)
+    _require_unpaused(org)
+    _require_not_busy(db, p)
+    alone = _checks_alone(db, p, org)
+    if alone is None:
+        _require_under_rate_limit(db, ws)
     review: PlanReviewRecord = {"checks": plan_checks(db, ws), "observations": [], "reading": None}
     run = _run(db, p, ws, CoachTrigger.PLAN_REVIEW, review=review)
-    if not model_answers(db, p, org):
-        run.status = AgentStatus.OFFLINE
-    elif used_up(db, org, p.id) is not None:
-        run.status = AgentStatus.LIMITED
-    else:
+    if alone is None:
         _queue(db, run)
+    else:
+        run.status = alone
     return run
+
+
+def _checks_alone(db: Session, p: Principal, org: Organization) -> AgentStatus | None:
+    """How a review of the person's ends with its checks alone: `offline` when no model may answer them, `limited`
+    when their allowance is used up; None when a model may add to it."""
+    if not model_answers(db, p, org):
+        return AgentStatus.OFFLINE
+    if used_up(db, org, p.id) is not None:
+        return AgentStatus.LIMITED
+    return None
 
 
 def request_ask(db: Session, p: Principal, ws: Workspace, text: str) -> AgentMessage:
@@ -101,7 +114,8 @@ def request_ask(db: Session, p: Principal, ws: Workspace, text: str) -> AgentMes
         raise HTTPException(HTTPStatus.CONFLICT, NEEDS_MODEL)
     if source_of(db, p) == CoachSource.BANK:
         raise HTTPException(HTTPStatus.CONFLICT, CHOSE_BANK)
-    _require_free(db, p, ws, org)
+    _require_not_busy(db, p)
+    _require_under_rate_limit(db, ws)
     window = used_up(db, org, p.id)
     if window is not None:
         raise HTTPException(
@@ -127,17 +141,22 @@ def _require_unpaused(org: Organization) -> None:
         raise HTTPException(HTTPStatus.CONFLICT, f"The coach is paused by the {org.labels()['intel_cell']}")
 
 
-def _require_free(db: Session, p: Principal, ws: Workspace, org: Organization) -> None:
-    """409 while the coach is paused, or still answering the person's last question; 429 at the plan's rate limit,
-    which counts every run asked for on the plan in the window, queued ones too."""
-    _require_unpaused(org)
+def _require_not_busy(db: Session, p: Principal) -> None:
+    """409 while the coach is still answering the person's last question, on a board or a plan."""
     if busy_run(db, p.id) is not None:
         raise HTTPException(HTTPStatus.CONFLICT, BUSY)
+
+
+def _require_under_rate_limit(db: Session, ws: Workspace) -> None:
+    """429 at the plan's rate limit, which counts the runs asked for on the plan in the window that may ask a model
+    (`assisted`), queued ones too; a review that ended with its checks alone, or a run that asked no model after all,
+    counts for nothing."""
     recent = select(func.count()).where(
         AgentMessage.workspace_id == ws.id,
         AgentMessage.investigation_id.is_(None),
         AgentMessage.agent == AgentName.COACH,
         AgentMessage.trigger.in_(PLAN_TRIGGERS),
+        AgentMessage.assisted.is_(True),
         AgentMessage.created_at >= utcnow() - RATE_LIMIT_WINDOW,
     )
     if (db.scalar(recent) or 0) >= RATE_LIMIT_PER_10_MIN:

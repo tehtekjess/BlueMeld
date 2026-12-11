@@ -11,13 +11,14 @@ from functools import partial
 from http import HTTPStatus
 
 import pytest
-from plan_coach_kit import QUESTION, RATE_LIMITED, allow_models, coach_url, logged, reviewed
+from plan_coach_kit import QUESTION, RATE_LIMITED, allow_models, coach_url, logged
 
 from bluemeld.agents import plan_coach
 from bluemeld.agents.coach import RATE_LIMIT_PER_10_MIN
 from bluemeld.agents.coach_status import BUSY
 
 from agents_testkit import FakeClaude
+from conftest import run_jobs
 from helpers import at_once, held_together, outcomes, tab
 from small_org import SmallOrg
 
@@ -58,8 +59,10 @@ def test_a_review_and_a_question_of_one_person_at_the_same_instant_one_waits(app
 
 
 def test_two_people_at_the_same_instant_never_pass_the_plans_rate_limit(app, org, monkeypatch, db):
+    allow_models(org, monkeypatch)
     for _ in range(RATE_LIMIT_PER_10_MIN - 1):
-        reviewed(org.mgmt, org)  # with no model, each ends at once and holds nobody
+        org.mgmt.ok("post", coach_url(org, "/ask"), json={"question": QUESTION})
+        run_jobs()  # answered, so it holds nobody
     sends = [partial(tab(app, c).post, coach_url(org, "/review")) for c in (org.lead, org.intel_lead)]
 
     with held_together(monkeypatch, [(plan_coach, "_hold")], len(sends)):
