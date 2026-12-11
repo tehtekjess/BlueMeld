@@ -23,7 +23,7 @@ export function LinkQuestions({ inv, linked, source, onClose }: LinkQuestionsPro
   const noun = useInvestigationNoun();
   const list = usePlanList(planKey, team.id);
   const changes = useLinkChanges(planKey, team.id);
-  const picks = useLinkPicks(linked);
+  const picks = useLinkPicks(linked, list.data && questionChoices(list.data));
   return (
     <LinkDialog
       title={`Link questions to this ${noun.one}`}

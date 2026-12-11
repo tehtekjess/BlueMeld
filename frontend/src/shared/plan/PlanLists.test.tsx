@@ -183,7 +183,7 @@ describe("The hypotheses of a team's plan", () => {
     expect(listed()).toEqual(groups.flatMap((g) => g.hypotheses.map((h) => h.text)));
     for (const g of groups) expect(listed(group(g.name))).toEqual(g.hypotheses.map((h) => h.text));
     const current = list.hypotheses.filter((h) => h.state === "current").length;
-    expect(screen.getByText(`${current} hypotheses · 4 of 13 questions answered`)).toBeInTheDocument();
+    expect(screen.getByText(`${current} hypotheses · 4 of 13 questions answered · 4 in progress`)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^4 waiting for approval/ })).toBeInTheDocument();
   });
 

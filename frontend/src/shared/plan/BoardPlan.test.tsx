@@ -5,7 +5,7 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { BoardPlan as Plan, BoardPlanQuestion } from "@shared/types";
 import { failOnce, latestToast, mockApi, renderPage, reply } from "../../test/render";
-import { answered, planList, question, reopened, worked } from "../../test/planList";
+import { answered, LEE, planList, question, reopened, worked } from "../../test/planList";
 import { BoardPlan } from "./BoardPlan";
 import { BoardPlanLine } from "./BoardPlanLine";
 import { useBoardPlan } from "./linkData";
@@ -24,7 +24,9 @@ function some(n: number): BoardPlanQuestion[] {
 describe("The line under an investigation's header", () => {
   function line(questions: BoardPlanQuestion[], onAll = vi.fn()) {
     mockApi({});
-    const { container } = renderPage(<BoardPlanLine questions={questions} planPath="/w/ws_1/plan" onAll={onAll} />);
+    const { container } = renderPage(<BoardPlanLine questions={questions} planPath="/w/ws_1/plan" onAll={onAll} />, {
+      me: hunter,
+    });
     return { onAll, box: container.querySelector(".plan-board-line") };
   }
 
@@ -32,11 +34,11 @@ describe("The line under an investigation's header", () => {
     expect(line([]).box).toBeNull();
   });
 
-  it("names its one question, as a link to it on the plan", () => {
+  it("names its one question, as a link to its page", () => {
     const { box } = line(some(1));
 
     expect(box).toHaveTextContent("Plan question:Question 1?");
-    expect(screen.getByRole("link", { name: "Question 1?" })).toHaveAttribute("href", "/w/ws_1/plan#pqn_1");
+    expect(screen.getByRole("link", { name: "Question 1?" })).toHaveAttribute("href", "/w/ws_1/plan/pqn_1");
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -47,6 +49,13 @@ describe("The line under an investigation's header", () => {
     expect(screen.getByRole("link")).toHaveTextContent("Question 2?");
     await userEvent.click(screen.getByRole("button", { name: "and 3 more" }));
     expect(onAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("names the reader's own before the others', while it is still to be answered", () => {
+    const [first, second, third] = some(3);
+    line([first!, { ...second!, owner: LEE, ...answered() }, { ...third!, owner: LEE }]);
+
+    expect(screen.getByRole("link")).toHaveTextContent("Question 3?");
   });
 
   it("names an answered one when they all are", () => {
@@ -60,7 +69,7 @@ describe("The line under an investigation's header", () => {
 function Drawn({ locked }: { locked?: boolean }): ReactElement {
   const plan = useBoardPlan(source.planKey, INV.id);
   return (
-    <BoardPlan inv={INV} plan={plan} source={source} planPath="/w/ws_1/plan" locked={locked}>
+    <BoardPlan inv={INV} plan={plan} source={source} locked={locked}>
       {({ count, action, body }) => (
         <section aria-label="Plan">
           <span data-testid="count">{count}</span>
@@ -101,7 +110,7 @@ describe("An investigation's Plan section", () => {
     const [first, second] = (await screen.findAllByRole("listitem")) as [HTMLElement, HTMLElement];
     expect(within(first).getByRole("link", { name: "First?" })).toBeInTheDocument();
     expect(within(first).getByText("In progress")).toBeInTheDocument();
-    expect(within(first).getByText("Hypothesis: The actor keeps a way in")).toBeInTheDocument();
+    expect(within(first).getByText("Plan hypothesis: The actor keeps a way in")).toBeInTheDocument();
     expect(within(second).getByText("Reopened")).toBeInTheDocument();
     expect(within(second).getByText("Requirement: How did they get in?")).toBeInTheDocument();
     expect(screen.getByTestId("count")).toHaveTextContent("2");
@@ -188,6 +197,22 @@ describe("An investigation's Plan section", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(api.called("PUT /investigations/inv_1/plan").map((c) => c.body)).toEqual([{ add: [other!.id], remove: [] }]);
     expect(screen.getByRole("button", { name: "Link a question" })).toHaveFocus();
+  });
+
+  it("lets go of a question that has left the plan, which would have every save refused", async () => {
+    let list = planList();
+    const [mine] = list.questions.filter((q) => q.state === "current");
+    const api = open(plan([]), { [`GET ${PLAN}/list`]: () => list });
+    await userEvent.click(await screen.findByRole("button", { name: "Link a question" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Link questions to this investigation" }));
+    await userEvent.click(await dialog.findByRole("checkbox", { name: mine!.text }));
+    expect(dialog.getByRole("button", { name: "Save" })).toBeEnabled();
+
+    list = { ...list, questions: list.questions.filter((q) => q !== mine) };
+    await api.reload();
+
+    await waitFor(() => expect(dialog.queryByRole("checkbox", { name: mine!.text })).not.toBeInTheDocument());
+    expect(dialog.getByRole("button", { name: "Save" })).toBeDisabled();
   });
 
   it.each([

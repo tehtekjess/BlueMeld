@@ -233,6 +233,26 @@ describe("Linking a question to investigations", () => {
     expect(save()).toBeEnabled();
   });
 
+  it("lets go of one that can't be linked any more, which would have every save refused", async () => {
+    let boards = BOARDS;
+    const api = openLists({
+      list: planOf(linked),
+      me: hunter,
+      routes: { [`GET ${PLAN}/investigations`]: () => boards, [`PUT ${LINK_ROUTE}`]: linked },
+    });
+    await loaded();
+    await pick("Any others?", "Link an investigation");
+    await dialog().findByRole("checkbox", { name: "#3 Beacon 3" });
+    await tick("#3 Beacon 3");
+    expect(save()).toBeEnabled();
+
+    boards = BOARDS.filter((b) => b.number !== 3); // merged into another one
+    await api.reload();
+
+    await waitFor(() => expect(dialog().queryByRole("checkbox", { name: "#3 Beacon 3" })).not.toBeInTheDocument());
+    expect(save()).toBeDisabled();
+  });
+
   it("follows what someone else links while it is open, and keeps what was ticked", async () => {
     let q = linked;
     const api = openLists({

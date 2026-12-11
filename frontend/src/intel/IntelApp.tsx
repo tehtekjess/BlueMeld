@@ -51,12 +51,7 @@ const boardPath = (id: string): string => `/b/${id}`;
 
 /** A team's plan, or the first one to open. */
 const PLANS = (
-  <AreaPlanPage
-    planKey={ik.plan}
-    listKey={ik.requirements}
-    waitingKey={ik.plansWaiting}
-    boardPath={boardPath}
-  />
+  <AreaPlanPage planKey={ik.plan} listKey={ik.requirements} waitingKey={ik.plansWaiting} boardPath={boardPath} />
 );
 
 /** The Intel console: its pages, the navigation with the queue, action and question counts, and the

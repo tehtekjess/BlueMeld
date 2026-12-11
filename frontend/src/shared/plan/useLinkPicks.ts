@@ -17,11 +17,13 @@ export interface LinkPicks {
   changed: boolean;
 }
 
-/** The ticks of a checklist over what is `linked` now. They follow it as someone else changes the links meanwhile, but
- * for the ones the reader has changed, so that saving changes those alone. */
-export function useLinkPicks(linked: readonly string[]): LinkPicks {
+/** The ticks of a checklist over what is `linked` now, of what it `offers`, once that is known. They follow both as
+ * someone else changes the plan meanwhile, but for the ones the reader has changed, so that saving changes those alone;
+ * a tick for what isn't offered any more is none. */
+export function useLinkPicks(linked: readonly string[], offers: readonly { id: string }[] | undefined): LinkPicks {
   const [picked, setPicked] = useState<ReadonlyMap<string, boolean>>(new Map());
-  const chosen = new Set([...linked, ...picked.keys()].filter((id) => picked.get(id) ?? true));
+  const there = (id: string): boolean => linked.includes(id) || (offers?.some((x) => x.id === id) ?? true);
+  const chosen = new Set([...linked, ...picked.keys()].filter((id) => (picked.get(id) ?? true) && there(id)));
   const change = {
     add: [...chosen].filter((id) => !linked.includes(id)),
     remove: linked.filter((id) => !chosen.has(id)),

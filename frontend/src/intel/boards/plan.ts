@@ -9,5 +9,11 @@ export function planPath(wsId: string): string {
 
 /** Where the plan of a board's team is loaded from. */
 export function planOf(team: PlanSource["team"]): PlanSource {
-  return { planKey: ik.plan(team.id), listKey: ik.requirements, team, boardPath: (id) => `/b/${id}` };
+  return {
+    planKey: ik.plan(team.id),
+    listKey: ik.requirements,
+    team,
+    at: planPath(team.id),
+    boardPath: (id) => `/b/${id}`,
+  };
 }

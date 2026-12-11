@@ -10,7 +10,7 @@ import type { PlanSource } from "./listData";
 import { OwnerName } from "./OwnerName";
 import { useWayBack } from "./planPlace";
 import { placeOf } from "./planRows";
-import type { Reader } from "./questions";
+import { standingOf, type Reader } from "./questions";
 import { RequirementChips } from "./RequirementChips";
 
 export interface QuestionHeadProps {
@@ -18,7 +18,7 @@ export interface QuestionHeadProps {
   source: PlanSource;
   /** The requirements on the list, in order; null when they couldn't be loaded. */
   requirements: readonly PlanRequirement[] | null;
-  reader: Reader;
+  reader: Pick<Reader, "id" | "orders">;
   /** Choose who owns it. */
   onOwner: () => void;
   titleRef: RefObject<HTMLHeadingElement | null>;
@@ -49,7 +49,7 @@ export function QuestionHead({
         </span>
         <span>
           <span className="sr-only">Status: </span>
-          <StatusBadge status={q.status} />
+          <StatusBadge status={standingOf(q)} />
         </span>
         <span className="plan-meta">
           Owner: <OwnerName owner={q.owner} readerId={reader.id} />

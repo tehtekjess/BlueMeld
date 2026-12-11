@@ -14,7 +14,10 @@ export function LinkInvestigations({ q, source, onClose }: QuestionDialogProps):
   const noun = useInvestigationNoun();
   const all = useLinkable(planKey, team.id);
   const changes = useLinkChanges(planKey, team.id);
-  const picks = useLinkPicks(q.investigations.map((inv) => inv.id));
+  const picks = useLinkPicks(
+    q.investigations.map((inv) => inv.id),
+    all.data,
+  );
   return (
     <LinkDialog
       title={`Link ${noun.many} to this question`}

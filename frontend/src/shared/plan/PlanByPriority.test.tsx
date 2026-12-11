@@ -110,7 +110,7 @@ describe("A plan's questions by priority", () => {
     for (const q of list.questions)
       expect(asked(q.text)).toHaveTextContent(q.requirement?.text ?? parents.get(q.hypothesis_id!)!);
     expect(asked(named("high", true)[0]!)).toHaveTextContent(/^Initial access › The actor got in/);
-    expect(screen.getByText("4 of 13 questions answered")).toBeInTheDocument();
+    expect(screen.getByText("4 of 13 questions answered · 4 in progress")).toBeInTheDocument();
   });
 
   it("keep what is left to answer in view: the answered ones are behind a line at the end that counts them", async () => {

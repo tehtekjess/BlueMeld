@@ -2,8 +2,13 @@ import { describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { useLinkPicks } from "./useLinkPicks";
 
-function picks(linked: string[]) {
-  return renderHook(({ now }) => useLinkPicks(now), { initialProps: { now: linked } });
+const ids = (letters: string) => [...letters].map((id) => ({ id }));
+
+/** The ticks over what is `linked`, of everything that is `offered`. */
+function picks(linked: string[], offered = "abcd") {
+  return renderHook(({ now, offers }) => useLinkPicks(now, ids(offers)), {
+    initialProps: { now: linked, offers: offered },
+  });
 }
 
 describe("What a checklist of links shows ticked", () => {
@@ -38,7 +43,7 @@ describe("What a checklist of links shows ticked", () => {
     const { result, rerender } = picks(["a", "b"]);
     act(() => result.current.choose(new Set(["b", "c"]))); // a unticked, c ticked
 
-    rerender({ now: ["a", "d"] }); // b unlinked and d linked elsewhere
+    rerender({ now: ["a", "d"], offers: "abcd" }); // b unlinked and d linked elsewhere
 
     expect([...result.current.chosen].sort()).toEqual(["c", "d"]);
     expect(result.current.change).toEqual({ add: ["c"], remove: ["a"] });
@@ -48,8 +53,26 @@ describe("What a checklist of links shows ticked", () => {
     const { result, rerender } = picks(["a"]);
     act(() => result.current.choose(new Set(["b"])));
 
-    rerender({ now: ["b"] });
+    rerender({ now: ["b"], offers: "abcd" });
 
     expect(result.current.changed).toBe(false);
+  });
+
+  it("lets go of a tick for what isn't offered any more, which couldn't be saved", () => {
+    const { result, rerender } = picks(["a"]);
+    act(() => result.current.choose(new Set(["a", "b", "c"])));
+
+    rerender({ now: ["a"], offers: "ac" });
+
+    expect([...result.current.chosen]).toEqual(["a", "c"]);
+    expect(result.current.change).toEqual({ add: ["c"], remove: [] });
+  });
+
+  it("keeps what is linked though it isn't offered, and what is ticked until what is offered is known", () => {
+    expect([...picks(["a"], "").result.current.chosen]).toEqual(["a"]);
+
+    const { result } = renderHook(() => useLinkPicks([], undefined));
+    act(() => result.current.choose(new Set(["b"])));
+    expect([...result.current.chosen]).toEqual(["b"]);
   });
 });

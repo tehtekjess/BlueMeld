@@ -1,11 +1,11 @@
 // The board and the questions on its team's plan (SPEC 2.21): the line under its header, the Summary tab's Plan section,
 // and closing it.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { BoardPlan, PlanList } from "@shared/types";
 import { emitLive, latestToast, nth, reply } from "../../../test/render";
-import { emptyPlanList } from "../../../test/planList";
+import { emptyPlanList, LEE } from "../../../test/planList";
 import recordedPlan from "../../../test/fixtures/api/investigation-plan.json";
 import recordedList from "../../../test/fixtures/api/workspace-plan-list.json";
 import { archivedBoard } from "../boardTestKit";
@@ -15,6 +15,8 @@ const plan = recordedPlan as unknown as BoardPlan;
 const list = recordedList as unknown as PlanList;
 const served = plan.questions;
 const first = nth(served, 0);
+/** The first of Lee's own that is still to be answered. */
+const own = served.find((q) => q.owner?.id === LEE.id && q.status !== "answered")!;
 const other = list.questions.find((q) => q.state === "current" && !served.some((x) => x.id === q.id))!;
 const PLAN = "GET /investigations/:id/plan";
 const PLAN_AT = `GET /investigations/${inv.id}/plan`;
@@ -33,8 +35,8 @@ describe("The board's line about the plan", () => {
     await boardLoaded();
 
     await screen.findByText("Plan questions:");
-    const link = within(line()!).getByRole("link", { name: first.text });
-    expect(link).toHaveAttribute("href", `/w/${inv.workspace_id}/plan#${first.id}`);
+    const link = within(line()!).getByRole("link", { name: own.text });
+    expect(link).toHaveAttribute("href", `/w/${inv.workspace_id}/plan/${own.id}`);
     const shown: string[] = [];
     vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) {
       shown.push(this.id);
@@ -118,12 +120,16 @@ describe("Closing a board, and the questions it served", () => {
 
   async function openClosing(extra: Record<string, unknown> = {}) {
     const api = mockBoard({ extra: { [CLOSE]: {}, ...extra } });
-    openBoard();
+    const { client } = openBoard();
     await boardLoaded();
     const head = within(document.querySelector<HTMLElement>(".board-head")!);
     fireEvent.click(head.getByRole("button", { name: "More" }));
     fireEvent.click(head.getByRole("button", { name: "Close" }));
-    return { api, closes: () => api.called(`POST /investigations/${inv.id}/close`).map((c) => c.body) };
+    return {
+      api,
+      reload: () => act(() => client.invalidateQueries()),
+      closes: () => api.called(`POST /investigations/${inv.id}/close`).map((c) => c.body),
+    };
   }
 
   it("asks which it served, the ones linked ticked, and leaves the links when it is passed over", async () => {
@@ -132,6 +138,7 @@ describe("Closing a board, and the questions it served", () => {
     expect(await dialog().findByRole("group", { name: asks })).toBeInTheDocument();
     for (const q of served) expect(dialog().getByRole("checkbox", { name: q.text })).toBeChecked();
     expect(dialog().getByRole("checkbox", { name: other.text })).not.toBeChecked();
+    expect(dialog().getByText("This links it to them, and answers none of them.")).toBeInTheDocument();
     fireEvent.change(reason(), { target: { value: "False alarm" } });
     press();
 
@@ -163,6 +170,20 @@ describe("Closing a board, and the questions it served", () => {
 
     expect(await dialog().findByRole("alert")).toHaveTextContent("The question was not found");
     expect(dialog().getByRole("checkbox", { name: other.text })).toBeChecked();
+  });
+
+  it("can be closed once a question that was ticked has left the plan", async () => {
+    let now = list;
+    const { closes, reload } = await openClosing({ "GET /workspaces/:ws/plan/list": () => now });
+    await dialog().findByRole("group", { name: asks });
+    await userEvent.click(dialog().getByRole("checkbox", { name: other.text }));
+
+    now = { ...list, questions: list.questions.filter((q) => q !== other) };
+    await reload();
+    await waitFor(() => expect(dialog().queryByRole("checkbox", { name: other.text })).not.toBeInTheDocument());
+    press();
+
+    await waitFor(() => expect(closes()).toEqual([{ reason: "" }]));
   });
 
   it("can be closed when the questions can't be loaded", async () => {

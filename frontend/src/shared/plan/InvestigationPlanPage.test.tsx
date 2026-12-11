@@ -13,7 +13,7 @@ import {
   techSource,
   techStep,
 } from "../../test/investigationPlan";
-import { answered, LEE, question, reopened, requirementIds, underRequirement } from "../../test/planList";
+import { answered, LEE, question, reopened, requirementIds, underRequirement, worked } from "../../test/planList";
 import { failOnce, latestToast, nth, reply } from "../../test/render";
 import { AT, PLAN } from "./planTestKit";
 import { editor, grid, openQuestion, PQ, ROWS, stepRow, techListed, techRow } from "./techTestKit";
@@ -55,6 +55,15 @@ describe("A question's investigation plan", () => {
       within(screen.getByRole("list", { name: "Requirements it would help answer" })).getByText("Requirement 1"),
     ).toBeInTheDocument();
     expect(api.unmatched).toEqual([]);
+  });
+
+  it("is in progress while an open investigation works it", async () => {
+    openQuestion({ plan: withQuestion({ investigations: [worked({ status: "open" })] }) });
+
+    await grid();
+
+    const head = screen.getByRole("navigation", { name: "Where this question is" }).parentElement!;
+    expect(head).toHaveTextContent("Status: In progress");
   });
 
   it("shows each technical question: its words, why, TTPs, sources, queries, results and answer", async () => {

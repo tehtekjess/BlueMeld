@@ -10,8 +10,10 @@ import {
   planList,
   question,
   questionChange,
+  reopened,
   requirementIds,
   underRequirement,
+  worked,
 } from "../../test/planList";
 import { tacticGroups } from "./hypotheses";
 import { NO_FILTER, waitingCount, type PlanFilter } from "./planFilter";
@@ -128,6 +130,22 @@ describe("The line beside the list's heading", () => {
     { case: "what waits", filter: { waiting: true }, view: "tactic", says: "4 waiting for approval" },
   ] as const)("counts $case, leaving out what is only suggested", ({ filter, view, says }) => {
     expect(line(list, filter, view)).toBe(says);
+  });
+
+  it("counts the questions that an open investigation works, but for one reopened, until the list is narrowed", () => {
+    const open = { hypothesis_id: "in", investigations: [worked({ status: "open" })] };
+    const l = planList({
+      hypotheses: [inn],
+      questions: [
+        question(open),
+        question({ ...open, investigations: [worked({ status: "closed" })] }),
+        question({ ...open, ...reopened() }),
+        question({ ...open, state: "suggested" }),
+      ],
+    });
+
+    expect(line(l, {}, "priority")).toBe("0 of 3 questions answered · 1 in progress");
+    expect(line(l, { open: true }, "priority")).toBe("3 of 3 questions shown");
   });
 
   it("says nothing of what there is none of", () => {

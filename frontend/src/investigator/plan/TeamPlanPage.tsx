@@ -37,7 +37,9 @@ export function TeamPlanPage(): ReactElement {
         <AddToPlan source={source} />
       </div>
       <TeamPlan source={source} />
-      {starting && <NewInvestigation wsId={wsId} preset={presetFrom(starting)} onClose={() => setStarting(null)} />}
+      {starting && (
+        <NewInvestigation wsId={source.team.id} preset={presetFrom(starting)} onClose={() => setStarting(null)} />
+      )}
     </div>
   );
 }

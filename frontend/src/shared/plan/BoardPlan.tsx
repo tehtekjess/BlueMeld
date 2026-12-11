@@ -13,7 +13,7 @@ import { StatusBadge } from "./badges";
 import { useLinkChanges } from "./linkData";
 import { LinkQuestions } from "./LinkQuestions";
 import type { PlanSource } from "./listData";
-import { questionPath } from "./questionPath";
+import { questionPath } from "./planPlace";
 import { standingOf } from "./questions";
 import { useFocusKept } from "./useFocusKept";
 import { useInvestigationNoun } from "./useInvestigationNoun";
@@ -29,8 +29,6 @@ export interface BoardPlanProps {
   /** The questions it serves, as they load. */
   plan: UseQueryResult<Plan>;
   source: PlanSource;
-  /** The team's plan, in the area that shows the investigation. */
-  planPath: string;
   /** The reader may not change anything here, whatever the plan says. */
   locked?: boolean;
   /** The section around it, given its heading's parts. */
@@ -46,7 +44,7 @@ export interface BoardPlanParts {
 }
 
 /** The parts of an investigation's Plan section, for the section that the area draws. */
-export function BoardPlan({ inv, plan, source, planPath, locked, children }: BoardPlanProps): ReactElement {
+export function BoardPlan({ inv, plan, source, locked, children }: BoardPlanProps): ReactElement {
   const [linking, setLinking] = useState(false);
   const questions = plan.data?.questions ?? [];
   const links = !locked && (plan.data?.links ?? false);
@@ -61,7 +59,7 @@ export function BoardPlan({ inv, plan, source, planPath, locked, children }: Boa
         ),
         body: (
           <QueryView query={plan} errorTitle="Could not load the plan's questions">
-            {() => <Served questions={questions} inv={inv} source={source} planPath={planPath} links={links} />}
+            {() => <Served questions={questions} inv={inv} source={source} links={links} />}
           </QueryView>
         ),
       })}
@@ -77,7 +75,7 @@ export function BoardPlan({ inv, plan, source, planPath, locked, children }: Boa
   );
 }
 
-interface ServedProps extends Pick<BoardPlanProps, "inv" | "source" | "planPath"> {
+interface ServedProps extends Pick<BoardPlanProps, "inv" | "source"> {
   questions: readonly BoardPlanQuestion[];
   /** The reader may unlink one. */
   links: boolean;
@@ -116,7 +114,7 @@ function Served({ questions, links, ...shared }: ServedProps): ReactElement {
 }
 
 const UNDER_LABEL: Readonly<Record<BoardPlanQuestion["under"]["kind"], string>> = {
-  hypothesis: "Hypothesis",
+  hypothesis: "Plan hypothesis", // the investigation has one of its own, on the same tab
   requirement: "Requirement",
 };
 
@@ -124,7 +122,6 @@ function ServedQuestion({
   q,
   inv,
   source,
-  planPath,
   links,
 }: Omit<ServedProps, "questions"> & { q: BoardPlanQuestion }): ReactElement {
   const textId = useId();
@@ -132,7 +129,7 @@ function ServedQuestion({
   return (
     <li className="plan-served-one">
       <div className="plan-served-words">
-        <Link id={textId} to={questionPath(planPath, q.id)}>
+        <Link id={textId} to={questionPath(source.at, q.id)}>
           {q.text}
         </Link>
         <span className="plan-meta plan-served-under" title={under}>

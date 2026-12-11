@@ -3,7 +3,7 @@ import { plural } from "../format";
 import type { PlanList, PlanQuestion } from "../types";
 import { byHypothesis, hypothesesCount, waits, type TacticGroup } from "./hypotheses";
 import { isNarrowed, keeps, waitingCount, type PlanFilter } from "./planFilter";
-import { answeredWords, questionCounts } from "./questions";
+import { answeredWords, questionCounts, standingOf } from "./questions";
 
 /** How the list is arranged: hypotheses and their questions under each tactic, or the questions in the order they are
  * worked. */
@@ -103,8 +103,14 @@ function hypothesesLine(list: PlanList, { groups, narrowed }: Shown): string {
   return `${some} of ${hypothesesCount(all)}`;
 }
 
+/** "4 in progress": the questions that an open investigation works; empty while there are none. */
+function workingWords({ questions }: PlanList): string {
+  const working = questions.filter((q) => q.state === "current" && standingOf(q) === "working").length;
+  return working === 0 ? "" : `${working} in progress`;
+}
+
 function questionsLine(list: PlanList, { questions, narrowed }: Shown): string {
   const all = questionCounts(list.questions);
-  if (all.questions === 0 || !narrowed) return answeredWords(all);
+  if (all.questions === 0 || !narrowed) return [answeredWords(all), workingWords(list)].filter(Boolean).join(" · ");
   return `${questionCounts(questions).questions} of ${plural(all.questions, "question")}`;
 }

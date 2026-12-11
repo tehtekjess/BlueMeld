@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@shared/api";
 import { useBoardPlan } from "@shared/plan/linkData";
+import { questionChoices } from "@shared/plan/links";
 import { usePlanList } from "@shared/plan/listData";
 import { ServedQuestions } from "@shared/plan/ServedQuestions";
 import { useLinkPicks } from "@shared/plan/useLinkPicks";
@@ -16,7 +17,10 @@ export function CloseBoardDialog({ env }: { env: DialogEnv }): ReactElement {
   const planKey = qk.plan(env.wsId);
   const list = usePlanList(planKey, env.wsId);
   const plan = useBoardPlan(planKey, env.invId);
-  const picks = useLinkPicks((plan.data?.questions ?? []).map((q) => q.id));
+  const picks = useLinkPicks(
+    (plan.data?.questions ?? []).map((q) => q.id),
+    list.data && questionChoices(list.data),
+  );
   return (
     <Confirm
       title="Close this board?"

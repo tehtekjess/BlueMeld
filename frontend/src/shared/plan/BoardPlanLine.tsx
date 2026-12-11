@@ -2,8 +2,9 @@
 import type { ReactElement } from "react";
 import { Link } from "react-router-dom";
 import { ClipboardList } from "lucide-react";
+import { useMe } from "../auth";
 import type { BoardPlanQuestion } from "../types";
-import { questionPath } from "./questionPath";
+import { questionPath } from "./planPlace";
 import { isOpen } from "./questions";
 import "./plan.css";
 import "./plan-links.css";
@@ -17,10 +18,12 @@ export interface BoardPlanLineProps {
   onAll: () => void;
 }
 
-/** One line however many there are: the first that is still to be answered, and a button that counts the rest. Nothing
- * when there are none. */
+/** One line however many there are: the first that is still to be answered, of the reader's own before the others', and
+ * a button that counts the rest. Nothing when there are none. */
 export function BoardPlanLine({ questions, planPath, onAll }: BoardPlanLineProps): ReactElement | null {
-  const named = questions.find(isOpen) ?? questions[0];
+  const me = useMe().user.id;
+  const open = questions.filter(isOpen);
+  const named = open.find((q) => q.owner?.id === me) ?? open[0] ?? questions[0];
   if (!named) return null;
   const more = questions.length - 1;
   return (

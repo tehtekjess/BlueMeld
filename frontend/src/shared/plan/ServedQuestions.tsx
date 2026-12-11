@@ -28,13 +28,16 @@ export function ServedQuestions({ list, plan, picks }: ServedQuestionsProps): Re
   const choices = questionChoices(list.data);
   if (choices.length === 0) return null;
   return (
-    <FilterChecklist
-      legend="Which questions on the plan did it serve? (optional)"
-      items={choices}
-      chosen={picks.chosen}
-      onChange={picks.choose}
-      find="Find a question"
-      none="The plan has no questions yet."
-    />
+    <div className="checklist-form">
+      <FilterChecklist
+        legend="Which questions on the plan did it serve? (optional)"
+        items={choices}
+        chosen={picks.chosen}
+        onChange={picks.choose}
+        find="Find a question"
+        none="The plan has no questions yet."
+      />
+      <p className="plan-meta">This links it to them, and answers none of them.</p>
+    </div>
   );
 }

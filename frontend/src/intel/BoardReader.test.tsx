@@ -572,11 +572,11 @@ describe("Intel board reader: the questions on the team's plan it serves", () =>
   const [first, second] = plan.questions as [BoardPlanQuestion, BoardPlanQuestion];
   const planUrl = `PUT /investigations/${inv.id}/plan`;
 
-  it("names one under the header, as a link to it on the team's plan", async () => {
+  it("names one under the header, as a link to its page", async () => {
     openReader();
 
     const link = await screen.findByRole("link", { name: first.text });
-    expect(link).toHaveAttribute("href", `/plan/${inv.workspace_id}#${first.id}`);
+    expect(link).toHaveAttribute("href", `/plan/${inv.workspace_id}/${first.id}`);
   });
 
   it("shows all of them in the Summary tab, where the Intel cell unlinks one", async () => {

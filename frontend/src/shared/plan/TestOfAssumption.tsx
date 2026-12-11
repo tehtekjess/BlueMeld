@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import type { PlanKnown, PlanKnownQuestion } from "../types";
 import { wholePlanAt } from "./planAddress";
-import { questionPath } from "./questionPath";
+import { questionInList } from "./planPlace";
 import { standingLabel, type QuestionStanding } from "./questions";
 
 export interface TestOfAssumptionProps {
@@ -52,7 +52,7 @@ function TestedBy({ q, standing }: { q: PlanKnownQuestion; standing: QuestionSta
   return (
     <span className="plan-know-test">
       <span>Tested by</span>
-      <Link to={questionPath(pathname, q.id, wholePlanAt(params).toString())} title={q.text}>
+      <Link to={questionInList(pathname, q.id, wholePlanAt(params).toString())} title={q.text}>
         {q.text}
       </Link>
       <span>· {stands}</span>
