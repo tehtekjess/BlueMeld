@@ -69,6 +69,18 @@ describe("A menu of actions", () => {
     expect(screen.getByRole("button", { name: "Rename" })).not.toHaveAttribute("aria-pressed");
   });
 
+  it("holds in a tooltip the whole of what a menu may cut, and of nothing else", async () => {
+    const long = "#6 The actor used the finance share's service account to read every folder";
+    const actions = [long, "Copy"].map((label) => ({ label, onPick: vi.fn() }));
+    render(<ActionMenu button={{ label: "More actions" }} groups={[{ label: "Worked in", actions }]} />);
+
+    await userEvent.click(opener());
+
+    expect(screen.getByText(long)).toHaveAttribute("title", long);
+    expect(screen.getByText("Copy")).not.toHaveAttribute("title");
+    expect(screen.getByRole("button", { name: `Worked in: ${long}` })).toBeInTheDocument();
+  });
+
   it("closes when one is picked, the focus going back to its button", async () => {
     const onPick = vi.fn();
     render(<Actions onPick={onPick} />);

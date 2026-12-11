@@ -3,7 +3,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes, useLocation } from "react-router-dom";
 import type { Me, PlanTop, Team } from "@shared/types";
-import { mockApi, nth, renderPage, reply } from "../../test/render";
+import { emitLive, mockApi, nth, renderPage, reply } from "../../test/render";
 import meManagement from "../../test/fixtures/api/me-management.json";
 import meIntel from "../../test/fixtures/api/me-intel-lead.json";
 import teamsSample from "../../test/fixtures/api/teams.json";
@@ -323,5 +323,24 @@ describe("The investigations on a team's plan, in another area", () => {
     const link = await screen.findByRole("link", { name: /^#8 / });
     expect(link).toHaveAttribute("href", "/boards/inv_w");
     expect(await openMenu("Any others?")).not.toContain("Start an investigation");
+  });
+
+  it.each([
+    { what: "a TTP report on one that works a question", type: "ttp", reads: 2 },
+    { what: "one closing", type: "status", reads: 2 },
+    { what: "its title", type: "board", reads: 2 },
+    { what: "a card on it", type: "card", reads: 1 },
+  ])("after $what, read the plan $reads time(s) in all, without waiting for the next reading", async (m) => {
+    const q = question({ investigations: [worked({ id: "inv_w" }), worked({ id: "inv_c", status: "closed" })] });
+    const api = openPlans(`/plan/${blue1.id}`, {
+      routes: { [`GET ${PLAN}/list`]: deciderPlanList({ questions: [q] }) },
+    });
+    await screen.findByRole("heading", { name: LIST });
+
+    await waitFor(() => emitLive("inv:inv_w", m.type));
+    await new Promise((settle) => window.setTimeout(settle, 400)); // past the 150 ms debounce
+
+    expect(api.called(`GET /workspaces/${blue1.id}/plan/list`)).toHaveLength(m.reads);
+    expect(() => emitLive("inv:inv_c")).toThrow("No open live stream"); // one that is closed isn't followed
   });
 });

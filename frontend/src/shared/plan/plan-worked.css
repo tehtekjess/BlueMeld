@@ -88,8 +88,11 @@
 }
 
 /* a quiet button's words are in line with the words over it */
-.plan-tech-worked > span:first-child .btn,
 .plan-tech-cites > .btn:first-child {
+  margin-left: -10px;
+}
+
+.plan-tech-worked > span:first-child .btn {
   margin-left: -10px;
 }
 

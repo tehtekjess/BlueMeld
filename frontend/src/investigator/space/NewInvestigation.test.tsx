@@ -19,6 +19,7 @@ interface CreateBody {
   origin?: string;
   hypothesis?: string;
   plan_question_id?: string;
+  plan_row_id?: string;
 }
 
 const me = meInvestigator as unknown as Me;
@@ -446,6 +447,39 @@ describe("new investigation: for a question on the plan", () => {
       origin: "hypothesis",
       hypothesis: h.text,
       plan_question_id: tasks.id,
+    });
+  });
+
+  describe("from one of a question's technical questions", () => {
+    const fromRow = { ...preset, title: "Any archives?", plan_row_id: "prw_1" };
+    const WORKS = "It works on the technical question it is started from.";
+
+    it("opens filled in from it, and says that it works on it", async () => {
+      const { api } = openDialog({ [LIST]: listed }, fromRow);
+
+      expect(titleBox()).toHaveValue("Any archives?");
+      await waitFor(() => expect(picker()).toHaveDisplayValue(tasks.text));
+      expect(screen.getByText(WORKS)).toBeInTheDocument();
+      create();
+
+      await waitFor(() => expect(api.called(createPath)).toHaveLength(1));
+      expect(sent(api)).toMatchObject({ plan_question_id: tasks.id, plan_row_id: "prw_1" });
+    });
+
+    it.each([
+      { what: "another question", value: loader.id },
+      { what: "none", value: "" },
+    ])("doesn't work on it once $what is chosen", async ({ value }) => {
+      const { api } = openDialog({ [LIST]: listed }, fromRow);
+      await waitFor(() => expect(picker()).toBeEnabled());
+
+      fireEvent.change(picker()!, { target: { value } });
+      expect(screen.queryByText(WORKS)).not.toBeInTheDocument();
+      create();
+
+      await waitFor(() => expect(api.called(createPath)).toHaveLength(1));
+      expect(sent(api).plan_question_id).toBe(value || undefined);
+      expect(sent(api)).not.toHaveProperty("plan_row_id");
     });
   });
 

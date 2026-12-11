@@ -53,6 +53,16 @@ describe("A list to tick", () => {
     expect(box("Requirement 13")).toBeChecked();
   });
 
+  it("finds an item by the line under it too", async () => {
+    const list = items(9).map((i, n) => ({ ...i, hint: n === 4 ? "Posted by Quinn" : "Posted by Lee" }));
+    renderPage(<Harness list={list} />);
+
+    await userEvent.type(find(), "quinn");
+
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+    expect(screen.getByText("Requirement 5")).toBeInTheDocument();
+  });
+
   it("says when nothing matches, and when there is nothing to tick", async () => {
     const { unmount } = renderPage(<Harness list={items(9)} />);
     await userEvent.type(find(), " zzz ");

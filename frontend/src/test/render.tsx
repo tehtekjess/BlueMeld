@@ -236,12 +236,13 @@ export function renderPage(
 /**
  * Send the page a live message on `topic` through the stream it has open for that topic. Throws when no open
  * stream carries the topic, so wrap it in `waitFor` while the page connects: `await waitFor(() => emitLive(topic))`.
+ * `data` is what else the message carries.
  */
-export function emitLive(topic: string, type = "changed"): void {
+export function emitLive(topic: string, type = "changed", data: Record<string, unknown> = {}): void {
   const stream = FakeEventSource.instances.find(
     (s) =>
       s.readyState !== 2 && new URL(s.url, "http://localhost").searchParams.get("topics")?.split(",").includes(topic),
   );
   if (!stream) throw new Error(`No open live stream carries the topic ${topic}`);
-  act(() => stream.emit("message", { topic, type }));
+  act(() => stream.emit("message", { ...data, topic, type }));
 }

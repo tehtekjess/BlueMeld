@@ -359,16 +359,18 @@ describe("workspace live updates", () => {
   });
 
   it.each([
-    { change: "the plan changed", type: "plan", calls: 2 },
-    { change: "the requirements, which a question may sit under, changed", type: "requirements", calls: 2 },
-    { change: "a card posted", type: "investigation", calls: 1 },
-  ])("after $change, fetches a question's investigation plan $calls time(s) in all", async ({ type, calls }) => {
+    { change: "the plan changed", m: { type: "plan" }, calls: 2 },
+    { change: "the requirements, which a question may sit under, changed", m: { type: "requirements" }, calls: 2 },
+    { change: "a TTP report drafted or withdrawn", m: { type: "investigation", what: "ttp" }, calls: 2 },
+    { change: "a board closed, reopened or merged", m: { type: "investigation", what: "status" }, calls: 2 },
+    { change: "a card posted", m: { type: "investigation", what: "card" }, calls: 1 },
+  ])("after $change, fetches a question's investigation plan $calls time(s) in all", async ({ m, calls }) => {
     const rows = "GET /workspaces/ws_1/plan/questions/pqn_1/rows";
     const api = layout(me, "/w/ws_1/plan/pqn_1", { [rows]: investigationPlan([]) });
 
     await screen.findByText("No technical questions");
     await waitFor(() => expect(stream("ws_1")).toBeDefined());
-    stream("ws_1").emit("message", { topic: "ws:ws_1", type });
+    stream("ws_1").emit("message", { topic: "ws:ws_1", ...m });
     await new Promise((settle) => window.setTimeout(settle, 400)); // past the 150 ms debounce
 
     expect(api.called(rows)).toHaveLength(calls);

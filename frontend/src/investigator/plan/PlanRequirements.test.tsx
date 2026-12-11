@@ -16,6 +16,7 @@ import {
   QUINN,
   requirementIds,
   underRequirement,
+  worked,
 } from "../../test/planList";
 import { held } from "../../test/held";
 import { TeamPlanPage } from "./TeamPlanPage";
@@ -92,6 +93,31 @@ describe("A team's plan, its requirements", () => {
     await waitFor(() => expect(line(1)).toHaveTextContent(/· 2 hypotheses · 2 questions still open/));
     expect(line(2)).toHaveTextContent(/· 1 question still open/);
     expect(line(3)).toHaveTextContent(/· Nothing on the plan for it yet/);
+  });
+
+  it("counts the investigations that work a requirement's questions, and their TTP reports, in its line and its dialog", async () => {
+    const h = hypothesis({ requirement_ids: requirementIds(1) });
+    const both = worked({ ttp_reports: 2 });
+    let questions = [
+      question({ hypothesis_id: h.id, investigations: [both, worked({ ttp_reports: 1, status: "closed" })] }),
+      question({ ...underRequirement(1), investigations: [both] }),
+    ];
+    const list = () => planList({ hypotheses: [h], questions });
+    const { reload } = openPlan(hunterView, { "GET /workspaces/:ws/plan/list": list });
+    const block = await requirementsBlock();
+    const line = within(block).getByText("Requirement 1:").closest("button")!;
+
+    const says = "1 hypothesis · 2 questions still open · 2 investigations · 3 TTP reports";
+    await waitFor(() => expect(line).toHaveTextContent(`· ${says}`));
+    await userEvent.click(line);
+    expect(within(screen.getByRole("dialog", { name: "Requirement 1" })).getByText(says)).toBeInTheDocument();
+
+    // a TTP report is filed on one of them, and one is unlinked
+    questions = [question({ hypothesis_id: h.id, investigations: [{ ...both, ttp_reports: 4 }] })];
+    await reload();
+    const now = "1 hypothesis · 1 question still open · 1 investigation · 4 TTP reports";
+    expect(await within(screen.getByRole("dialog")).findByText(now)).toBeInTheDocument();
+    expect(line).toHaveTextContent(`· ${now}`);
   });
 
   it("says a requirement opened again needs a fresh answer, unless the team has its own", async () => {

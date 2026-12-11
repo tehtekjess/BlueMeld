@@ -126,6 +126,79 @@ describe("An investigation's Plan section", () => {
     expect(await screen.findByRole("link", { name: "Question 1?" })).toBeInTheDocument();
   });
 
+  it("lists under a question the technical questions it works, each a link to its row", async () => {
+    const rows = [
+      { id: "prw_2", text: "Any archives?", number: 2, answered: false },
+      { id: "prw_5", text: "Any uploads?", number: 5, answered: true },
+    ];
+    open(plan([served({ id: "pqn_1", text: "First?", worked_rows: rows }), served({ text: "Second?" })]));
+
+    const list = within(await screen.findByRole("list", { name: "Technical questions worked here:" }));
+    expect(list.getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Any archives?", `${source.at}/pqn_1#prw_2`],
+      ["Any uploads?", `${source.at}/pqn_1#prw_5`],
+    ]);
+    const [first, second] = list.getAllByRole("listitem") as [HTMLElement, HTMLElement];
+    expect(first).toHaveTextContent("2Any archives?");
+    expect(within(first).queryByText("Answered")).not.toBeInTheDocument();
+    expect(within(second).getByText("Answered")).toBeInTheDocument();
+  });
+
+  it("shows four of a question's technical questions, and of fifty the first three until the rest are asked for", async () => {
+    const fifty = Array.from({ length: 50 }, (_, i) => ({
+      id: `prw_${i}`,
+      text: `Row ${i + 1}?`,
+      number: i + 1,
+      answered: false,
+    }));
+    open(
+      plan([
+        served({ text: "Four?", worked_rows: fifty.slice(0, 4).map((r) => ({ ...r, text: `Four ${r.text}` })) }),
+        served({ text: "Fifty?", worked_rows: fifty }),
+      ]),
+    );
+
+    expect(await screen.findAllByRole("link", { name: /^Four Row/ })).toHaveLength(4);
+    expect(screen.getAllByRole("link", { name: /^Row/ })).toHaveLength(3);
+    await userEvent.click(screen.getByRole("button", { name: "and 47 more" }));
+    expect(screen.getAllByRole("link", { name: /^Row/ })).toHaveLength(50);
+    await userEvent.click(screen.getByRole("button", { name: "Show fewer" }));
+    expect(screen.getAllByRole("link", { name: /^Row/ })).toHaveLength(3);
+  });
+
+  it("shows a technical question that comes to be worked here as it is", async () => {
+    let now = plan([served({ text: "First?" })]);
+    const api = open(() => now);
+    await screen.findByRole("link", { name: "First?" });
+
+    now = plan([served({ worked_rows: [{ id: "prw_1", text: "Any archives?", number: 1, answered: false }] })]);
+    await api.reload();
+
+    const list = await screen.findByRole("list", { name: "Technical question worked here:" });
+    expect(within(list).getByRole("link", { name: "Any archives?" })).toBeInTheDocument();
+  });
+
+  it("asks before it unlinks a question whose technical questions it works", async () => {
+    const worked_rows = [{ id: "prw_1", text: "Any archives?", number: 1, answered: false }];
+    const api = open(plan([served({ id: "pqn_1", text: "First?", worked_rows })]), { [PUT]: plan([]) });
+    const unlink = await screen.findByRole("button", { name: "Unlink the question" });
+
+    await userEvent.click(unlink);
+    const asks = screen.getByRole("dialog", { name: "Unlink the question?" });
+    expect(asks).toHaveTextContent(
+      "This investigation works 1 technical question under it. Unlinked, it no longer does, and their results no " +
+        "longer cite its cards.",
+    );
+    await userEvent.click(within(asks).getByRole("button", { name: "Cancel" }));
+    expect(api.called("PUT /investigations/inv_1/plan")).toEqual([]);
+
+    await userEvent.click(unlink);
+    await userEvent.click(screen.getByRole("button", { name: "Unlink" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(api.called("PUT /investigations/inv_1/plan").map((c) => c.body)).toEqual([{ add: [], remove: ["pqn_1"] }]);
+  });
+
   it("asks for a question when it serves none", async () => {
     open(plan([]));
 

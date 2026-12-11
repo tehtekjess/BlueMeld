@@ -98,12 +98,15 @@ function Group({ group, onPick }: { group: MenuActions; onPick: (a: MenuAction) 
   );
 }
 
+/** Words longer than this may not fit a menu, which cuts them: their tooltip holds the whole. */
+const LONG_CHARS = 40;
+
 function Item({ action, group, onPick }: { action: MenuAction; group: string | undefined; onPick: () => void }) {
   const { label, chosen } = action;
   return (
     <button type="button" aria-pressed={chosen} onClick={onPick}>
       {chosen !== undefined && <span className="menu-mark">{chosen && <Check size={14} aria-hidden />}</span>}
-      <span className="menu-words" title={label}>
+      <span className="menu-words" title={label.length > LONG_CHARS ? label : undefined}>
         {group && <span className="sr-only">{group}: </span>}
         {label}
       </span>
