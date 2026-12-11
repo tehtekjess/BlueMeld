@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useEffect, useRef, type ReactElement } from "react";
 import { Button } from "../ui/Button";
 import { MarkedText } from "./bits";
 import type { TechChange } from "./techMeanwhile";
@@ -38,8 +38,13 @@ export function MeanwhileNote({ meanwhile, onBringIn }: MeanwhileNoteProps): Rea
 
 /** What somebody else changed, once it is brought in. */
 function Seen({ changes }: { changes: readonly TechChange[] }): ReactElement {
+  const box = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    // the button that brought them in is gone, and the focus with it
+    if (document.activeElement === document.body) box.current?.focus({ preventScroll: true });
+  }, []);
   return (
-    <div className="plan-ed-seen">
+    <div className="plan-ed-seen" ref={box} tabIndex={-1}>
       <p>
         <strong>Somebody changed this technical question</strong> while you were editing it. Their changes are in here
         now, with yours. Check them, then save.

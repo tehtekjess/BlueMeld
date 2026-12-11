@@ -47,7 +47,7 @@ const MANY_ROWS = 30;
 
 // ---- a technical question's own address ----
 
-test("a technical question's address opens at it, under what stays at the top, marked and, on the first visit, with the cursor in its words; Back returns to it", async ({
+test("a technical question's address opens at it, under what stays at the top, marked, with the cursor in its words; Back returns to it all", async ({
   browser,
 }) => {
   allow(240_000);
@@ -83,11 +83,12 @@ test("a technical question's address opens at it, under what stays at the top, m
   expect(where.rowBottom).toBeLessThanOrEqual(where.height);
   await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport(); // what is above has scrolled away
 
-  // the link back leaves, and Back returns to the same place, marked
+  // the link back leaves, and Back returns to the same place, marked, with the cursor there
   await page.getByRole("link", { name: /^Plan · / }).click();
   await expect(list(page)).toBeVisible();
   await page.goBack();
   await expect(techRowById(page, target).getByText("Linked here")).toBeVisible();
+  await expect(row.locator(".plan-tech-text")).toBeFocused();
   await expect.poll(async () => (await place()).rowTop).toBeGreaterThanOrEqual((await place()).headBottom - 1);
   expect((await place()).rowBottom).toBeLessThanOrEqual((await place()).height);
 

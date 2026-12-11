@@ -136,7 +136,13 @@ function useAddressedRow(rows: readonly TechQuestion[]): string {
     if (!there) return;
     const row = document.getElementById(id);
     row?.scrollIntoView({ block: "start" });
-    row?.querySelector<HTMLElement>("[tabindex='-1']")?.focus({ preventScroll: true });
+    const focus = (): void => row?.querySelector<HTMLElement>("[tabindex='-1']")?.focus({ preventScroll: true });
+    focus();
+    // going Back to an address that names a row, the browser lets go of the focus once the page is drawn
+    const again = window.setTimeout(() => {
+      if (document.activeElement === document.body) focus();
+    });
+    return () => window.clearTimeout(again);
   }, [id, there]);
   return id;
 }

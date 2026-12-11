@@ -124,6 +124,12 @@ describe("A technical question that somebody saved first", () => {
     expect(box("Why it is asked (optional)")).toHaveValue("Theirs");
     expect(box("Technical question 1")).toHaveValue("Any archives? Mine?");
     expect(within(editor()).queryByRole("button", { name: "See what changed" })).not.toBeInTheDocument();
+    // the button had the focus: what it showed has it, so that Ctrl+Enter saves
+    expect(
+      within(editor())
+        .getByText(/Their changes are in here/)
+        .closest("[tabindex='-1']"),
+    ).toHaveFocus();
   });
 
   it("is said of a result somebody recorded on it", async () => {
