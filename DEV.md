@@ -928,6 +928,8 @@ Moving between bundles is a full page load.
 
 **Confirm dialogs.** `Confirm` stays open and shows the error inline if `onConfirm` throws, so let errors propagate instead of catching them and toasting. `requireText="placeholder"` makes the text box required; `optionalText="placeholder"` shows an optional one.
 
+**What is typed and not saved.** A page where someone types at length guards it with `useLeaveGuard(unsaved)` (`shared/ui/useLeaveGuard.tsx`): render its `asking`, and put the form away through its `leave`. While `unsaved`, it asks "Discard what you typed?" before a link, a `navigate` or the browser's Back leaves the page (a change of the query or the hash alone doesn't), and has the browser ask before the tab closes. The areas use `BrowserRouter`, whose navigations react-router can't block (`useBlocker` needs a data router), so the guard stands in front of the router's `navigator`, and hears `popstate` before the router does: a browser calls a window's listeners in the order they were added, so its listener is added as the module loads, never in an effect. jsdom calls capturing listeners first, so a test there doesn't notice one that is added late and capturing; Chromium does.
+
 **The system panel** is driven by the `?system=` query parameter, through `SystemPanelProvider` in the workspace layout. Any page that rewrites the query string must keep that parameter. The board also uses `?ttp=` (which pushes history entries) and `?paste=`.
 
 **Styles and theme**
