@@ -205,12 +205,8 @@ test("a board that serves one question and one that serves six hold at every wid
   const mara = await as(browser, "mara");
   const ids = await questions(mara, team, 6);
   const pat = await asMember(browser, team, "pat");
-  const [small, big] = (await manyBoards(
-    pat,
-    team,
-    2,
-    (i) => `${i === 1 ? "Beacon from WKS-OPS-11" : LONG} (${team.name})`,
-  )) as [{ id: string; title: string }, { id: string; title: string }];
+  const boards = await manyBoards(pat, team, 2, (i) => `${i === 1 ? "Beacon from WKS-OPS-11" : LONG} (${team.name})`);
+  const [small, big] = [boards[0]!, boards[1]!];
   await linkQuestions(pat, small.id, [ids[0]!]);
   await linkQuestions(pat, big.id, ids);
   const found: string[] = [];
