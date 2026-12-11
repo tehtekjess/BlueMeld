@@ -1,37 +1,37 @@
 [
   {
-    "at": "2026-12-11T03:10:29.777553Z",
+    "at": "2026-12-11T03:38:23.795134Z",
     "by": {
-      "id": "usr_01M9HMQ6820FKTH0NDZ8NN53DY",
+      "id": "usr_01M9HPA8EG1TKXVTEBNJYS6S1M",
       "name": "Mara Okafor"
     },
     "decided_at": null,
     "decided_by": null,
-    "id": "pth_01M9HMQ7GQTJ156RPJSJ98J55Q",
+    "id": "pth_01M9HPAA9VWQ6GV4T1WKXAKKQ9",
     "state": "current",
     "text": "A phishing email opened on WKS-FIN-07 on 21 September ran PowerShell that still calls 203.0.113.44 every minute. Using j.moreno's account, the actor reached FS-01, archived the finance share and sent 412 MB to 198.51.100.23. The scheduled task on WKS-HR-02 two days later is probably a second foothold, reached over RDP from WKS-OPS-11."
   },
   {
-    "at": "2026-12-10T08:10:29.777553Z",
+    "at": "2026-12-10T08:38:23.795134Z",
     "by": {
-      "id": "usr_01M9HMQ6820FKTH0NDZ8NN53DY",
+      "id": "usr_01M9HPA8EG1TKXVTEBNJYS6S1M",
       "name": "Mara Okafor"
     },
     "decided_at": null,
     "decided_by": null,
-    "id": "pth_01M9HMQ7GP0TYY6SDZGQBX3YH1",
+    "id": "pth_01M9HPAA9SY0HPCPZTKT8QJ5HW",
     "state": "earlier",
     "text": "A phishing email opened on WKS-FIN-07 on 21 September ran PowerShell that still calls 203.0.113.44 every minute. Using j.moreno's account, the actor reached FS-01 and sent 412 MB of the finance share to 198.51.100.23."
   },
   {
-    "at": "2026-12-09T22:10:29.777553Z",
+    "at": "2026-12-09T22:38:23.795134Z",
     "by": {
-      "id": "usr_01M9HMQ66BVEV574S2JN3MKAY2",
+      "id": "usr_01M9HPA8CV6PK5J25BXCS798C5",
       "name": "Ian Walsh"
     },
     "decided_at": null,
     "decided_by": null,
-    "id": "pth_01M9HMQ7GMQC2SZJR8Q7W3031W",
+    "id": "pth_01M9HPAA9Q0Z1GD87MVWQW9ZAJ",
     "state": "earlier",
     "text": "A phishing email opened on WKS-FIN-07 ran PowerShell that calls 203.0.113.44 every minute."
   }

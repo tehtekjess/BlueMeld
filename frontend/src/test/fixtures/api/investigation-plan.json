@@ -1,0 +1,225 @@
+{
+  "links": true,
+  "questions": [
+    {
+      "answer": null,
+      "at": "2026-12-10T09:38:23.884106Z",
+      "by": {
+        "id": "usr_01M9HPA8EG1TKXVTEBNJYS6S1M",
+        "name": "Mara Okafor"
+      },
+      "change": null,
+      "decided_at": null,
+      "decided_by": null,
+      "hypothesis_id": "phy_01M9HPAAB4C2SCP6AZPC88WRDH",
+      "id": "pqn_01M9HPAAEC2S840CZ2AD7NRMH7",
+      "investigations": [
+        {
+          "id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
+          "number": 1,
+          "status": "open",
+          "title": "Finance workstation beaconing to cdn-update-service[.]net",
+          "ttp_reports": 6
+        },
+        {
+          "id": "inv_01M9HPA9NB74VTW4CV3D6RB40R",
+          "number": 2,
+          "status": "open",
+          "title": "Suspicious scheduled task on WKS-HR-02",
+          "ttp_reports": 1
+        }
+      ],
+      "level": "high",
+      "owner": null,
+      "reopened": null,
+      "requirement": null,
+      "rows": 0,
+      "rows_answered": 0,
+      "state": "current",
+      "status": "open",
+      "text": "Does upd.exe on WKS-HR-02 match the loader on WKS-FIN-07?",
+      "under": {
+        "kind": "hypothesis",
+        "text": "The actor keeps a way back in through scheduled tasks"
+      },
+      "updated_at": "2026-12-11T02:38:23.884106Z"
+    },
+    {
+      "answer": null,
+      "at": "2026-12-10T11:08:23.884106Z",
+      "by": {
+        "id": "usr_01M9HPA8EG1TKXVTEBNJYS6S1M",
+        "name": "Mara Okafor"
+      },
+      "change": null,
+      "decided_at": null,
+      "decided_by": null,
+      "hypothesis_id": "phy_01M9HPAAB7DZJTFADS8FR7MTTG",
+      "id": "pqn_01M9HPAAEHBJHSB5VB3Z9D2DPC",
+      "investigations": [
+        {
+          "id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
+          "number": 1,
+          "status": "open",
+          "title": "Finance workstation beaconing to cdn-update-service[.]net",
+          "ttp_reports": 6
+        }
+      ],
+      "level": "high",
+      "owner": {
+        "id": "usr_01M9HPA86471Q2HYT4JK40B45J",
+        "name": "Alice Hunter"
+      },
+      "reopened": null,
+      "requirement": null,
+      "rows": 2,
+      "rows_answered": 0,
+      "state": "current",
+      "status": "open",
+      "text": "Where else has j.moreno's account signed in since 21 September?",
+      "under": {
+        "kind": "hypothesis",
+        "text": "The actor moves with j.moreno's account over SMB and RDP"
+      },
+      "updated_at": "2026-12-11T04:26:23.884106Z"
+    },
+    {
+      "answer": {
+        "at": "2026-12-11T01:38:23.884106Z",
+        "by": {
+          "id": "usr_01M9HPA8CV6PK5J25BXCS798C5",
+          "name": "Ian Walsh"
+        },
+        "text": "No."
+      },
+      "at": "2026-12-10T12:08:23.884106Z",
+      "by": {
+        "id": "usr_01M9HPA8CV6PK5J25BXCS798C5",
+        "name": "Ian Walsh"
+      },
+      "change": null,
+      "decided_at": null,
+      "decided_by": null,
+      "hypothesis_id": "phy_01M9HPAABK1X1W5MTQGH6B4KK4",
+      "id": "pqn_01M9HPAAEWX2FQKPW5KCKDMYPG",
+      "investigations": [
+        {
+          "id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
+          "number": 1,
+          "status": "open",
+          "title": "Finance workstation beaconing to cdn-update-service[.]net",
+          "ttp_reports": 6
+        }
+      ],
+      "level": "high",
+      "owner": {
+        "id": "usr_01M9HPA87VQMZ1VK9QYYADD1TH",
+        "name": "Lee Park"
+      },
+      "reopened": {
+        "at": "2026-12-11T03:38:23.884106Z",
+        "by": {
+          "id": "usr_01M9HPA8EG1TKXVTEBNJYS6S1M",
+          "name": "Mara Okafor"
+        },
+        "why": "Only FS-01 was searched, and FS-02 holds the payroll share."
+      },
+      "requirement": null,
+      "rows": 4,
+      "rows_answered": 1,
+      "state": "current",
+      "status": "reopened",
+      "text": "Are there other archives on the file servers since 21 September?",
+      "under": {
+        "kind": "hypothesis",
+        "text": "The actor stages finance documents on the file servers before taking them"
+      },
+      "updated_at": "2026-12-11T03:38:23.884106Z"
+    },
+    {
+      "answer": null,
+      "at": "2026-12-10T14:08:23.884106Z",
+      "by": {
+        "id": "usr_01M9HPA8EG1TKXVTEBNJYS6S1M",
+        "name": "Mara Okafor"
+      },
+      "change": null,
+      "decided_at": null,
+      "decided_by": null,
+      "hypothesis_id": "phy_01M9HPAABXNPQ60DMQ46WNY95S",
+      "id": "pqn_01M9HPAAF6DZNWSF5XHHSW539P",
+      "investigations": [
+        {
+          "id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
+          "number": 1,
+          "status": "open",
+          "title": "Finance workstation beaconing to cdn-update-service[.]net",
+          "ttp_reports": 6
+        }
+      ],
+      "level": "high",
+      "owner": {
+        "id": "usr_01M9HPA87VQMZ1VK9QYYADD1TH",
+        "name": "Lee Park"
+      },
+      "reopened": null,
+      "requirement": null,
+      "rows": 1,
+      "rows_answered": 0,
+      "state": "current",
+      "status": "open",
+      "text": "Did anything else leave for 198.51.100.23, or for addresses like it?",
+      "under": {
+        "kind": "hypothesis",
+        "text": "The actor takes data out over HTTPS to 198.51.100.23"
+      },
+      "updated_at": "2026-12-11T04:02:23.884106Z"
+    },
+    {
+      "answer": {
+        "at": "2026-12-10T03:38:23.884106Z",
+        "by": {
+          "id": "usr_01M9HPA8CV6PK5J25BXCS798C5",
+          "name": "Ian Walsh"
+        },
+        "text": "Yes: WKS-FIN-07 to 203.0.113.44, every 60 seconds."
+      },
+      "at": "2026-12-10T02:38:23.884106Z",
+      "by": {
+        "id": "usr_01M9HPA8CV6PK5J25BXCS798C5",
+        "name": "Ian Walsh"
+      },
+      "change": null,
+      "decided_at": null,
+      "decided_by": null,
+      "hypothesis_id": "phy_01M9HPAABRE9CRJRNVN69WQ2B2",
+      "id": "pqn_01M9HPAADRQE5JNZ7YBVBNCCA6",
+      "investigations": [
+        {
+          "id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
+          "number": 1,
+          "status": "open",
+          "title": "Finance workstation beaconing to cdn-update-service[.]net",
+          "ttp_reports": 6
+        }
+      ],
+      "level": "medium",
+      "owner": {
+        "id": "usr_01M9HPA86471Q2HYT4JK40B45J",
+        "name": "Alice Hunter"
+      },
+      "reopened": null,
+      "requirement": null,
+      "rows": 2,
+      "rows_answered": 2,
+      "state": "current",
+      "status": "answered",
+      "text": "Is any machine calling out at regular intervals?",
+      "under": {
+        "kind": "hypothesis",
+        "text": "The actor still controls WKS-FIN-07 from outside"
+      },
+      "updated_at": "2026-12-10T03:38:23.884106Z"
+    }
+  ]
+}

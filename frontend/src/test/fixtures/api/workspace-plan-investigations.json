@@ -1,0 +1,32 @@
+[
+  {
+    "id": "inv_01M9HPA9XCZ1EVZ0M23YSDCMKY",
+    "number": 5,
+    "status": "open",
+    "title": "RDP from an operations workstation to WKS-HR-02"
+  },
+  {
+    "id": "inv_01M9HPA9SV4AYJGWN3MDD59BEX",
+    "number": 4,
+    "status": "open",
+    "title": "Kerberoasting from WKS-FIN-03"
+  },
+  {
+    "id": "inv_01M9HPA9QJ5M6S64ZYNZWZX90R",
+    "number": 3,
+    "status": "open",
+    "title": "Password spraying against the VPN gateway"
+  },
+  {
+    "id": "inv_01M9HPA9NB74VTW4CV3D6RB40R",
+    "number": 2,
+    "status": "open",
+    "title": "Suspicious scheduled task on WKS-HR-02"
+  },
+  {
+    "id": "inv_01M9HPA8YB756434AT7DZ3D9V2",
+    "number": 1,
+    "status": "open",
+    "title": "Finance workstation beaconing to cdn-update-service[.]net"
+  }
+]
