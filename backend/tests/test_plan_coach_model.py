@@ -301,6 +301,21 @@ def test_operational_a_finding_cites_an_item_of_the_plan(org, claude):
     assert (run["status"], run["answer"]) == ("ok", cited)
 
 
+def test_a_second_answer_that_fails_keeps_what_the_guard_caught_in_the_log(org, claude, db):
+    """Regression: when the model failed on the second answer, the run ended as an error without the guard's hits
+    and the regeneration, which the exchange log keeps for every other run."""
+    set_org(org, coach_mode="training")
+    claude.answer("- Is it T1566?")
+    claude.fail(500)
+
+    run = _answered(org, claude)
+
+    assert (run["status"], run["answer"]) == ("error", None)
+    (logged_run,) = logged(db, org.ws_id)
+    assert logged_run.regenerations == 1
+    assert [(h["rule"], h["match"]) for h in logged_run.guard_hits] == [("technique_leak", "T1566")]
+
+
 def test_operational_a_board_card_is_no_citation_on_a_plan(org, claude):
     set_org(org, coach_mode="operational")
     card = "- The attacker used the invoice lure [crd_01JABCDEFGHJKMNPQRSTVWXYZ0]."

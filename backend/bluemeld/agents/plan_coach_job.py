@@ -74,6 +74,8 @@ def _answer(db: Session, run: AgentMessage, org: Organization, ws: Workspace) ->
         count_only_if_answered(run)  # no model could be asked
         return
     except ModelError as e:
+        # a second answer that failed: the log keeps what the guard caught of the first, as on a board
+        run.guard_hits, run.regenerations = list(guarded.hits), guarded.regenerations
         run.status, run.error = AgentStatus.ERROR, str(e)
         return
     _record(run, texts, guarded)
