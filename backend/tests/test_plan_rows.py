@@ -173,6 +173,7 @@ def test_the_team_and_the_intel_cell_add_a_technical_question(org, hunter, q, wh
             {"id": edr["id"], "name": "EDR · file events", "gap": "", "steps": [step]},
             {"id": mail["id"], "name": "Mail gateway", "gap": "Kept for 7 days only", "steps": []},
         ],
+        "investigation": None,
         "answer": None,
         "version": 1,
     }
@@ -184,6 +185,7 @@ def test_the_team_and_the_intel_cell_add_a_technical_question(org, hunter, q, wh
         "note": "",
         "by": None,
         "at": None,
+        "cards": [],
     }
     assert investigation_plan(org.mgmt, org, q)["rows"] == [new]
 

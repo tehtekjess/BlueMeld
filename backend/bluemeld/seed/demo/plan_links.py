@@ -41,11 +41,11 @@ def seed_plan_links(db: Session, demo: Demo) -> None:
     questions = {q.text: q for q in shown(db, PlanQuestion, ws.id)}
     for who, text, titles in LINKS:
         question = found(questions.get(text), f"the question “{text}”")
-        change = links.Change.of(add=[_titled(db, ws, title).id for title in titles])
+        change = links.Change.of(add=[titled(db, ws, title).id for title in titles])
         links.change_for_question(db, demo.people[who], ws, question, change=change)
 
 
-def _titled(db: Session, ws: Workspace, title: str) -> Investigation:
+def titled(db: Session, ws: Workspace, title: str) -> Investigation:
     """The team's investigation whose title starts so."""
     named = select(Investigation).where(
         Investigation.workspace_id == ws.id, Investigation.title.startswith(title, autoescape=True)

@@ -304,7 +304,7 @@ def test_an_investigation_lists_its_questions_as_the_plan_does_in_the_order_they
     ]
     on_the_plan = {each["id"]: each for each in plan_list(hunter, org)["questions"]}
     for each in shown:
-        assert {k: v for k, v in each.items() if k != "under"} == on_the_plan[each["id"]]
+        assert each == {**on_the_plan[each["id"]], "under": each["under"], "worked_rows": []}
     assert order_of_work(hunter, org)[0] == ("high", "Straight under it?")
 
 

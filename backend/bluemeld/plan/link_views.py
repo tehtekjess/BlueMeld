@@ -31,7 +31,8 @@ class PlanInvestigationOut(TypedDict):
 
 
 class PlanQuestionInvestigationOut(PlanInvestigationOut):
-    """An investigation that works a question, with how many TTP reports it has, the withdrawn ones left out."""
+    """An investigation that works a question or a technical question, with how many TTP reports it has, the withdrawn
+    ones left out."""
 
     ttp_reports: int
 
@@ -61,6 +62,15 @@ def worked_in(
     for question_id, inv in rows:
         out.setdefault(question_id, []).append({**ser_investigation(inv), "ttp_reports": reports.get(inv.id, 0)})
     return out
+
+
+def boards(
+    db: Session, p: Principal, ws: Workspace, inv_ids: Collection[str]
+) -> dict[str, PlanQuestionInvestigationOut]:
+    """These investigations by id, of those the reader may open."""
+    found = db.scalars(select(Investigation).where(Investigation.id.in_(inv_ids), readable_boards(db, p, ws))).all()
+    reports = _report_counts(db, {inv.id for inv in found})
+    return {inv.id: {**ser_investigation(inv), "ttp_reports": reports.get(inv.id, 0)} for inv in found}
 
 
 def _report_counts(db: Session, inv_ids: Collection[str]) -> Mapping[str, int]:

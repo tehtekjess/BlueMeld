@@ -1,5 +1,5 @@
-"""What a request that links investigations and questions carries (SPEC 2.21): the plan's routes take it, and so does
-closing a board."""
+"""What a request that links investigations and questions, or cites cards, carries (SPEC 2.21): the plan's routes take
+it, and so does closing a board."""
 
 from __future__ import annotations
 
@@ -9,14 +9,14 @@ from pydantic import BaseModel, Field
 
 from .links import Change
 
-# The most things a request may link, or unlink, at once.
+# The most things a request may add, or remove, at once.
 MAX_IDS: Final = 1000
 Ids = Annotated[list[Annotated[str, Field(min_length=1)]], Field(max_length=MAX_IDS)]
 
 
 class PlanLinksIn(BaseModel):
-    """What to link and what to unlink, by id. What is not named stays as it is, so two people changing the links at
-    once keep both changes."""
+    """What to link, or cite, and what to unlink, by id. What is not named stays as it is, so two people changing the
+    same thing at once keep both changes."""
 
     add: Ids = []
     remove: Ids = []

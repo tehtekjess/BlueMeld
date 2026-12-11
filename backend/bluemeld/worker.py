@@ -343,13 +343,15 @@ def _sweep(db: Session, org: Organization) -> int:
         Investigation.legal_hold.is_(False),
     )
     old = db.scalars(past.order_by(Investigation.id)).all()
-    return sum(_remove_investigation(db, org, inv) for inv in old if _hold_if_still(db, past, inv))
+    held = [inv for inv in old if _hold_if_still(db, past, inv)]
+    return sum(_remove_investigation(db, org, inv) for inv in held)
 
 
 def _hold_if_still(db: Session, past: Select[tuple[Investigation]], inv: Investigation) -> bool:
     """Take a board's row, so nothing is linked to the board, nor merged with it, while it is removed; whether it is
-    still one of those `past` their retention, and wasn't reopened or held meanwhile. The boards are taken one after
-    another, by id, as everything that takes several takes them (`core/locks.py`)."""
+    still one of those `past` their retention, and wasn't reopened or held meanwhile. The boards are all taken, by id,
+    before any is removed, as everything that takes several takes them (`core/locks.py`): removing one takes the rows
+    of the plan that it works, and no board is taken after those."""
     lock(db, inv)
     still = past.where(Investigation.id == inv.id).execution_options(populate_existing=True)
     return db.scalars(still).first() is not None

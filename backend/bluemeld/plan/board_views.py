@@ -1,11 +1,12 @@
-"""A team's plan as one of its investigations shows it (SPEC 2.21): the questions the investigation serves."""
+"""A team's plan as one of its investigations shows it (SPEC 2.21): the questions the investigation serves, and the
+technical questions of theirs that it works."""
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from typing import Literal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 # pydantic accepts only typing_extensions.TypedDict on Python < 3.12 (see `bluemeld.serialize`).
@@ -18,6 +19,7 @@ from . import links, question_order
 from .link_views import linked_to
 from .models import PlanHypothesis
 from .question_views import PlanQuestionOut, ser_questions
+from .row_models import PlanRow
 
 
 class PlanParentOut(TypedDict):
@@ -27,10 +29,21 @@ class PlanParentOut(TypedDict):
     text: str
 
 
+class BoardPlanRowOut(TypedDict):
+    """A technical question an investigation works."""
+
+    id: str
+    text: str
+    number: int  # its place on the question's investigation plan, from one
+    answered: bool
+
+
 class BoardPlanQuestionOut(PlanQuestionOut):
-    """A question an investigation serves: as the plan lists it, with what it sits under in words."""
+    """A question an investigation serves: as the plan lists it, with what it sits under in words, and the technical
+    questions of its investigation plan that the investigation works."""
 
     under: PlanParentOut
+    worked_rows: list[BoardPlanRowOut]
 
 
 class BoardPlanOut(TypedDict):
@@ -42,14 +55,35 @@ class BoardPlanOut(TypedDict):
 
 def ser_board_plan(db: Session, p: Principal, ws: Workspace, inv: Investigation) -> BoardPlanOut:
     """The questions on the team's plan that an investigation serves."""
-    rows = ser_questions(db, p, ws, question_order.listed(linked_to(db, inv)))
-    under = {q["hypothesis_id"] for q in rows if q["hypothesis_id"]}
+    questions = ser_questions(db, p, ws, question_order.listed(linked_to(db, inv)))
+    under = {q["hypothesis_id"] for q in questions if q["hypothesis_id"]}
     texts = db.execute(select(PlanHypothesis.id, PlanHypothesis.text).where(PlanHypothesis.id.in_(under))).tuples()
     words = dict(texts.all())
+    worked = _worked(db, inv, [q["id"] for q in questions])
     return {
-        "questions": [{**q, "under": _under(q, words)} for q in rows],
+        "questions": [{**q, "under": _under(q, words), "worked_rows": worked.get(q["id"], [])} for q in questions],
         "links": links.may_link(db, p, ws, inv),
     }
+
+
+def _worked(db: Session, inv: Investigation, question_ids: Collection[str]) -> dict[str, list[BoardPlanRowOut]]:
+    """The technical questions of these questions that an investigation works, by the question's id and in order; a
+    question with none is left out."""
+    in_order = func.row_number().over(partition_by=PlanRow.question_id, order_by=(PlanRow.position, PlanRow.id))
+    placed = (
+        select(PlanRow.id, in_order.label("number")).where(PlanRow.question_id.in_(question_ids)).subquery("placed")
+    )
+    rows = db.execute(
+        select(PlanRow, placed.c.number)
+        .join(placed, placed.c.id == PlanRow.id)
+        .where(PlanRow.investigation_id == inv.id)
+        .order_by(placed.c.number)
+    ).tuples()
+    out: dict[str, list[BoardPlanRowOut]] = {}
+    for row, number in rows.all():
+        shown: BoardPlanRowOut = {"id": row.id, "text": row.text, "number": number, "answered": bool(row.answered_at)}
+        out.setdefault(row.question_id, []).append(shown)
+    return out
 
 
 def _under(q: PlanQuestionOut, hypotheses: Mapping[str, str]) -> PlanParentOut:

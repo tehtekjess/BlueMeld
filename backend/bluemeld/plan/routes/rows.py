@@ -1,5 +1,5 @@
-"""Plan routes: a question's investigation plan, its technical questions, what came of their queries, and their answers
-(SPEC 2.21)."""
+"""Plan routes: a question's investigation plan, its technical questions, the investigation each is worked in, what came
+of their queries with the cards it cites, and their answers (SPEC 2.21)."""
 
 from __future__ import annotations
 
@@ -7,11 +7,13 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from ...core.models import Workspace
 from ...core.principal import Principal, current_principal
 from ...db import get_db
 from ...serialize import OkOut
-from .. import row_results, rows, suggested
+from .. import row_cards, row_results, row_work, rows, suggested
 from ..access import get_plan_workspace, get_question, get_row, get_step
+from ..link_fields import PlanLinksIn
 from ..row_content import RowContent, SourceContent, StepContent
 from ..row_models import PlanRow
 from ..row_views import PlanRowOut, PlanRowsOut, ser_investigation_plan, ser_rows
@@ -67,8 +69,8 @@ class PlanRowEditIn(PlanRowIn):
     version: int
 
 
-def _out(db: Session, row: PlanRow) -> PlanRowOut:
-    return ser_rows(db, [row])[0]
+def _out(db: Session, p: Principal, ws: Workspace, row: PlanRow) -> PlanRowOut:
+    return ser_rows(db, p, ws, [row])[0]
 
 
 @router.get("/workspaces/{ws_id}/plan/questions/{pq_id}/rows")
@@ -96,7 +98,7 @@ def add_plan_row(
     ws = get_plan_workspace(db, p, ws_id)
     row = rows.add(db, p, ws, get_question(db, ws, pq_id), sent=body.content())
     db.commit()
-    return _out(db, row)
+    return _out(db, p, ws, row)
 
 
 @router.put("/workspaces/{ws_id}/plan/rows/{row_id}")
@@ -115,7 +117,7 @@ def save_plan_row(
     row = get_row(db, ws, row_id)
     rows.save(db, p, ws, row, sent=body.content(), version=body.version)
     db.commit()
-    return _out(db, row)
+    return _out(db, p, ws, row)
 
 
 @router.delete("/workspaces/{ws_id}/plan/rows/{row_id}")
@@ -149,7 +151,7 @@ def answer_plan_row(
     row = get_row(db, ws, row_id)
     row_results.answer(db, p, ws, row, text=body.text)
     db.commit()
-    return _out(db, row)
+    return _out(db, p, ws, row)
 
 
 class PlanStepResultIn(BaseModel):
@@ -174,4 +176,46 @@ def record_plan_step(
     step = get_step(db, ws, step_id)
     row = row_results.record(db, p, ws, step, outcome=body.outcome, note=body.note)
     db.commit()
-    return _out(db, row)
+    return _out(db, p, ws, row)
+
+
+class PlanRowInvestigationIn(BaseModel):
+    """The investigation that works a technical question; null for none."""
+
+    investigation_id: RowId | None
+
+
+@router.put("/workspaces/{ws_id}/plan/rows/{row_id}/investigation")
+def work_plan_row(
+    ws_id: str,
+    row_id: str,
+    body: PlanRowInvestigationIn,
+    *,
+    p: Principal = Depends(current_principal),
+    db: Session = Depends(get_db),
+) -> PlanRowOut:
+    """Say which of the question's investigations works a technical question, or that none does (the team and the Intel
+    cell). Its results no longer cite the cards of the one that worked it before."""
+    ws = get_plan_workspace(db, p, ws_id)
+    row = get_row(db, ws, row_id)
+    row_work.work_in(db, p, ws, row, inv_id=body.investigation_id)
+    db.commit()
+    return _out(db, p, ws, row)
+
+
+@router.put("/workspaces/{ws_id}/plan/steps/{step_id}/cards")
+def cite_plan_cards(
+    ws_id: str,
+    step_id: str,
+    body: PlanLinksIn,
+    *,
+    p: Principal = Depends(current_principal),
+    db: Session = Depends(get_db),
+) -> PlanRowOut:
+    """Cite cards as what came of a query or an action, from the investigation that works its technical question, and
+    leave others out (the team and the Intel cell). Returns the technical question it is on."""
+    ws = get_plan_workspace(db, p, ws_id)
+    step = get_step(db, ws, step_id)
+    row = row_cards.cite(db, p, ws, step, change=body.change())
+    db.commit()
+    return _out(db, p, ws, row)

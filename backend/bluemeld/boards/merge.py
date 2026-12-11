@@ -2,8 +2,9 @@
 
 Everything on the duplicate moves (cards with their edit history, evidence, events, observables,
 hypotheses, remediations, action and assistance requests, members, TTP reports, the questions about
-it, its links to the questions on the team's plan and the chart suggestions dismissed on it), and so
-does its legal hold; the duplicate keeps a pointer to the survivor and a permanent `duplicate_of` link.
+it, its links to the questions on the team's plan with the technical questions it works, and the
+chart suggestions dismissed on it), and so does its legal hold; the duplicate keeps a pointer to the
+survivor and a permanent `duplicate_of` link.
 """
 
 from __future__ import annotations

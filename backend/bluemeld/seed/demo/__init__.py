@@ -36,6 +36,7 @@ from .linkchart import LinkedBoards, seed_linkchart
 from .organization import DEMO_SLUG, create_organization, create_people
 from .plan import seed_plan
 from .plan_links import seed_plan_links
+from .plan_work import seed_plan_work
 from .questions import seed_questions
 from .reports import seed_reports
 from .requirements import seed_requirements
@@ -73,5 +74,6 @@ def seed_demo(db: Session) -> Organization | None:
     seed_questions(db, demo)
     seed_investigation_plans(db, demo)
     seed_plan_links(db, demo)
+    seed_plan_work(db, demo)
     db.commit()
     return org

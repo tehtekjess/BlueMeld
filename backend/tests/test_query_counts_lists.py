@@ -206,6 +206,38 @@ def test_an_investigation_plan_runs_the_same_queries_for_more_technical_question
 
 
 @pytest.mark.parametrize("view", ["reviewed", "live"])
+def test_an_investigation_plan_runs_the_same_queries_for_more_worked_in_investigations(demo, client_for, view):
+    """Technical questions worked in an investigation of their own and in one that shows them all, each with a result
+    that cites its cards; whoever reads them."""
+    lee, ian, mara = client_for("lee"), client_for("ian"), client_for("mara")
+    client_for("admin").ok("put", "/v1/admin/organization", json={"settings": {"management_view": view}})
+    ws = demo["ws"]["blue-1"].id
+    url = f"/v1/workspaces/{ws}/plan"
+    under = ian.ok("post", f"{url}/hypotheses", json={"tactic": "impact", "text": "Hypothesis"})["id"]
+    question = ian.ok("post", f"{url}/questions", json={"text": "Question?", "hypothesis_id": under})["id"]
+    shared = new_board(lee, ws, complete=False)["id"]
+    plan = f"{url}/questions/{question}/rows"
+    reads = {
+        "the team's": get(lee, plan),
+        "the Intel cell's": get(ian, plan),
+        "Management's": get(mara, plan),
+        "the investigation's": get(lee, f"/v1/investigations/{shared}/plan"),
+    }
+
+    def add(n: int) -> None:
+        own = new_board(lee, ws, title=f"Own {n}", host=f"WKS-OW-{n:02d}", ip=f"203.0.113.{160 + n}")["id"]
+        lee.ok("put", f"{url}/questions/{question}/investigations", json={"add": [own, shared]})
+        for inv in (own, shared):
+            source = {"name": "EDR", "steps": [{"what": f"Query {n}"}]}
+            row = lee.ok("post", plan, json={"text": f"Technical question {n}?", "sources": [source]})
+            lee.ok("put", f"{url}/rows/{row['id']}/investigation", json={"investigation_id": inv})
+            card = lee.ok("post", f"/v1/investigations/{inv}/cards", json={"body": f"Card {n}"})["id"]
+            lee.ok("put", f"{url}/steps/{row['sources'][0]['steps'][0]['id']}/cards", json={"add": [card]})
+
+    assert_same_queries(reads, add)
+
+
+@pytest.mark.parametrize("view", ["reviewed", "live"])
 def test_a_teams_plan_runs_the_same_queries_for_more_investigations(demo, client_for, view):
     """Each investigation linked to a question, and to several, and each that serves none; whoever reads the plan."""
     lee, ian, mara = client_for("lee"), client_for("ian"), client_for("mara")

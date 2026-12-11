@@ -32,7 +32,7 @@ from ...core.scoping import (
 from ...core.teams import TeamOut
 from ...db import get_db
 from ...observables.models import InvestigationObservable, Observable
-from ...plan import links as plan_links
+from ...plan import row_work as plan_work
 from ...serialize import WorkspaceOut, ser_investigation, ser_workspace
 from ...ttp.models import UNDER_REVIEW, TTPReport, TTPStatus
 from .. import deconfliction, service
@@ -226,8 +226,9 @@ def deconflict(
 
 
 class CreateInvestigationIn(BaseModel):
-    """A new board. Only the title is required; `link_to` links it to another board at once, and
-    `plan_question_id` to the question on the team's plan that it works."""
+    """A new board. Only the title is required; `link_to` links it to another board at once,
+    `plan_question_id` to the question on the team's plan that it works, and `plan_row_id` to the
+    technical question it works, and that one's question."""
 
     title: str
     origin: str = "observation"
@@ -239,6 +240,7 @@ class CreateInvestigationIn(BaseModel):
     link_to: str | None = None
     link_relation: str = "related"
     plan_question_id: str | None = None
+    plan_row_id: str | None = None
 
 
 @router.post("/workspaces/{ws_id}/investigations", status_code=201)
@@ -246,10 +248,10 @@ def create_investigation(
     ws_id: str, body: CreateInvestigationIn, p: Principal = Depends(current_principal), db: Session = Depends(get_db)
 ) -> BoardHeader:
     """Open a board in the workspace. The coach is told about it, and it is linked to `link_to`
-    when given, and to the question on the team's plan that `plan_question_id` names (404 when it
-    is not on it). Returns the new board's header. A `bulletin_id` must name a bulletin the team
-    received (404 otherwise) that has no board here yet (409; `POST /bulletins/{id}/start-investigation`
-    opens that board)."""
+    when given, and to the question on the team's plan that `plan_question_id` names, or the
+    technical question that `plan_row_id` does (404 when it is not on it). Returns the new board's
+    header. A `bulletin_id` must name a bulletin the team received (404 otherwise) that has no board
+    here yet (409; `POST /bulletins/{id}/start-investigation` opens that board)."""
     ws = get_workspace(db, p, ws_id, AccessMode.MEMBER)
     if body.bulletin_id:
         get_delivered_bulletin(db, p, body.bulletin_id, ws.id)
@@ -270,8 +272,7 @@ def create_investigation(
     if body.link_to:
         other = get_investigation(db, p, body.link_to, AccessMode.TEAM)
         service.add_link(db, p, inv, other, relation=body.link_relation or LinkRelation.RELATED)
-    if body.plan_question_id:
-        plan_links.change_for_board(db, p, ws, inv, change=plan_links.Change.of(add=[body.plan_question_id]))
+    plan_work.start_from(db, p, ws, inv, question_id=body.plan_question_id, row_id=body.plan_row_id)
     db.commit()
     return board_header(db, p, inv)
 

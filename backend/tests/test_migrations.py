@@ -15,6 +15,7 @@ from bluemeld.schema import MigrationError, alembic_config, migration_connection
 from bluemeld.seed.question_bank import GAP_AND_STEP_QUESTIONS
 
 from helpers import new_board
+from plan_kit import add_row, added, answer_row, ask, done, investigation_plan, source, steps_of
 from small_org import SmallOrg
 from upgrade import downgrade_to, schema_drift, upgrade_to
 
@@ -278,6 +279,22 @@ def test_boards_keep_their_cards_events_and_evidence_through_0010_and_0011(demo,
     upgrade_to("head")
 
     assert _counts(*tables) == before
+
+
+def test_investigation_plans_keep_all_under_them_through_0030(app, db):
+    """On SQLite the migration copies the table of technical questions, which their sources refer to."""
+    org = SmallOrg(app, db)
+    question = done(ask(org.mgmt, org, hypothesis_id=added(org.mgmt, org)["id"]))["id"]
+    row = done(add_row(org.lead, org, question, sources=[source("EDR", "file_open *.docm", "process *.docm")]))
+    done(answer_row(org.lead, org, row["id"]))
+    before = investigation_plan(org.lead, org, question)["rows"]
+    db.close()
+
+    downgrade_to("0029_plan_links")
+    upgrade_to("head")
+
+    assert investigation_plan(org.lead, org, question)["rows"] == before
+    assert len(steps_of(before[0])) == 2
 
 
 @ON_SQLITE

@@ -51,6 +51,7 @@ BLUE1_MARKERS = [
     "Blue one plan question",
     "Blue one reason",
     "Blue one technical question",
+    "Blue one cited card",
 ]
 
 SKIP = {
@@ -74,7 +75,7 @@ ORG_WIDE = {
 def _plan_ids(client_for: Callable[[str], UserClient], ws_id: str) -> dict[str, str]:
     """A fact Lee adds to Blue team 1's plan; a hypothesis and a question under it that Mara does, so they are on the
     plan and not waiting; a tactic she marks as not expected; and, of Lee's, an investigation linked to the question and
-    a technical question under it, with a query."""
+    a technical question under it that it works, with a query whose result cites a card there."""
     url = f"/v1/workspaces/{ws_id}/plan"
     fact = client_for("lee").ok("post", f"{url}/known", json={"kind": "fact", "text": "Blue one fact"})
     hypothesis = client_for("mara").ok(
@@ -93,6 +94,9 @@ def _plan_ids(client_for: Callable[[str], UserClient], ws_id: str) -> dict[str, 
         json={"text": "Blue one technical question?", "sources": [{"name": "EDR", "steps": [{"what": "x"}]}]},
     )
     step = row["sources"][0]["steps"][0]
+    client_for("lee").ok("put", f"{url}/rows/{row['id']}/investigation", json={"investigation_id": board})
+    card = client_for("lee").ok("post", f"/v1/investigations/{board}/cards", json={"body": "Blue one cited card"})
+    client_for("lee").ok("put", f"{url}/steps/{step['id']}/cards", json={"add": [card["id"]]})
     ids = {"known_id": fact["id"], "hyp_id": hypothesis["id"], "pq_id": question["id"], "tactic": tactic}
     return {**ids, "row_id": row["id"], "step_id": step["id"]}
 
@@ -211,6 +215,8 @@ BODIES: dict[tuple[str, str], dict[str, object]] = {
     ("PUT", "/v1/workspaces/{ws_id}/plan/rows/{row_id}"): {"text": "cross-workspace write", "version": 1},
     ("PUT", "/v1/workspaces/{ws_id}/plan/rows/{row_id}/answer"): {"text": "cross-workspace write"},
     ("PATCH", "/v1/workspaces/{ws_id}/plan/steps/{step_id}"): {"note": "cross-workspace write"},
+    ("PUT", "/v1/workspaces/{ws_id}/plan/rows/{row_id}/investigation"): {"investigation_id": None},
+    ("PUT", "/v1/workspaces/{ws_id}/plan/steps/{step_id}/cards"): {"add": ["crd_x"]},
     ("PUT", "/v1/workspaces/{ws_id}/plan/questions/{pq_id}/investigations"): {"add": ["inv_x"]},
     ("PUT", "/v1/investigations/{inv_id}/plan"): {"add": ["pqn_x"]},
     ("POST", "/v1/investigations/{inv_id}/observables"): {"type": "ip", "value": "10.9.9.9"},

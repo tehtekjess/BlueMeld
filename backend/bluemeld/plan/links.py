@@ -2,7 +2,8 @@
 
 The team and the Intel cell link a question on the plan and an investigation of the team's, from either side. A closed
 investigation can be linked; one that was merged into another, or that retention has emptied, can't. A merge takes a
-duplicate's links to the investigation that survives it, and deleting an investigation takes its links with it.
+duplicate's links to the investigation that survives it, and deleting an investigation takes its links with it. The
+technical questions an investigation works go where its links do (`row_boards.py`).
 
 Links are changed with the team's row held, then the rows of the investigations named, by id (the order in
 `suggested.py`). A merge and the retention sweep hold an investigation's row too, so neither happens in the middle of a
@@ -30,18 +31,16 @@ from ..core.scoping import not_found
 from ..core.unique import insert_missing
 from ..db import utcnow
 from ..realtime import TopicPrefix, publish
-from . import service, suggested
+from . import row_boards, service, suggested
 from .access import links_investigations, require_linker
 from .models import PlanQuestion, PlanQuestionInvestigation
+from .row_boards import Pair
 from .suggested import ItemState
 
-# What an investigation's viewers are told when its links change.
+# What an investigation's viewers are told when its links change, or the technical questions it works.
 LINKS_CHANGED: Final = "plan"
 # The unique key of a link.
 LINK_KEY: Final = ("question_id", "investigation_id")
-
-# A question and an investigation, by id.
-Pair = tuple[str, str]
 
 
 @dataclass(frozen=True)
@@ -166,7 +165,9 @@ def _hold(db: Session, ws: Workspace, *, boards: Collection[str], questions: Col
 
 
 def _set(db: Session, p: Principal, ws: Workspace, *, add: Sequence[Pair], remove: Sequence[Pair]) -> None:
-    """Link these pairs and unlink those. Call it with their rows held (`_hold`)."""
+    """Link these pairs and unlink those, which takes the investigations off the technical questions they work there.
+    Call it with their rows held (`_hold`)."""
+    row_boards.take_off(db, p, ws, remove)
     added = [pair for pair in sorted(add) if _link(db, p, pair)]
     removed = [pair for pair in sorted(remove) if _unlink(db, pair)]
     for pair in added:
@@ -208,6 +209,11 @@ def _announce(db: Session, ws_id: str, inv_ids: Collection[str]) -> None:
     if not inv_ids:
         return
     service.announce(db, ws_id)
+    tell_boards(db, inv_ids)
+
+
+def tell_boards(db: Session, inv_ids: Collection[str]) -> None:
+    """Tell the viewers of these investigations that what they have to do with the plan changed."""
     for inv_id in sorted(inv_ids):
         publish(db, f"{TopicPrefix.INVESTIGATION}:{inv_id}", LINKS_CHANGED, investigation_id=inv_id)
 
@@ -216,8 +222,9 @@ def _announce(db: Session, ws_id: str, inv_ids: Collection[str]) -> None:
 
 
 def move(db: Session, dup: Investigation, survivor: Investigation) -> None:
-    """Take a duplicate's links to the investigation that survives its merge, without doubling one. Call it with both
-    rows held."""
+    """Take a duplicate's links to the investigation that survives its merge, without doubling one, and the technical
+    questions it works with them. Call it with both rows held."""
+    row_boards.move(db, dup, survivor)
     of_dup = PlanQuestionInvestigation.investigation_id == dup.id
     links = db.scalars(select(PlanQuestionInvestigation).where(of_dup)).all()
     for link in sorted(links, key=lambda each: each.question_id):

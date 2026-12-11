@@ -53,6 +53,8 @@ PUT    /v1/workspaces/{ws_id}/plan/rows/{row_id}                  + + + + F N N 
 PUT    /v1/workspaces/{ws_id}/plan/rows/{row_id}/answer           + + + + F N N N N N N N U
 PATCH  /v1/workspaces/{ws_id}/plan/steps/{step_id}                + + + + F N N N N N N N U
 DELETE /v1/workspaces/{ws_id}/plan/rows/{row_id}                  + + + + F N N N N N N N U
+PUT    /v1/workspaces/{ws_id}/plan/rows/{row_id}/investigation    + + + + F N N N N N N N U
+PUT    /v1/workspaces/{ws_id}/plan/steps/{step_id}/cards          + + + + F N N N N N N N U
 DELETE /v1/workspaces/{ws_id}/plan/questions/{pq_id}              F F + + + N N N N N N N U
 PUT    /v1/workspaces/{ws_id}/plan/questions/{pq_id}/investigations          + + + + F N N N N N N N U
 GET    /v1/workspaces/{ws_id}/plan/investigations                 + + + + F N N N N N N N U

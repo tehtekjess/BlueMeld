@@ -8,6 +8,9 @@ keeps its row (closed, its own text cleared) and those reports, with all their v
 gaps; its cards (with their edit history), events, evidence, observable links, members, hypotheses,
 remediations, requests, links and other reports go. A board holding none is deleted whole, as before.
 
+A technical question on the team's plan that the board worked is the plan's, and not part of the board: it stays, worked
+in no investigation, and its results no longer cite the board's cards.
+
 The coach's exchange log (`agent_messages`) names its board by id only, with no foreign key, so
 neither the cascade nor `_board_columns` reaches it: `delete_unlinked` removes it in both cases. (The
 map agent's rows name no board: they belong to an environment upload.)
@@ -24,13 +27,16 @@ from sqlalchemy.orm import Session
 from .agents.models import AgentMessage
 from .boards.models import Card, Investigation, InvestigationStatus
 from .models import METADATA
+from .plan import row_boards
+from .plan.row_models import PlanRow
 from .reports.models import Version, VersionState
 from .ttp.models import TTPReport
 
 # The foreign key that makes a row part of a board.
 BOARD_KEY: Final = f"{Investigation.__tablename__}.id"
-# Tables whose rows a kept board keeps, or keeps some of (its reports are chosen by `kept_reports`).
-NOT_SWEPT: Final = frozenset({Investigation.__tablename__, TTPReport.__tablename__})
+# Tables whose rows a kept board's emptying leaves, or leaves some of: its own, its reports (chosen by `kept_reports`),
+# and the plan's technical questions.
+NOT_SWEPT: Final = frozenset({Investigation.__tablename__, TTPReport.__tablename__, PlanRow.__tablename__})
 # The board's own text, cleared on a board that is kept for its reports.
 BOARD_TEXT: Final = ("summary", "management_summary", "assessment")
 
@@ -59,8 +65,8 @@ def emptied() -> ColumnElement[bool]:
 
 def _board_columns() -> list[Column[Any]]:
     """Every column that makes a row part of a board, in an order that deletes rows before the rows
-    they point at (so no foreign key stops a deletion); the board's own row and its reports are
-    left to the caller."""
+    they point at (so no foreign key stops a deletion); what the tables in NOT_SWEPT hold is left to
+    the caller."""
     return [
         column
         for table in reversed(METADATA.sorted_tables)
@@ -91,14 +97,16 @@ def _clear_text(inv: Investigation) -> int:
 
 
 def empty_board(db: Session, inv: Investigation, *, keep: Collection[str]) -> int:
-    """Delete everything that is part of the board except the reports in `keep`, and clear its own
-    text; the board's row stays, closed. Evidence objects in storage are the caller's.
+    """Delete everything that is part of the board except the reports in `keep`, take it off the plan's
+    technical questions, and clear its own text; the board's row stays, closed. Evidence objects in
+    storage are the caller's. Call it with the board's row held.
 
     Returns:
-        How many rows went and fields were cleared: 0 when an earlier sweep emptied the board and
-        nothing has been added since.
+        How many rows went or were taken off it, and fields were cleared: 0 when an earlier sweep
+        emptied the board and nothing has been added since.
     """
+    worked = row_boards.clear(db, inv.id)
     others = delete(TTPReport).where(TTPReport.investigation_id == inv.id, TTPReport.id.not_in(list(keep)))
     removed = _deleted(db, others)
     removed += sum(_deleted(db, delete(column.table).where(column == inv.id)) for column in _board_columns())
-    return removed + delete_unlinked(db, inv.id) + _clear_text(inv)
+    return worked + removed + delete_unlinked(db, inv.id) + _clear_text(inv)

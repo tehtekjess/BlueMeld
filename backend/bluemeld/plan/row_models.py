@@ -1,5 +1,6 @@
 """plan: a question's investigation plan (SPEC 2.21). It is the technical questions that would answer the question, each
-with the sources to look in, and for each source the queries or actions to run and what they came back with."""
+with the sources to look in, and for each source the queries or actions to run and what they came back with. A technical
+question may be worked in an investigation, whose cards its results then cite."""
 
 from __future__ import annotations
 
@@ -34,6 +35,10 @@ class PlanRow(Base):
     id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("prw"))
     org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
     question_id: Mapped[str] = mapped_column(ForeignKey("plan_questions.id", ondelete="CASCADE"), index=True)
+    # the investigation that works it, one of those linked to its question
+    investigation_id: Mapped[str | None] = mapped_column(
+        ForeignKey("investigations.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     position: Mapped[int] = mapped_column(Integer)
     text: Mapped[str] = mapped_column(Text)
     why: Mapped[str] = mapped_column(Text, default="")
@@ -72,3 +77,13 @@ class PlanStep(Base):
     # who recorded its result last, and when
     done_by: Mapped[str | None] = mapped_column(String(40), nullable=True)
     done_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
+class PlanStepCard(Base):
+    """A card that the result of a query or an action cites: one on the investigation that works its row. It is kept,
+    and shown nowhere, while the card is deleted."""
+
+    __tablename__ = "plan_step_cards"
+    step_id: Mapped[str] = mapped_column(ForeignKey("plan_steps.id", ondelete="CASCADE"), primary_key=True)
+    card_id: Mapped[str] = mapped_column(ForeignKey("cards.id", ondelete="CASCADE"), primary_key=True, index=True)
+    org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)

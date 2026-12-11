@@ -307,6 +307,9 @@ REQUESTS: Final[Mapping[str, Req]] = {
     "PUT /v1/workspaces/{ws_id}/plan/rows/{row_id}": Req(json={"text": "Authz, edited?", "version": 0}),
     "PUT /v1/workspaces/{ws_id}/plan/rows/{row_id}/answer": Req(json={"text": "Authz answer"}),
     "PATCH /v1/workspaces/{ws_id}/plan/steps/{step_id}": Req(json={"outcome": "found"}),
+    "PUT /v1/workspaces/{ws_id}/plan/rows/{row_id}/investigation": Req(json={"investigation_id": None}),
+    # a card that isn't cited, which is left out (200 or 409): citing one would need its investigation
+    "PUT /v1/workspaces/{ws_id}/plan/steps/{step_id}/cards": Req(json={"remove": ["crd_x"]}),
     "PUT /v1/workspaces/{ws_id}/plan/questions/{pq_id}/investigations": Req(json={"add": ["{inv_id}"]}),
     "PUT /v1/investigations/{inv_id}/plan": Req(json={"add": ["{pq_id}"]}),
     # {pq_id} is a question on the plan that Mara added; these act on one Lee suggested

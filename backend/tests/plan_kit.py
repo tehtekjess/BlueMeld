@@ -341,6 +341,45 @@ def close(c: UserClient, inv_id: str, **fields: Any) -> Any:
     return c.post(f"/v1/investigations/{inv_id}/close", json={"reason": "", **fields})
 
 
+def work_in(c: UserClient, org: SmallOrg, row_id: str, inv_id: str | None) -> Any:
+    """`c`'s request to say which investigation works a technical question, or that none does: its response."""
+    return c.put(plan_url(org, f"/rows/{row_id}/investigation"), json={"investigation_id": inv_id})
+
+
+def worked_rows(c: UserClient, inv_id: str) -> list[str]:
+    """The technical questions an investigation works, as `c` reads them on it, by id."""
+    return [row["id"] for q in board_plan(c, inv_id)["questions"] for row in q["worked_rows"]]
+
+
+def post_card(c: UserClient, inv_id: str, text: str = "Two people opened it.", **fields: Any) -> str:
+    """A card `c` posted on an investigation; its id."""
+    return str(c.ok("post", f"/v1/investigations/{inv_id}/cards", json={"body": text, **fields})["id"])
+
+
+def delete_card(c: UserClient, card_id: str) -> Any:
+    """`c`'s request to delete a card: its response."""
+    return c.delete(f"/v1/cards/{card_id}")
+
+
+def cite(
+    c: UserClient, org: SmallOrg, step_id: str, add_ids: Sequence[str] = (), remove_ids: Sequence[str] = ()
+) -> Any:
+    """`c`'s request to cite cards as what came of a query, and to leave others out: its response."""
+    body = {"add": list(add_ids), "remove": list(remove_ids)}
+    return c.put(plan_url(org, f"/steps/{step_id}/cards"), json=body)
+
+
+def cited(row: dict[str, Any]) -> list[list[str]]:
+    """The cards each result on a technical question cites, by id."""
+    return [[card["id"] for card in step["cards"]] for step in steps_of(row)]
+
+
+def only_row(c: UserClient, org: SmallOrg, pq_id: str) -> dict[str, Any]:
+    """The one technical question of a question, as `c` reads it."""
+    (row,) = investigation_plan(c, org, pq_id)["rows"]
+    return dict(row)
+
+
 def links_recorded(db: Session) -> list[tuple[str, str | None, Any]]:
     """The audit entries about the links, oldest first: each one's action, question and detail."""
     db.expire_all()
