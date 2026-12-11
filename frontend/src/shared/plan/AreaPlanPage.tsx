@@ -10,6 +10,7 @@ import { Empty } from "@shared/ui/Empty";
 import { QueryView } from "@shared/ui/QueryView";
 import { AddToPlan } from "./AddToPlan";
 import { areaSource, type AreaKeys } from "./areaSource";
+import { CoachButton } from "./CoachButton";
 import { teamsWaiting, usePlansWaiting, type PlanKey } from "./data";
 import { TeamGone } from "./TeamGone";
 import { TeamPlan } from "./TeamPlan";
@@ -78,6 +79,7 @@ function PlanOfTeam({ teams, waitingKey, ...area }: AreaPlanPageProps & { teams:
         waitingKey={waitingKey}
         yours={source && <YourQuestions key={source.team.id} source={source} />}
       >
+        {source && <CoachButton key={`coach-${source.team.id}`} source={source} />}
         {source && <AddToPlan key={source.team.id} source={source} />}
       </PlanHead>
       {source ? <TeamPlan key={source.team.id} source={source} pollMs={REPORT_COUNTS_POLL_MS} /> : <TeamGone />}
@@ -94,11 +96,11 @@ interface TeamPickerProps {
 interface PlanHeadProps extends TeamPickerProps {
   /** The reader's own questions, after what the page is. */
   yours: ReactNode;
-  /** The page's button. */
+  /** The page's buttons: the coach, and Add or Suggest. */
   children: ReactNode;
 }
 
-/** The title with whose plan it is, the team picker when there are several, and the page's button. */
+/** The title with whose plan it is, the team picker when there are several, and the page's buttons. */
 function PlanHead({ team, teams, waitingKey, yours, children }: PlanHeadProps): ReactElement {
   const one = (useLabels().workspace || "Team").toLowerCase();
   return (

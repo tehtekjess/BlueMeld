@@ -8,6 +8,7 @@ import plan from "../../test/fixtures/api/workspace-plan.json";
 import mgmtPlan from "../../test/fixtures/api/management-workspace-plan.json";
 import versions from "../../test/fixtures/api/workspace-plan-versions.json";
 import requirements from "../../test/fixtures/api/workspace-plan-requirements.json";
+import coach from "../../test/fixtures/api/workspace-plan-coach.json";
 import { held } from "../../test/held";
 import board from "../../test/fixtures/api/investigation.json";
 import { emptyPlanList, hypothesis, planList, question, QUINN, underRequirement, worked } from "../../test/planList";
@@ -117,6 +118,19 @@ describe("A team's plan, its top", () => {
     openPlan({ [`GET ${PLAN}/list`]: planList({ questions: [own, ...rest] }) });
 
     expect(await screen.findByRole("link", { name: "1 of your questions is still open" })).toBeInTheDocument();
+  });
+
+  it("offers the coach in the page's heading, and opens it (SPEC 5)", async () => {
+    openPlan({ [`GET ${PLAN}/coach`]: coach });
+    await loaded();
+
+    const coachButton = screen.getByRole("button", { name: "Coach" });
+    expect(coachButton.closest(".page-head")).toContainElement(
+      await screen.findByRole("button", { name: /the plan$/ }),
+    );
+    await userEvent.click(coachButton);
+
+    expect(await screen.findByRole("dialog", { name: "Coach" })).toHaveTextContent("Review again");
   });
 
   it("shows the working theory, the change waiting for approval, and what the team knows", async () => {

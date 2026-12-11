@@ -27,12 +27,13 @@ interface OnQuestion {
   q: PlanQuestion;
 }
 
-/** A dialog over the plan: a hypothesis, new (under a tactic, or one still to choose) or changed; a question, new
+/** A dialog over the plan: a hypothesis, new (under a tactic, or one still to choose, and supporting a requirement, or
+ * none yet) or changed; a question, new
  * (under something, or still to choose, and from an assumption it tests, or from nothing) or changed; something done
  * with a question; the questions that an investigation which serves none could serve; or why a tactic is not
  * expected. */
 export type PlanDialog =
-  | { kind: "hypothesis"; tactic?: string; h?: PlanHypothesis }
+  | { kind: "hypothesis"; tactic?: string; h?: PlanHypothesis; requirement?: string }
   | { kind: "question"; under?: Under; q?: PlanQuestion; tests?: PlanKnown }
   | { kind: "not-expected"; tactic: string }
   | { kind: "serves"; inv: PlanInvestigation }
@@ -60,7 +61,15 @@ export function PlanDialogs({ dialog, source, list, onClose }: PlanDialogsProps)
   }
   switch (dialog.kind) {
     case "hypothesis":
-      return <HypothesisDialog list={list} tactic={dialog.tactic} editing={dialog.h} {...shared} />;
+      return (
+        <HypothesisDialog
+          list={list}
+          tactic={dialog.tactic}
+          requirement={dialog.requirement}
+          editing={dialog.h}
+          {...shared}
+        />
+      );
     case "question":
       return <QuestionDialog list={list} under={dialog.under} editing={dialog.q} tests={dialog.tests} {...shared} />;
     case "not-expected": {

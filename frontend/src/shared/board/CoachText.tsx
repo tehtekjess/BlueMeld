@@ -1,8 +1,10 @@
 // A coach card's text as formatted text: the small part of Markdown the coach is asked to write (SPEC 5).
 // Paragraphs, bulleted and numbered lists, bold, italics, inline code and fenced code blocks show as such; a
 // heading shows as a bold line, and a horizontal rule is dropped. A card, evidence item or event the coach cites by
-// id shows as a short tag; on the board, it and the values and reports the answer names open (coachLinks.tsx). A link or an image shows as its words (and the address beside them, as text): nothing in a
-// coach's answer is ever fetched or followed. Everything is React text, so markup in the answer is shown, never run.
+// id shows as a short tag, and so does an item of a team's plan (a hypothesis, a question, …); on the board, it and
+// the values and reports the answer names open (coachLinks.tsx). A link or an image shows as its words (and the address
+// beside them, as text): nothing in a coach's answer is ever fetched or followed. Everything is React text, so markup
+// in the answer is shown, never run.
 // A hostile answer must not freeze the board, so every pattern here takes time linear in the text: no two
 // quantifiers next to each other can match the same characters, and each inline rule reads a line about once.
 import { Fragment, useMemo, type ReactElement, type ReactNode } from "react";
@@ -150,12 +152,12 @@ const em: InlineRule["show"] = ([text = ""], key, depth) => <em key={key}>{inlin
  * up to `)` (a title), so an unclosed `(` is read once rather than split every way. */
 const INLINE_RULES: readonly InlineRule[] = [
   {
-    re: /\[(crd|ev|evt)_([0-9A-Za-z]{6,})\]/g,
+    re: /\[(crd|ev|evt|phy|pqn|pkn|req|prw|pst)_([0-9A-Za-z]{6,})\]/g,
     show: ([prefix = "", id = ""], key) => <Cited key={key} prefix={prefix} id={id} />,
   },
   // an id written without its brackets: only a whole one, so a word like "dev_notes" stays a word
   {
-    re: /\b(crd|ev|evt)_([0-9A-Z]{20,})\b/g,
+    re: /\b(crd|ev|evt|phy|pqn|pkn|req|prw|pst)_([0-9A-Z]{20,})\b/g,
     show: ([prefix = "", id = ""], key) => <Cited key={key} prefix={prefix} id={id} />,
   },
   { re: /\*\*(.+?)\*\*/g, show: strong },

@@ -2059,3 +2059,50 @@ export interface CoachStatus {
   paused: boolean;
   allowance: { per_hour: number; used_hour: number; per_day: number; used_day: number };
 }
+
+/** A coach mode: what the coach may say, and how (SPEC 3.4). */
+export type CoachMode = "training" | "guided" | "operational";
+
+/** What one of the coach's checks found on a team's plan (SPEC 5), and what it is about. */
+export type PlanCoachCheck =
+  | { kind: "tactic_reports" | "tactic_not_expected_reports"; tactic: string; reports: number }
+  | { kind: "assumption_untested"; known_id: string; text: string }
+  | { kind: "hypothesis_no_question"; hypothesis_id: string; text: string; tactic: string }
+  /** `position`: the requirement's place on the list when the review was asked for, from 0. */
+  | { kind: "requirement_unsupported"; requirement_id: string; position: number; text: string };
+
+/** Something the coach's model noticed about the plan, and what of the plan it read to see it. */
+export interface PlanCoachObservation {
+  text: string;
+  read: string;
+}
+
+/** How a run of the coach on a plan stands: `queued` until a model has answered (or it ended without). */
+export type PlanCoachRunStatus = "queued" | "ok" | "redacted" | "offline" | "limited" | "error" | "dropped";
+
+/** One of the person's runs on a team's plan: a review (its checks as they were when it was asked for, and once a
+ * model has answered, what it observed and one other reading), or a question and its answer (Markdown). */
+export interface PlanCoachRun {
+  id: number;
+  kind: "review" | "ask";
+  question: string | null;
+  status: PlanCoachRunStatus;
+  asked_at: string;
+  checks: PlanCoachCheck[] | null;
+  observations: PlanCoachObservation[];
+  reading: string | null;
+  answer: string | null;
+  model: string | null;
+  /** Why it ended without an answer, as a sentence for the person. */
+  error: string | null;
+}
+
+/** The person's coach on a team's plan (GET /workspaces/{id}/plan/coach): its mode, whether a model may answer them,
+ * what they chose to have it answer from, whether it is paused or still answering their last question, their model
+ * allowance, and their own runs on this plan from the last day, newest first. */
+export interface PlanCoach extends Omit<CoachStatus, "model_available"> {
+  mode: CoachMode;
+  /** A model may answer this person now: the policy leaves one, and they haven't chosen the question bank. */
+  model_available: boolean;
+  runs: PlanCoachRun[];
+}

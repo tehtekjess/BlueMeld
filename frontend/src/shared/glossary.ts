@@ -26,6 +26,7 @@ export const TERM_IDS = [
   "technical_question",
   "technical_summary",
   "management_summary",
+  "coach",
   "system",
   "blue_space",
   "grey_space",
@@ -189,6 +190,14 @@ const ENTRIES: Readonly<Record<TermId, EntryOf>> = {
       "Write the impact, the scope, the current status and the next steps, with no indicator values. It is the only " +
       `summary that reaches ${n.management}: the technical summary stays with the team and the ${n.intel}. When ` +
       "the coach (BlueMeld's assistant) is on, it can draft this from your technical summary and assessment.",
+  }),
+  coach: (n) => ({
+    term: "Coach",
+    short: "An assistant in BlueMeld that asks the questions a senior analyst would ask about your work.",
+    long:
+      "On a board it answers @coach and reviews a TTP report; on a team's plan it checks the plan and answers " +
+      "questions about it. It changes nothing itself: what it suggests is yours to act on. How much it says depends " +
+      `on the coach mode an admin sets, and the ${n.intel} can pause it.`,
   }),
   system: () => ({
     term: "System",

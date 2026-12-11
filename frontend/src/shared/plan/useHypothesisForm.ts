@@ -25,6 +25,8 @@ export interface HypothesisFormOptions {
   list: PlanList;
   /** The tactic a new one starts under; none to choose one. */
   tactic?: string;
+  /** The requirement a new one starts out supporting; none to choose. */
+  requirement?: string;
   /** The hypothesis to change; none to add one. */
   editing?: PlanHypothesis;
   onClose: () => void;
@@ -52,7 +54,8 @@ function onTheList(d: HypothesisDraft, requirements: PlanRequirements | undefine
 }
 
 /** The form's state: what is written, compared with what it opened on and with what the plan says. */
-export function useHypothesisForm({ source, list, tactic, editing, onClose }: HypothesisFormOptions): HypothesisForm {
+export function useHypothesisForm(options: HypothesisFormOptions): HypothesisForm {
+  const { source, list, tactic, requirement, editing, onClose } = options;
   const now = list.hypotheses.find((h) => h.id === editing?.id) ?? editing;
   const mode = modeOf(now, list.decides);
   const own = useOwnChange(editing);
@@ -61,7 +64,13 @@ export function useHypothesisForm({ source, list, tactic, editing, onClose }: Hy
   const [start] = useState<HypothesisDraft>(() =>
     editing
       ? draftOf(editing, own)
-      : { tactic: tactic ?? "", text: "", why: "", requirement_ids: [], verdict: "testing" },
+      : {
+          tactic: tactic ?? "",
+          text: "",
+          why: "",
+          requirement_ids: requirement ? [requirement] : [],
+          verdict: "testing",
+        },
   );
   const [draft, setDraft] = useState(start);
   const listed = (d: HypothesisDraft): HypothesisDraft => onTheList(d, requirements.data);

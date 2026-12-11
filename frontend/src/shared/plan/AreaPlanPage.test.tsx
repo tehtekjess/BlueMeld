@@ -12,6 +12,7 @@ import mgmtRequirements from "../../test/fixtures/api/management-workspace-plan-
 import intelPlan from "../../test/fixtures/api/intel-workspace-plan.json";
 import intelRequirements from "../../test/fixtures/api/intel-workspace-plan-requirements.json";
 import versions from "../../test/fixtures/api/workspace-plan-versions.json";
+import coach from "../../test/fixtures/api/workspace-plan-coach.json";
 import { deciderPlanList, hypothesis, plansWaiting, question, worked } from "../../test/planList";
 import { AreaPlanPage } from "./AreaPlanPage";
 import { waits } from "./hypotheses";
@@ -241,6 +242,17 @@ describe("A team's plan in Management and the Intel console", () => {
     await userEvent.tab();
 
     expect(picker()).toHaveFocus();
+  });
+
+  it("offers the coach beside Add, and opens it on the team whose plan it is (SPEC 5)", async () => {
+    const api = openPlans(`/plan/${blue2.id}`, { routes: { [`GET ${PLAN}/coach`]: { ...coach, runs: [] } } });
+    await loaded();
+
+    await userEvent.click(screen.getByRole("button", { name: "Coach" }));
+
+    expect(await screen.findByRole("dialog", { name: "Coach" })).toBeInTheDocument();
+    expect(api.called(`GET /workspaces/${blue2.id}/plan/coach`)).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Coach" }).closest(".page-head")).toContainElement(addButton());
   });
 
   it("shows no picker when the incident has one team", async () => {

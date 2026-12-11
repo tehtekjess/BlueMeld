@@ -5,6 +5,7 @@ import "./components-surfaces.css";
 import "./components-shell.css";
 import "./components-content.css";
 import "./components-checklist.css";
+import "./components-drawer.css";
 import "./board.css";
 import "./board-reports.css";
 import "./board-ttp.css";

@@ -75,6 +75,15 @@ describe("CoachText: the coach's Markdown, formatted", () => {
     expect(cited[0]).toHaveAttribute("title", "crd_01M78R705VZ6G7T92P8WHKMBFS");
   });
 
+  it("shortens an item of a team's plan it cites, in brackets or whole, to what it is and the end of its id", () => {
+    const box = shown("See [phy_01M9KDE4ABCDEFGHJKMNPQRSTV], pqn_01M9KDE4ABCDEFGHJKMNPQRSTW and [req_01M9KD].");
+
+    expect(box.textContent).toBe("See hypothesis …PQRSTV, question …PQRSTW and requirement …01M9KD.");
+    const cited = [...document.querySelectorAll(".coach-ref")];
+    expect(cited.map((c) => c.textContent)).toEqual(["hypothesis …PQRSTV", "question …PQRSTW", "requirement …01M9KD"]);
+    expect(cited[1]).toHaveAttribute("title", "pqn_01M9KDE4ABCDEFGHJKMNPQRSTW");
+  });
+
   it("shows markup in an answer as text", () => {
     const box = shown('<img src=x onerror="alert(1)"> <b>bold?</b>');
 

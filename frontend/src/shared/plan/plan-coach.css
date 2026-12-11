@@ -1,0 +1,93 @@
+/* The coach's panel on a team's plan (CoachPanel.tsx): in the kit's drawer, the review with its checks and the
+   model's observations, then the person's questions and the coach's answers. */
+.plan-coach-icon {
+  flex: none;
+  color: var(--k-coach);
+}
+
+.plan-coach-review,
+.plan-coach-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.plan-coach-ask {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.plan-coach-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.plan-coach-list,
+.plan-coach-talk {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-coach-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.plan-coach-text,
+.plan-coach-question {
+  overflow-wrap: anywhere;
+}
+
+.plan-coach-item .btn {
+  align-self: flex-start;
+}
+
+.plan-coach-reading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-2);
+}
+
+.plan-coach-note {
+  margin: 0;
+  font-size: 0.9em;
+}
+
+.plan-coach-exchange {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.plan-coach-question {
+  align-self: flex-end;
+  max-width: 90%;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  white-space: pre-wrap;
+}
+
+.plan-coach-answer {
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--k-coach) 25%, var(--border));
+  border-left: 3px solid var(--k-coach);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--k-coach-soft) 60%, var(--surface));
+  overflow-wrap: anywhere;
+}

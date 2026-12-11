@@ -25,8 +25,18 @@ export interface CoachLinks {
 
 export const CoachLinksContext = createContext<CoachLinks | null>(null);
 
-/** What a cited id names, by its prefix. */
-const CITED: Readonly<Record<string, string>> = { crd: "card", ev: "evidence", evt: "event" };
+/** What a cited id names, by its prefix: on a board, a card, evidence item or event; on a team's plan, an item of it. */
+const CITED: Readonly<Record<string, string>> = {
+  crd: "card",
+  ev: "evidence",
+  evt: "event",
+  phy: "hypothesis",
+  pqn: "question",
+  pkn: "what we know",
+  req: "requirement",
+  prw: "technical question",
+  pst: "query",
+};
 const CITED_KIND: Readonly<Record<string, CoachRef["kind"]>> = { crd: "card", ev: "evidence", evt: "event" };
 /** The end of a cited id that tells it apart on the card (the whole id is its tooltip). */
 const CITED_TAIL_CHARS = 6;

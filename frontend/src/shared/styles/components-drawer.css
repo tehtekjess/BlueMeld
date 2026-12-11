@@ -1,0 +1,71 @@
+/* The kit's drawer (shared/ui/Drawer.tsx): a panel on the right, over the page and under the top bar (48px), that
+   leaves the page beside it usable. At 720px it takes the whole width. */
+.side-drawer {
+  position: fixed;
+  top: 48px;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-drawer);
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100vw);
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  outline: none;
+  animation: side-drawer-in 0.14s ease-out;
+}
+
+@keyframes side-drawer-in {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-drawer {
+    animation: none;
+  }
+}
+
+.side-drawer-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.side-drawer-title {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.side-drawer-title h2 {
+  margin: 0;
+  font-size: 1.05em;
+}
+
+.side-drawer-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+/* 720px: the narrowest the app works at */
+@media (width <= 720px) {
+  .side-drawer {
+    width: 100vw;
+    border-left: 0;
+  }
+}
