@@ -142,11 +142,12 @@ function answerMeta(r: PlanRequirement, teamName: string): string {
   return a.confidence ? `${whose} · ${confidenceLabel(a.confidence)}` : whose;
 }
 
-/** What on this plan would help answer it: "2 hypotheses", "3 questions still open", "1 investigation"; nothing until the
- * plan's list has loaded. */
+/** What on this plan would help answer it: "2 hypotheses", "3 questions still open"; nothing until the plan's list has
+ * loaded. To stay one short line, it leaves the hypotheses out once investigations work their questions. */
 function servedBy(r: PlanRequirement, list: PlanList | undefined, noun: InvestigationNoun): string[] {
   if (!list) return [];
-  const words = servingWords(servingRequirement(list, r.id), noun);
+  const serving = servingRequirement(list, r.id);
+  const words = servingWords(serving.investigations ? { ...serving, hypotheses: 0 } : serving, noun);
   return words.length ? words : ["Nothing on the plan for it yet"];
 }
 

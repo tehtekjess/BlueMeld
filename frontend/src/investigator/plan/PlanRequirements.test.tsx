@@ -107,16 +107,18 @@ describe("A team's plan, its requirements", () => {
     const block = await requirementsBlock();
     const line = within(block).getByText("Requirement 1:").closest("button")!;
 
-    const says = "1 hypothesis · 2 questions still open · 2 investigations · 3 TTP reports";
+    const says = "2 questions still open · 2 investigations · 3 TTP reports";
     await waitFor(() => expect(line).toHaveTextContent(`· ${says}`));
+    expect(line).not.toHaveTextContent("hypothesis"); // which is in its dialog, as the line is to stay short
     await userEvent.click(line);
-    expect(within(screen.getByRole("dialog", { name: "Requirement 1" })).getByText(says)).toBeInTheDocument();
+    const dialog = within(screen.getByRole("dialog", { name: "Requirement 1" }));
+    expect(dialog.getByText(`1 hypothesis · ${says}`)).toBeInTheDocument();
 
     // a TTP report is filed on one of them, and one is unlinked
     questions = [question({ hypothesis_id: h.id, investigations: [{ ...both, ttp_reports: 4 }] })];
     await reload();
-    const now = "1 hypothesis · 1 question still open · 1 investigation · 4 TTP reports";
-    expect(await within(screen.getByRole("dialog")).findByText(now)).toBeInTheDocument();
+    const now = "1 question still open · 1 investigation · 4 TTP reports";
+    expect(await dialog.findByText(`1 hypothesis · ${now}`)).toBeInTheDocument();
     expect(line).toHaveTextContent(`· ${now}`);
   });
 

@@ -11,6 +11,7 @@ from sqlalchemy import select
 
 from bluemeld import worker
 from bluemeld.boards.models import Investigation
+from bluemeld.plan import row_boards
 from bluemeld.plan.row_models import PlanRow, PlanStepCard
 
 from conftest import UserClient
@@ -148,6 +149,16 @@ def test_retention_takes_an_investigation_and_leaves_the_technical_question_whol
     assert only_row(hunter, org, q) == _without_the_investigation(row)
     assert row["answer"] and [k["note"] for k in steps_of(row)] == ["Two of them", ""]  # there was something to lose
     assert db.scalars(select(PlanStepCard)).all() == []
+
+
+def test_a_technical_question_is_never_part_of_what_retention_deletes(org, db, hunter, q, monkeypatch):
+    """Taking the investigation off it comes first; were that ever left out, the question would still stay."""
+    row = _past_retention(org, hunter, q, monkeypatch, kept=True)
+    monkeypatch.setattr(row_boards, "clear", lambda *_: 0)
+
+    assert worker.retention_sweep() == 1
+
+    assert db.get(PlanRow, row["id"]).text == SECRET
 
 
 def test_an_investigation_that_retention_has_emptied_is_not_swept_again(org, hunter, q, monkeypatch):

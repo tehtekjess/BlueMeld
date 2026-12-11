@@ -81,6 +81,7 @@ hypotheses and questions), and each story gets its plan once a team can work it 
 | Plan: questions under a hypothesis or a requirement (add, suggest, approve), their order by priority, owners, answers, not actually answered | not scripted yet | not scripted yet | not scripted yet |
 | Plan: what to work on next (still open, one's own, one requirement), a tactic not expected, an assumption turned into a question | not scripted yet | not scripted yet | not scripted yet |
 | Plan: a question's investigation plan (technical questions, sources and queries, results, answers), read by Management | not scripted yet | not scripted yet | not scripted yet |
+| Plan: the investigations that work a question (start one, link one, close one), the technical question one works, the cards a result cites | not scripted yet | not scripted yet | not scripted yet |
 
 ## Intel console
 
