@@ -158,6 +158,7 @@ test("the plan in the Intel console and Management holds at every width, its two
     ["ian", "/intel/plan"],
     ["mara", "/management/plan"],
   ] as const) {
+    await page.goto("about:blank"); // the page that is open would go on asking for what the next person isn't given
     await signIn(context, who);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(path);
