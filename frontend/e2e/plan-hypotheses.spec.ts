@@ -476,7 +476,7 @@ test("a tactic is chosen and chosen again, and a tactic is folded, by keyboard",
   await openAt(mara, `/management/plan/${team.id}`);
   const page = mara.page;
   const cell = page.getByRole("region", { name: "Tactics" }).getByRole("button", { name: /^Persistence:/ });
-  const only = page.getByRole("button", { name: "Only Persistence: show the whole plan" });
+  const clear = page.getByRole("button", { name: "Clear" });
 
   // choose it: that tactic alone; choose it again: all of them
   await cell.focus();
@@ -484,16 +484,16 @@ test("a tactic is chosen and chosen again, and a tactic is folded, by keyboard",
   await expect(cell).toHaveAttribute("aria-pressed", "true");
   await expect(hypothesis(page, run)).toBeVisible();
   await expect(hypothesis(page, archive)).toHaveCount(0);
-  await expect(only).toBeVisible();
+  await expect(clear).toBeVisible();
   await expect(cell).toBeFocused();
   await page.keyboard.press("Space");
   await expect(cell).toHaveAttribute("aria-pressed", "false");
   await expect(hypothesis(page, archive)).toBeVisible();
-  await expect(only).toHaveCount(0);
+  await expect(clear).toHaveCount(0);
 
-  // the Only button shows them all, and the focus goes to the list's heading
+  // Clear shows them all, and the focus goes to the list's heading
   await page.keyboard.press("Enter");
-  await only.focus();
+  await clear.focus();
   await page.keyboard.press("Enter");
   await expect(hypothesis(page, archive)).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Hypotheses and questions" })).toBeFocused();

@@ -28,6 +28,7 @@ import {
   question,
   questionsOf,
   requirements,
+  showAnswered,
   type Person,
   type RunTeam,
 } from "./plan-kit";
@@ -544,13 +545,14 @@ test("a question answered by one person, and one moved by another, show for the 
     await who.page.evaluate(() => (document.body.dataset.kept = "yes")); // gone on a reload
   }
 
-  // Ian answers the first question: Lena and Pat see it answered, with the answer
+  // Ian answers the first question: everyone sees it among the answered ones, with the answer
   const answer = "Only j.moreno, at 14:03.";
   await pickFromMenu(question(ian.page, w.Alpha!), "Write the answer");
   const dialog = ian.page.getByRole("dialog", { name: "Write the answer" });
   await dialog.getByRole("textbox", { name: "Answer", exact: true }).fill(answer);
   await clickForToast(dialog.getByRole("button", { name: "Save the answer" }), ian.page, "Answer saved");
-  for (const who of [lena, pat]) {
+  for (const who of people) {
+    await showAnswered(who.page);
     await expect(question(who.page, w.Alpha!).getByText("Answered", { exact: true })).toBeVisible();
     await expect(question(who.page, w.Alpha!).getByText(answer)).toBeVisible();
   }
@@ -560,7 +562,7 @@ test("a question answered by one person, and one moved by another, show for the 
   for (const who of people)
     await expect
       .poll(() => orderIn(list(who.page), all))
-      .toEqual([w.Alpha, w.Bravo, w.Charlie, w.Echo, w.Delta, w.Foxtrot]);
+      .toEqual([w.Bravo, w.Charlie, w.Alpha, w.Echo, w.Delta, w.Foxtrot]); // the answered one last at its priority
 
   // and past the edge into the high priority: Ian and Pat see it there
   await question(lena.page, w.Echo!).getByRole("button", { name: "Move up" }).click();
@@ -597,7 +599,7 @@ test("N waiting for approval shows a waiting question under its hypothesis, from
   await openAt(mara, MANAGEMENT(team));
   const page = mara.page;
   const button = page.getByRole("button", { name: "2 waiting for approval: show only these" });
-  const all = page.getByRole("button", { name: "Only what is waiting: show the whole plan" });
+  const all = page.getByRole("button", { name: "Clear" });
 
   // by priority, the suggested question shows at the priority it asks for, after those on the plan, with no Move buttons
   await arrange(page, "By priority");

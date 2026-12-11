@@ -160,6 +160,13 @@ export async function arrange(page: Page, by: "By tactic" | "By priority"): Prom
   await expect(page.getByRole("tab", { name: by })).toHaveAttribute("aria-selected", "true");
 }
 
+/** By priority, show the answered questions too, which are folded at the end of each priority; there have to be some. */
+export async function showAnswered(page: Page): Promise<void> {
+  const folded = list(page).getByRole("button", { name: /^\d+ answered questions?$/, expanded: false });
+  await expect(folded.first()).toBeVisible();
+  while ((await folded.count()) > 0) await folded.first().click();
+}
+
 /** A question's menu, opened: the button's menu, as one can look at it. */
 export async function openMenu(row: Locator): Promise<Locator> {
   await row.getByRole("button", { name: "More actions" }).click();

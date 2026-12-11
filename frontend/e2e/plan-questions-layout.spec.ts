@@ -25,6 +25,7 @@ import {
   pickFromMenu,
   question,
   requirements,
+  showAnswered,
   type Person,
   type RunTeam,
 } from "./plan-kit";
@@ -131,6 +132,8 @@ const UNBROKEN = "a1b2c3d4".repeat(10);
 
 const HYPOTHESES = 28;
 const QUESTIONS = 120;
+/** Of them, those still to be answered: a fourth are answered, and a fourth of those reopened (`dress`). */
+const STILL_OPEN = 98;
 const WAITING = 20;
 
 /** What the i-th hypothesis on the heaviest plan says. */
@@ -239,7 +242,9 @@ test("the heaviest plan's questions hold at every width: by tactic as it opens a
   const unfolded = await atEveryWidth(page, () => planProblems(page, action, "Add to the plan"));
 
   await arrange(page, "By priority");
-  await expect(list(page).getByRole("button", { name: "Move up" })).toHaveCount(QUESTIONS);
+  await showAnswered(page);
+  await expect(list(page).getByRole("button", { name: "More actions" })).toHaveCount(QUESTIONS);
+  await expect(list(page).getByRole("button", { name: "Move up" })).toHaveCount(STILL_OPEN);
   const byPriority = await atEveryWidth(page, () => planProblems(page, action, "Add to the plan"));
 
   expect(folded).toEqual([]);
@@ -285,6 +290,7 @@ test("the plan's questions, their dialogs and menus pass axe in both themes, for
   await scan(); // adding a question, with the list of what it can sit under
   await page.keyboard.press("Escape");
 
+  await showAnswered(page);
   const answered = question(page, ANSWERED);
   await openMenu(answered);
   await scan(); // a row's menu
@@ -335,6 +341,7 @@ test("the plan's questions and the dialogs of a suggestion pass axe in both them
   await chooseFromAdd(page, false, "Suggest a question");
   await scan(); // suggesting
   await page.keyboard.press("Escape");
+  await showAnswered(page);
   await openMenu(question(page, ANSWERED));
   await scan(); // a hunter's menu: a change to suggest, and not actually answered
   await page.keyboard.press("Escape");
