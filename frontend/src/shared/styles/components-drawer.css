@@ -11,7 +11,7 @@
   width: min(480px, 100vw);
   border-left: 1px solid var(--border);
   background: var(--surface);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-side);
   outline: none;
   animation: side-drawer-in 0.14s ease-out;
 }

@@ -30,6 +30,43 @@
   border-color: color-mix(in srgb, var(--ok) 30%, transparent);
 }
 
+/* The kit's Callout (ui/Callout.tsx): the tone's icon, then the words and the action it asks for. */
+.callout-kit .callout-icon {
+  flex: none;
+  margin-top: 0.15em;
+}
+
+.callout-info .callout-icon {
+  color: var(--accent);
+}
+
+.callout-warn .callout-icon {
+  color: var(--warn);
+}
+
+.callout-danger .callout-icon {
+  color: var(--danger);
+}
+
+.callout-ok .callout-icon {
+  color: var(--ok);
+}
+
+.callout-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.callout-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .kv {
   display: grid;
   grid-template-columns: max-content 1fr;
