@@ -95,7 +95,7 @@ Prepare three files on the host:
   name,slug,code
   Incident team,ir,IR
   ```
-- **`users.csv`:** one row per person, with the columns `email,display_name,password,roles,tlp_clearance,executor_groups`. Roles are separated by `;`: `investigator@<team slug>`, `lead@<team slug>`, `intel`, `intel_lead`, `management`, `gold`, `admin`. Leave the password blank for people who sign in with single sign-on. The IR lead needs `management`: it sets the requirements and approves changes to each team's working theory.
+- **`users.csv`:** one row per person, with the columns `email,display_name,password,roles,tlp_clearance,executor_groups`. Roles are separated by `;`: `investigator@<team slug>`, `lead@<team slug>`, `intel`, `intel_lead`, `management`, `gold`, `admin`. Leave the password blank for people who sign in with single sign-on. The IR lead needs `management`: Management sets the requirements, decides what the teams suggest for their plans, and reads every team's plan (below, "Start the plan").
 
   ```csv
   email,display_name,password,roles,tlp_clearance,executor_groups
@@ -175,7 +175,19 @@ In Admin, **Organization**, set what belongs to this incident rather than to the
 
 Then give the teams the customer's network: a team lead imports the asset list in the investigator app (**Environment**, **Import systems CSV**), or the Intel cell builds the common operating picture from the customer's asset list or network diagram (Intel console, **COP**, **Build from a CSV or diagram**) and releases it to the teams.
 
-Then start the plan. The IR lead, in Management, opens **Requirements** and writes what the incident has to answer (the kit may bring a starter list). Each team lands on its **Plan**: it writes what it knows as facts and assumptions, and suggests a working theory. The IR lead or the Intel cell approves it under **Plans**, which counts the teams with a change waiting.
+### Start the plan
+
+Each team works from its **Plan**, the first page it lands on. Management and the Intel cell open every team's plan under **Plans**, which counts the teams with something waiting for them. Set it up in this order, once people can sign in:
+
+1. **Requirements.** The IR lead, in Management, opens **Requirements** and writes what the incident has to answer, with why each matters. The kit may bring a starter list. Anyone else suggests one, for Management to approve.
+2. **What the team knows, and its working theory.** Each team writes its facts and assumptions under **What we know**, and suggests a working theory. The IR lead or the Intel cell approves it.
+3. **Hypotheses and questions.** Each hypothesis says what the team thinks the actor did at one stage, under its ATT&CK tactic. Under each go the questions that would show whether it holds; a question can also sit straight under a requirement. The team suggests them, and Management or the Intel cell adds them or approves them. Management, the Intel cell and the team's lead give each question its priority and its owner, and the team works them in that order.
+4. **Investigation plans.** For each question, the team writes the technical questions that would answer it: the sources to look in, the queries or actions to run there, and what each looks for. It records what came of each.
+5. **Investigations.** A team member starts an investigation from a question (**Start an investigation** in its menu), or links one already open. A technical question can be worked in a linked investigation, and its results then cite that investigation's cards. Management or the Intel cell answers the question from what the team found.
+6. **The coach.** **Coach**, beside the plan's own button, reviews the plan: it points out what may be missing, such as a tactic with TTP reports and no hypothesis, an assumption no question tests, a hypothesis with no question, or a requirement nothing on the plan supports. With a model allowed by the model policy, it also adds its own observations and answers questions about the plan. It reads that one team's plan and changes nothing.
+7. **Download.** **Download**, over the plan's list of hypotheses and questions, gives the plan as two CSV files: its questions, and the queries and actions of their investigation plans. They are for whoever works in a spreadsheet: the customer's own team, say.
+
+**The IR lead needs the Management role.** An admin alone sees no team's plan. If the IR lead signs in as the organization's first admin, give that account the Management role too, in Admin, **Users**.
 
 ### At the end: keep the kit
 
@@ -240,6 +252,8 @@ What is in it:
 | `action-log.csv`, `action-log.json` | Every action request with its decisions, the authority it was approved on and its outcome; the JSON file has each request's full history |
 | `audit-log.csv` | The organization's whole audit log, oldest first |
 | `SHA256SUMS` | The SHA-256 of every other file |
+
+The teams' plans are not in the package. The handover holds them (part 4), and each team's plan downloads as two CSV files from **Download** over its list, also once the incident is archived.
 
 **To share reports with a wider audience,** build a second package with `--max-tlp` (or **Reports up to** in Admin) set to the audience's marking, for example `--max-tlp AMBER`, and share **only its `reports/` folder**. `--max-tlp` limits the reports; the rest of that package still holds the whole incident and keeps the package's marking.
 
