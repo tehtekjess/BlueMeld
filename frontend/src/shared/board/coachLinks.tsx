@@ -1,7 +1,9 @@
 // What in a coach answer can be opened (SPEC Part 9): a card, event or evidence item it cites by id, and a value
 // or TTP report on the board that it names (an address, a host, an account, "BLUE1-T7"). On the investigation board
 // each opens the item: the card in the stream, the event or value in the side pane, the report in its drawer.
-// Elsewhere (no `CoachLinks`), or for an id or value that isn't on the board, they show as plain text and tags.
+// Elsewhere (no `CoachLinks`), or for an id or value that isn't on the board, they show as plain text and tags. On a
+// team's plan (`PlanWordsContext`), an item of the plan it cites shows as the item's own words, never as an id or a
+// number.
 import { createContext, useContext, type MouseEvent, type ReactElement, type ReactNode } from "react";
 
 /** Something on the board a coach answer can open. */
@@ -24,6 +26,21 @@ export interface CoachLinks {
 }
 
 export const CoachLinksContext = createContext<CoachLinks | null>(null);
+
+/** What a coach answer about a team's plan shows for an item of the plan it cites, given the id's prefix (`phy`) and
+ * the whole id: the item's own words, or what it was once it has left the plan. */
+export type PlanWords = (prefix: string, id: string) => PlanWordsShown;
+
+/** A cited item of a plan as the answer shows it: in a few words, and whole in its tooltip. */
+export interface PlanWordsShown {
+  text: string;
+  title: string;
+}
+
+export const PlanWordsContext = createContext<PlanWords | null>(null);
+
+/** The prefixes of the ids of a team's plan's items. */
+const PLAN_PREFIXES: ReadonlySet<string> = new Set(["phy", "pqn", "pkn", "req", "prw", "pst"]);
 
 /** What a cited id names, by its prefix: on a board, a card, evidence item or event; on a team's plan, an item of it. */
 const CITED: Readonly<Record<string, string>> = {
@@ -73,7 +90,16 @@ function citedRef(links: CoachLinks, prefix: string, full: string): CoachRef {
  * opens it when it is on the board. */
 export function Cited({ prefix, id }: { prefix: string; id: string }): ReactElement {
   const links = useContext(CoachLinksContext);
+  const words = useContext(PlanWordsContext);
   const full = `${prefix}_${id}`;
+  if (words && PLAN_PREFIXES.has(prefix)) {
+    const shown = words(prefix, full);
+    return (
+      <span className="coach-plan-ref" title={shown.title}>
+        {shown.text}
+      </span>
+    );
+  }
   const label = `${CITED[prefix] ?? prefix} …${id.slice(-CITED_TAIL_CHARS)}`;
   if (!links?.ids.has(full))
     return (

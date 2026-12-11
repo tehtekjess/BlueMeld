@@ -528,3 +528,10 @@
   font-weight: 700;
   margin-right: 4px;
 }
+
+/* An item of a team's plan that a coach answer cites (coachLinks.tsx): its own words, with all of them on hover. */
+.coach-plan-ref {
+  text-decoration: underline dotted var(--k-coach);
+  text-underline-offset: 3px;
+  cursor: help;
+}

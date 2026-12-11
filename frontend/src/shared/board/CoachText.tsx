@@ -1,14 +1,22 @@
 // A coach card's text as formatted text: the small part of Markdown the coach is asked to write (SPEC 5).
 // Paragraphs, bulleted and numbered lists, bold, italics, inline code and fenced code blocks show as such; a
 // heading shows as a bold line, and a horizontal rule is dropped. A card, evidence item or event the coach cites by
-// id shows as a short tag, and so does an item of a team's plan (a hypothesis, a question, …); on the board, it and
-// the values and reports the answer names open (coachLinks.tsx). A link or an image shows as its words (and the address
+// id shows as a short tag; on the board, it and the values and reports the answer names open (coachLinks.tsx). An
+// item of a team's plan it cites shows as the item's own words, given `words`. A link or an image shows as its words (and the address
 // beside them, as text): nothing in a coach's answer is ever fetched or followed. Everything is React text, so markup
 // in the answer is shown, never run.
 // A hostile answer must not freeze the board, so every pattern here takes time linear in the text: no two
 // quantifiers next to each other can match the same characters, and each inline rule reads a line about once.
 import { Fragment, useMemo, type ReactElement, type ReactNode } from "react";
-import { Cited, CodeSpan, CoachLinksContext, Plain, type CoachLinks } from "./coachLinks";
+import {
+  Cited,
+  CodeSpan,
+  CoachLinksContext,
+  Plain,
+  PlanWordsContext,
+  type CoachLinks,
+  type PlanWords,
+} from "./coachLinks";
 
 type Block =
   | { kind: "p"; text: string }
@@ -258,16 +266,34 @@ function BlockView({ block }: { block: Block }): ReactElement {
   }
 }
 
+export interface CoachTextProps {
+  text: string;
+  /** On a board: what the answer cites and names there opens. */
+  links?: CoachLinks;
+  /** On a team's plan: the words an item of the plan it cites shows as. */
+  words?: PlanWords;
+}
+
 /** A coach card's text, formatted; with `links`, what it cites and names on the board opens. */
-export function CoachText({ text, links }: { text: string; links?: CoachLinks }): ReactElement {
+export function CoachText({ text, links, words }: CoachTextProps): ReactElement {
   const blocks = useMemo(() => coachBlocks(text), [text]); // the stream renders a card again on every change
   return (
     <CoachLinksContext.Provider value={links ?? null}>
-      <div className="card-text coach-text">
-        {blocks.map((block, i) => (
-          <BlockView key={i} block={block} />
-        ))}
-      </div>
+      <PlanWordsContext.Provider value={words ?? null}>
+        <div className="card-text coach-text">
+          {blocks.map((block, i) => (
+            <BlockView key={i} block={block} />
+          ))}
+        </div>
+      </PlanWordsContext.Provider>
     </CoachLinksContext.Provider>
+  );
+}
+
+/** One line of the coach's words, with its inline formatting and what it cites: a review's observation, or its other
+ * reading. On a team's plan, an item it cites shows as its words, given `words`. */
+export function CoachInline({ text, words }: { text: string; words?: PlanWords }): ReactElement {
+  return (
+    <PlanWordsContext.Provider value={words ?? null}>{inline(text.replace(/\s+/g, " "))}</PlanWordsContext.Provider>
   );
 }
