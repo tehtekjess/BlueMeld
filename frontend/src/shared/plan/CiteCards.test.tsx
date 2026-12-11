@@ -6,7 +6,7 @@ import type { Card, InvestigationPlan, PlanCard, TechQuestion, TechStep } from "
 import recordedCards from "../../test/fixtures/api/investigation-cards.json";
 import { investigationPlan, RECORDED, techQuestion, techSource, techStep } from "../../test/investigationPlan";
 import { question, UNBROKEN, worked } from "../../test/planList";
-import { failOnce, latestToast, nth, reply } from "../../test/render";
+import { emitLive, failOnce, latestToast, nth, reply } from "../../test/render";
 import { cardChoices } from "./cards";
 import { AT, decider } from "./planTestKit";
 import { grid, openQuestion, PQ, sentOnce, STEP, stepRow } from "./techTestKit";
@@ -159,15 +159,15 @@ describe("Choosing the cards a result cites", () => {
     expect(save()).toBeEnabled();
   });
 
-  it("lets go of a card that was deleted meanwhile, which would have every save refused", async () => {
+  it("lets go of a card as it is deleted on the investigation, which would have every save refused", async () => {
     let cards = recorded;
-    const api = openOn(zip(), { [CARDS]: () => cards });
+    openOn(zip(), { [CARDS]: () => cards });
     await openCiting("Cite cards");
     await userEvent.click(await box(newest));
     await userEvent.click(await box(second));
 
     cards = recorded.filter((c) => c.id !== newest.id);
-    await api.reload();
+    await waitFor(() => emitLive("inv:inv_1", "card", { card_id: newest.id }));
 
     await waitFor(() => expect(dialog().getAllByRole("checkbox")).toHaveLength(choices.length - 1));
     expect(await box(second)).toBeChecked();

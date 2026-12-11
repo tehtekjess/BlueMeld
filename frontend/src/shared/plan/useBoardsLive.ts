@@ -3,7 +3,7 @@ import { useLiveInvalidate, type LiveMessage } from "../live";
 import type { InvestigationPlan, PlanInvestigation } from "../types";
 import type { PlanKey } from "./data";
 import { planListKey } from "./listData";
-import { investigationPlansKey } from "./techData";
+import { boardCardsKey, investigationPlansKey } from "./techData";
 import { stepsOf } from "./techState";
 
 /** What a message on an investigation says changed when a plan shows it otherwise: its title, its status, or a TTP report
@@ -41,4 +41,9 @@ export function useListedBoardsLive(planKey: PlanKey, investigations: readonly P
   useLiveInvalidate(followed(investigations.filter((inv) => inv.status !== "closed")), [planListKey(planKey)], {
     filter: changesWhatShows,
   });
+}
+
+/** Reloads an investigation's cards, as one is posted, changed or deleted there while they are chosen from. */
+export function useCardsLive(planKey: PlanKey, invId: string): void {
+  useLiveInvalidate([topicOf({ id: invId })], [boardCardsKey(planKey, invId)], { filter: (m) => m.type === "card" });
 }

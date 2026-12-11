@@ -25,10 +25,15 @@ export function useInvestigationPlan({ planKey, team }: PlanSource, pqId: string
   });
 }
 
+/** The query key of an investigation's cards, under the plan's own key. */
+export function boardCardsKey(planKey: PlanKey, invId: string): PlanKey {
+  return [...planKey, "cards", invId];
+}
+
 /** The cards of an investigation, which what came of a query can cite. */
 export function useBoardCards({ planKey }: PlanSource, invId: string): UseQueryResult<Card[]> {
   return useQuery({
-    queryKey: [...planKey, "cards", invId],
+    queryKey: boardCardsKey(planKey, invId),
     queryFn: () => api.get<Card[]>(`/investigations/${invId}/cards`),
   });
 }

@@ -8,6 +8,7 @@ import type { PlanSource } from "./listData";
 import { LongText } from "./LongText";
 import { useBoardCards, type TechChanges } from "./techData";
 import { stepsOf } from "./techState";
+import { useCardsLive } from "./useBoardsLive";
 import { useInvestigationNoun } from "./useInvestigationNoun";
 import { useLinkPicks } from "./useLinkPicks";
 
@@ -28,6 +29,7 @@ export interface CiteCardsProps {
 export function CiteCards({ t, k, inv, rows, source, changes, onClose }: CiteCardsProps): ReactElement {
   const noun = useInvestigationNoun();
   const cards = useBoardCards(source, inv.id);
+  useCardsLive(source.planKey, inv.id);
   const row = rows.find((r) => r.id === t.id);
   const now = row?.investigation?.id === inv.id ? stepsOf(row).find((x) => x.id === k.id) : undefined;
   const choices = cards.data && cardChoices(cards.data);
