@@ -22,6 +22,7 @@ from bluemeld.plan.models import PlanQuestionInvestigation
 from bluemeld.requirements.models import Requirement
 
 from conftest import UserClient
+from helpers import outbox
 from small_org import PASSWORD, SmallOrg, another_org
 
 TACTIC: Final = "initial-access"
@@ -378,6 +379,20 @@ def only_row(c: UserClient, org: SmallOrg, pq_id: str) -> dict[str, Any]:
     """The one technical question of a question, as `c` reads it."""
     (row,) = investigation_plan(c, org, pq_id)["rows"]
     return dict(row)
+
+
+def read_elsewhere(c: UserClient, org: SmallOrg, db: Session, closed: str, survivor: str) -> list[Any]:
+    """What anyone who can open two investigations reads of them, and what webhooks send, as the first, which is closed,
+    is reopened and merged into the second: nothing of it is for the plan's readers alone."""
+    reopened = org.lead.ok("post", f"/v1/investigations/{closed}/reopen")
+    done(merge(org.lead, closed, survivor))
+    return [
+        reopened,
+        c.ok("get", f"/v1/investigations/{survivor}"),
+        *(c.ok("get", f"/v1/investigations/{each}/cards") for each in (closed, survivor)),
+        c.ok("get", f"/v1/workspaces/{org.ws_id}/investigations"),
+        [event.payload for event in outbox(db)],
+    ]
 
 
 def links_recorded(db: Session) -> list[tuple[str, str | None, Any]]:

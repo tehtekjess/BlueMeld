@@ -28,7 +28,7 @@ def work_in(db: Session, p: Principal, ws: Workspace, row: PlanRow, *, inv_id: s
             an investigation that is not the team's; 409 for one that isn't linked to the question.
     """
     service.require_worker(db, p, ws)
-    row_boards.hold_with_board(db, ws, row, also=[inv_id] if inv_id is not None else [])
+    row_boards.hold_with_board(db, ws, row, also=_named(inv_id))
     before = row.investigation_id
     if inv_id == before:
         return
@@ -36,7 +36,7 @@ def work_in(db: Session, p: Principal, ws: Workspace, row: PlanRow, *, inv_id: s
         _require_linked(db, ws, row, inv_id)
     row_boards.put_in(db, p, ws, row, inv_id=inv_id)
     service.announce(db, ws.id)
-    links.tell_boards(db, [each for each in (before, inv_id) if each is not None])
+    links.tell_boards(db, _named(before, inv_id))
 
 
 def _require_linked(db: Session, ws: Workspace, row: PlanRow, inv_id: str) -> None:
@@ -51,6 +51,11 @@ def _require_linked(db: Session, ws: Workspace, row: PlanRow, inv_id: str) -> No
         raise HTTPException(HTTPStatus.CONFLICT, "Link the investigation to the question first")
 
 
+def _named(*ids: str | None) -> list[str]:
+    """The ids among these, where some name nothing."""
+    return [each for each in ids if each]
+
+
 def start_from(
     db: Session, p: Principal, ws: Workspace, inv: Investigation, *, question_id: str | None, row_id: str | None
 ) -> None:
@@ -61,7 +66,7 @@ def start_from(
         HTTPException: 404 when either is not on the team's plan.
     """
     row = get_row(db, ws, row_id) if row_id else None
-    questions = {each for each in (question_id, row.question_id if row else None) if each}
+    questions = _named(question_id, row.question_id if row else None)
     if questions:
         links.change_for_board(db, p, ws, inv, change=links.Change.of(add=questions))
     if row is not None:

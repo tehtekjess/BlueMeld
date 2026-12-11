@@ -15,7 +15,7 @@ from bluemeld.plan import row_boards
 from bluemeld.plan.row_models import PlanRow, PlanStepCard
 
 from conftest import UserClient
-from helpers import new_board, outbox, to_management
+from helpers import new_board, to_management
 from plan_kit import (
     add_row,
     added,
@@ -34,6 +34,7 @@ from plan_kit import (
     past_retention,
     plan_list,
     post_card,
+    read_elsewhere,
     record_step,
     remove_question,
     source,
@@ -197,15 +198,10 @@ def test_what_is_worked_and_cited_never_leaves_the_plan(org, db, hunter, q):
         hunter.ok("post", f"/v1/workspaces/{org.ws_id}/investigations", json={"title": "x", "plan_row_id": row["id"]}),
         done(work_in(hunter, org, row["id"], inv)) and hunter.ok("get", f"/v1/investigations/{inv}"),
         done(close(org.lead, inv)),
-        org.lead.ok("post", f"/v1/investigations/{inv}/reopen"),
     ]
-    done(merge(org.lead, inv, survivor))
-    headers.append(hunter.ok("get", f"/v1/investigations/{survivor}"))
-    cards = [hunter.ok("get", f"/v1/investigations/{each}/cards") for each in (inv, survivor)]
-    sent = [event.payload for event in outbox(db)]
 
     step = steps_of(row)[0]["id"]
-    for said in (*headers, cards, sent, hunter.ok("get", f"/v1/workspaces/{org.ws_id}/investigations")):
+    for said in (*headers, *read_elsewhere(hunter, org, db, inv, survivor)):
         assert not any(secret in str(said) for secret in (SECRET, row["id"], step, "plan_row"))
     assert row["id"] in str(link_board(hunter, survivor, [q]).json())  # where it belongs
     assert plan_list(hunter, org)["questions"][0]["rows"] == 1

@@ -78,14 +78,14 @@ class Team:
     """A team with a question on its plan, a technical question under it with two queries, and an investigation linked
     to it (`inv`), which nothing is worked in yet. Each request sent at the same instant has a tab of its own."""
 
+    patch: pytest.MonkeyPatch
+    db: Session
     app: FastAPI
-    org: SmallOrg
-    hunter: UserClient
     q: str
     row: dict[str, Any]
     inv: str
-    db: Session
-    patch: pytest.MonkeyPatch
+    hunter: UserClient
+    org: SmallOrg
 
     @property
     def step(self) -> str:
@@ -149,7 +149,7 @@ def team(app, db, monkeypatch):
     row = done(add_row(hunter, org, q, sources=[source("EDR", "file_open *.docm", "process *.docm")]))
     inv = board(hunter, org)
     done(link(hunter, org, q, [inv]))
-    return Team(app, org, hunter, q, row, inv, db, monkeypatch)
+    return Team(monkeypatch, db, app, q, row, inv, hunter, org)
 
 
 # ---- which investigation works it ------------------------------------------------------------------------

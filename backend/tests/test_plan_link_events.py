@@ -15,7 +15,7 @@ from bluemeld.boards.models import Investigation
 from bluemeld.plan.models import PlanQuestionInvestigation
 
 from conftest import UserClient
-from helpers import new_board, outbox, outcomes, to_management
+from helpers import new_board, outcomes, to_management
 from plan_kit import (
     added,
     another_question,
@@ -31,6 +31,7 @@ from plan_kit import (
     merge,
     past_retention,
     plan_list,
+    read_elsewhere,
     remove_question,
     served_by,
     stored_links,
@@ -276,13 +277,8 @@ def test_what_is_linked_never_leaves_the_plan(org, db, hunter, hyp):
         hunter.ok("get", f"/v1/investigations/{inv}"),
         hunter.ok("patch", f"/v1/investigations/{inv}", json={"summary": "Still looking."}),
         done(close(org.lead, inv, plan_questions={"add": [secret]})),
-        org.lead.ok("post", f"/v1/investigations/{inv}/reopen"),
     ]
-    done(merge(org.lead, inv, survivor))
-    headers.append(hunter.ok("get", f"/v1/investigations/{survivor}"))
-    cards = [hunter.ok("get", f"/v1/investigations/{each}/cards") for each in (inv, survivor)]
-    sent = [event.payload for event in outbox(db)]
 
-    for said in (*headers, cards, sent, hunter.ok("get", f"/v1/workspaces/{org.ws_id}/investigations")):
+    for said in (*headers, *read_elsewhere(hunter, org, db, inv, survivor)):
         assert SECRET not in str(said) and secret not in str(said)
     assert SECRET in str(plan_list(hunter, org))  # where it belongs
