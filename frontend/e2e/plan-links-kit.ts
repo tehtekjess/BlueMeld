@@ -289,9 +289,17 @@ export async function insideProblems(page: Page, selector: string): Promise<stri
       const edge = box.getBoundingClientRect().right + 1;
       const found = Array.from(box.querySelectorAll<HTMLElement>("*")).filter((e) => {
         const r = e.getBoundingClientRect();
+        // a field scrolls its own text, and WebKit counts that in the scrollWidth of everything around it: so for a field,
+        // and what holds one, only its place and its width count
+        const holdsField = !!e.querySelector("input, textarea, select") || /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName);
         const runsOut =
-          e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === "visible";
-        return r.width > 0 && (r.right > edge || runsOut);
+          !holdsField &&
+          e.clientWidth > 0 &&
+          e.scrollWidth > e.clientWidth + 1 &&
+          getComputedStyle(e).overflowX === "visible";
+        // a dialog scrolls sideways to a field that has the focus, so a field is judged by its width, not its place
+        const tooWide = /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && r.width > box.clientWidth;
+        return r.width > 0 && (r.right > edge || runsOut || tooWide);
       });
       for (const e of found.slice(0, 3))
         out.push(`${e.tagName.toLowerCase()}.${e.className} is cut off by ${sel}'s edge`);
