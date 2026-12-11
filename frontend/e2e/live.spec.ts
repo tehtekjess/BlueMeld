@@ -3,7 +3,8 @@
 // free connection. Instead the tabs of a browser share one stream (shared/liveHub.ts): one tab holds it
 // and passes its messages to the others. These tests open eight tabs and check that every one loads,
 // that no request waits, that a card posted in one tab shows in the others, that another tab takes the
-// stream over when its holder closes, and that signing out ends it.
+// stream over when its holder closes, and that signing out ends it. A last one holds the stream up while a
+// page opens, and checks that the page still shows what changed meanwhile.
 import { chromium } from "@playwright/test";
 import type { BrowserContext, Page } from "@playwright/test";
 import { test, expect, allow, settle, slowdown, PASSWORD, Watcher } from "./fixtures";
@@ -23,6 +24,9 @@ const SIGN_OUT_MS = 5_000;
 const QUIET_MS = 5_000;
 /** Lee Park's initials, the name of the button that opens the user menu. */
 const LEE_MENU = "LP";
+
+/** How long the last test keeps the stream from answering: long enough to miss a change, short of the 20 s poll. */
+const HELD_MS = 3_000;
 
 /** The name under which the init script counts a page's open streams. */
 const COUNTER = "openLiveStreams";
@@ -270,5 +274,46 @@ test("on a plain-HTTP host name, where browsers give no Web Locks, the tabs stil
     expect(tabs).toHaveLength(TABS - 1);
   } finally {
     await browser.close();
+  }
+});
+
+test("a page whose live connection is slow to open still shows what changed before it did", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext();
+  try {
+    const stamp = Date.now().toString(36);
+    const [url] = await twoBoards(context, baseURL!, stamp);
+    const board = new URL(url!).pathname.split("/").pop()!;
+    const other = await context.newPage(); // the same person elsewhere: a page that follows nothing
+    await other.goto("/v1/health");
+    const me = await call<{ csrf_token: string }>(other, { method: "GET", path: "/v1/me" });
+
+    let open = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    await context.route("**/v1/stream?**", async (route) => {
+      await held;
+      await route.continue();
+    });
+    const [tab] = await openTabs(context, [url!]);
+    const asked = Date.now();
+    await call(other, {
+      method: "POST",
+      path: `/v1/investigations/${board}/cards`,
+      body: { body: `Posted before it was live ${stamp}`, kind: "note" },
+      csrf: me.csrf_token,
+    });
+    await expect(tab!.page.getByTitle("Live updates reconnecting; polling meanwhile")).toBeVisible();
+    await tab!.page.waitForTimeout(Math.max(0, HELD_MS - (Date.now() - asked))); // a connection that takes its time
+
+    open();
+    await expectLive([tab!]);
+    await expectCard([tab!], `Posted before it was live ${stamp}`);
+    tab!.watcher.expectNone();
+  } finally {
+    await context.close();
   }
 });

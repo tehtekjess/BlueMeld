@@ -10,6 +10,8 @@ import { LiveHub, type LiveHandler } from "./liveHub";
  * than a reconnect (3 s) or the leader check (5 s). */
 const SETTLE_MS = 1000;
 const RECONNECT_MS = 3000;
+/** Longer than a stream takes to say hello when nothing holds it up (1 s). */
+const SLOW_MS = 2000;
 
 let tabs: LiveHub[] = [];
 let unsubscribes: (() => void)[] = [];
@@ -158,6 +160,46 @@ describe("one stream for every tab (Web Locks)", () => {
 
     expect(resyncA).toHaveBeenCalledTimes(1);
     expect(resyncB).toHaveBeenCalledTimes(1);
+  });
+
+  it("refetches in every tab once a stream that was slow to open says hello, for what was published meanwhile", async () => {
+    const [a, b] = [tab(), tab()];
+    follow(a, ["inv:1"]);
+    follow(b, ["inv:2"]);
+    const [resyncA, resyncB] = [vi.fn(), vi.fn()];
+    a.onResync(resyncA);
+    b.onResync(resyncB);
+    await settle();
+
+    await vi.advanceTimersByTimeAsync(SLOW_MS); // the request waits for a connection; no message reaches the page
+    stream().emit("hello", {});
+    await settle();
+
+    expect(resyncA).toHaveBeenCalledTimes(1);
+    expect(resyncB).toHaveBeenCalledTimes(1);
+  });
+
+  it("refetches once the stream is back after a slow change of topics, and not after a quick one", async () => {
+    const t = tab();
+    follow(t, ["inv:1"]);
+    const resync = vi.fn();
+    t.onResync(resync);
+    await settle();
+    stream().emit("hello", {});
+
+    follow(t, ["inv:2"]);
+    await settle();
+    stream().emit("hello", {});
+    await settle();
+    expect(resync).not.toHaveBeenCalled();
+
+    follow(t, ["inv:3"]);
+    await settle();
+    await vi.advanceTimersByTimeAsync(SLOW_MS);
+    stream().emit("hello", {});
+    await settle();
+
+    expect(resync).toHaveBeenCalledTimes(1);
   });
 
   it("leaves a closed tab's topics out of the stream", async () => {

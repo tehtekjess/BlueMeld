@@ -7,12 +7,15 @@ const RECONNECT_DELAY_MS = 3000;
 const MAX_RECONNECT_DELAY_MS = 30_000;
 /** Each failed reconnect multiplies the wait by this. */
 const BACKOFF_FACTOR = 2;
+/** A stream that takes longer than this to say hello may have missed a message: what the page shows
+ * was loaded when it was opened, and the server sends only what is published once it answers. */
+const SLOW_HELLO_MS = 1000;
 
 /** What the stream reports to its holder. */
 export interface StreamEvents {
   /** Whether it is delivering: `true` on each hello, `false` when it drops or follows nothing. */
   status: (ok: boolean) => void;
-  /** It is back after a drop: what was published meanwhile never arrives, so views refetch. */
+  /** It is back after a drop, or was slow to open: what was published meanwhile never arrives, so views refetch. */
   resync: () => void;
   /** A message's raw data. */
   message: (data: string) => void;
@@ -28,10 +31,12 @@ export function topicsKey(topics: Iterable<string>): string {
 export class LiveStream {
   private es: EventSource | null = null;
   private key = "";
-  /** The stream dropped since it last said hello: messages published meanwhile were lost. */
+  /** The stream dropped since it last said hello, or is slow to say it: messages published meanwhile were lost. */
   private missed = false;
   private delay = RECONNECT_DELAY_MS;
   private timer: number | null = null;
+  /** When the stream was last opened (`performance.now()`). */
+  private openedAt = 0;
 
   constructor(private readonly on: StreamEvents) {}
 
@@ -71,8 +76,10 @@ export class LiveStream {
     this.close();
     const src = new EventSource(`/v1/stream?topics=${encodeURIComponent(this.key)}`, { withCredentials: true });
     this.es = src;
+    this.openedAt = performance.now();
     src.addEventListener("hello", () => {
       this.delay = RECONNECT_DELAY_MS;
+      if (performance.now() - this.openedAt > SLOW_HELLO_MS) this.missed = true;
       this.on.status(true);
       if (!this.missed) return;
       this.missed = false;

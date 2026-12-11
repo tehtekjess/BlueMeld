@@ -908,7 +908,7 @@ Moving between bundles is a full page load.
 
 **Live updates** (`shared/live.ts`)
 - **One stream per browser.** Over HTTP/1.1 a browser opens at most six connections to a host, and a stream holds one for as long as its page is open, so a stream per tab stalled every request once six tabs were open. So the tabs of a browser share one stream:
-  - `live.ts` has the hooks; `liveHub.ts` is a tab's side (`LiveHub`, one per page); `liveStream.ts` is the `EventSource`, which reconnects after 3 s, doubling to 30 s, and asks for a resync on the hello after a drop; `liveElection.ts` chooses the tab that holds it.
+  - `live.ts` has the hooks; `liveHub.ts` is a tab's side (`LiveHub`, one per page); `liveStream.ts` is the `EventSource`, which reconnects after 3 s, doubling to 30 s, and asks for a resync on the hello after a drop, or on one that took more than 1 s; `liveElection.ts` chooses the tab that holds it.
   - **The leader** holds a stream for the union of every tab's topics, reconnecting when it changes (debounced by 100 ms), and passes each message, its status (`onLiveStatus`) and its resyncs to the other tabs over the `bluemeld-live` BroadcastChannel. Each tab hands a message only to its own subscribers for that topic. Each tab tells the leader its topics when they change, and says goodbye on `pagehide`.
   - **Choosing it.** The leader holds the `bluemeld-live` Web Lock; when it closes or crashes, the browser gives the lock to the next tab, which asks every tab for its topics and waits 300 ms for the answers before it connects. Web Locks exist only in a secure context (HTTPS or localhost), so on plain HTTP under a host name the tabs choose over the channel instead (`ChannelElection`): see the quirks.
   - **Handover.** A new leader whose tabs followed the old leader's stream treats it as a drop: on the first hello every tab refetches once.
@@ -916,7 +916,7 @@ Moving between bundles is a full page load.
   - **Fallback.** Without BroadcastChannel each tab holds its own stream, as before (`solo`).
   - **Changing the messages between tabs:** rename `LIVE_CHANNEL`, so tabs of an older deployment never share a stream with newer ones.
   - **Tests.** jsdom has no BroadcastChannel (`src/test/setup.ts` removes Node's), so component tests see one stream per page. `src/test/tabs.ts` fakes BroadcastChannel and Web Locks, and `liveHub.test.ts` makes each `LiveHub` a tab. `e2e/live.spec.ts` opens eight real tabs.
-- **`useLiveInvalidate(topics, keys, {filter, pollMs})`** debounces invalidation by 150 ms. It polls only while the stream is disconnected, and invalidates once more when the stream says `hello` again after a drop (nothing missed meanwhile is replayed).
+- **`useLiveInvalidate(topics, keys, {filter, pollMs})`** debounces invalidation by 150 ms. It polls only while the stream is disconnected, and invalidates once more when the stream says `hello` again after a drop, or took more than 1 s to say it (nothing missed meanwhile is replayed).
 - **`useLive(topics, fn)`** is for custom handling, such as presence and card locks.
 - **Message types are coupled by string.** The workspace layout's filters skip the user's own `chart_positions` and `map_positions` messages, and route `chart` and `questions` messages away from the systems refresh. Renaming a message type on the server silently changes what refreshes.
 

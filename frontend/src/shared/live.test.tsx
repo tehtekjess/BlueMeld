@@ -23,6 +23,9 @@ function stream(): FakeEventSource {
 
 const openStreams = () => FakeEventSource.instances.filter((s) => s.readyState !== 2);
 
+/** What these tests fake: the timers, and the clock that times how long a stream takes to say hello. */
+const FAKED = ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "performance"] as const;
+
 /** Let the hooks connect (they connect once, after the current render). */
 const settle = () => act(() => Promise.resolve());
 
@@ -283,7 +286,7 @@ describe("useLiveInvalidate", () => {
   }
 
   async function setup(props: { filter?: (m: LiveMessage) => boolean; pollMs?: number } = {}) {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+    vi.useFakeTimers({ toFake: [...FAKED] });
     const http = mockApi({ "GET /investigations/:id": board });
     renderPage(<Board {...props} />);
     await vi.waitFor(() => expect(screen.getByText(board.investigation.title)).toBeInTheDocument());
@@ -343,7 +346,7 @@ describe("useLiveInvalidate", () => {
   });
 
   it("refetches once in a tab that shares another tab's stream, when it is back after a drop (regression W2-FA-3)", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+    vi.useFakeTimers({ toFake: [...FAKED] });
     shareTabs();
     const leader = new LiveHub(); // another tab, which holds the stream
     const off = leader.subscribe([wsTopic], vi.fn());
