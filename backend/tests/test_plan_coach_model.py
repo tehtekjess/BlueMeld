@@ -271,6 +271,26 @@ def test_guided_more_than_three_techniques_is_asked_again(org, claude):
     assert (run["status"], run["answer"]) == ("ok", "- T1566, T1059 or T1071?")
 
 
+def test_guided_the_three_candidates_are_counted_across_a_reviews_texts(org, claude, db):
+    """Regression: the cap of three candidate techniques was counted on each text of a review alone, so five
+    observations could offer two each."""
+    set_org(org, coach_mode="guided")
+    claude.answer(_review(("Could it be T1566 or T1059?", "The hypotheses"), ("Or T1071 or T1105?", "What we know")))
+    claude.answer(_review(("Could it be T1566 or T1059?", "The hypotheses"), ("Or T1071?", "What we know")))
+
+    reviewed(org.lead, org)
+    run_jobs()
+
+    (run,) = coach_state(org.lead, org)["runs"]
+    assert run["status"] == "ok"
+    assert [o["text"] for o in run["observations"]] == ["Could it be T1566 or T1059?", "Or T1071?"]
+    (logged_run,) = logged(db, org.ws_id)
+    assert logged_run.regenerations == 1
+    assert [(h["rule"], h["match"]) for h in logged_run.guard_hits] == [
+        ("too_many_candidates", "T1059, T1071, T1105, T1566")
+    ]
+
+
 def test_operational_a_finding_cites_an_item_of_the_plan(org, claude):
     set_org(org, coach_mode="operational")
     h = added(org.mgmt, org)

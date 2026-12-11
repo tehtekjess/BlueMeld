@@ -93,10 +93,14 @@ class _Guarded:
     redacted: bool = False  # the second answer broke the guard too, so lines of it were removed
 
     def caught(self, texts: Sequence[str]) -> list[GuardResult] | None:
-        """The mode's guard on each text (an item of the plan is cited by its id): what it caught in each, with its
-        hits kept for the log; None when every text keeps to it."""
-        results = [guard.check(self.mode, text, self.player_text, self.catalog, cites=PLAN_REF) for text in texts]
-        hits = [hit for result in results for hit in result.hits]
+        """The mode's guard on the answer's texts, read as one answer (an item of the plan is cited by its id): what
+        it caught in each, with its hits kept for the log (a hit two texts carry, such as the guided cap, once); None
+        when every text keeps to it."""
+        results = guard.check_answer(self.mode, texts, self.player_text, self.catalog, cites=PLAN_REF)
+        hits: list[GuardHit] = []
+        for hit in (hit for result in results for hit in result.hits):
+            if hit not in hits:
+                hits.append(hit)
         if not hits:
             return None
         self.hits += hits

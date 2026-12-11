@@ -256,13 +256,18 @@ def _technique_leaks(text: str, player_text: str, catalog: Sequence[tuple[str, s
             res.spans += [m.span() for m in leaked]
 
 
-def _too_many_candidates(text: str, res: GuardResult) -> None:
-    """More technique ids than a guided answer may offer; an id written two ways counts once."""
-    found = list(TECHNIQUE_ID.finditer(_folded(text)))
-    ids = {_technique_id(m) for m in found}
-    if len(ids) > MAX_GUIDED_CANDIDATES:
-        res.hits.append({"rule": "too_many_candidates", "detail": str(len(ids)), "match": ", ".join(sorted(ids))})
-        res.spans += [m.span() for m in found]
+def _too_many_candidates(texts: Sequence[str], results: Sequence[GuardResult]) -> None:
+    """More technique ids than a guided answer may offer, counted across the answer's texts (an id written two ways,
+    or in two texts, counts once). Each text that offers one carries the hit, and its ids' places for `redact`."""
+    found = [list(TECHNIQUE_ID.finditer(_folded(text))) for text in texts]
+    ids = {_technique_id(m) for matches in found for m in matches}
+    if len(ids) <= MAX_GUIDED_CANDIDATES:
+        return
+    hit: GuardHit = {"rule": "too_many_candidates", "detail": str(len(ids)), "match": ", ".join(sorted(ids))}
+    for matches, res in zip(found, results):
+        if matches:
+            res.hits.append(hit)
+            res.spans += [m.span() for m in matches]
 
 
 def _unevidenced_findings(text: str, res: GuardResult, cites: re.Pattern[str]) -> None:
@@ -294,16 +299,32 @@ def check(
         cites: What counts as citing what shows a finding, in operational mode: a board's cards and evidence
             (`EVIDENCE_REF`), or a plan's items (`PLAN_REF`).
     """
-    res = GuardResult()
-    if mode in QUERY_FREE_MODES:
-        _query_fingerprints(text, res)
-    if mode == CoachMode.TRAINING:
-        _technique_leaks(text, player_text or "", technique_catalog or [], res)
+    return check_answer(mode, [text], player_text, technique_catalog, cites=cites)[0]
+
+
+def check_answer(
+    mode: str,
+    texts: Sequence[str],
+    player_text: str,
+    technique_catalog: Sequence[tuple[str, str]] | None = None,
+    *,
+    cites: re.Pattern[str] = EVIDENCE_REF,
+) -> list[GuardResult]:
+    """Check an answer given as several texts (a review of a team's plan: each observation, what it read, and the
+    other reading) against its mode's rules: what each text broke, in order. Each rule reads each text, but for the
+    guided cap of three candidate techniques, which is three to an answer: it counts them across the texts, and each
+    text that offers one carries its hit. The arguments are as for `check`."""
+    results = [GuardResult() for _ in texts]
+    for text, res in zip(texts, results):
+        if mode in QUERY_FREE_MODES:
+            _query_fingerprints(text, res)
+        if mode == CoachMode.TRAINING:
+            _technique_leaks(text, player_text or "", technique_catalog or [], res)
+        if mode == CoachMode.OPERATIONAL:
+            _unevidenced_findings(text, res, cites)
     if mode == CoachMode.GUIDED:
-        _too_many_candidates(text, res)
-    if mode == CoachMode.OPERATIONAL:
-        _unevidenced_findings(text, res, cites)
-    return res
+        _too_many_candidates(texts, results)
+    return results
 
 
 def split_sentences(text: str) -> list[str]:

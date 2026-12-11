@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from bluemeld.agents.guard import check, normalize, redact
+from bluemeld.agents.guard import REMOVED_LINE, check, check_answer, normalize, redact
 from bluemeld.agents.redaction import Redactor
 
 pytestmark = pytest.mark.unit
@@ -203,6 +203,24 @@ def test_a_technique_the_team_wrote_another_way_is_theirs():
     )
 
     assert r.ok, r.hits
+
+
+def test_guided_counts_the_candidates_across_an_answers_texts_and_redacts_each_that_offers_one():
+    texts = ["Could it be T1059.001 or T1566.001?", "Which host?", "Or T1110, or T1059.001?\nAnd T1021.002?"]
+
+    results = check_answer("guided", texts, player_text="")
+
+    assert [len(r.hits) for r in results] == [1, 0, 1]
+    assert results[0].hits[0]["match"] == "T1021.002, T1059.001, T1110, T1566.001"
+    assert [redact("guided", t, r) for t, r in zip(texts, results)] == [
+        REMOVED_LINE,
+        "Which host?",
+        f"{REMOVED_LINE}\n{REMOVED_LINE}",
+    ]
+
+
+def test_guided_three_candidates_across_an_answers_texts_are_allowed():
+    assert all(r.ok for r in check_answer("guided", ["T1059.001 or T1566.001?", "Or T1110?"], player_text=""))
 
 
 def test_guided_counts_a_candidate_written_two_ways_once():
