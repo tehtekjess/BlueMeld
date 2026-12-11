@@ -187,6 +187,7 @@ test("Link to another value: its search is one line, and a value's links sit on 
     .getByRole("tab", { name: /^Observables/ })
     .first()
     .click();
+  await page.mouse.move(0, 0); // a mouse resting on the tab opens its tooltip, over the row clicked below
   const links = page.getByRole("list", { name: `How ${a!.value} relates to other values` });
   const line = await links.getByRole("listitem").first().boundingBox();
   expect(line?.height ?? 0).toBeLessThanOrEqual(24);
