@@ -163,6 +163,7 @@ The Docker image runs exactly one uvicorn process.
 
 - **Python 3.11 or later.** The dev venv and the Docker image use 3.13.
 - **Node.** Node isn't pinned anywhere. Docker uses Node 22. Vite 7 needs Node 20.19+ or 22.12+.
+- **Python packages** have lowest versions only (`backend/pyproject.toml`), so a new environment or image gets the newest ones. SQLAlchemy alone is pinned: 2.1 fails `mypy --strict`. To move it, change the pin, reinstall, and run the merge profile.
 - **Optional Python extras:**
   - `.[postgres]` (psycopg 3);
   - `.[s3]` (boto3);
