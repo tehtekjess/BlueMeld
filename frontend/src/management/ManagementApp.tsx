@@ -39,12 +39,7 @@ const boardPath = (id: string): string => `/i/${id}`;
 
 /** A team's plan, or the first one to open. */
 const PLANS = (
-  <AreaPlanPage
-    planKey={mk.plan}
-    listKey={mk.requirements}
-    waitingKey={mk.plansWaiting}
-    boardPath={boardPath}
-  />
+  <AreaPlanPage planKey={mk.plan} listKey={mk.requirements} waitingKey={mk.plansWaiting} boardPath={boardPath} />
 );
 
 /** The Management portal: its pages and the navigation with the report, bulletin and action counts, refreshed
