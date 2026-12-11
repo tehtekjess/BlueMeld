@@ -1,8 +1,10 @@
 """The coach's checks of a team's plan (SPEC 5): what it finds without a model, so a review always has them.
 
 They run in a fixed order, each kind in the order the plan shows its items:
-- a tactic with TTP reports and no hypothesis on the plan under it, and one marked not expected that has reports
-  (both in the matrix's order);
+- a tactic of the catalog with TTP reports and no hypothesis on the plan under it, and one marked not expected that
+  has reports (both in the matrix's order). A TTP report with no technique keeps whatever tactic it was given, so a
+  tactic outside the catalog raises nothing: the plan takes no hypothesis under it, and its name never reaches the
+  model;
 - an assumption that isn't ruled out and that no question on the plan tests (newest first, as the plan lists them);
 - a hypothesis on the plan, still being tested, that no question on the plan sits under (oldest first);
 - an open requirement on the list that no hypothesis on the plan supports and no question on the plan sits under
@@ -55,14 +57,13 @@ def _on_plan(db: Session, kind: type[RowT], ws_id: str) -> list[RowT]:
 
 
 def _tactic_checks(db: Session, ws_id: str, hypotheses: Sequence[PlanHypothesis]) -> list[PlanCheck]:
-    """The tactics with TTP reports and no hypothesis on the plan under them, and those marked not expected that have
-    reports, in the matrix's order (a tactic that has left the catalog, last)."""
+    """The catalog's tactics with TTP reports and no hypothesis on the plan under them, and those marked not expected
+    that have reports, in the matrix's order."""
     counts = ttp_report_counts(db, ws_id)
     marked = tactics.not_expected(db, ws_id)
     covered = {h.tactic for h in hypotheses}
-    catalog = list(db.scalars(select(Tactic.shortname).order_by(Tactic.order, Tactic.id)).all())
-    order = catalog + sorted(set(counts) - set(catalog))
-    with_reports = [t for t in order if counts.get(t, 0) > 0]
+    catalog = db.scalars(select(Tactic.shortname).order_by(Tactic.order, Tactic.id)).all()
+    with_reports = [t for t in catalog if counts.get(t, 0) > 0]
     uncovered: list[PlanCheck] = [
         {"kind": CheckKind.TACTIC_REPORTS, "tactic": t, "reports": counts[t]}
         for t in with_reports

@@ -80,6 +80,15 @@ def test_a_tactic_marked_not_expected_that_has_reports_is_raised_on_its_own(org,
     assert _checks(org) == [{"kind": "tactic_not_expected_reports", "tactic": "exfiltration", "reports": 1}]
 
 
+def test_a_tactic_outside_the_catalog_raises_nothing(org):
+    """Regression: a TTP report with no technique keeps whatever tactic it was sent, and a tactic the catalog doesn't
+    have raised a check (with a button to add a hypothesis the plan then refused)."""
+    inv = new_board(org.lead, org.ws_id, complete=False)["id"]
+    org.lead.ok("post", f"/v1/investigations/{inv}/ttp-reports", json={"tactic": "not-a-tactic"})
+
+    assert _checks(org) == []
+
+
 def test_only_the_teams_own_reports_count(org, db):
     other_ws = org.workspace("Second team")
     other = org.person("other-team@other.test", [{"role": "lead", "workspace_id": other_ws}])
