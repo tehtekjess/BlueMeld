@@ -2077,6 +2077,9 @@ export interface PlanCoachObservation {
   read: string;
 }
 
+/** Why a review of a plan has its checks alone (SPEC 5). */
+export type PlanChecksAlone = "no_model" | "bank" | "hour" | "day";
+
 /** How a run of the coach on a plan stands: `queued` until a model has answered (or it ended without). */
 export type PlanCoachRunStatus = "queued" | "ok" | "redacted" | "offline" | "limited" | "error" | "dropped";
 
@@ -2089,6 +2092,9 @@ export interface PlanCoachRun {
   status: PlanCoachRunStatus;
   asked_at: string;
   checks: PlanCoachCheck[] | null;
+  /** Why a review has its checks alone, as it was when it was asked for: no model under the policy, the question bank
+   * chosen, or the allowance of the hour or the day used up; null for one a model answered, or a question. */
+  alone: PlanChecksAlone | null;
   observations: PlanCoachObservation[];
   reading: string | null;
   answer: string | null;

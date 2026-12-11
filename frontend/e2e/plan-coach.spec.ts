@@ -1,7 +1,7 @@
 // The coach on a team's plan (SPEC 5): a hunter opens it, reviews the plan with the model off, and acts on a check,
 // which opens the plan's own dialog filled in; Management does the same from its area; the whole task by keyboard; the
 // panel at the five widths, with the most checks a review gives; and axe on the panel and the dialog over it, in both
-// themes. The e2e server's model policy is off, so a review has its checks alone and asking is disabled with why. Each
+// themes. The e2e server's model policy is off, so a review has its checks alone and asking gives way to why. Each
 // journey works on a team made for it (plan-kit.ts), as the engines run at once.
 /// <reference lib="dom" />
 import type { Locator, Page } from "@playwright/test";
@@ -66,10 +66,9 @@ test("a hunter reviews the plan with the model off and suggests the question a c
   await expect(panel(page).getByText("Training mode")).toBeVisible(); // the demo's mode
   const untested = checks(page).filter({ hasText: `Nothing on the plan tests the assumption “${ASSUMPTION}”` });
   await expect(untested).toContainText("It read: What we know");
-  const ask = panel(page).getByRole("textbox", { name: "Your question for the coach" });
-  await expect(ask).toBeDisabled();
-  await expect(ask).toHaveAccessibleDescription(
-    "Asking needs a model, and none is available under this organization's model policy.",
+  await expect(panel(page).getByRole("textbox", { name: "Your question for the coach" })).toHaveCount(0);
+  await expect(panel(page)).toContainText(
+    "Asking needs a model, and none is available under this organization's model policy. An administrator sets the policy.",
   );
 
   await untested.getByRole("button", { name: "Suggest a question" }).click();
@@ -81,6 +80,7 @@ test("a hunter reviews the plan with the model off and suggests the question a c
   await expect(dialog).toBeHidden();
   await expect(untested).toContainText("A question that tests it waits for approval."); // the plan has moved on
   await expect(untested.getByRole("button")).toHaveCount(0);
+  await expect(untested).toBeFocused(); // its button went, so the focus comes to the check
   lena.watcher.expectNone();
 });
 

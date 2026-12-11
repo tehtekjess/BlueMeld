@@ -1,52 +1,52 @@
 [
   {
     "band": "blue",
-    "cidr": "10.4.2.0/24",
-    "cop_subnet_id": null,
-    "id": "sub_01M9KDE2BECC7VASX2795B7B92",
-    "is_blue": true,
-    "name": "Finance workstations",
-    "notes": "",
-    "workspace_id": "ws_01M9KDE1SWM0WH26BPB09RMN3W"
-  },
-  {
-    "band": "blue",
-    "cidr": "10.4.3.0/24",
-    "cop_subnet_id": null,
-    "id": "sub_01M9KDE2BEFXCQJM3QM8BADKBF",
-    "is_blue": true,
-    "name": "Staff workstations",
-    "notes": "",
-    "workspace_id": "ws_01M9KDE1SWM0WH26BPB09RMN3W"
-  },
-  {
-    "band": "blue",
     "cidr": "10.4.1.0/24",
     "cop_subnet_id": null,
-    "id": "sub_01M9KDE2BETHCJCA9HD8KXCDBY",
+    "id": "sub_01M9KP8SXHECENDTKGBS96DY0Y",
     "is_blue": true,
     "name": "Servers",
     "notes": "",
-    "workspace_id": "ws_01M9KDE1SWM0WH26BPB09RMN3W"
+    "workspace_id": "ws_01M9KP8SAA9JSWE1FT7B728227"
   },
   {
     "band": "blue",
-    "cidr": "10.4.0.0/24",
+    "cidr": "10.4.2.0/24",
     "cop_subnet_id": null,
-    "id": "sub_01M9KDE2BF31EPT57AV6B84X9P",
+    "id": "sub_01M9KP8SXJZP8SJH4HBTMTX2MN",
     "is_blue": true,
-    "name": "DMZ",
+    "name": "Finance workstations",
     "notes": "",
-    "workspace_id": "ws_01M9KDE1SWM0WH26BPB09RMN3W"
+    "workspace_id": "ws_01M9KP8SAA9JSWE1FT7B728227"
   },
   {
     "band": "blue",
     "cidr": "10.4.254.0/24",
     "cop_subnet_id": null,
-    "id": "sub_01M9KDE2BF9H3E17SYPTH570SJ",
+    "id": "sub_01M9KP8SXKDFSAC76GH7B0WE6R",
     "is_blue": true,
     "name": "Network core",
     "notes": "",
-    "workspace_id": "ws_01M9KDE1SWM0WH26BPB09RMN3W"
+    "workspace_id": "ws_01M9KP8SAA9JSWE1FT7B728227"
+  },
+  {
+    "band": "blue",
+    "cidr": "10.4.3.0/24",
+    "cop_subnet_id": null,
+    "id": "sub_01M9KP8SXKVD3VCDGQ20D1QSFK",
+    "is_blue": true,
+    "name": "Staff workstations",
+    "notes": "",
+    "workspace_id": "ws_01M9KP8SAA9JSWE1FT7B728227"
+  },
+  {
+    "band": "blue",
+    "cidr": "10.4.0.0/24",
+    "cop_subnet_id": null,
+    "id": "sub_01M9KP8SXKYGNCA9M4JFHJ5QDZ",
+    "is_blue": true,
+    "name": "DMZ",
+    "notes": "",
+    "workspace_id": "ws_01M9KP8SAA9JSWE1FT7B728227"
   }
 ]

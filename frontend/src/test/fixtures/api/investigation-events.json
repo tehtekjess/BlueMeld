@@ -3,18 +3,18 @@
     "action_request_id": null,
     "card_id": null,
     "confidence": "high",
-    "created_at": "2026-12-11T20:41:38.920025Z",
-    "created_by": "usr_01M9KDE1VNZ7QM5S7WS8X6M12W",
+    "created_at": "2026-12-11T23:16:03.778847Z",
+    "created_by": "usr_01M9KP8SC87DNJVFVVHYXGZ1HZ",
     "created_by_name": "Alice Hunter",
     "created_via": "seed",
     "description_analyst": "Message with macro attachment Invoice_4471.docm accepted by MAIL-01 for j.moreno.",
     "description_management": "An email with a malicious attachment reached the company's mail server, addressed to a finance employee.",
     "evidence_ids": [
-      "ev_01M9KDE2PSKFB73SD5AGAQG9MD"
+      "ev_01M9KP8TCEP1Y23BBMPMHHG4J3"
     ],
     "frozen_by": null,
-    "id": "evt_01M9KDE2V7JW2WPZJ6SD9N8A7V",
-    "investigation_id": "inv_01M9KDE2NKQQB0TB0SP1HR0DHD",
+    "id": "evt_01M9KP8TJ2WM41DZQ18ED8G9FN",
+    "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
     "kind": "delivery",
     "observables": [],
     "occurred_at": "2026-09-21T13:58:40Z",
@@ -24,34 +24,34 @@
       "band": "grey",
       "kind": "unknown",
       "label": "198.51.100.7",
-      "system_id": "sys_01M9KDE2TW571BPFHH3G4MYVV4"
+      "system_id": "sys_01M9KP8THNR1Z5BD723N7TE04N"
     },
-    "source_system_id": "sys_01M9KDE2TW571BPFHH3G4MYVV4",
+    "source_system_id": "sys_01M9KP8THNR1Z5BD723N7TE04N",
     "target": {
       "band": "blue",
       "kind": "host",
       "label": "MAIL-01",
-      "system_id": "sys_01M9KDE2CP2476NE8X7Y7T1A9B"
+      "system_id": "sys_01M9KP8SZ6CWBHDVNDRHH4PPQQ"
     },
-    "target_system_id": "sys_01M9KDE2CP2476NE8X7Y7T1A9B",
-    "updated_at": "2026-12-11T20:41:38.918597Z"
+    "target_system_id": "sys_01M9KP8SZ6CWBHDVNDRHH4PPQQ",
+    "updated_at": "2026-12-11T23:16:03.777599Z"
   },
   {
     "action_request_id": null,
     "card_id": null,
     "confidence": "high",
-    "created_at": "2026-12-11T20:41:38.932446Z",
-    "created_by": "usr_01M9KDE1VNZ7QM5S7WS8X6M12W",
+    "created_at": "2026-12-11T23:16:03.791623Z",
+    "created_by": "usr_01M9KP8SC87DNJVFVVHYXGZ1HZ",
     "created_by_name": "Alice Hunter",
     "created_via": "seed",
     "description_analyst": "WINWORD.EXE spawned powershell.exe with an encoded command after j.moreno opened the attachment.",
     "description_management": "The employee opened the attachment on their finance workstation, which quietly ran hidden code.",
     "evidence_ids": [
-      "ev_01M9KDE2Q40YEX12MFNBN9K1B0"
+      "ev_01M9KP8TCVWR8AXQZ47DVA28BS"
     ],
     "frozen_by": null,
-    "id": "evt_01M9KDE2VMX3SW2ECPD5PXQRB4",
-    "investigation_id": "inv_01M9KDE2NKQQB0TB0SP1HR0DHD",
+    "id": "evt_01M9KP8TJF62AATCM5SP5PN5ZM",
+    "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
     "kind": "execution",
     "observables": [],
     "occurred_at": "2026-09-21T14:03:11Z",
@@ -59,7 +59,7 @@
     "principal": {
       "ioc": "unassessed",
       "label": "DOMAIN\\user",
-      "observable_id": "obs_01M9KDE2RV79PXJG866EVZMBV2",
+      "observable_id": "obs_01M9KP8TEWT3R7GH0CZ5NPYS5E",
       "subtype": "domain_account",
       "type": "user",
       "value": "CORP\\j.moreno"
@@ -70,27 +70,27 @@
       "band": "blue",
       "kind": "host",
       "label": "WKS-FIN-07",
-      "system_id": "sys_01M9KDE2DFGXZZ86SE447PWG4E"
+      "system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6"
     },
-    "target_system_id": "sys_01M9KDE2DFGXZZ86SE447PWG4E",
-    "updated_at": "2026-12-11T20:41:38.932078Z"
+    "target_system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6",
+    "updated_at": "2026-12-11T23:16:03.791076Z"
   },
   {
     "action_request_id": null,
     "card_id": null,
     "confidence": "high",
-    "created_at": "2026-12-11T20:41:38.949232Z",
-    "created_by": "usr_01M9KDE1VNZ7QM5S7WS8X6M12W",
+    "created_at": "2026-12-11T23:16:03.812877Z",
+    "created_by": "usr_01M9KP8SC87DNJVFVVHYXGZ1HZ",
     "created_by_name": "Alice Hunter",
     "created_via": "seed",
     "description_analyst": "powershell.exe spawned by WINWORD.EXE fetched /update/stage2.bin from cdn-update-service[.]net; 4 KB down.",
     "description_management": "Hidden code launched by the opened attachment contacted an outside server to download its next stage.",
     "evidence_ids": [
-      "ev_01M9KDE2QE8CWPW4SM55GJ1VNA"
+      "ev_01M9KP8TD6DDA74SWXM2MHXBVM"
     ],
     "frozen_by": null,
-    "id": "evt_01M9KDE2W5MQ39WT5KGVSF6J2W",
-    "investigation_id": "inv_01M9KDE2NKQQB0TB0SP1HR0DHD",
+    "id": "evt_01M9KP8TK4ATC6755ES683T88C",
+    "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
     "kind": "connection",
     "observables": [],
     "occurred_at": "2026-09-21T14:31:07Z",
@@ -98,7 +98,7 @@
     "principal": {
       "ioc": "unassessed",
       "label": "Process image",
-      "observable_id": "obs_01M9KDE2SX1TYFCD0EHD213BMB",
+      "observable_id": "obs_01M9KP8TGE9D7RS3DCEK3338PT",
       "subtype": "image",
       "type": "process",
       "value": "powershell.exe"
@@ -107,34 +107,34 @@
       "band": "blue",
       "kind": "host",
       "label": "WKS-FIN-07",
-      "system_id": "sys_01M9KDE2DFGXZZ86SE447PWG4E"
+      "system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6"
     },
-    "source_system_id": "sys_01M9KDE2DFGXZZ86SE447PWG4E",
+    "source_system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6",
     "target": {
       "band": "grey",
       "kind": "unknown",
       "label": "cdn-update-service.net",
-      "system_id": "sys_01M9KDE2W0Q7CPZEBVSJB8P0SV"
+      "system_id": "sys_01M9KP8TJYWHBFWB1MQ3D3W2WH"
     },
-    "target_system_id": "sys_01M9KDE2W0Q7CPZEBVSJB8P0SV",
-    "updated_at": "2026-12-11T20:41:38.948924Z"
+    "target_system_id": "sys_01M9KP8TJYWHBFWB1MQ3D3W2WH",
+    "updated_at": "2026-12-11T23:16:03.812512Z"
   },
   {
     "action_request_id": null,
     "card_id": null,
     "confidence": "high",
-    "created_at": "2026-12-11T20:41:38.960325Z",
-    "created_by": "usr_01M9KDE1VNZ7QM5S7WS8X6M12W",
+    "created_at": "2026-12-11T23:16:03.829375Z",
+    "created_by": "usr_01M9KP8SC87DNJVFVVHYXGZ1HZ",
     "created_by_name": "Alice Hunter",
     "created_via": "seed",
     "description_analyst": "Beaconing every 60 s to 203.0.113.44 over HTTPS POST /beacon.",
     "description_management": "The infected workstation began checking in with the attacker's server every minute.",
     "evidence_ids": [
-      "ev_01M9KDE2QE8CWPW4SM55GJ1VNA"
+      "ev_01M9KP8TD6DDA74SWXM2MHXBVM"
     ],
     "frozen_by": null,
-    "id": "evt_01M9KDE2WGFB0504A9JTKJKHZ1",
-    "investigation_id": "inv_01M9KDE2NKQQB0TB0SP1HR0DHD",
+    "id": "evt_01M9KP8TKNDNMP6NWCBR66RYHX",
+    "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
     "kind": "connection",
     "observables": [],
     "occurred_at": "2026-09-21T14:39:59Z",
@@ -144,34 +144,34 @@
       "band": "blue",
       "kind": "host",
       "label": "WKS-FIN-07",
-      "system_id": "sys_01M9KDE2DFGXZZ86SE447PWG4E"
+      "system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6"
     },
-    "source_system_id": "sys_01M9KDE2DFGXZZ86SE447PWG4E",
+    "source_system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6",
     "target": {
       "band": "red",
       "kind": "unknown",
       "label": "203.0.113.44",
-      "system_id": "sys_01M9KDE2MQVV3VM5J1A2K9ET75"
+      "system_id": "sys_01M9KP8TAE8D6VQTA9FZEWKS2Z"
     },
-    "target_system_id": "sys_01M9KDE2MQVV3VM5J1A2K9ET75",
-    "updated_at": "2026-12-11T20:41:38.959913Z"
+    "target_system_id": "sys_01M9KP8TAE8D6VQTA9FZEWKS2Z",
+    "updated_at": "2026-12-11T23:16:03.828962Z"
   },
   {
     "action_request_id": null,
     "card_id": null,
     "confidence": "high",
-    "created_at": "2026-12-11T20:41:38.969842Z",
-    "created_by": "usr_01M9KDE1VNZ7QM5S7WS8X6M12W",
+    "created_at": "2026-12-11T23:16:03.842899Z",
+    "created_by": "usr_01M9KP8SC87DNJVFVVHYXGZ1HZ",
     "created_by_name": "Alice Hunter",
     "created_via": "seed",
     "description_analyst": "net group \"domain admins\" /domain and nltest /dclist from j.moreno's session.",
     "description_management": "The attacker looked up the network's administrator accounts and servers.",
     "evidence_ids": [
-      "ev_01M9KDE2QPFS611D9821CAQRNA"
+      "ev_01M9KP8TDGFQ2XZ3YZ1KH1MGP7"
     ],
     "frozen_by": null,
-    "id": "evt_01M9KDE2WSN16HYJXP52ERH7RV",
-    "investigation_id": "inv_01M9KDE2NKQQB0TB0SP1HR0DHD",
+    "id": "evt_01M9KP8TM27K6J5J083F6RGP3P",
+    "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
     "kind": "discovery",
     "observables": [],
     "occurred_at": "2026-09-21T15:12:44Z",
@@ -179,7 +179,7 @@
     "principal": {
       "ioc": "unassessed",
       "label": "DOMAIN\\user",
-      "observable_id": "obs_01M9KDE2RV79PXJG866EVZMBV2",
+      "observable_id": "obs_01M9KP8TEWT3R7GH0CZ5NPYS5E",
       "subtype": "domain_account",
       "type": "user",
       "value": "CORP\\j.moreno"
@@ -190,27 +190,27 @@
       "band": "blue",
       "kind": "host",
       "label": "WKS-FIN-07",
-      "system_id": "sys_01M9KDE2DFGXZZ86SE447PWG4E"
+      "system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6"
     },
-    "target_system_id": "sys_01M9KDE2DFGXZZ86SE447PWG4E",
-    "updated_at": "2026-12-11T20:41:38.969497Z"
+    "target_system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6",
+    "updated_at": "2026-12-11T23:16:03.842462Z"
   },
   {
     "action_request_id": null,
     "card_id": null,
     "confidence": "high",
-    "created_at": "2026-12-11T20:41:38.981995Z",
-    "created_by": "usr_01M9KDE1VNZ7QM5S7WS8X6M12W",
+    "created_at": "2026-12-11T23:16:03.856925Z",
+    "created_by": "usr_01M9KP8SC87DNJVFVVHYXGZ1HZ",
     "created_by_name": "Alice Hunter",
     "created_via": "seed",
     "description_analyst": "SMB logon to \\\\FS-01\\ADMIN$ as CORP\\j.moreno (logon type 3).",
     "description_management": "Using the employee's account, the attacker moved from the workstation to the finance file server.",
     "evidence_ids": [
-      "ev_01M9KDE2QYNPG8XQ3V9B8F2PZ3"
+      "ev_01M9KP8TDT43YW892X7ES0TM75"
     ],
     "frozen_by": null,
-    "id": "evt_01M9KDE2X5KMQ52WXY8FFQ94T2",
-    "investigation_id": "inv_01M9KDE2NKQQB0TB0SP1HR0DHD",
+    "id": "evt_01M9KP8TMGZZFXG4XJ0F63CJ67",
+    "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
     "kind": "movement",
     "observables": [],
     "occurred_at": "2026-09-21T15:47:19Z",
@@ -218,7 +218,7 @@
     "principal": {
       "ioc": "unassessed",
       "label": "DOMAIN\\user",
-      "observable_id": "obs_01M9KDE2RV79PXJG866EVZMBV2",
+      "observable_id": "obs_01M9KP8TEWT3R7GH0CZ5NPYS5E",
       "subtype": "domain_account",
       "type": "user",
       "value": "CORP\\j.moreno"
@@ -227,34 +227,34 @@
       "band": "blue",
       "kind": "host",
       "label": "WKS-FIN-07",
-      "system_id": "sys_01M9KDE2DFGXZZ86SE447PWG4E"
+      "system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6"
     },
-    "source_system_id": "sys_01M9KDE2DFGXZZ86SE447PWG4E",
+    "source_system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6",
     "target": {
       "band": "blue",
       "kind": "host",
       "label": "FS-01",
-      "system_id": "sys_01M9KDE2C6CYYKGSXNXWMX0QYE"
+      "system_id": "sys_01M9KP8SYJ95H2XKC44B5GHVWP"
     },
-    "target_system_id": "sys_01M9KDE2C6CYYKGSXNXWMX0QYE",
-    "updated_at": "2026-12-11T20:41:38.981547Z"
+    "target_system_id": "sys_01M9KP8SYJ95H2XKC44B5GHVWP",
+    "updated_at": "2026-12-11T23:16:03.856566Z"
   },
   {
     "action_request_id": null,
     "card_id": null,
     "confidence": "high",
-    "created_at": "2026-12-11T20:41:38.992063Z",
-    "created_by": "usr_01M9KDE1VNZ7QM5S7WS8X6M12W",
+    "created_at": "2026-12-11T23:16:03.867851Z",
+    "created_by": "usr_01M9KP8SC87DNJVFVVHYXGZ1HZ",
     "created_by_name": "Alice Hunter",
     "created_via": "seed",
     "description_analyst": "7z.exe archived D:\\Shares\\Finance into c:\\programdata\\f.7z with a password.",
     "description_management": "The attacker packed the finance share into a password-protected archive.",
     "evidence_ids": [
-      "ev_01M9KDE2R64TEWRCCRJ818X5WZ"
+      "ev_01M9KP8TE3H9D23NFC5XPS7EHZ"
     ],
-    "frozen_by": "ttp_01M9KDE33Q8JANEJVBH30X8DD6",
-    "id": "evt_01M9KDE2XG988PCVSHB1AZC29D",
-    "investigation_id": "inv_01M9KDE2NKQQB0TB0SP1HR0DHD",
+    "frozen_by": "ttp_01M9KP8TX18B995FW9MPNAAME6",
+    "id": "evt_01M9KP8TMV8SN31C8QV6RFA03S",
+    "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
     "kind": "execution",
     "observables": [],
     "occurred_at": "2026-09-21T16:05:02Z",
@@ -262,7 +262,7 @@
     "principal": {
       "ioc": "unassessed",
       "label": "DOMAIN\\user",
-      "observable_id": "obs_01M9KDE2RV79PXJG866EVZMBV2",
+      "observable_id": "obs_01M9KP8TEWT3R7GH0CZ5NPYS5E",
       "subtype": "domain_account",
       "type": "user",
       "value": "CORP\\j.moreno"
@@ -273,27 +273,27 @@
       "band": "blue",
       "kind": "host",
       "label": "FS-01",
-      "system_id": "sys_01M9KDE2C6CYYKGSXNXWMX0QYE"
+      "system_id": "sys_01M9KP8SYJ95H2XKC44B5GHVWP"
     },
-    "target_system_id": "sys_01M9KDE2C6CYYKGSXNXWMX0QYE",
-    "updated_at": "2026-12-11T20:41:38.991724Z"
+    "target_system_id": "sys_01M9KP8SYJ95H2XKC44B5GHVWP",
+    "updated_at": "2026-12-11T23:16:03.867458Z"
   },
   {
     "action_request_id": null,
     "card_id": null,
     "confidence": "high",
-    "created_at": "2026-12-11T20:41:39.003503Z",
-    "created_by": "usr_01M9KDE1VNZ7QM5S7WS8X6M12W",
+    "created_at": "2026-12-11T23:16:03.882555Z",
+    "created_by": "usr_01M9KP8SC87DNJVFVVHYXGZ1HZ",
     "created_by_name": "Alice Hunter",
     "created_via": "seed",
     "description_analyst": "FS-01 sent 412 MB over 443/tcp to 198.51.100.23.",
     "description_management": "About 400 MB of finance files were sent from the file server to an outside server.",
     "evidence_ids": [
-      "ev_01M9KDE2RERDFEH0R2VF5GQY6A"
+      "ev_01M9KP8TED7HZNRCXFYWFEPBTQ"
     ],
-    "frozen_by": "ttp_01M9KDE34CHHG2M0BEWS7FYH2B",
-    "id": "evt_01M9KDE2XV8K5B94MV08T5TFQN",
-    "investigation_id": "inv_01M9KDE2NKQQB0TB0SP1HR0DHD",
+    "frozen_by": "ttp_01M9KP8TXTH4F2MGTBGV2NZBXD",
+    "id": "evt_01M9KP8TNAT5DJXVTMJZPT3WW2",
+    "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
     "kind": "exfil",
     "observables": [],
     "occurred_at": "2026-09-21T16:22:29Z",
@@ -303,34 +303,34 @@
       "band": "blue",
       "kind": "host",
       "label": "FS-01",
-      "system_id": "sys_01M9KDE2C6CYYKGSXNXWMX0QYE"
+      "system_id": "sys_01M9KP8SYJ95H2XKC44B5GHVWP"
     },
-    "source_system_id": "sys_01M9KDE2C6CYYKGSXNXWMX0QYE",
+    "source_system_id": "sys_01M9KP8SYJ95H2XKC44B5GHVWP",
     "target": {
       "band": "red",
       "kind": "unknown",
       "label": "198.51.100.23",
-      "system_id": "sys_01M9KDE2MXPF2SMA5T2J1C9AHV"
+      "system_id": "sys_01M9KP8TAPCTFGKVC8FH1H15J9"
     },
-    "target_system_id": "sys_01M9KDE2MXPF2SMA5T2J1C9AHV",
-    "updated_at": "2026-12-11T20:41:39.003132Z"
+    "target_system_id": "sys_01M9KP8TAPCTFGKVC8FH1H15J9",
+    "updated_at": "2026-12-11T23:16:03.881963Z"
   },
   {
-    "action_request_id": "ar_01M9KDE2Y9A271PQXTA7G844E3",
+    "action_request_id": "ar_01M9KP8TP0TJHZVP9T073F9ZCM",
     "card_id": null,
     "confidence": "high",
-    "created_at": "2026-12-11T20:41:39.043940Z",
-    "created_by": "usr_01M9KDE27S4EEMEQ1WJGVXAWHM",
+    "created_at": "2026-12-11T23:16:03.936170Z",
+    "created_by": "usr_01M9KP8SSM0QQZ56VC9SDP1X6R",
     "created_by_name": "Gus Adams",
     "created_via": "containment",
     "description_analyst": "Block IP or CIDR at the firewall executed on 203.0.113.44 by gold. Rule 4471 added on pfSense at the perimeter; confirmed no further hits.",
     "description_management": "The workstation was cut off from the network and the attacker's server was blocked.",
     "evidence_ids": [
-      "ev_01M9KDE2QE8CWPW4SM55GJ1VNA"
+      "ev_01M9KP8TD6DDA74SWXM2MHXBVM"
     ],
     "frozen_by": null,
-    "id": "evt_01M9KDE2Z3ZCG2QYH6JJ4DSMD1",
-    "investigation_id": "inv_01M9KDE2NKQQB0TB0SP1HR0DHD",
+    "id": "evt_01M9KP8TQ0040WBNFMTFKP5SKJ",
+    "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
     "kind": "containment",
     "observables": [],
     "occurred_at": "2026-09-21T16:28:40Z",
@@ -342,27 +342,27 @@
       "band": "red",
       "kind": "unknown",
       "label": "203.0.113.44",
-      "system_id": "sys_01M9KDE2MQVV3VM5J1A2K9ET75"
+      "system_id": "sys_01M9KP8TAE8D6VQTA9FZEWKS2Z"
     },
-    "target_system_id": "sys_01M9KDE2MQVV3VM5J1A2K9ET75",
-    "updated_at": "2026-12-11T20:41:39.042599Z"
+    "target_system_id": "sys_01M9KP8TAE8D6VQTA9FZEWKS2Z",
+    "updated_at": "2026-12-11T23:16:03.934560Z"
   },
   {
-    "action_request_id": "ar_01M9KDE2ZCVYDT7JGEQAC4256Z",
+    "action_request_id": "ar_01M9KP8TQDFVVWVD0XC8GRWDZB",
     "card_id": null,
     "confidence": "high",
-    "created_at": "2026-12-11T20:41:39.070439Z",
-    "created_by": "usr_01M9KDE27S4EEMEQ1WJGVXAWHM",
+    "created_at": "2026-12-11T23:16:03.971896Z",
+    "created_by": "usr_01M9KP8SSM0QQZ56VC9SDP1X6R",
     "created_by_name": "Gus Adams",
     "created_via": "containment",
     "description_analyst": "Network-contain a host executed on WKS-FIN-07 by gold. Contained in Falcon; memory capture queued.",
     "description_management": "The workstation was cut off from the network and the attacker's server was blocked.",
     "evidence_ids": [
-      "ev_01M9KDE2Q40YEX12MFNBN9K1B0"
+      "ev_01M9KP8TCVWR8AXQZ47DVA28BS"
     ],
     "frozen_by": null,
-    "id": "evt_01M9KDE2ZYZNFMQV0NFBSFTQKW",
-    "investigation_id": "inv_01M9KDE2NKQQB0TB0SP1HR0DHD",
+    "id": "evt_01M9KP8TR3N9VDQNP4F4D6WHG3",
+    "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
     "kind": "containment",
     "observables": [],
     "occurred_at": "2026-09-21T16:31:40Z",
@@ -374,9 +374,9 @@
       "band": "blue",
       "kind": "host",
       "label": "WKS-FIN-07",
-      "system_id": "sys_01M9KDE2DFGXZZ86SE447PWG4E"
+      "system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6"
     },
-    "target_system_id": "sys_01M9KDE2DFGXZZ86SE447PWG4E",
-    "updated_at": "2026-12-11T20:41:39.069780Z"
+    "target_system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6",
+    "updated_at": "2026-12-11T23:16:03.970989Z"
   }
 ]

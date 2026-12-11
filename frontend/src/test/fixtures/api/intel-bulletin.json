@@ -2,20 +2,20 @@
   "acknowledged_by": [],
   "all_workspaces": true,
   "body": "A macro-enabled invoice attachment led to PowerShell beaconing, movement to a finance file server, and exfiltration within three hours.",
-  "created_at": "2026-12-11T20:41:39.914263Z",
+  "created_at": "2026-12-11T23:16:04.928564Z",
   "created_by_kind": "user",
   "created_by_name": "Ian Walsh",
   "delivered_to": [
     {
-      "delivered_at": "2026-12-11T20:41:39.924717Z",
-      "workspace_id": "ws_01M9KDE1SWM0WH26BPB09RMN3W"
+      "delivered_at": "2026-12-11T23:16:04.940588Z",
+      "workspace_id": "ws_01M9KP8SAA9JSWE1FT7B728227"
     },
     {
-      "delivered_at": "2026-12-11T20:41:39.924723Z",
-      "workspace_id": "ws_01M9KDE1SWV4C87FH9KX71ZR3J"
+      "delivered_at": "2026-12-11T23:16:04.940593Z",
+      "workspace_id": "ws_01M9KP8SAAJQ5WTT68KRY0X45P"
     }
   ],
-  "id": "bul_01M9KDE3TA7A6FQAQ2PD5SSPBB",
+  "id": "bul_01M9KP8VP00P3GANGF2QYD0KEY",
   "indicators": [
     {
       "note": "C2",
@@ -37,7 +37,7 @@
     }
   ],
   "name_source": false,
-  "published_at": "2026-12-11T20:41:39.921517Z",
+  "published_at": "2026-12-11T23:16:04.936886Z",
   "published_by_name": "Ian Walsh",
   "scheduled_for": null,
   "source_note": "",

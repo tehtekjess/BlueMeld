@@ -5,8 +5,20 @@ import { describe, expect, it, vi } from "vitest";
 import type { PlanCoachCheck } from "@shared/types";
 import { failOnce, latestToast, nth, reply } from "../../test/render";
 import { QUEUED_POLL_MS } from "./coachData";
-import { answeredReview, coachWith, COACH, offlineReview, openCoach, pressCoach, recorded } from "./coachTestKit";
+import {
+  answeredReview,
+  busyFor,
+  coachWith,
+  COACH,
+  offlineReview,
+  openCoach,
+  pressCoach,
+  recorded,
+} from "./coachTestKit";
 import managementList from "../../test/fixtures/api/management-workspace-plan-list.json";
+import teamList from "../../test/fixtures/api/workspace-plan-list.json";
+import top from "../../test/fixtures/api/workspace-plan.json";
+import requirements from "../../test/fixtures/api/workspace-plan-requirements.json";
 import { decider, source } from "./planTestKit";
 
 const checks = (panel: HTMLElement): HTMLElement[] =>
@@ -71,19 +83,24 @@ describe("a review", () => {
     ]);
     expect(nth(items, 0)).toHaveTextContent("It read: The TTP reports under Execution");
     expect(nth(items, 1)).toHaveTextContent("It read: What we know");
-    expect(panel).toHaveTextContent(
-      "No model is available under this organization's model policy, so this review has the checks alone.",
+    const note = within(panel).getByText(
+      "No model is available under this organization's model policy, so this review has the checks alone. An administrator sets the policy.",
     );
+    expect(note.closest(".callout")).toHaveClass("callout-info"); // the kit's notice, not a check's card
     expect(within(panel).queryByRole("heading", { name: /Observations/ })).not.toBeInTheDocument();
   });
 
   it("shows the first five checks, then all of them, and says when the review was asked for", async () => {
-    const many = Array.from({ length: 7 }, (_, i) => ({
-      kind: "assumption_untested" as const,
-      known_id: `pkn_${String(i)}`,
+    const assumptions = Array.from({ length: 7 }, (_, i) => ({
+      ...nth(top.assumptions, 0),
+      id: `pkn_${String(i)}`,
       text: `Assumption ${String(i)}`,
     }));
-    openCoach({ coach: coachWith({ runs: [{ ...offlineReview, checks: many, asked_at: new Date().toISOString() }] }) });
+    const many = assumptions.map((a) => ({ kind: "assumption_untested" as const, known_id: a.id, text: a.text }));
+    openCoach({
+      coach: coachWith({ runs: [{ ...offlineReview, checks: many, asked_at: new Date().toISOString() }] }),
+      plan: { ...top, assumptions },
+    });
     const panel = await pressCoach();
 
     expect(await waitFor(() => checks(panel))).toHaveLength(5);
@@ -114,20 +131,26 @@ describe("a review", () => {
       "Two questions under Initial access ask the same thing.It read: The questions under Initial access",
       "Nothing asks when the scheduled task first ran.It read: What we know",
     ]);
-    expect(within(panel).getByRole("heading", { name: "Another reading" })).toBeInTheDocument();
-    expect(panel).toHaveTextContent("What if the scheduled task is an administrator's");
-    expect(panel).toHaveTextContent("3 suggestions. None of them changes the plan.");
+    expect(within(panel).getByRole("heading", { name: "Another reading 1" })).toBeInTheDocument(); // as the others
+    expect(within(panel).getByRole("list", { name: "Another reading" })).toHaveTextContent(
+      "What if the scheduled task is an administrator's",
+    );
+    expect(panel).toHaveTextContent(
+      "This review: 4 open checks, 2 observations and another reading. None of it changes the plan.",
+    );
   });
 
   it("asks for a review, then shows that the coach is reading the plan, and asks again until it has answered", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    const queued = { ...offlineReview, id: 9, status: "queued" as const };
+    const busy = busyFor();
+    const queued = { ...offlineReview, id: 9, status: "queued" as const, alone: null, asked_at: busy.since };
     let reads = 0;
     const api = openCoach({
       coach: () => {
         reads += 1;
         if (reads === 1) return coachWith({ runs: [] });
-        return coachWith({ runs: [reads < 4 ? queued : answeredReview({ id: 9 })] });
+        if (reads < 4) return coachWith({ busy, runs: [queued] });
+        return coachWith({ runs: [answeredReview({ id: 9 })] });
       },
       routes: { [`POST ${COACH}/review`]: queued },
     });
@@ -138,8 +161,10 @@ describe("a review", () => {
     expect(api.called(`POST /workspaces/${source.team.id}/plan/coach/review`)).toHaveLength(1);
     expect(await within(panel).findByRole("status")).toHaveTextContent("The coach is reading the plan…");
     await act(() => vi.advanceTimersByTimeAsync(QUEUED_POLL_MS * 3));
-    expect(await within(panel).findByRole("heading", { name: "Another reading" })).toBeInTheDocument();
+    expect(await within(panel).findByRole("heading", { name: /Another reading/ })).toBeInTheDocument();
     expect(within(panel).queryByRole("status")).not.toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(QUEUED_POLL_MS * 3));
+    expect(reads).toBe(4); // answered, so it stops asking
     vi.useRealTimers();
   });
 
@@ -160,48 +185,89 @@ describe("a review", () => {
   });
 
   it.each([
-    ["error", "The model could not review the plan just now, so it has the checks alone; try again in a few minutes"],
-    ["dropped", "The coach was paused before it could answer"],
-  ] as const)("says why a review ended %s, its checks kept", async (status, sentence) => {
-    openCoach({ coach: coachWith({ runs: [{ ...offlineReview, status, error: sentence }] }) });
+    [
+      "error",
+      "The model could not review the plan just now, so it has the checks alone; try again in a few minutes",
+      "callout-danger",
+    ],
+    ["dropped", "The coach was paused before it could answer", "callout-warn"],
+  ] as const)("says why a review ended %s in a complete sentence, its checks kept", async (status, sentence, tone) => {
+    openCoach({ coach: coachWith({ runs: [{ ...offlineReview, status, alone: null, error: sentence }] }) });
     const panel = await pressCoach();
 
-    expect(await within(panel).findByText(sentence)).toBeInTheDocument();
+    const said = await within(panel).findByText(`${sentence}.`);
+    expect(said.closest(".callout")).toHaveClass(tone);
     expect(checks(panel)).toHaveLength(4);
   });
 
-  it("says when the review used up the person's allowance, or they chose the question bank", async () => {
-    openCoach({ coach: coachWith({ source: "bank", runs: [{ ...offlineReview, status: "limited" }] }) });
+  it("offers Try again on a failed review, which asks for another (regression: it read as a neutral notice)", async () => {
+    const failed = { ...offlineReview, status: "error" as const, alone: null, error: "The model could not review it" };
+    const api = openCoach({
+      coach: coachWith({ model_available: true, runs: [failed] }),
+      routes: { [`POST ${COACH}/review`]: { ...failed, id: 2, status: "queued" } },
+    });
+    const panel = await pressCoach();
+
+    const said = await within(panel).findByText("The model could not review it.");
+    await userEvent.click(within(said.closest<HTMLElement>(".callout")!).getByRole("button", { name: "Try again" }));
+
+    expect(api.called(`POST /workspaces/${source.team.id}/plan/coach/review`)).toHaveLength(1);
+  });
+
+  it("says when the person has used their allowance for the hour, and when it comes back", async () => {
+    const allowance = { per_hour: 10, used_hour: 10, per_day: 50, used_day: 10 };
+    openCoach({
+      coach: coachWith({
+        model_available: true,
+        allowance,
+        runs: [{ ...offlineReview, status: "limited", alone: "hour" }],
+      }),
+    });
     const panel = await pressCoach();
 
     expect(
-      await within(panel).findByText("You had used your model allowance, so this review has the checks alone."),
+      await within(panel).findByText(
+        "You have used your model allowance for this hour, so this review has the checks alone. It comes back within the hour: review again then.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("says where to change back from the question bank, while the person still has it", async () => {
+    openCoach({ coach: coachWith({ source: "bank", runs: [{ ...offlineReview, alone: "bank" }] }) });
+    const panel = await pressCoach();
+
+    expect(
+      await within(panel).findByText(
+        "You chose the question bank for your coach, so this review has the checks alone. To change it back, choose Model under “Coach answers from” on any investigation, then review again.",
+      ),
     ).toBeInTheDocument();
   });
 });
 
 describe("what can't be asked now", () => {
-  it("disables both while the coach is paused, saying who paused it", async () => {
+  it("says only that the coach is paused, by whom and who resumes it, and disables both (regression: it also said no model was available)", async () => {
     openCoach({ coach: coachWith({ paused: true }) });
     const panel = await pressCoach();
 
+    const paused =
+      "The coach is paused by the Fusion cell. It reviews and answers again once the Fusion cell resumes it."; // the organization's label
     const review = await within(panel).findByRole("button", { name: "Review again" });
     expect(review).toBeDisabled();
-    expect(review).toHaveAccessibleDescription("The coach is paused by the Fusion cell."); // the organization's label
-    expect(within(panel).getByRole("textbox", { name: "Your question for the coach" })).toBeDisabled();
+    expect(review).toHaveAccessibleDescription(paused);
+    expect(within(panel).getByText(paused).closest(".callout")).toHaveClass("callout-warn");
+    expect(panel).not.toHaveTextContent("No model");
+    expect(within(panel).queryByRole("textbox", { name: "Your question for the coach" })).not.toBeInTheDocument();
+    expect(panel).toHaveTextContent("You can ask again once the Fusion cell resumes the coach.");
   });
 
-  it("disables both while the coach is still answering the person's last question", async () => {
-    openCoach({
-      coach: coachWith({
-        busy: { investigation_id: null, since: "2026-12-11T10:00:00Z", until: "2026-12-11T10:03:00Z" },
-      }),
-    });
+  it("holds both while the coach is still answering the person's question, naming where it was asked", async () => {
+    openCoach({ coach: coachWith({ model_available: true, busy: { ...busyFor(), investigation_id: "inv_1" } }) });
     const panel = await pressCoach();
 
     const review = await within(panel).findByRole("button", { name: "Review again" });
-    expect(review).toHaveAccessibleDescription("The coach is still answering your last question.");
+    expect(review).toHaveAccessibleDescription("The coach is still answering your question on a board.");
     expect(within(panel).getByRole("button", { name: "Ask" })).toBeDisabled();
+    expect(within(panel).getByRole("textbox", { name: "Your question for the coach" })).toBeEnabled(); // to write the next
   });
 });
 
@@ -233,10 +299,10 @@ describe("acting on a check", () => {
   });
 
   it("opens the question dialog under a hypothesis with no question", async () => {
-    const list = (await import("../../test/fixtures/api/workspace-plan-list.json")).default;
-    const h = nth(list.hypotheses, 0);
+    const h = nth(teamList.hypotheses, 2); // still being tested
     openCoach({
       coach: withChecks({ kind: "hypothesis_no_question", hypothesis_id: h.id, text: h.text, tactic: h.tactic }),
+      list: { ...teamList, questions: teamList.questions.filter((q) => q.hypothesis_id !== h.id) },
     });
     const panel = await pressCoach();
 
@@ -247,10 +313,14 @@ describe("acting on a check", () => {
   });
 
   it("opens the hypothesis dialog supporting a requirement nothing works toward", async () => {
-    const reqs = (await import("../../test/fixtures/api/workspace-plan-requirements.json")).default;
-    const r = nth(reqs.requirements, 1);
+    const r = nth(requirements.requirements, 1);
+    const hypotheses = teamList.hypotheses.map((h) => ({
+      ...h,
+      requirement_ids: h.requirement_ids.filter((id) => id !== r.id),
+    }));
     openCoach({
       coach: withChecks({ kind: "requirement_unsupported", requirement_id: r.id, position: 1, text: r.text }),
+      list: { ...teamList, hypotheses, questions: teamList.questions.filter((q) => q.requirement?.id !== r.id) },
     });
     const panel = await pressCoach();
 

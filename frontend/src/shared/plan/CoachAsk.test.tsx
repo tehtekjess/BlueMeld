@@ -4,8 +4,10 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { PlanCoachRun } from "@shared/types";
-import { latestToast, reply } from "../../test/render";
-import { askRun, coachWith, COACH, offlineReview, openCoach, pressCoach } from "./coachTestKit";
+import { latestToast, nth, reply } from "../../test/render";
+import teamList from "../../test/fixtures/api/workspace-plan-list.json";
+import requirements from "../../test/fixtures/api/workspace-plan-requirements.json";
+import { askRun, busyFor, coachWith, COACH, offlineReview, openCoach, pressCoach } from "./coachTestKit";
 import { source } from "./planTestKit";
 
 const ASKING = { model_available: true, source: "model" as const };
@@ -29,13 +31,14 @@ describe("asking the coach", () => {
     expect(within(items[1] as HTMLElement).getByText("20 September").tagName).toBe("STRONG");
   });
 
-  it("asks, clears the box, and shows the question while the coach reads the plan", async () => {
+  it("asks, clears the box, and shows the question while the coach answers it", async () => {
     let asked: PlanCoachRun | null = null;
+    const busy = busyFor();
     const api = openCoach({
-      coach: () => coachWith({ ...ASKING, runs: asked ? [asked] : [] }),
+      coach: () => coachWith({ ...ASKING, busy: asked ? busy : null, runs: asked ? [asked] : [] }),
       routes: {
         [`POST ${COACH}/ask`]: () => {
-          asked = askRun("Which question first?", { status: "queued", answer: null });
+          asked = askRun("Which question first?", { status: "queued", answer: null, asked_at: busy.since });
           return asked;
         },
       },
@@ -49,7 +52,7 @@ describe("asking the coach", () => {
       { question: "Which question first?" },
     ]);
     await waitFor(() => expect(box(panel)).toHaveValue(""));
-    expect(await within(talk(panel)).findByRole("status")).toHaveTextContent("The coach is reading the plan…");
+    expect(await within(talk(panel)).findByRole("status")).toHaveTextContent("The coach is answering…"); // not a review's
   });
 
   it("keeps what was typed when the question is refused, and says why", async () => {
@@ -79,18 +82,25 @@ describe("asking the coach", () => {
     expect(within(panel).getByRole("button", { name: "Ask" })).toBeDisabled();
   });
 
-  it("shows why an answer didn't come", async () => {
+  it("shows why an answer didn't come, and asks the same question again from Try again", async () => {
     const failed = askRun("Which first?", {
       status: "error",
       answer: null,
       error: "The model could not answer just now; ask again in a few minutes",
     });
-    openCoach({ coach: coachWith({ ...ASKING, runs: [failed] }) });
+    const api = openCoach({
+      coach: coachWith({ ...ASKING, runs: [failed] }),
+      routes: { [`POST ${COACH}/ask`]: askRun("Which first?", { status: "queued", answer: null }) },
+    });
     const panel = await pressCoach();
 
-    expect(
-      await within(panel).findByText("The model could not answer just now; ask again in a few minutes"),
-    ).toBeInTheDocument();
+    const said = await within(panel).findByText("The model could not answer just now; ask again in a few minutes.");
+    expect(said.closest(".callout")).toHaveClass("callout-danger");
+    await userEvent.click(within(said.closest<HTMLElement>(".callout")!).getByRole("button", { name: "Try again" }));
+
+    expect(api.called(`POST /workspaces/${source.team.id}/plan/coach/ask`).map((c) => c.body)).toEqual([
+      { question: "Which first?" },
+    ]);
   });
 
   it("shows a long conversation and long words whole, wrapping them", async () => {
@@ -109,27 +119,62 @@ describe("asking the coach", () => {
   it.each([
     [
       { model_available: false, source: "model" as const },
-      "Asking needs a model, and none is available under this organization's model policy.",
+      "Asking needs a model, and none is available under this organization's model policy. An administrator sets the policy.",
     ],
     [
       { model_available: false, source: "bank" as const },
-      "You chose the question bank for your coach, and asking about the plan needs a model.",
+      "Asking needs a model, and you chose the question bank for your coach. To change it back, choose Model under “Coach answers from” on any investigation.",
     ],
     [
       { ...ASKING, allowance: { per_hour: 10, used_hour: 10, per_day: 50, used_day: 10 } },
-      "You have used your model allowance for this hour, so ask again later.",
+      "You have used your model allowance for this hour, so ask again later: it comes back within the hour.",
     ],
     [
       { ...ASKING, allowance: { per_hour: 0, used_hour: 12, per_day: 50, used_day: 50 } },
-      "You have used your model allowance for the last 24 hours, so ask again later.",
+      "You have used your model allowance for the last 24 hours, so ask again later: it comes back within a day.",
     ],
-  ])("disables the box with its reason when asking can't work (%#)", async (state, reason) => {
+  ])("puts the reason in place of the box when asking can't work (%#)", async (state, reason) => {
     openCoach({ coach: coachWith(state) });
     const panel = await pressCoach();
 
-    await waitFor(() => expect(box(panel)).toBeDisabled());
-    expect(box(panel)).toHaveAccessibleDescription(reason);
+    const said = await within(panel).findByText(reason);
+    expect(said.closest(".callout")).toHaveClass("callout-info");
+    expect(within(panel).queryByRole("textbox", { name: "Your question for the coach" })).not.toBeInTheDocument();
     expect(within(panel).getByRole("button", { name: "Review again" })).toBeEnabled(); // a review still works
+  });
+
+  it("keeps what is typed when Escape closes the panel (regression: the draft was lost)", async () => {
+    openCoach({ coach: coachWith(ASKING) });
+    let panel = await pressCoach();
+    await userEvent.type(await waitFor(() => box(panel)), "Which first?");
+
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "Coach" })).not.toBeInTheDocument();
+    panel = await pressCoach();
+
+    expect(await waitFor(() => box(panel))).toHaveValue("Which first?");
+  });
+
+  it("invites a question without putting words in the person's mouth", async () => {
+    openCoach({ coach: coachWith(ASKING) });
+    const panel = await pressCoach();
+
+    expect(await waitFor(() => box(panel))).toHaveAttribute("placeholder", "Your question about the plan");
+  });
+
+  it("shows what an answer cites of the plan as the items' words, never by an id or a number", async () => {
+    const q = nth(teamList.questions, 1);
+    const r = nth(requirements.requirements, 1);
+    const cited = askRun("Which first?", {
+      answer: `- Work [${q.id}] first, for [${r.id}].\n- Is [pqn_01GONE0000000000000000000] still needed?`,
+    });
+    openCoach({ coach: coachWith({ ...ASKING, runs: [cited] }) });
+    const panel = await pressCoach();
+
+    const answer = await within(panel).findByText(/Work/);
+    expect(answer).toHaveTextContent(`Work “${q.text}” first, for R2 “${r.text}”.`);
+    expect(panel).toHaveTextContent("Is a question no longer on the plan still needed?");
+    expect(panel).not.toHaveTextContent("pqn_");
   });
 
   it("can be asked by keyboard alone", async () => {

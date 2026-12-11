@@ -26,6 +26,7 @@ export function answeredReview(changes: Partial<PlanCoachRun> = {}): PlanCoachRu
   return {
     ...offlineReview,
     status: "ok",
+    alone: null,
     model: "anthropic/claude-haiku-5-5",
     observations: [
       { text: "Two questions under Initial access ask the same thing.", read: "The questions under Initial access" },
@@ -48,6 +49,7 @@ export function askRun(question: string, changes: Partial<PlanCoachRun> = {}): P
     question,
     status: "ok",
     checks: null,
+    alone: null,
     answer: "- **Start with the beacon.** Which hosts reached 203.0.113.44 first?\n- Who owns `WKS-FIN-07`?",
     model: "anthropic/claude-haiku-5-5",
     ...changes,
@@ -56,18 +58,33 @@ export function askRun(question: string, changes: Partial<PlanCoachRun> = {}): P
 
 export const COACH = "/workspaces/:ws/plan/coach";
 
+const MINUTE_MS = 60_000;
+
+/** The coach still answering the person for the next `minutes`, for a run asked at `since` (now by default). */
+export function busyFor(minutes = 3, since = new Date()): NonNullable<PlanCoach["busy"]> {
+  const until = new Date(since.getTime() + minutes * MINUTE_MS);
+  return { investigation_id: null, since: since.toISOString(), until: until.toISOString() };
+}
+
 /** The plan's Coach button, and its panel once it is opened; the API mocked with the plan's recordings. */
 export function openCoach({
   coach = recorded,
   me = hunter,
   list = teamList,
+  plan = top,
   routes = {},
-}: { coach?: unknown; me?: Me; list?: unknown; routes?: Record<string, unknown> } = {}): ReturnType<typeof mockApi> {
+}: {
+  coach?: unknown;
+  me?: Me;
+  list?: unknown;
+  plan?: unknown;
+  routes?: Record<string, unknown>;
+} = {}): ReturnType<typeof mockApi> {
   const api = mockApi({
     [`GET ${COACH}`]: coach,
     "GET /workspaces/:ws/plan/list": list,
     "GET /workspaces/:ws/plan/requirements": requirements,
-    "GET /workspaces/:ws/plan": top,
+    "GET /workspaces/:ws/plan": plan,
     ...routes,
   });
   renderPage(<CoachButton source={source} />, { me });

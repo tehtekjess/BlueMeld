@@ -11,8 +11,9 @@
   "paused": false,
   "runs": [
     {
+      "alone": "no_model",
       "answer": null,
-      "asked_at": "2026-12-11T20:41:43.336105Z",
+      "asked_at": "2026-12-11T23:16:08.433706Z",
       "checks": [
         {
           "kind": "tactic_reports",
@@ -21,17 +22,17 @@
         },
         {
           "kind": "assumption_untested",
-          "known_id": "pkn_01M9KDE49JP7P31E0GBM0R2DS4",
+          "known_id": "pkn_01M9KP8W7ZD6V17KRKZ5Q8YE9B",
           "text": "The scheduled task on WKS-HR-02 belongs to the same actor."
         },
         {
           "kind": "assumption_untested",
-          "known_id": "pkn_01M9KDE49FKH37XF4YA6PCPFQW",
+          "known_id": "pkn_01M9KP8W7VV3XKHS8CSHZFTWBS",
           "text": "The backups were not touched."
         },
         {
           "kind": "assumption_untested",
-          "known_id": "pkn_01M9KDE497FMTJQ816AYR3P46Y",
+          "known_id": "pkn_01M9KP8W7HDXH2CKNQBF1VZ7AK",
           "text": "The actor was not inside before 21 September."
         }
       ],

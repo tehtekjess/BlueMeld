@@ -2,12 +2,12 @@
   "cluster_window_s": 0,
   "draft": true,
   "first_contact_step": null,
-  "generated_at": "2026-12-11T20:41:46.114670Z",
+  "generated_at": "2026-12-11T23:16:10.922749Z",
   "nodes": [
     {
       "band": "red",
       "device_type": "",
-      "id": "sys_01M9KDE2MXPF2SMA5T2J1C9AHV",
+      "id": "sys_01M9KP8TAPCTFGKVC8FH1H15J9",
       "kind": "unknown",
       "label": "198.51.100.23",
       "role": "",
@@ -20,19 +20,19 @@
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9KDE2C6CYYKGSXNXWMX0QYE",
+      "id": "sys_01M9KP8SYJ95H2XKC44B5GHVWP",
       "kind": "host",
       "label": "FS-01",
       "role": "File server (finance share)",
       "runs_on_id": null,
       "subnet": "10.4.1.0/24",
-      "subnet_id": "sub_01M9KDE2BETHCJCA9HD8KXCDBY",
+      "subnet_id": "sub_01M9KP8SXHECENDTKGBS96DY0Y",
       "x": 0.9025,
       "y": 0.724
     }
   ],
   "scope": {
-    "id": "ttp_01M9KDE34CHHG2M0BEWS7FYH2B",
+    "id": "ttp_01M9KP8TXTH4F2MGTBGV2NZBXD",
     "kind": "ttp_report"
   },
   "static_edges": [],
@@ -40,17 +40,17 @@
     {
       "animations": [
         {
-          "event": "evt_01M9KDE2XV8K5B94MV08T5TFQN",
-          "from": "sys_01M9KDE2C6CYYKGSXNXWMX0QYE",
+          "event": "evt_01M9KP8TNAT5DJXVTMJZPT3WW2",
+          "from": "sys_01M9KP8SYJ95H2XKC44B5GHVWP",
           "style": "outbound",
-          "to": "sys_01M9KDE2MXPF2SMA5T2J1C9AHV",
+          "to": "sys_01M9KP8TAPCTFGKVC8FH1H15J9",
           "type": "edge"
         }
       ],
       "camera": {
         "fit": [
-          "sys_01M9KDE2C6CYYKGSXNXWMX0QYE",
-          "sys_01M9KDE2MXPF2SMA5T2J1C9AHV"
+          "sys_01M9KP8SYJ95H2XKC44B5GHVWP",
+          "sys_01M9KP8TAPCTFGKVC8FH1H15J9"
         ]
       },
       "card": {
@@ -59,7 +59,7 @@
         "evidence_thumbs": [
           {
             "caption": "Firewall: 412 MB out from FS-01",
-            "id": "ev_01M9KDE2RERDFEH0R2VF5GQY6A",
+            "id": "ev_01M9KP8TED7HZNRCXFYWFEPBTQ",
             "kind": "text"
           }
         ],
@@ -75,19 +75,19 @@
         "title": "Data exfiltration: FS-01 \u2192 198.51.100.23",
         "ttp": {
           "attack_id": "T1048",
-          "id": "ttp_01M9KDE34CHHG2M0BEWS7FYH2B",
+          "id": "ttp_01M9KP8TXTH4F2MGTBGV2NZBXD",
           "key": "BLUE1-T6",
           "version": null
         }
       },
       "elapsed_s": 0,
       "events": [
-        "evt_01M9KDE2XV8K5B94MV08T5TFQN"
+        "evt_01M9KP8TNAT5DJXVTMJZPT3WW2"
       ],
       "index": 1,
       "node_states": {
-        "sys_01M9KDE2C6CYYKGSXNXWMX0QYE": "touched",
-        "sys_01M9KDE2MXPF2SMA5T2J1C9AHV": "touched"
+        "sys_01M9KP8SYJ95H2XKC44B5GHVWP": "touched",
+        "sys_01M9KP8TAPCTFGKVC8FH1H15J9": "touched"
       },
       "t": "2026-09-21T16:22:29Z"
     }
@@ -96,7 +96,7 @@
     {
       "band": "blue",
       "cidr": "10.4.1.0/24",
-      "id": "sub_01M9KDE2BETHCJCA9HD8KXCDBY",
+      "id": "sub_01M9KP8SXHECENDTKGBS96DY0Y",
       "is_blue": true,
       "name": "Servers"
     }

@@ -4,16 +4,16 @@
   "requirements": [
     {
       "answer": {
-        "at": "2026-12-11T20:41:40.352218Z",
+        "at": "2026-12-11T23:16:05.440489Z",
         "by": {
-          "id": "usr_01M9KDE22P44K72WAN940GX51T",
+          "id": "usr_01M9KP8SM67FVE52BFTXE7MAKE",
           "name": "Ian Walsh"
         },
         "confidence": "high",
         "text": "Yes. About 412 MB of the finance share was archived on FS-01 and sent to 198.51.100.23 on 21 September. Nothing larger has left since the block.",
         "workspace": null
       },
-      "id": "req_01M9KDE47V2ZTZ960C9KXA9PC6",
+      "id": "req_01M9KP8W5VVS6GY1TQS5A7XKNB",
       "status": "answered",
       "team_answer": null,
       "text": "Is data leaving the network?",
@@ -21,18 +21,18 @@
     },
     {
       "answer": null,
-      "id": "req_01M9KDE484R19JE3YR91W7Z12X",
+      "id": "req_01M9KP8W65FDP5RXAB5RYGAXJ4",
       "status": "open",
       "team_answer": {
-        "at": "2026-12-11T20:41:40.368134Z",
+        "at": "2026-12-11T23:16:05.461188Z",
         "by": {
-          "id": "usr_01M9KDE22P44K72WAN940GX51T",
+          "id": "usr_01M9KP8SM67FVE52BFTXE7MAKE",
           "name": "Ian Walsh"
         },
         "confidence": "medium",
         "text": "On Blue team 1's hosts, yes: WKS-FIN-07 still calls 203.0.113.44 every 60 seconds. The other hosts it checked are quiet.",
         "workspace": {
-          "id": "ws_01M9KDE1SWM0WH26BPB09RMN3W",
+          "id": "ws_01M9KP8SAA9JSWE1FT7B728227",
           "name": "Blue team 1"
         }
       },
@@ -41,16 +41,16 @@
     },
     {
       "answer": {
-        "at": "2026-12-11T20:41:40.363409Z",
+        "at": "2026-12-11T23:16:05.454879Z",
         "by": {
-          "id": "usr_01M9KDE22P44K72WAN940GX51T",
+          "id": "usr_01M9KP8SM67FVE52BFTXE7MAKE",
           "name": "Ian Walsh"
         },
         "confidence": "high",
         "text": "A phishing email with a macro attachment (Invoice_4471.docm) opened on WKS-FIN-07.",
         "workspace": null
       },
-      "id": "req_01M9KDE489E8ZYHD6R1B74F5NH",
+      "id": "req_01M9KP8W6B6XY27V2PDJCHS367",
       "status": "answered",
       "team_answer": null,
       "text": "How did they get in?",
@@ -58,7 +58,7 @@
     },
     {
       "answer": null,
-      "id": "req_01M9KDE48D8Z13G5GY0BWPRKHG",
+      "id": "req_01M9KP8W6JRRNA7J066K7K597R",
       "status": "open",
       "team_answer": null,
       "text": "Which accounts and hosts are affected?",
@@ -67,12 +67,12 @@
   ],
   "suggestions": [
     {
-      "at": "2026-12-11T20:41:40.372089Z",
+      "at": "2026-12-11T23:16:05.466039Z",
       "by": {
-        "id": "usr_01M9KDE1XEVZERFJXPHK1CJRKW",
+        "id": "usr_01M9KP8SE810Z6AWCD0WKE95A1",
         "name": "Lee Park"
       },
-      "id": "req_01M9KDE48M1S588JKH1W8Y16FN",
+      "id": "req_01M9KP8W6TQ7ZR7CVE5Y37N54Y",
       "text": "Did the actor reach the backup server?",
       "why": "Whether the backups can be trusted to restore the finance share."
     }

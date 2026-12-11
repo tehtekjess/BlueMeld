@@ -63,6 +63,31 @@
   align-self: flex-start;
 }
 
+.plan-coach-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* a check the plan has answered since the review, or about something gone from it: nothing left to do */
+.plan-coach-settled {
+  background: var(--surface);
+}
+
+.plan-coach-settled .plan-coach-text {
+  color: var(--text-2);
+}
+
+.plan-coach-now {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.plan-coach-done-icon {
+  flex: none;
+  color: var(--ok);
+}
+
 .plan-coach-reading {
   display: flex;
   align-items: center;
@@ -73,7 +98,6 @@
 
 .plan-coach-note {
   margin: 0;
-  font-size: 0.9em;
 }
 
 .plan-coach-exchange {
