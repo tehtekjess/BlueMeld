@@ -62,4 +62,8 @@ GET    /v1/workspaces/{ws_id}/plan/export/questions.csv           + + + + + N N 
 GET    /v1/workspaces/{ws_id}/plan/export/queries.csv             + + + + + N N N N N N N U
 GET    /v1/investigations/{inv_id}/plan                           + + + + N N N N N N N N U
 PUT    /v1/investigations/{inv_id}/plan                           + + + + N N N N N N N N U
+## The coach on a team's plan: a person who reads the plan; a service account, 403 whatever plan it names
+GET    /v1/workspaces/{ws_id}/plan/coach                          + + + + + N N N N F F F U
+POST   /v1/workspaces/{ws_id}/plan/coach/review                   + + + + + N N N N F F F U
+POST   /v1/workspaces/{ws_id}/plan/coach/ask                      + + + + + N N N N F F F U
 """

@@ -1,9 +1,10 @@
 """A person's coach (SPEC 5): whether it is still answering their last question, how much of their model allowance
 is left, and whether they asked for the question bank instead of a model.
 
-**Busy.** While a question a person asked (an @coach, the Ask dialog, a rewrite) is queued, they can't ask
-another: one at a time per person. A run that fails without saying so stays queued, so a run counts only for
-`BUSY_LIMIT` after it was asked: no person is ever locked out for longer than that."""
+**Busy.** While a question a person asked (an @coach, the Ask dialog, a rewrite, or on a team's plan a review or a
+question) is queued, they can't ask another: one at a time per person, on boards and plans alike. A run that fails
+without saying so stays queued, so a run counts only for `BUSY_LIMIT` after it was asked: no person is ever locked out
+for longer than that."""
 
 from __future__ import annotations
 
@@ -26,7 +27,7 @@ from .models import AgentMessage, AgentName, AgentStatus, CoachTrigger
 # How long a person's question, still queued, keeps them from asking another.
 BUSY_LIMIT: Final = timedelta(minutes=3)
 # The questions a person asks themselves: only these hold their coach.
-ASKED: Final = (CoachTrigger.ON_DEMAND, CoachTrigger.REWRITE)
+ASKED: Final = (CoachTrigger.ON_DEMAND, CoachTrigger.REWRITE, CoachTrigger.PLAN_REVIEW, CoachTrigger.PLAN_ASK)
 BUSY: Final = "The coach is still answering your last question; ask again once it has answered"
 
 
@@ -41,7 +42,8 @@ COACH_SOURCES: Final = tuple(CoachSource)
 
 
 class BusyOut(TypedDict):
-    """The question the coach is still answering: on which board, since when, and until when it holds them."""
+    """The question the coach is still answering: on which board (none for one on a team's plan), since when, and
+    until when it holds them."""
 
     investigation_id: str | None
     since: str
@@ -97,25 +99,34 @@ def save_source(db: Session, p: Principal, source: CoachSource) -> None:
     user.coach_source = source
 
 
+def busy_of(db: Session, user_id: str) -> BusyOut | None:
+    """The question the coach is still answering for `user_id`, or None when their coach is free."""
+    run = busy_run(db, user_id)
+    if run is None:
+        return None
+    return {
+        "investigation_id": run.investigation_id,
+        "since": iso(run.created_at),
+        "until": iso(run.created_at + BUSY_LIMIT),
+    }
+
+
+def allowance_of(db: Session, org: Organization, user_id: str) -> AllowanceOut:
+    """The person's model allowance, and what they have used of it."""
+    return {
+        "per_hour": limit(org, Window.HOUR),
+        "used_hour": used(db, user_id, WINDOWS[Window.HOUR][2]),
+        "per_day": limit(org, Window.DAY),
+        "used_day": used(db, user_id, WINDOWS[Window.DAY][2]),
+    }
+
+
 def status(db: Session, org: Organization, p: Principal) -> CoachStatusOut:
     """The caller's coach, as the board shows it."""
-    run = busy_run(db, p.id)
-    busy: BusyOut | None = None
-    if run is not None:
-        busy = {
-            "investigation_id": run.investigation_id,
-            "since": iso(run.created_at),
-            "until": iso(run.created_at + BUSY_LIMIT),
-        }
     return {
-        "busy": busy,
+        "busy": busy_of(db, p.id),
         "model_available": models_usable(org.model_policy),
         "source": source_of(db, p),
         "paused": org.coach_paused,
-        "allowance": {
-            "per_hour": limit(org, Window.HOUR),
-            "used_hour": used(db, p.id, WINDOWS[Window.HOUR][2]),
-            "per_day": limit(org, Window.DAY),
-            "used_day": used(db, p.id, WINDOWS[Window.DAY][2]),
-        },
+        "allowance": allowance_of(db, org, p.id),
     }

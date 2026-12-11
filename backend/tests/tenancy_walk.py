@@ -219,6 +219,7 @@ BODIES: dict[tuple[str, str], dict[str, object]] = {
     ("PUT", "/v1/workspaces/{ws_id}/plan/steps/{step_id}/cards"): {"add": ["crd_x"]},
     ("PUT", "/v1/workspaces/{ws_id}/plan/questions/{pq_id}/investigations"): {"add": ["inv_x"]},
     ("PUT", "/v1/investigations/{inv_id}/plan"): {"add": ["pqn_x"]},
+    ("POST", "/v1/workspaces/{ws_id}/plan/coach/ask"): {"question": "cross-workspace question"},
     ("POST", "/v1/investigations/{inv_id}/observables"): {"type": "ip", "value": "10.9.9.9"},
     ("PATCH", "/v1/investigations/{inv_id}/observables/{obs_id}"): {"note": "overwritten"},
     ("PATCH", "/v1/observables/{obs_id}"): {"common": True},

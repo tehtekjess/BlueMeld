@@ -16,7 +16,7 @@ from ..serialize import OkOut
 from . import service, suggested
 from .access import get_plan_workspace
 from .models import PlanHypothesis, PlanQuestion
-from .routes import export, hypotheses, links, questions
+from .routes import coach, export, hypotheses, links, questions
 from .routes import rows as investigation_plans
 from .routes import tactics
 from .views import KnownOut, PlansWaitingOut, PlanTopOut, TheoryOut, names_of, ser_one_known, ser_theory, ser_top
@@ -28,6 +28,7 @@ router.include_router(tactics.router)
 router.include_router(investigation_plans.router)
 router.include_router(links.router)
 router.include_router(export.router)
+router.include_router(coach.router)
 
 
 @router.get("/plans/waiting")

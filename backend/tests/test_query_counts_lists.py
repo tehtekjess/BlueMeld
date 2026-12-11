@@ -140,6 +140,17 @@ def test_a_teams_plan_runs_the_same_queries_for_more_tactics_not_expected(demo, 
     assert_same_queries(reads, add)
 
 
+def test_the_coach_on_a_teams_plan_runs_the_same_queries_for_more_runs(demo, client_for):
+    lee = client_for("lee")
+    url = f"/v1/workspaces/{demo['ws']['blue-1'].id}/plan/coach"
+    reads = {"the person's": get(lee, url)}
+
+    def add(_n: int) -> None:
+        lee.ok("post", f"{url}/review")  # with the demo's model policy off, each ends at once with its checks
+
+    assert_same_queries(reads, add)
+
+
 def test_the_top_of_a_teams_plan_runs_the_same_queries_for_more_assumptions_tested(demo, client_for):
     lee, ian = client_for("lee"), client_for("ian")
     ws = demo["ws"]["blue-1"].id

@@ -2,7 +2,8 @@
 
 training:    blocks query fingerprints and technique leakage
 guided:      blocks query fingerprints (up to three candidate techniques are allowed)
-operational: every sentence that asserts a finding must cite evidence by id
+operational: every sentence that asserts a finding must cite evidence by id (on a team's plan, an item of
+             the plan by its id: `PLAN_REF`)
 
 A hit triggers one regeneration with the hits named; if the second answer still hits, the
 offending lines are redacted before anything is posted.
@@ -136,6 +137,11 @@ ASSERTIVE = re.compile(
 EVIDENCE_REF = re.compile(
     r"\[(?:crd|ev|evt)_[0-9A-Z]{6,}\]|\b(?:ev|crd|evt)_[0-9A-Z]{20,}\b|\bcard\s+#?\d+\b|\bevidence\s+#?\d+\b", re.I
 )
+# On a team's plan, a finding cites an item of the plan: a hypothesis, a question, a fact or an assumption, a
+# requirement, a technical question or a query, by its id, in brackets or whole.
+PLAN_REF = re.compile(
+    r"\[(?:phy|pqn|pkn|req|prw|pst)_[0-9A-Z]{6,}\]|\b(?:phy|pqn|pkn|req|prw|pst)_[0-9A-Z]{20,}\b", re.I
+)
 
 # Modes in which the coach may not write a query in any language.
 QUERY_FREE_MODES: Final = frozenset({CoachMode.TRAINING, CoachMode.GUIDED})
@@ -259,19 +265,24 @@ def _too_many_candidates(text: str, res: GuardResult) -> None:
         res.spans += [m.span() for m in found]
 
 
-def _unevidenced_findings(text: str, res: GuardResult) -> None:
-    """Sentences that state a finding without citing a card or evidence item (`redact` finds them
-    by their text: a sentence never spans lines)."""
+def _unevidenced_findings(text: str, res: GuardResult, cites: re.Pattern[str]) -> None:
+    """Sentences that state a finding without citing what shows it, as `cites` finds it: a card or an evidence item
+    on a board (`redact` finds them by their text: a sentence never spans lines)."""
     for sent in split_sentences(text):
         s = sent.strip()
         if not s or s.endswith("?") or s.upper().startswith("DRAFT"):
             continue
-        if ASSERTIVE.search(s) and not EVIDENCE_REF.search(s):
+        if ASSERTIVE.search(s) and not cites.search(s):
             res.hits.append({"rule": "unevidenced_finding", "detail": "", "match": s[:MAX_FINDING_MATCH_CHARS]})
 
 
 def check(
-    mode: str, text: str, player_text: str, technique_catalog: Sequence[tuple[str, str]] | None = None
+    mode: str,
+    text: str,
+    player_text: str,
+    technique_catalog: Sequence[tuple[str, str]] | None = None,
+    *,
+    cites: re.Pattern[str] = EVIDENCE_REF,
 ) -> GuardResult:
     """Check the coach's answer against its mode's rules.
 
@@ -280,6 +291,8 @@ def check(
         text: The coach's answer.
         player_text: Everything the team wrote; a technique they named first is theirs to discuss.
         technique_catalog: `(attack_id, name)` pairs whose names count as leaks in training mode.
+        cites: What counts as citing what shows a finding, in operational mode: a board's cards and evidence
+            (`EVIDENCE_REF`), or a plan's items (`PLAN_REF`).
     """
     res = GuardResult()
     if mode in QUERY_FREE_MODES:
@@ -289,7 +302,7 @@ def check(
     if mode == CoachMode.GUIDED:
         _too_many_candidates(text, res)
     if mode == CoachMode.OPERATIONAL:
-        _unevidenced_findings(text, res)
+        _unevidenced_findings(text, res, cites)
     return res
 
 

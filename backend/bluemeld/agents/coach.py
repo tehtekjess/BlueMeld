@@ -60,13 +60,16 @@ def _org(db: Session, inv: Investigation) -> Organization:
     return org
 
 
-def coach_mode(db: Session, inv: Investigation) -> str:
-    """The board's coach mode: its workspace's, unless the organization locks its own."""
-    org = _org(db, inv)
-    ws = db.get(Workspace, inv.workspace_id)
+def team_coach_mode(org: Organization, ws: Workspace | None) -> str:
+    """A team's coach mode: its workspace's, unless the organization locks its own (SPEC 3.4)."""
     if ws and ws.coach_mode and not org.coach_mode_locked:
         return ws.coach_mode
     return org.coach_mode
+
+
+def coach_mode(db: Session, inv: Investigation) -> str:
+    """The board's coach mode: its team's."""
+    return team_coach_mode(_org(db, inv), db.get(Workspace, inv.workspace_id))
 
 
 def request_coach(

@@ -83,10 +83,14 @@ def used_up(db: Session, org: Organization, user_id: str) -> Window | None:
     return None
 
 
-def used_up_message(window: Window, cap: int) -> str:
-    """Why a rewrite was refused: the person's allowance for the hour or the day is used up."""
+# What a refusal says needs a model, by default: the plain-language rewrite.
+REWRITE_NEEDS: Final = "the plain-language rewrite"
+
+
+def used_up_message(window: Window, cap: int, needs: str = REWRITE_NEEDS) -> str:
+    """Why a request that needs a model (a rewrite, or a question about a team's plan) was refused: the person's
+    allowance for the hour or the day is used up."""
     span = "this hour" if window == Window.HOUR else "the last 24 hours"
     return (
-        f"You have used your model allowance ({cap} coach answers in {span}); "
-        "the plain-language rewrite needs a model, so try again later"
+        f"You have used your model allowance ({cap} coach answers in {span}); {needs} needs a model, so try again later"
     )

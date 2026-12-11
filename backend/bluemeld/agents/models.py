@@ -12,6 +12,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from ..db import Base, JSONType, UTCDateTime, utcnow
 from .guard import GuardHit
+from .plan_records import PlanReviewRecord
 
 
 class AgentName(StrEnum):
@@ -40,13 +41,15 @@ class AgentStatus(StrEnum):
 
 class CoachTrigger(StrEnum):
     """What asked the coach to run: a board opened, an @coach or button, a TTP review, a
-    plain-language rewrite, or a quiet board."""
+    plain-language rewrite, or a quiet board; or, on a team's plan, a review of it or a question about it."""
 
     OPEN = "open"
     ON_DEMAND = "on_demand"
     REVIEW = "review"
     REWRITE = "rewrite"
     IDLE = "idle"
+    PLAN_REVIEW = "plan_review"
+    PLAN_ASK = "plan_ask"
 
 
 class RewriteTarget(StrEnum):
@@ -66,8 +69,9 @@ REWRITE_TARGETS: Final = tuple(RewriteTarget)
 class AgentMessage(Base):
     """One agent run, for the exchange log: what triggered it, a hash of the prompt (never the
     prompt), the answer, and what the output guard caught. A coach run is logged when it is asked
-    for (`queued`), so it counts toward the board's rate limit and, when `assisted` (it may ask a
-    model), the person's model allowance from then on."""
+    for (`queued`), so it counts toward the board's (or the plan's) rate limit and, when `assisted` (it may
+    ask a model), the person's model allowance from then on. A run on a team's plan has its workspace and
+    no investigation."""
 
     __tablename__ = "agent_messages"
     __table_args__ = (Index("ix_agent_messages_user_created", "user_id", "created_at"),)
@@ -90,6 +94,10 @@ class AgentMessage(Base):
     assisted: Mapped[bool] = mapped_column(Boolean, default=False)
     # the offline coach's reasons for its questions, one per question (SPEC 5)
     reasons: Mapped[list[str] | None] = mapped_column(JSONType, nullable=True)
+    # on a team's plan (no investigation): the question a person asked about it, and a review's checks with what the
+    # model added to them (SPEC 5)
+    question: Mapped[str | None] = mapped_column(Text, nullable=True)
+    review: Mapped[PlanReviewRecord | None] = mapped_column(JSONType, nullable=True)
 
 
 class QuestionBankItem(Base):

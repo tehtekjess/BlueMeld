@@ -58,6 +58,7 @@ SAMPLES: list[tuple[str, str, str]] = [
     ("management-workspace-plan-rows", "mara", "/v1/workspaces/{ws}/plan/questions/{plan_question}/rows"),
     ("intel-workspace-plan-rows", "ian", "/v1/workspaces/{ws}/plan/questions/{plan_question}/rows"),
     ("workspace-plan-investigations", "lee", "/v1/workspaces/{ws}/plan/investigations"),
+    ("workspace-plan-coach", "lee", "/v1/workspaces/{ws}/plan/coach"),
     ("intel-workspace-plan-requirements", "ian", "/v1/workspaces/{ws}/plan/requirements"),
     ("workspace-environment", "lee", "/v1/workspaces/{ws}/environment"),
     ("workspace-cop-releases", "lee", "/v1/workspaces/{ws}/cop/releases"),
@@ -190,6 +191,7 @@ def discover(clients: Mapping[str, UserClient]) -> dict[str, str]:
         "bulletin": ian.ok("get", "/v1/intel/bulletins")[0]["id"],
         "requirement": _a_requirement(clients),
         "plan_question": _a_planned_question(clients, ws),
+        "plan_review": _a_plan_review(clients, ws),
     }
 
 
@@ -213,6 +215,12 @@ def _a_planned_question(clients: Mapping[str, UserClient], ws: str) -> str:
     sources = [{"name": "EDR", "steps": [{"what": "A sample query"}]}]
     clients["ian"].ok("post", f"{url}/{question}/rows", json={"text": "A sample?", "sources": sources})
     return str(question)
+
+
+def _a_plan_review(clients: Mapping[str, UserClient], ws: str) -> str:
+    """A review of the team's plan Lee asked the coach for: with the demo's model policy off, it ends at once with
+    its checks; the run's id."""
+    return str(clients["lee"].ok("post", f"/v1/workspaces/{ws}/plan/coach/review")["id"])
 
 
 def _edited_card(lee: UserClient, inv: str) -> str:

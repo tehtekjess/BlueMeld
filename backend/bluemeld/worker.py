@@ -25,6 +25,8 @@ from sqlalchemy.orm import Session
 from . import retention
 from .agents.coach import give_up_coach_job, run_coach_job
 from .agents.map_agent import run_map_agent
+from .agents.plan_coach import PLAN_COACH_JOB
+from .agents.plan_coach_job import run_plan_coach_job
 from .boards.models import Evidence, Investigation, InvestigationStatus
 from .bulletins.models import Bulletin, BulletinStatus
 from .bulletins.service import deliver
@@ -67,6 +69,7 @@ JobHandler = Callable[[Session, dict[str, Any]], None]
 
 JOB_HANDLERS: Final[Mapping[str, JobHandler]] = {
     "coach": run_coach_job,
+    PLAN_COACH_JOB: run_plan_coach_job,
     "map_agent": run_map_agent,
     "campaign_draft": run_campaign_draft,
 }
@@ -91,9 +94,11 @@ def _give_up_campaign_draft(db: Session, payload: Mapping[str, Any]) -> None:
 # job's JSON payload; the caller commits.
 GiveUp = Callable[[Session, Mapping[str, Any]], None]
 
-# The coach's ends the run its job was logged as (an error), so the run no longer holds its asker.
+# The coach's ends the run its job was logged as (an error), so the run no longer holds its asker; on a board or on a
+# team's plan alike.
 JOB_GIVE_UPS: Final[Mapping[str, GiveUp]] = {
     "coach": give_up_coach_job,
+    PLAN_COACH_JOB: give_up_coach_job,
     "map_agent": _give_up_map_agent,
     "campaign_draft": _give_up_campaign_draft,
 }
