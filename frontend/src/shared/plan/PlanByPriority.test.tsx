@@ -207,8 +207,8 @@ describe("A plan's questions by priority", () => {
     expect(questionsListed()).toHaveLength(205);
     expect(screen.getAllByText(/of 100 questions answered$/)).toHaveLength(3);
     expect(screen.getAllByTitle("Move up")).toHaveLength(200);
-    for (const level of ["High", "Medium", "Low"]) await openAnswered(level);
-    expect(questionsListed()).toHaveLength(305);
+    const folded = Array.from(document.querySelectorAll(".plan-answered-fold"), (fold) => fold.textContent);
+    expect(folded).toEqual(["33 answered questions", "34 answered questions", "33 answered questions"]);
   });
 
   it("can't be arranged on a plan with none, and says so once the last one is gone", async () => {

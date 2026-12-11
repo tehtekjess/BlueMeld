@@ -3,7 +3,10 @@ organization's team. The first functions are about its hypotheses; those about a
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 from http import HTTPStatus
+from threading import Event
 from typing import Any, Final
 
 import pytest
@@ -11,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from bluemeld.core.models import Workspace
 from bluemeld.db import new_session
-from bluemeld.plan import suggested
+from bluemeld.plan import service, suggested
 from bluemeld.requirements.models import Requirement
 
 from conftest import UserClient
@@ -22,6 +25,10 @@ TEXT: Final = "The actor got in through a phishing attachment"
 QUESTION: Final = "Did anyone else open the attachment?"
 ASSUMPTION: Final = "Only one mailbox was written to."
 UNEXPECTED: Final = "Nothing points there."
+# How long a request under way waits for another one to get going, and then to finish, which it can't when it needs a
+# row this one holds (`during`).
+UNDER_WAY_SECONDS: Final = 30
+MEANWHILE_SECONDS: Final = 1
 
 
 def plan_url(org: SmallOrg, path: str = "") -> str:
@@ -231,6 +238,34 @@ def just_before_the_lock(monkeypatch: pytest.MonkeyPatch, kind: type[Any], row_i
         hold(db, ws, *rows)
 
     monkeypatch.setattr(suggested, "hold", changed_meanwhile)
+
+
+def during(
+    monkeypatch: pytest.MonkeyPatch, send: Callable[[], Any], rival: Callable[[], Any], *, calls: tuple[Any, str]
+) -> list[Any]:
+    """The responses to `send` and to `rival`, which is sent once `send` has made its change and not yet committed it.
+    `send` goes on once the rival has read what it acts on and called `calls` (a module and a function of it, where
+    the route looks it up), and is done or has waited MEANWHILE_SECONDS for what `send` holds."""
+    announce, called = service.announce, getattr(*calls)
+    rivals: list[Future[Any]] = []
+    under_way = Event()
+
+    def called_by_rival(*args: Any, **kwargs: Any) -> Any:
+        under_way.set()
+        return called(*args, **kwargs)
+
+    with ThreadPoolExecutor(max_workers=1) as pool, monkeypatch.context() as patch:
+
+        def meanwhile(db: Session, ws_id: str) -> None:
+            if not rivals:  # the rival's own announcement goes straight on
+                rivals.append(pool.submit(rival))
+                assert under_way.wait(UNDER_WAY_SECONDS)
+                wait(rivals, timeout=MEANWHILE_SECONDS)
+            announce(db, ws_id)
+
+        patch.setattr(service, "announce", meanwhile)
+        patch.setattr(*calls, called_by_rival)
+        return [send(), rivals[0].result()]
 
 
 def person(c: UserClient) -> dict[str, Any]:

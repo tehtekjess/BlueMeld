@@ -105,5 +105,5 @@ def seed_plan(db: Session, demo: Demo) -> None:
         item = plan.add_known(db, demo.people[who], ws, kind=kind, text=text, source=source)
         item.added_at = item.updated_at = now - timedelta(hours=hours)
         if text == RULED_OUT[0]:
-            plan.edit_known(db, demo.people["ian"], ws, item, ruled_out=True)
+            plan.edit_known(db, demo.people["ian"], ws, item, wanted=plan.KnownEdit(ruled_out=True))
             item.ruled_out_at = item.updated_at = now - timedelta(hours=RULED_OUT[1])

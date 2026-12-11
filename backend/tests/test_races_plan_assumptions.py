@@ -4,11 +4,9 @@ test_races_plan_questions.py tests its questions."""
 from __future__ import annotations
 
 from collections.abc import Sequence
-from concurrent.futures import Future, ThreadPoolExecutor, wait
 from functools import partial
 from http import HTTPStatus
-from threading import Event
-from typing import Any, Final
+from typing import Any
 
 import pytest
 
@@ -22,6 +20,7 @@ from plan_kit import (
     assumed,
     assumptions,
     done,
+    during,
     edit_question,
     known_url,
     plan_list,
@@ -34,15 +33,17 @@ CREATED = (HTTPStatus.CREATED, None)
 NOT_FOUND = (HTTPStatus.NOT_FOUND, "The fact or assumption was not found")
 RULED_OUT = (HTTPStatus.CONFLICT, "The assumption has been ruled out")
 TESTED_ALREADY = (HTTPStatus.CONFLICT, "A question already tests the assumption")
-# How long a request under way waits for the other one to get going, and then to finish, which it can't when it needs a
-# row this one holds.
-UNDER_WAY_SECONDS: Final = 30
-MEANWHILE_SECONDS: Final = 1
 
 
 @pytest.fixture
 def org(app, db):
     return SmallOrg(app, db)
+
+
+@pytest.fixture
+def known_id(org: SmallOrg) -> str:
+    """An assumption on the team's plan; its id."""
+    return str(assumed(org.lead, org)["id"])
 
 
 @pytest.fixture
@@ -57,42 +58,10 @@ def hyp(org: SmallOrg) -> str:
     return str(added(org.mgmt, org)["id"])
 
 
-@pytest.fixture
-def known_id(org: SmallOrg) -> str:
-    """An assumption on the team's plan; its id."""
-    return str(assumed(org.lead, org)["id"])
-
-
 def _race(monkeypatch: pytest.MonkeyPatch, targets: Sequence[tuple[Any, str]], sends: Sequence[Any]) -> list[Any]:
     """The responses to `sends`, which all reach the functions in `targets` at the same instant."""
     with held_together(monkeypatch, targets, len(sends)):
         return at_once(sends)
-
-
-def _during(monkeypatch: pytest.MonkeyPatch, send: Any, rival: Any, *, calls: tuple[Any, str]) -> list[Any]:
-    """The responses to `send` and to `rival`, which is sent once `send` has made its change and not yet committed it.
-    `send` goes on once the rival has called `calls` (a module and a function of it), and is done or has waited
-    MEANWHILE_SECONDS for what `send` holds."""
-    announce, called = service.announce, getattr(*calls)
-    rivals: list[Future[Any]] = []
-    under_way = Event()
-
-    def called_by_rival(*args, **kwargs):
-        under_way.set()
-        return called(*args, **kwargs)
-
-    with ThreadPoolExecutor(max_workers=1) as pool, monkeypatch.context() as patch:
-
-        def meanwhile(db, ws_id):
-            if not rivals:  # the rival's own announcement goes straight on
-                rivals.append(pool.submit(rival))
-                assert under_way.wait(UNDER_WAY_SECONDS)
-                wait(rivals, timeout=MEANWHILE_SECONDS)
-            announce(db, ws_id)
-
-        patch.setattr(service, "announce", meanwhile)
-        patch.setattr(*calls, called_by_rival)
-        return [send(), rivals[0].result()]
 
 
 def test_two_people_turning_an_assumption_into_a_question_at_once_make_one(
@@ -115,7 +84,7 @@ def test_an_assumption_being_ruled_out_is_not_turned_into_a_question(app, org, h
     ruling_out = partial(rule_out, tab(app, org.lead), org, known_id)
     asking = partial(ask, tab(app, org.mgmt), org, hypothesis_id=hyp, known_id=known_id)
 
-    responses = _during(monkeypatch, ruling_out, asking, calls=(questions, "add"))
+    responses = during(monkeypatch, ruling_out, asking, calls=(questions, "add"))
 
     assert outcomes(responses) == [OK, RULED_OUT]
     assert plan_list(org.mgmt, org)["questions"] == []
@@ -131,7 +100,7 @@ def test_an_assumption_turned_into_a_question_first_leaves_the_question(app, org
         "removed": (partial(lead.delete, known_url(org, known_id)), "remove_known"),
     }[how]
 
-    responses = _during(monkeypatch, asking, rival, calls=(service, calls))
+    responses = during(monkeypatch, asking, rival, calls=(service, calls))
 
     assert outcomes(responses) == [CREATED, OK]
     (asked,) = plan_list(org.mgmt, org)["questions"]
@@ -179,7 +148,7 @@ def test_two_people_removing_an_assumption_at_once_remove_it_once(app, org, hunt
     responses = _race(monkeypatch, [(service, "remove_known")], sends)
 
     assert sorted(outcomes(responses)) == [OK, NOT_FOUND]
-    assert assumptions(org.mgmt, org) == []
+    assert not assumptions(org.mgmt, org)
 
 
 def test_an_assumption_removed_as_it_is_changed_is_removed(app, org, hunter, known_id, monkeypatch):
@@ -192,4 +161,4 @@ def test_an_assumption_removed_as_it_is_changed_is_removed(app, org, hunter, kno
 
     removed, changed = outcomes(responses)
     assert removed == OK and changed in (OK, NOT_FOUND)
-    assert assumptions(org.mgmt, org) == []
+    assert not assumptions(org.mgmt, org)

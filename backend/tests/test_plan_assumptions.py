@@ -235,7 +235,7 @@ def test_ruling_an_assumption_out_or_removing_it_leaves_its_question_alone(org, 
     assert listed_question(org.lead, org, q["id"]) == q
     org.lead.ok("delete", known_url(org, known_id))
 
-    assert assumptions(org.lead, org) == []
+    assert not assumptions(org.lead, org)
     assert listed_question(org.lead, org, q["id"]) == q
 
 

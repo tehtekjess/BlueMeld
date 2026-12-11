@@ -7,6 +7,7 @@ removes facts and assumptions, and rules an assumption out. Service functions ne
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import datetime
 from http import HTTPStatus
 from typing import Final
@@ -252,16 +253,16 @@ def add_known(db: Session, p: Principal, ws: Workspace, *, kind: str, text: str,
     return item
 
 
-def edit_known(
-    db: Session,
-    p: Principal,
-    ws: Workspace,
-    item: PlanKnown,
-    *,
-    text: str | None = None,
-    source: str | None = None,
-    ruled_out: bool | None = None,
-) -> None:
+@dataclass(frozen=True)
+class KnownEdit:
+    """What a change of a fact or an assumption asks for; None for what it leaves alone."""
+
+    text: str | None = None
+    source: str | None = None
+    ruled_out: bool | None = None
+
+
+def edit_known(db: Session, p: Principal, ws: Workspace, item: PlanKnown, *, wanted: KnownEdit) -> None:
     """Change a fact or assumption: its words, its source, or whether an assumption is ruled out.
 
     Raises:
@@ -270,12 +271,12 @@ def edit_known(
     """
     _hold_known(db, ws, item)
     what = "the fact" if item.kind == KnownKind.FACT else "the assumption"
-    if text is not None:
-        item.text = checked_text(text, limit=MAX_KNOWN_CHARS, empty=f"Write {what}", what=what)
-    if source is not None:
-        item.source = checked_text(source, limit=MAX_SOURCE_CHARS, empty=None, what="the source")
-    if ruled_out is not None:
-        _rule_out(p, item, ruled_out)
+    if wanted.text is not None:
+        item.text = checked_text(wanted.text, limit=MAX_KNOWN_CHARS, empty=f"Write {what}", what=what)
+    if wanted.source is not None:
+        item.source = checked_text(wanted.source, limit=MAX_SOURCE_CHARS, empty=None, what="the source")
+    if wanted.ruled_out is not None:
+        _rule_out(p, item, wanted.ruled_out)
     item.updated_at = utcnow()
     audit(db, p, "plan.known_changed", target_type="plan_known", target_id=item.id)
     announce(db, item.workspace_id)

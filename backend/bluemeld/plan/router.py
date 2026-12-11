@@ -151,7 +151,7 @@ def edit_known(
     """Change a fact or assumption: its words, its source, or whether an assumption is ruled out."""
     ws = get_plan_workspace(db, p, ws_id)
     item = service.get_known(db, ws, known_id)
-    service.edit_known(db, p, ws, item, text=body.text, source=body.source, ruled_out=body.ruled_out)
+    service.edit_known(db, p, ws, item, wanted=service.KnownEdit(**body.model_dump()))
     db.commit()
     return ser_one_known(db, item)
 
