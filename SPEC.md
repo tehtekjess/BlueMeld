@@ -6705,14 +6705,14 @@ Settings that exist in the API but are not on this page: `attack_version` (set b
   - **Table:** up to 300 rows, newest first. Columns:
     - **When**
     - **Agent**: the key (`coach`, `map`, `campaign`)
-    - **Trigger**: `open`, `on_demand`, `review`, `rewrite` or `idle` for the coach; `upload` for the map agent; `draft` for campaign drafts
+    - **Trigger**: `open`, `on_demand`, `review`, `rewrite`, `idle`, `plan_review` or `plan_ask` for the coach; `upload` for the map agent; `draft` for campaign drafts
     - **Mode**
     - **Model**: the model that answered; for the map agent, every model that answered one of its passes, comma-separated (a diagram read in parts may be answered by more than one); "—" when none did.
     - **Status**: **ok** (green), **redacted** (amber), **offline**, **limited** (blue: the asker's model allowance was used, so the question bank answered), **error** (red), **queued** (asked for, not run yet), **dropped** (never ran: the board closed or the coach was paused first). (`paused` exists in the model and has a badge, but no run records it: a paused coach doesn't run.)
     - **Guard hits**: an amber "N hits" ("1 hit"), plus ", M regen" when the guard made the model regenerate; "—" without hits.
     - Opened, a run also shows **Why the question bank asked**: its reasons in order, when the question bank answered (5).
-    - **Investigation**
-    - **Mode**, **Model** and **Investigation** show "—" when empty; map and campaign runs have no mode or board.
+    - **Where**: the investigation's id, or for a run on a team's plan (a review or a question, which names no investigation), **Plan · {team name}** (`workspace_name`).
+    - **Mode**, **Model** and **Where** show "—" when empty; map and campaign runs have no mode, board or plan.
     - Clicking a row expands it: **Prompt hash** (for the map agent, the SHA-256 of the uploaded file), the error in a red callout, **Guard hits** ("rule (detail): match"), and **Response** (up to 2,000 characters; only when there is one).
 - **States:** Loading: a spinner. Empty: "No agent exchanges yet". A failed load shows "Could not load the agent log" with **Try again**; a failed **Refresh** of a shown list toasts its error.
 - **Live updates:** none.

@@ -3,6 +3,7 @@ questions) and coach controls; the agent exchange log."""
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from http import HTTPStatus
 from typing import Any, Final
 
@@ -16,6 +17,7 @@ from ..api_errors import error
 from ..boards.models import Event, Investigation
 from ..boards.service import require_on_board
 from ..core.audit import audit
+from ..core.models import Workspace
 from ..core.principal import Principal, current_principal, org_of, require_user, writable_when_archived
 from ..core.scoping import get_investigation, get_ttp_report, require
 from ..db import get_db
@@ -116,6 +118,7 @@ class AgentLogEntryOut(TypedDict):
     regenerations: int
     error: str | None
     investigation_id: str | None
+    workspace_name: str | None  # the team's, for a run on its plan (which names no investigation)
     created_at: str
     response: str
     reasons: list[str]  # why the question bank asked each question; none for a model's answer
@@ -442,6 +445,7 @@ def agent_log(
     rows = db.scalars(
         stmt.order_by(AgentMessage.created_at.desc(), AgentMessage.id.desc()).limit(min(limit, MAX_LOG_ROWS))
     ).all()
+    teams = _plan_teams(db, rows)
     return [
         {
             "id": m.id,
@@ -455,9 +459,19 @@ def agent_log(
             "regenerations": m.regenerations,
             "error": m.error,
             "investigation_id": m.investigation_id,
+            "workspace_name": teams.get(m.workspace_id or "") if m.investigation_id is None else None,
             "created_at": iso(m.created_at),
             "response": m.response[:LOGGED_RESPONSE_CHARS],
             "reasons": list(m.reasons or []),
         }
         for m in rows
     ]
+
+
+def _plan_teams(db: Session, rows: Sequence[AgentMessage]) -> dict[str, str]:
+    """The names of the teams whose plans the coach ran on in `rows` (a run on a plan names its workspace and no
+    investigation), by workspace id."""
+    ids = {m.workspace_id for m in rows if m.investigation_id is None and m.workspace_id}
+    if not ids:
+        return {}
+    return dict(db.execute(select(Workspace.id, Workspace.name).where(Workspace.id.in_(ids))).tuples().all())

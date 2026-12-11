@@ -110,7 +110,7 @@ function AgentLogEntries({ rows, error, onRetry }: AgentLogEntriesProps): ReactE
             <th>Model</th>
             <th>Status</th>
             <th>Guard hits</th>
-            <th>Investigation</th>
+            <th>Where</th>
           </tr>
         </thead>
         <tbody>
@@ -159,7 +159,7 @@ function AgentLogEntry({
             <span className="faint">—</span>
           )}
         </td>
-        <td className="mono small">{r.investigation_id ?? "—"}</td>
+        <Where row={r} />
       </tr>
       {open && (
         <tr>
@@ -171,6 +171,12 @@ function AgentLogEntry({
       )}
     </>
   );
+}
+
+/** Where the exchange ran: its investigation's id, or for one on a team's plan, the team. */
+function Where({ row: r }: { row: AgentLogRow }): ReactElement {
+  if (r.investigation_id) return <td className="mono small">{r.investigation_id}</td>;
+  return <td className="small">{r.workspace_name ? `Plan · ${r.workspace_name}` : "—"}</td>;
 }
 
 /** One exchange in full: prompt hash, error, guard hits, the response, and why the question bank asked. */

@@ -440,7 +440,10 @@ def test_the_exchange_log_keeps_each_run_with_its_workspace_and_no_investigation
     ]
     assert rows[1].question == QUESTION and rows[1].response == ANSWER
     log = org.admin.ok("get", "/v1/admin/agent-log?agent=coach")
-    assert [(e["trigger"], e["investigation_id"]) for e in log[:2]] == [("plan_ask", None), ("plan_review", None)]
+    assert [(e["trigger"], e["investigation_id"], e["workspace_name"]) for e in log[:2]] == [
+        ("plan_ask", None, "Other WS"),
+        ("plan_review", None, "Other WS"),
+    ]
 
 
 def test_the_mode_is_the_teams_unless_the_organization_locks_its_own(org):

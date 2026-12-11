@@ -26,6 +26,7 @@ const coached: AgentLogRow = {
   regenerations: 1,
   error: null,
   investigation_id: board.investigation.id,
+  workspace_name: null,
   created_at: "2026-10-01T09:30:00Z",
   response: "What did the process tree show just before the beacon?",
 };
@@ -113,6 +114,13 @@ describe("Admin Agent log", () => {
     expect(within(map).getByText("error")).toBeInTheDocument();
     expect(within(map).getAllByText("—")).toHaveLength(4);
     expect(within(await rowOf("campaign")).getByText("1 hit")).toBeInTheDocument();
+  });
+
+  it("regression: names the team of an exchange on a team's plan, which has no investigation", async () => {
+    renderLog([{ ...coached, trigger: "plan_ask", investigation_id: null, workspace_name: "Blue team 1" }]);
+    const plan = await rowOf("coach");
+    expect(within(plan).getByText("Plan · Blue team 1")).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Where" })).toBeInTheDocument();
   });
 
   it("opens an exchange to show its prompt hash, guard hits and response, and closes it", async () => {

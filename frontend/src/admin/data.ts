@@ -163,6 +163,8 @@ export interface AgentLogRow {
   regenerations: number;
   error: string | null;
   investigation_id: string | null;
+  /** The team's name, for an exchange on its plan (which names no investigation). */
+  workspace_name: string | null;
   created_at: string;
   response: string;
   /** Why the question bank asked each question; empty for a model's answer. */
