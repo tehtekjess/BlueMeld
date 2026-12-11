@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { toast } from "../toast";
-import type { PlanKnown } from "../types";
+import type { PlanKnown, PlanKnownQuestion } from "../types";
 import { ActionMenu } from "../ui/ActionMenu";
 import { AutoTextarea } from "../ui/AutoTextarea";
 import { Button } from "../ui/Button";
@@ -11,6 +11,7 @@ import { cx } from "../ui/cx";
 import { useSubmit } from "../ui/useSubmit";
 import { byWhen } from "./bits";
 import type { PlanChanges } from "./data";
+import type { QuestionStanding } from "./questions";
 import { TestOfAssumption } from "./TestOfAssumption";
 
 /** What the editor opens on: the whole item, or straight to its source. */
@@ -23,13 +24,15 @@ export interface KnownRowProps {
   decides: boolean;
   /** Turn an assumption into a question; none until the plan's lists have loaded. */
   onAsk: ((item: PlanKnown) => void) | undefined;
+  /** Where the question that tests an assumption stands. */
+  standing: (q: PlanKnownQuestion) => QuestionStanding;
   /** It was just added here: it shows marked for a moment. */
   fresh: boolean;
 }
 
 /** One fact or assumption: its words, who added it, its source or that it was ruled out, the question that tests an
  * assumption, and what can be done. */
-export function KnownRow({ item, changes, decides, onAsk, fresh }: KnownRowProps): ReactElement {
+export function KnownRow({ item, changes, decides, onAsk, standing, fresh }: KnownRowProps): ReactElement {
   const textId = useId();
   const [editing, setEditing] = useState<Editing>(null);
   const [removing, setRemoving] = useState(false);
@@ -47,7 +50,13 @@ export function KnownRow({ item, changes, decides, onAsk, fresh }: KnownRowProps
         </div>
         <KnownMeta item={item} onAddSource={() => setEditing("source")}>
           {item.kind === "assumption" && (
-            <TestOfAssumption item={item} decides={decides} textId={textId} onAsk={onAsk && (() => onAsk(item))} />
+            <TestOfAssumption
+              item={item}
+              decides={decides}
+              textId={textId}
+              onAsk={onAsk && (() => onAsk(item))}
+              standing={standing}
+            />
           )}
         </KnownMeta>
       </div>

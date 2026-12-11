@@ -1,0 +1,145 @@
+/* The links between a team's questions and its investigations: on a question's row (WorkedIn), the investigations that
+   serve none (UnlinkedInvestigations), and on an investigation, the line under its header (BoardPlanLine) and its
+   questions (BoardPlan). */
+
+/* ---- on a question's row: the investigations that work it ---- */
+.plan-worked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: 0.93em;
+}
+
+.plan-worked-list {
+  display: contents;
+}
+
+.plan-worked-one {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  margin-right: 8px;
+  list-style: none;
+}
+
+.plan-worked-link {
+  overflow: hidden;
+  max-width: 56ch;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-worked-one .plan-meta {
+  flex: none;
+}
+
+/* ---- under the plan's lists: the investigations that serve no question ---- */
+.plan-lower,
+.plan-unlinked {
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-lower {
+  gap: 16px;
+}
+
+.plan-unlinked {
+  gap: 8px;
+}
+
+.plan-unlinked-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-unlinked-item {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 42px;
+  padding: 8px 12px;
+}
+
+.plan-unlinked-item + .plan-unlinked-item {
+  border-top: 1px solid var(--border);
+}
+
+.plan-unlinked-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- on an investigation: the line under its header ---- */
+.plan-board-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 0.86em;
+}
+
+.plan-board-line > svg,
+.plan-board-line-label,
+.plan-board-line .plan-link-button {
+  flex: none;
+}
+
+.plan-board-line .ellipsis {
+  min-width: 0;
+}
+
+/* ---- on an investigation: the questions it serves ---- */
+.plan-served:focus {
+  outline: none;
+}
+
+.plan-served-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-served-one {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.plan-served-words {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.plan-served-under {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-served-one > .badge,
+.plan-served-one > .btn {
+  flex: none;
+}
+
+/* level with the first line of the question */
+.plan-served-one > .btn {
+  margin: -3px -6px -3px -4px;
+}

@@ -8,14 +8,17 @@ import { mockApi, nth, renderPage, reply } from "../../test/render";
 import board from "../../test/fixtures/api/investigation.json";
 import investigations from "../../test/fixtures/api/workspace-investigations.json";
 import meInvestigator from "../../test/fixtures/api/me-investigator.json";
+import { answered, hypothesis, planList, question, UNBROKEN } from "../../test/planList";
 import type { DeconflictMatch } from "./newinvestigation/useDeconflict";
 import type { NewInvestigationPreset } from "./newinvestigation/useCreateInvestigation";
 import { NewInvestigation } from "./NewInvestigation";
 
 /** What these tests read from the create request. */
 interface CreateBody {
+  title?: string;
   origin?: string;
   hypothesis?: string;
+  plan_question_id?: string;
 }
 
 const me = meInvestigator as unknown as Me;
@@ -59,6 +62,7 @@ function openDialog(routes: Record<string, unknown> = {}, preset?: NewInvestigat
   const api = mockApi({
     "POST /workspaces/:ws/investigations/deconflict": matches,
     "POST /workspaces/:ws/investigations": board,
+    "GET /workspaces/:ws/plan/list": planList(),
     ...routes,
   });
   renderPage(
@@ -371,5 +375,153 @@ describe("new investigation: existing work", () => {
 
     expect(await screen.findAllByRole("button", { name: "Create and link as related" })).toHaveLength(2);
     expect(nth(screen.getAllByRole("button", { name: "Create and link as related" }), 0)).toBeDisabled();
+  });
+});
+
+describe("new investigation: for a question on the plan", () => {
+  const h = hypothesis({ tactic: "persistence", text: "The actor keeps a way back in through scheduled tasks" });
+  const tasks = question({ id: "pqn_tasks", text: "Were other tasks created?", hypothesis_id: h.id });
+  const loader = question({ id: "pqn_loader", text: "Is it the same loader?", hypothesis_id: h.id, level: "low" });
+  const done = question({ id: "pqn_done", text: "Who opened it?", hypothesis_id: h.id, ...answered() });
+  const LIST = "GET /workspaces/:ws/plan/list";
+  const listed = planList({ hypotheses: [h], questions: [tasks, loader, done] });
+  const preset: NewInvestigationPreset = {
+    title: tasks.text,
+    origin: "hypothesis",
+    hypothesis: h.text,
+    plan_question_id: tasks.id,
+  };
+  const picker = () => screen.queryByRole("combobox", { name: "The question on the plan it serves (optional)" });
+  const offered = () =>
+    within(picker()!)
+      .getAllByRole("option")
+      .map((o) => o.textContent);
+  const sent = (api: ReturnType<typeof mockApi>) => nth(api.called(createPath), 0).body as CreateBody;
+  const create = () => fireEvent.click(screen.getByRole("button", { name: /^Create/ }));
+
+  it("offers the questions still to be answered, under their tactic, and none is chosen", async () => {
+    openDialog({ [LIST]: listed });
+    await waitFor(() => expect(picker()).toBeEnabled());
+
+    expect(picker()).toHaveDisplayValue("None");
+    expect(offered()).toEqual(["None", tasks.text, loader.text]);
+    expect(within(picker()!).getByRole("group", { name: "Persistence" })).toBeInTheDocument();
+  });
+
+  it("sends the one chosen", async () => {
+    const { api } = openDialog({ [LIST]: listed });
+    await waitFor(() => expect(picker()).toBeEnabled());
+
+    typeTitle("upd.exe against the loader");
+    fireEvent.change(picker()!, { target: { value: loader.id } });
+    create();
+
+    await waitFor(() => expect(api.called(createPath)).toHaveLength(1));
+    expect(sent(api).plan_question_id).toBe(loader.id);
+  });
+
+  it("sends none when none is chosen", async () => {
+    const { api } = openDialog({ [LIST]: listed });
+    await waitFor(() => expect(picker()).toBeEnabled());
+
+    typeTitle("upd.exe against the loader");
+    create();
+
+    await waitFor(() => expect(api.called(createPath)).toHaveLength(1));
+    expect(sent(api)).not.toHaveProperty("plan_question_id");
+  });
+
+  it("opens filled in from the question it is started from", async () => {
+    const { api } = openDialog({ [LIST]: listed }, preset);
+
+    expect(titleBox()).toHaveValue(tasks.text);
+    expect(screen.getByRole("tab", { name: "From a hypothesis" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("textbox", { name: "Hypothesis" })).toHaveValue(h.text);
+    await waitFor(() => expect(picker()).toHaveDisplayValue(tasks.text));
+    create();
+
+    await waitFor(() => expect(api.called(createPath)).toHaveLength(1));
+    expect(sent(api)).toMatchObject({
+      title: tasks.text,
+      origin: "hypothesis",
+      hypothesis: h.text,
+      plan_question_id: tasks.id,
+    });
+  });
+
+  it("offers an answered question only when it is started from it", async () => {
+    openDialog({ [LIST]: listed }, { ...preset, plan_question_id: done.id });
+
+    await waitFor(() => expect(picker()).toHaveDisplayValue(done.text));
+  });
+
+  it("cuts a title that is longer than a board's may be", () => {
+    openDialog({ [LIST]: listed }, { ...preset, title: "x".repeat(1000) });
+
+    expect(titleBox()).toHaveValue("x".repeat(300));
+  });
+
+  it("lets go of a question that has left the plan", async () => {
+    const { api } = openDialog({ [LIST]: listed }, { ...preset, plan_question_id: "pqn_gone" });
+    await waitFor(() => expect(picker()).toBeEnabled());
+
+    expect(picker()).toHaveDisplayValue("None");
+    create();
+
+    await waitFor(() => expect(api.called(createPath)).toHaveLength(1));
+    expect(sent(api)).not.toHaveProperty("plan_question_id");
+  });
+
+  it("asks nothing while the plan has no question to answer", async () => {
+    openDialog({ [LIST]: planList({ hypotheses: [h], questions: [done] }) });
+
+    await waitFor(() => expect(picker()).not.toBeInTheDocument());
+  });
+
+  it("waits for the questions without holding anything up", async () => {
+    const list = held(listed);
+    const { api } = openDialog({ [LIST]: list.handler });
+
+    expect(picker()).toBeDisabled();
+    expect(picker()).toHaveDisplayValue("Loading…");
+    typeTitle("upd.exe against the loader");
+    create();
+
+    await waitFor(() => expect(api.called(createPath)).toHaveLength(1));
+  });
+
+  it("says when the questions couldn't be loaded, and can do without", async () => {
+    const { api } = openDialog({ [LIST]: reply(500, { detail: "Database unavailable" }) });
+
+    await waitFor(() => expect(picker()).toHaveDisplayValue("Could not load the questions"), { timeout: 5000 });
+    expect(picker()).toBeDisabled();
+    typeTitle("upd.exe against the loader");
+    create();
+
+    await waitFor(() => expect(api.called(createPath)).toHaveLength(1));
+  });
+
+  it("cuts long words, where the list of them would be too wide", async () => {
+    const long = question({ text: `Was it ${UNBROKEN} ${UNBROKEN}?`, hypothesis_id: h.id });
+    openDialog({ [LIST]: planList({ hypotheses: [h], questions: [long] }) });
+    await waitFor(() => expect(picker()).toBeEnabled());
+
+    const [, option] = offered();
+    expect(option).toMatch(/^Was it x+ x+…$/);
+    expect(option!.length).toBeLessThan(long.text.length);
+  });
+
+  it("keeps everything when it is refused, and says why", async () => {
+    const { onClose } = openDialog(
+      { [LIST]: listed, "POST /workspaces/:ws/investigations": reply(404, { detail: "The question was not found" }) },
+      preset,
+    );
+    await waitFor(() => expect(picker()).toBeEnabled());
+    create();
+
+    expect(await screen.findByText("The question was not found")).toBeInTheDocument();
+    expect(titleBox()).toHaveValue(tasks.text);
+    expect(picker()).toHaveDisplayValue(tasks.text);
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

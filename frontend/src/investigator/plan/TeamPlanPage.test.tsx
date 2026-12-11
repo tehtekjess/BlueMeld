@@ -9,8 +9,9 @@ import mgmtPlan from "../../test/fixtures/api/management-workspace-plan.json";
 import versions from "../../test/fixtures/api/workspace-plan-versions.json";
 import requirements from "../../test/fixtures/api/workspace-plan-requirements.json";
 import { held } from "../../test/held";
-import { emptyPlanList, planList, question, QUINN } from "../../test/planList";
-import { addButton, LIST, pickAdd } from "@shared/plan/planTestKit";
+import board from "../../test/fixtures/api/investigation.json";
+import { emptyPlanList, hypothesis, planList, question, QUINN, underRequirement, worked } from "../../test/planList";
+import { addButton, LIST, pick, pickAdd } from "@shared/plan/planTestKit";
 import { TeamPlanPage } from "./TeamPlanPage";
 
 /** Someone on the team other than Lee, who made the suggestions the recordings hold. */
@@ -40,6 +41,74 @@ async function loaded(): Promise<void> {
 function block(name: string): HTMLElement {
   return screen.getByRole("button", { name }).closest("section")!;
 }
+
+describe("Starting an investigation from the plan", () => {
+  const h = hypothesis({ text: "The actor keeps a way in" });
+  const q = question({ id: "pqn_q", text: "Any others?", hypothesis_id: h.id });
+
+  it("opens the dialog filled in from the question, and goes to the one created", async () => {
+    const api = openPlan({
+      [`GET ${PLAN}/list`]: planList({ hypotheses: [h], questions: [q] }),
+      "POST /workspaces/:ws/investigations/deconflict": [],
+      "POST /workspaces/:ws/investigations": board,
+    });
+    await screen.findByRole("heading", { name: LIST });
+
+    await pick("Any others?", "Start an investigation");
+    const dialog = within(screen.getByRole("dialog", { name: "New investigation" }));
+    expect(dialog.getByRole("textbox", { name: "Title" })).toHaveValue("Any others?");
+    expect(dialog.getByRole("textbox", { name: "Hypothesis" })).toHaveValue("The actor keeps a way in");
+    await userEvent.click(dialog.getByRole("button", { name: "Create" }));
+
+    await waitFor(() => expect(api.called(`POST /workspaces/${wsId}/investigations`)).toHaveLength(1));
+    expect(nth(api.called(`POST /workspaces/${wsId}/investigations`), 0).body).toMatchObject({
+      title: "Any others?",
+      origin: "hypothesis",
+      hypothesis: "The actor keeps a way in",
+      plan_question_id: "pqn_q",
+    });
+  });
+
+  it("starts one for a question under a requirement with no hypothesis", async () => {
+    const asked = question({ text: "And then?", ...underRequirement(1) });
+    openPlan({
+      [`GET ${PLAN}/list`]: planList({ hypotheses: [h], questions: [asked] }),
+      "POST /workspaces/:ws/investigations/deconflict": [],
+    });
+    await screen.findByRole("heading", { name: LIST });
+
+    await pick("And then?", "Start an investigation");
+
+    const dialog = within(screen.getByRole("dialog", { name: "New investigation" }));
+    expect(dialog.getByRole("tab", { name: "From an observation" })).toHaveAttribute("aria-selected", "true");
+    expect(dialog.queryByRole("textbox", { name: "Hypothesis" })).not.toBeInTheDocument();
+  });
+
+  it("leads to each investigation on the team's pages", async () => {
+    const worker = worked({ id: "inv_w", number: 8, title: "Scheduled task" });
+    openPlan({
+      [`GET ${PLAN}/list`]: planList({ hypotheses: [h], questions: [{ ...q, investigations: [worker] }] }),
+    });
+
+    expect(await screen.findByRole("link", { name: "#8 Scheduled task" })).toHaveAttribute(
+      "href",
+      `/w/${wsId}/i/inv_w`,
+    );
+  });
+
+  it("says that a question which tests an assumption is in progress, as the list does", async () => {
+    const tested = top.assumptions.find((a) => a.question)!.question!;
+    openPlan({
+      [`GET ${PLAN}/list`]: planList({
+        hypotheses: [h],
+        questions: [{ ...q, id: tested.id, text: tested.text, investigations: [worked()] }],
+      }),
+    });
+
+    const link = await screen.findByRole("link", { name: tested.text });
+    await waitFor(() => expect(link.closest(".plan-know-test")).toHaveTextContent("· In progress"));
+  });
+});
 
 describe("A team's plan, its top", () => {
   it("leads to the reader's own questions, when there are any left to answer", async () => {

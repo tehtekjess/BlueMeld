@@ -475,9 +475,9 @@ describe("A question's menu", () => {
       who: "the team's lead",
       list: withQuestions(all),
       offers: {
-        "Open?": ["Suggest a change", ...orders, "Move to the bottom"],
-        "Done?": ["Suggest a change", "Not actually answered…", ...orders],
-        "Changing?": [...orders, "Move to the top"],
+        "Open?": ["Link an investigation", "Suggest a change", ...orders, "Move to the bottom"],
+        "Done?": ["Link an investigation", "Suggest a change", "Not actually answered…", ...orders],
+        "Changing?": ["Link an investigation", ...orders, "Move to the top"],
         "Mine?": ["Edit your suggestion"],
       },
       nothing: ["Theirs?"],
@@ -486,11 +486,12 @@ describe("A question's menu", () => {
       who: "a hunter",
       list: withQuestions(all, { orders: false }),
       offers: {
-        "Open?": ["Suggest a change"],
-        "Done?": ["Suggest a change", "Not actually answered…"],
+        "Open?": ["Link an investigation", "Suggest a change"],
+        "Done?": ["Link an investigation", "Suggest a change", "Not actually answered…"],
+        "Changing?": ["Link an investigation"],
         "Mine?": ["Edit your suggestion"],
       },
-      nothing: ["Changing?", "Theirs?"],
+      nothing: ["Theirs?"],
     },
   ])("offers $who only what they may do", async ({ list, offers, nothing }) => {
     openLists({ list });

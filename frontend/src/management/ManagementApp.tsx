@@ -34,6 +34,19 @@ import { BoardsPage } from "./BoardsPage";
 /** A count for a navigation badge: no badge when there is nothing to count. */
 const badge = (n: number | undefined): number | undefined => (n === 0 ? undefined : n);
 
+/** An investigation's page here. */
+const boardPath = (id: string): string => `/i/${id}`;
+
+/** A team's plan, or the first one to open. */
+const PLANS = (
+  <AreaPlanPage
+    planKey={mk.plan}
+    listKey={mk.requirements}
+    waitingKey={mk.plansWaiting}
+    boardPath={boardPath}
+  />
+);
+
 /** The Management portal: its pages and the navigation with the report, bulletin and action counts, refreshed
  * on `mgmt` messages. */
 export function ManagementApp(): ReactElement {
@@ -88,15 +101,12 @@ export function ManagementApp(): ReactElement {
         <Route path="/bulletins" element={<BulletinsPage />} />
         <Route path="/actions" element={<ActionsPage />} />
         <Route path="/requirements" element={<RequirementsPage listKey={mk.requirements} adds />} />
+        <Route path="/plan" element={PLANS} />
+        <Route path="/plan/:wsId" element={PLANS} />
         <Route
-          path="/plan"
-          element={<AreaPlanPage planKey={mk.plan} listKey={mk.requirements} waitingKey={mk.plansWaiting} />}
+          path="/plan/:wsId/:pqId"
+          element={<AreaQuestionPage planKey={mk.plan} listKey={mk.requirements} boardPath={boardPath} />}
         />
-        <Route
-          path="/plan/:wsId"
-          element={<AreaPlanPage planKey={mk.plan} listKey={mk.requirements} waitingKey={mk.plansWaiting} />}
-        />
-        <Route path="/plan/:wsId/:pqId" element={<AreaQuestionPage planKey={mk.plan} listKey={mk.requirements} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

@@ -26,6 +26,7 @@ export const source: PlanSource = {
   listKey: ["requirements"],
   team: { id: team.id, name: team.name },
   at: `/w/${team.id}/plan`,
+  boardPath: (id) => `/i/${id}`,
 };
 
 /** The plan's path, as the tests mock it and as they read it back. */
@@ -43,6 +44,8 @@ interface Open {
   pollMs?: number;
   /** The address the plan is opened at, past its path: "?view=priority". */
   at?: string;
+  /** Starting an investigation from a question, where the area does. */
+  onStart?: PlanSource["onStart"];
 }
 
 /** Where the page is, for the tests that read its address or go back from it. */
@@ -75,13 +78,13 @@ type Opened = ReturnType<typeof mockApi> & {
 };
 
 /** The plan's lists and its button. The reader is the hunter, or Mara when the list says they decide. */
-export function openLists({ list = planList(), me, routes, pollMs, at = "" }: Open = {}): Opened {
+export function openLists({ list = planList(), me, routes, pollMs, at = "", onStart }: Open = {}): Opened {
   const decides = (list as Partial<PlanList>).decides === true; // a route's own `list` says it with `me`
   const api = mockApi({ [`GET ${PLAN}/list`]: list, [`GET ${PLAN}/requirements`]: requirements, ...routes });
   const { client, unmount } = renderPage(
     <>
       <AddToPlan source={source} />
-      <PlanLists source={source} pollMs={pollMs} />
+      <PlanLists source={{ ...source, onStart }} pollMs={pollMs} />
       <Whereabouts />
     </>,
     { me: me ?? (decides ? decider : hunter), url: `/${at}` },

@@ -28,6 +28,10 @@ export interface PlanRows {
   changes: HypothesisChanges;
   questionChanges: QuestionChanges;
   tacticChanges: TacticChanges;
+  /** An investigation's page, in the area that shows the plan. */
+  boardPath: (id: string) => string;
+  /** Start an investigation from a question. */
+  start: (q: PlanQuestion) => void;
   /** The question a link has led to, by its id: it shows marked for a moment. */
   found: string | null;
   open: (d: PlanDialog) => void;
@@ -51,9 +55,15 @@ export function canOwn(me: Pick<Me, "org_roles" | "workspaces">, wsId: string): 
 
 export function usePlanRows({ list, requirements, source, open }: PlanRowsOptions): PlanRows {
   const me = useMe();
-  const { planKey, team } = source;
+  const { planKey, team, boardPath, onStart } = source;
   return {
-    reader: { id: me.user.id, decides: list.decides, orders: list.orders },
+    reader: {
+      id: me.user.id,
+      decides: list.decides,
+      orders: list.orders,
+      links: list.links,
+      starts: onStart !== undefined,
+    },
     owns: canOwn(me, team.id),
     source,
     list,
@@ -62,6 +72,8 @@ export function usePlanRows({ list, requirements, source, open }: PlanRowsOption
     changes: useHypothesisChanges(planKey, team.id),
     questionChanges: useQuestionChanges(planKey, team.id),
     tacticChanges: useTacticChanges(planKey, team.id),
+    boardPath,
+    start: (q) => onStart?.({ q, hypothesis: list.hypotheses.find((h) => h.id === q.hypothesis_id)?.text }),
     found: linkedRow(useLocation().hash),
     open,
   };

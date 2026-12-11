@@ -46,6 +46,19 @@ import { WITH_INTEL } from "./constants";
 import { useActionRequests, useQuestionList, useReviewQueue } from "./data";
 import { ik, INTEL_TOPICS } from "./keys";
 
+/** An investigation's page here. */
+const boardPath = (id: string): string => `/b/${id}`;
+
+/** A team's plan, or the first one to open. */
+const PLANS = (
+  <AreaPlanPage
+    planKey={ik.plan}
+    listKey={ik.requirements}
+    waitingKey={ik.plansWaiting}
+    boardPath={boardPath}
+  />
+);
+
 /** The Intel console: its pages, the navigation with the queue, action and question counts, and the
  * `intel` live topic that refreshes every Intel query. */
 export function IntelApp(): ReactElement {
@@ -96,15 +109,12 @@ export function IntelApp(): ReactElement {
         <Route path="/libraries" element={<Libraries />} />
         <Route path="/questions" element={<Questions />} />
         <Route path="/requirements" element={<RequirementsPage listKey={ik.requirements} adds={false} />} />
+        <Route path="/plan" element={PLANS} />
+        <Route path="/plan/:wsId" element={PLANS} />
         <Route
-          path="/plan"
-          element={<AreaPlanPage planKey={ik.plan} listKey={ik.requirements} waitingKey={ik.plansWaiting} />}
+          path="/plan/:wsId/:pqId"
+          element={<AreaQuestionPage planKey={ik.plan} listKey={ik.requirements} boardPath={boardPath} />}
         />
-        <Route
-          path="/plan/:wsId"
-          element={<AreaPlanPage planKey={ik.plan} listKey={ik.requirements} waitingKey={ik.plansWaiting} />}
-        />
-        <Route path="/plan/:wsId/:pqId" element={<AreaQuestionPage planKey={ik.plan} listKey={ik.requirements} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

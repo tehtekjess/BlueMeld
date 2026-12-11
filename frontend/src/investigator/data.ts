@@ -5,6 +5,7 @@ import { useQuery, useQueryClient, type QueryKey, type QueryStatus, type UseQuer
 import { api } from "@shared/api";
 import type { LiveMessage } from "@shared/live";
 import { knownIndex, type Known } from "@shared/observables/classify";
+import type { PlanSource } from "@shared/plan/listData";
 import type {
   ActionRequest,
   ActionType,
@@ -77,6 +78,22 @@ export const qk = {
   coachStatus: ["coach-status"] as const,
 };
 
+/** A team's plan in the investigator: where it is loaded from, and where it leads to. */
+export function teamPlan(ws: string, name: string): PlanSource {
+  return {
+    planKey: qk.plan(ws),
+    listKey: qk.requirements,
+    team: { id: ws, name },
+    at: planPath(ws),
+    boardPath: (id) => `/w/${ws}/i/${id}`,
+  };
+}
+
+/** The team's plan page. */
+export function planPath(ws: string): string {
+  return `/w/${ws}/plan`;
+}
+
 /** Everything a board page shows; invalidated together on `inv:` live messages. */
 export function boardKeys(id: string): QueryKey[] {
   return [
@@ -106,12 +123,14 @@ export function isCardPost(m: LiveMessage): boolean {
   return m.type === "investigation" && m.what === "card";
 }
 
-/** What a workspace message says changed when a TTP report was drafted, edited, submitted, withdrawn or decided. */
-const REPORT_CHANGES: ReadonlySet<unknown> = new Set(["ttp", "status"]);
+/** What a workspace message about a board says changed when the plan may show it otherwise: one was started (it says
+ * nothing), its title or its status changed, or a TTP report on it was drafted, edited, submitted, withdrawn or
+ * decided. */
+const PLAN_CHANGES: ReadonlySet<unknown> = new Set([undefined, "board", "status", "ttp"]);
 
-/** A workspace message saying that a TTP report may have changed on one of its boards. */
-export function isReportChange(m: LiveMessage): boolean {
-  return m.type === "investigation" && REPORT_CHANGES.has(m.what);
+/** A workspace message saying that something the team's plan shows of one of its boards may have changed. */
+export function isPlanChange(m: LiveMessage): boolean {
+  return m.type === "investigation" && PLAN_CHANGES.has(m.what);
 }
 
 export function useWorkspaces(): UseQueryResult<Workspace[]> {

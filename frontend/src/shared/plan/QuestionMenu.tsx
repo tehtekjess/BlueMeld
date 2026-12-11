@@ -6,6 +6,7 @@ import { ActionMenu, type MenuAction } from "../ui/ActionMenu";
 import { useSubmit } from "../ui/useSubmit";
 import type { PlanRows } from "./planRows";
 import { canMove, LEVELS, levelLabel, questionActs, type QuestionAct } from "./questions";
+import { useInvestigationNoun } from "./useInvestigationNoun";
 
 export interface QuestionMenuProps {
   q: PlanQuestion;
@@ -17,6 +18,7 @@ export interface QuestionMenuProps {
 /** Everything the reader may do with a question but decide what waits on it; nothing when there is nothing. */
 export function QuestionMenu({ q, plan, textId }: QuestionMenuProps): ReactElement | null {
   const acts = questionActs(q, plan.reader);
+  const noun = useInvestigationNoun();
   const level = useSubmit(async (to: PlanLevel) => {
     await plan.questionChanges.setLevel(q.id, to);
     toast(`Priority set to ${levelLabel(to).toLowerCase()}`);
@@ -45,6 +47,12 @@ export function QuestionMenu({ q, plan, textId }: QuestionMenuProps): ReactEleme
       }}
       placement="fixed"
       groups={[
+        {
+          actions: [
+            ...offered("start", `Start ${noun.a}`, () => plan.start(q)),
+            ...offered("link", `Link ${noun.a}`, () => plan.open({ kind: "link", q })),
+          ],
+        },
         {
           actions: [
             ...offered("edit", editLabel(q, plan.reader.decides), () => plan.open({ kind: "question", q })),

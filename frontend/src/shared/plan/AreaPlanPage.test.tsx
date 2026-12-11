@@ -12,10 +12,10 @@ import mgmtRequirements from "../../test/fixtures/api/management-workspace-plan-
 import intelPlan from "../../test/fixtures/api/intel-workspace-plan.json";
 import intelRequirements from "../../test/fixtures/api/intel-workspace-plan-requirements.json";
 import versions from "../../test/fixtures/api/workspace-plan-versions.json";
-import { deciderPlanList, plansWaiting, question } from "../../test/planList";
+import { deciderPlanList, hypothesis, plansWaiting, question, worked } from "../../test/planList";
 import { AreaPlanPage } from "./AreaPlanPage";
 import { waits } from "./hypotheses";
-import { addButton, LIST, pickAdd } from "./planTestKit";
+import { addButton, LIST, openMenu, pickAdd } from "./planTestKit";
 
 const mara = meManagement as unknown as Me;
 const ian = meIntel as unknown as Me;
@@ -55,6 +55,7 @@ function openPlans(url: string, { me = mara, plan = mgmtPlan, requirements = mgm
       planKey={(ws) => ["area", "plan", ws]}
       listKey={["area", "requirements"]}
       waitingKey={["area", "plans", "waiting"]}
+      boardPath={(id) => `/boards/${id}`}
     />
   );
   renderPage(
@@ -304,5 +305,23 @@ describe("A team's plan in Management and the Intel console", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("The investigations on a team's plan, in another area", () => {
+  it("lead where the area shows them, and nobody starts one from there", async () => {
+    const h = hypothesis();
+    const q = question({
+      text: "Any others?",
+      hypothesis_id: h.id,
+      investigations: [worked({ id: "inv_w", number: 8 })],
+    });
+    openPlans(`/plan/${blue1.id}`, {
+      routes: { [`GET ${PLAN}/list`]: deciderPlanList({ hypotheses: [h], questions: [q], links: true }) },
+    });
+
+    const link = await screen.findByRole("link", { name: /^#8 / });
+    expect(link).toHaveAttribute("href", "/boards/inv_w");
+    expect(await openMenu("Any others?")).not.toContain("Start an investigation");
   });
 });

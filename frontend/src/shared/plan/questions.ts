@@ -14,15 +14,24 @@ export function levelLabel(level: PlanLevel): string {
   return LEVEL_LABEL[level];
 }
 
-const STATUS_LABEL: Readonly<Record<PlanQuestionStatus, string>> = {
+/** Where a question stands: its status, or that an open one is being worked, when an investigation that works it is open.
+ * One reopened stays so however it is worked: that its answer was not one is the more important to know. */
+export type QuestionStanding = PlanQuestionStatus | "working";
+
+export function standingOf(q: Pick<PlanQuestion, "status" | "investigations">): QuestionStanding {
+  return q.status === "open" && q.investigations.some((inv) => inv.status === "open") ? "working" : q.status;
+}
+
+const STANDING_LABEL: Readonly<Record<QuestionStanding, string>> = {
   open: "Open",
+  working: "In progress",
   answered: "Answered",
   reopened: "Reopened",
 };
 
 /** Where a question stands, as a person reads it: "Reopened". */
-export function statusLabel(status: PlanQuestionStatus): string {
-  return STATUS_LABEL[status];
+export function standingLabel(standing: QuestionStanding): string {
+  return STANDING_LABEL[standing];
 }
 
 /** Whether a question is still to be answered: open, or reopened. */
@@ -237,13 +246,17 @@ export function questionChangeShown(q: PlanQuestion, c: PlanQuestionChange): Que
 // ---- who may do what ----------------------------------------------------------------------------------------
 
 /** What a row's menu offers on a question. */
-export type QuestionAct = "edit" | "answer" | "reopen" | "owner" | "level" | "move" | "remove";
+export type QuestionAct = "start" | "link" | "edit" | "answer" | "reopen" | "owner" | "level" | "move" | "remove";
 
 /** Who reads the plan, as far as what they may do on it goes. */
 export interface Reader {
   id: string;
   decides: boolean;
   orders: boolean;
+  /** Links the team's investigations to its questions. */
+  links: boolean;
+  /** Can start one here, for the team. */
+  starts: boolean;
 }
 
 /** What the reader may do with a question, in the order the menu offers it; nothing is offered that the server would
@@ -251,6 +264,8 @@ export interface Reader {
 export function questionActs(q: PlanQuestion, reader: Reader): QuestionAct[] {
   const current = q.state === "current";
   const may: Readonly<Record<QuestionAct, boolean>> = {
+    start: current && reader.starts,
+    link: current && reader.links,
     edit: mayWriteAgain(q, reader),
     answer: current && reader.decides,
     reopen: current && q.status === "answered",
@@ -260,5 +275,7 @@ export function questionActs(q: PlanQuestion, reader: Reader): QuestionAct[] {
     move: current && reader.orders && isOpen(q),
     remove: current && reader.decides,
   };
-  return (["edit", "answer", "reopen", "owner", "level", "move", "remove"] as const).filter((act) => may[act]);
+  return (["start", "link", "edit", "answer", "reopen", "owner", "level", "move", "remove"] as const).filter(
+    (act) => may[act],
+  );
 }

@@ -18,6 +18,7 @@ import chart from "../test/fixtures/api/workspace-chart.json";
 import actors from "../test/fixtures/api/threat-actors.json";
 import { AttackPage } from "./AttackPage";
 import { BulletinsPage } from "./BulletinsPage";
+import { useBoardPlan } from "@shared/plan/linkData";
 import { usePlanList } from "@shared/plan/listData";
 import { useInvestigationPlan } from "@shared/plan/techData";
 import { useTeamRequirements } from "@shared/requirements/data";
@@ -91,6 +92,13 @@ function PlanListProbe() {
   return <p>{q.data ? "The plan's list" : "No list yet"}</p>;
 }
 
+/** An outlet page that reads the questions on the plan that a board serves, as the board's page does. */
+function BoardPlanProbe() {
+  const { wsId = "" } = useParams();
+  const q = useBoardPlan(qk.plan(wsId), "inv_1");
+  return <p>{q.data ? "The board's questions" : "No questions yet"}</p>;
+}
+
 /** An outlet page that reads the requirements, as the board list's short list does. */
 function RequirementsProbe() {
   const q = useTeamRequirements(qk.requirements);
@@ -121,6 +129,7 @@ function layout(who: Me, url: string, routes: Record<string, unknown> = {}) {
         <Route path="requirements" element={<RequirementsProbe />} />
         <Route path="plan-list" element={<PlanListProbe />} />
         <Route path="plan/:pqId" element={<InvestigationPlanProbe />} />
+        <Route path="board-plan" element={<BoardPlanProbe />} />
       </Route>
     </Routes>,
     { me: who, path: "*", url },
@@ -331,7 +340,9 @@ describe("workspace live updates", () => {
 
   it.each([
     { change: "a TTP report drafted or edited", m: { type: "investigation", what: "ttp" }, calls: 2 },
-    { change: "a TTP report submitted or withdrawn", m: { type: "investigation", what: "status" }, calls: 2 },
+    { change: "a board closed, reopened or merged", m: { type: "investigation", what: "status" }, calls: 2 },
+    { change: "a board's title or its other words", m: { type: "investigation", what: "board" }, calls: 2 },
+    { change: "a board started", m: { type: "investigation", investigation_id: "inv_1" }, calls: 2 },
     { change: "the plan changed", m: { type: "plan" }, calls: 2 },
     { change: "a card posted", m: { type: "investigation", what: "card" }, calls: 1 },
     { change: "a board's evidence", m: { type: "investigation", what: "evidence" }, calls: 1 },
@@ -361,6 +372,21 @@ describe("workspace live updates", () => {
     await new Promise((settle) => window.setTimeout(settle, 400)); // past the 150 ms debounce
 
     expect(api.called(rows)).toHaveLength(calls);
+  });
+
+  it.each([
+    { change: "a link made or taken back", m: { type: "plan" }, calls: 2 },
+    { change: "a board closed, reopened or merged", m: { type: "investigation", what: "status" }, calls: 2 },
+    { change: "a card posted", m: { type: "investigation", what: "card" }, calls: 1 },
+  ])("after $change, fetches the questions a board serves $calls time(s) in all", async ({ m, calls }) => {
+    const api = layout(me, "/w/ws_1/board-plan", { "GET /investigations/:id/plan": { questions: [], links: true } });
+
+    await screen.findByText("The board's questions");
+    await waitFor(() => expect(stream("ws_1")).toBeDefined());
+    stream("ws_1").emit("message", { topic: "ws:ws_1", ...m });
+    await new Promise((settle) => window.setTimeout(settle, 400)); // past the 150 ms debounce
+
+    expect(api.called("GET /investigations/inv_1/plan")).toHaveLength(calls);
   });
 
   it.each([

@@ -15,11 +15,21 @@ export interface NewInvestigationPreset {
   title?: string;
   first_note?: string;
   bulletin_id?: string;
+  /** Where it starts, when that isn't an observation. */
+  origin?: DeconflictDraft["origin"];
+  hypothesis?: string;
+  /** The question on the team's plan that it is started for. */
+  plan_question_id?: string;
+}
+
+/** What is created: the draft, and the question on the plan it serves, if one was chosen. */
+export interface InvestigationDraft extends DeconflictDraft {
+  planQuestionId: string;
 }
 
 /** The POST body for a new investigation, optionally linked as related to `link`. */
 function createBody(
-  { title, origin, note, hypothesis }: DeconflictDraft,
+  { title, origin, note, hypothesis, planQuestionId }: InvestigationDraft,
   preset: NewInvestigationPreset | undefined,
   link: Investigation | undefined,
 ): Record<string, unknown> {
@@ -33,6 +43,7 @@ function createBody(
     origin_detail: preset?.bulletin_id ? "bulletin" : undefined,
     link_to: link?.id,
     link_relation: "related",
+    plan_question_id: planQuestionId || undefined,
   };
 }
 
@@ -41,7 +52,7 @@ function createBody(
  * `onClose` closes the dialog first.
  */
 export function useCreateInvestigation(
-  draft: DeconflictDraft,
+  draft: InvestigationDraft,
   { preset, onClose }: { preset: NewInvestigationPreset | undefined; onClose: () => void },
 ): { busy: boolean; create: (link?: Investigation) => Promise<void>; join: (inv: Investigation) => void } {
   const nav = useNavigate();
@@ -58,6 +69,7 @@ export function useCreateInvestigation(
       const b = await api.post<BoardHeader>(`/workspaces/${wsId}/investigations`, createBody(draft, preset, link));
       void qc.invalidateQueries({ queryKey: qk.list(wsId) });
       void qc.invalidateQueries({ queryKey: qk.chart(wsId) });
+      void qc.invalidateQueries({ queryKey: qk.plan(wsId) });
       onClose();
       void nav(`/w/${wsId}/i/${b.investigation.id}`);
     } catch (e) {

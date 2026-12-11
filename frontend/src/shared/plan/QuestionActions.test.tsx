@@ -16,6 +16,7 @@ import {
   question,
   questionChange,
   reopened,
+  worked,
 } from "../../test/planList";
 import { asked, AT, decider, hunter, loaded, openLists, pick, PLAN, questionsListed, row } from "./planTestKit";
 
@@ -339,6 +340,19 @@ describe("Removing a question", () => {
 
     expect(
       dialog("Remove this question?").getByText(`It is removed from the plan for good, for the whole team, ${says}`),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    { what: "one investigation", n: 1, says: "The investigation that works it stays, no longer linked to it." },
+    { what: "several", n: 2, says: "The investigations that work it stay, no longer linked to it." },
+  ])("says what becomes of its links to $what", async ({ n, says }) => {
+    await openOn({ q: { ...open, investigations: [worked(), worked()].slice(0, n) } });
+
+    await pick(open.text, "Remove…");
+
+    expect(
+      dialog("Remove this question?").getByText(`It is removed from the plan for good, for the whole team. ${says}`),
     ).toBeInTheDocument();
   });
 

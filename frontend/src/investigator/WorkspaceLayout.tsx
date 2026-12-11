@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BookOpen, ClipboardList, Megaphone, Network, Server, Users } from "lucide-react";
 import { api } from "@shared/api";
 import { useMe } from "@shared/auth";
+import { boardPlanKey } from "@shared/plan/linkData";
 import { planListKey } from "@shared/plan/listData";
 import { investigationPlansKey } from "@shared/plan/techData";
 import { AppShell } from "@shared/shell";
@@ -11,7 +12,7 @@ import { Menu } from "@shared/ui/Menu";
 import { useLiveInvalidate } from "@shared/live";
 import type { Bulletin, Me } from "@shared/types";
 import { useUnseenCount } from "./bulletinsSeen";
-import { isCardPost, isReportChange, qk } from "./data";
+import { isCardPost, isPlanChange, qk } from "./data";
 import { SystemPanelProvider } from "./systems/SystemPanel";
 import { CopNotice } from "./cop/CopNotice";
 
@@ -115,9 +116,12 @@ function useWorkspaceLive(wsId: string, active: boolean, userId: string): void {
     [qk.requirements, planListKey(qk.plan(wsId)), investigationPlansKey(qk.plan(wsId))],
     { filter: (m) => m.type === "requirements" },
   );
-  // The team's plan: only when it changes; and what it lists, which counts the team's TTP reports, when one does.
+  // The team's plan: only when it changes; and what it lists, and a board shows of it, which name the team's boards and
+  // count its TTP reports, when one of those does.
   useLiveInvalidate([active ? `ws:${wsId}` : null], [qk.plan(wsId)], { filter: (m) => m.type === "plan" });
-  useLiveInvalidate([active ? `ws:${wsId}` : null], [planListKey(qk.plan(wsId))], { filter: isReportChange });
+  useLiveInvalidate([active ? `ws:${wsId}` : null], [planListKey(qk.plan(wsId)), boardPlanKey(qk.plan(wsId))], {
+    filter: isPlanChange,
+  });
   // Systems and the map: skip our own position saves (the canvas already shows them).
   useLiveInvalidate(
     [active ? `ws:${wsId}` : null],

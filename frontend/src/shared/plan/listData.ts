@@ -3,7 +3,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { api } from "../api";
 import type { RequirementsKey } from "../requirements/data";
-import type { PlanHypothesis, PlanList } from "../types";
+import type { PlanHypothesis, PlanList, PlanQuestion } from "../types";
 import { useReloading, type PlanKey } from "./data";
 import type { HypothesisDraft, HypothesisPatch } from "./hypotheses";
 
@@ -13,7 +13,14 @@ export interface PlanTeam {
   name: string;
 }
 
-/** Where a team's plan is loaded from: its own query key, and the requirements', in the area that shows it. */
+/** Starting an investigation from a question: the question's words, and the hypothesis it sits under, if it does. */
+export interface StartFrom {
+  q: PlanQuestion;
+  hypothesis: string | undefined;
+}
+
+/** Where a team's plan is loaded from: its own query key, and the requirements', in the area that shows it; and what
+ * that area does with the team's investigations. */
 export interface PlanSource {
   planKey: PlanKey;
   /** The area's key of the requirements list: a change to the requirements reloads what shows them. */
@@ -21,6 +28,10 @@ export interface PlanSource {
   team: PlanTeam;
   /** The plan's address in the area: "/plan/ws_1". A question's investigation plan is under it. */
   at: string;
+  /** An investigation's page there. */
+  boardPath: (id: string) => string;
+  /** Start one from a question; none in an area, or for a reader, that doesn't. */
+  onStart?: (from: StartFrom) => void;
 }
 
 /** The query key of what a plan lists, under the plan's own key. */

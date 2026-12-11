@@ -13,6 +13,7 @@ import type {
   PlanPerson,
   PlanQuestion,
   PlanQuestionChange,
+  PlanQuestionInvestigation,
   PlanRequirements,
   PlansWaiting,
   PlanTactic,
@@ -111,8 +112,15 @@ export function question(o: Partial<PlanQuestion> = {}): PlanQuestion {
     decided_by: null,
     decided_at: null,
     change: null,
+    investigations: [],
     ...o,
   };
+}
+
+/** An investigation that works a question, as `o` says: an open one, with no TTP report. */
+export function worked(o: Partial<PlanQuestionInvestigation> = {}): PlanQuestionInvestigation {
+  const number = ++made;
+  return { id: `inv_made_${number}`, number, title: "Beacon from WKS-OPS-11", status: "open", ttp_reports: 0, ...o };
 }
 
 /** What makes a question answered, with the words of its answer. */
@@ -163,7 +171,8 @@ export function planTactics(
   }));
 }
 
-/** With hypotheses of its own, a plan has no questions but those it gives: the recorded ones sit under others. */
+/** With hypotheses of its own, a plan has no questions but those it gives: the recorded ones sit under others. The
+ * investigations that serve none stay as they were recorded. */
 function withChanges(list: PlanList, o: Partial<PlanList>): PlanList {
   return { ...list, ...(o.hypotheses && { questions: [] }), ...o };
 }
@@ -183,7 +192,7 @@ export function deciderPlanList(o: Partial<PlanList> = {}): PlanList {
 
 /** A plan nobody has written anything on. */
 export function emptyPlanList(o: Partial<PlanList> = {}): PlanList {
-  return planList({ hypotheses: [], questions: [], tactics: planTactics(), ...o });
+  return planList({ hypotheses: [], questions: [], tactics: planTactics(), unlinked: [], ...o });
 }
 
 const MAX_HYPOTHESES = 100;

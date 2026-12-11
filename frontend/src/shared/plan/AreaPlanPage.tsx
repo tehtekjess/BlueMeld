@@ -56,7 +56,7 @@ export function AreaPlanPage(props: AreaPlanPageProps): ReactElement {
   );
 }
 
-function PlanOfTeam({ teams, planKey, listKey, waitingKey }: AreaPlanPageProps & { teams: Team[] }): ReactElement {
+function PlanOfTeam({ teams, waitingKey, ...area }: AreaPlanPageProps & { teams: Team[] }): ReactElement {
   const { wsId } = useParams();
   const team = teams.find((t) => t.id === wsId);
   useEffect(() => {
@@ -68,7 +68,7 @@ function PlanOfTeam({ teams, planKey, listKey, waitingKey }: AreaPlanPageProps &
     const opened = teams.find((t) => t.id === lastTeam()) ?? first;
     return <Navigate to={`/plan/${opened.id}`} replace />;
   }
-  const source = team && areaSource(team, { planKey, listKey });
+  const source = team && areaSource(team, area);
   // the plan and its button have the team's own key, so an editor or a dialog left open doesn't carry over to the next
   return (
     <>

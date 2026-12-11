@@ -1,5 +1,6 @@
 // One question on a team's plan (SPEC 2.21): its words, its priority, status, owner and when it last changed, in
-// columns that line up down the list; then its answer, and what waits for approval on it.
+// columns that line up down the list; then its answer, the investigations that work it, and what waits for approval on
+// it.
 import { useId, type ReactElement, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ago, fmtTime, plural } from "../format";
@@ -12,9 +13,10 @@ import { OwnerName } from "./OwnerName";
 import { useQuestionLink } from "./planPlace";
 import { placeOf, type Place, type PlanRows } from "./planRows";
 import { QuestionMenu } from "./QuestionMenu";
-import { isOpen, type Reader } from "./questions";
+import { isOpen, standingOf, type Reader } from "./questions";
 import { SuggestedQuestionChange } from "./SuggestedQuestionChange";
 import { Suggestion } from "./Suggestion";
+import { WorkedIn } from "./WorkedIn";
 
 /** What the toasts say of a suggested question; those of a suggested change are `bits`'s own. */
 const QUESTION_WORDS: DecisionWords = {
@@ -109,7 +111,7 @@ function Cells({ q, reader }: { q: PlanQuestion; reader: Reader }): ReactElement
         {q.state === "current" && (
           <>
             <span className="sr-only">Status: </span>
-            <StatusBadge status={q.status} />
+            <StatusBadge status={standingOf(q)} />
           </>
         )}
       </div>
@@ -131,16 +133,22 @@ interface NotesProps {
   textId: string;
 }
 
-/** Under its words, across the row: why it was reopened, its answer (the earlier one, while it is reopened), and what
- * waits for approval. */
+/** Whether anything is said of it under its words. */
+function hasNotes(q: PlanQuestion): boolean {
+  return !!(q.answer ?? q.reopened ?? q.change) || q.state === "suggested" || q.investigations.length > 0;
+}
+
+/** Under its words, across the row: why it was reopened, its answer (the earlier one, while it is reopened), the
+ * investigations that work it, and what waits for approval. */
 function Notes({ q, plan, textId }: NotesProps): ReactElement | null {
-  if (!q.answer && !q.reopened && !q.change && q.state === "current") return null;
+  if (!hasNotes(q)) return null;
   return (
     <div className="plan-q-notes">
       {q.reopened && (
         <Note label="Not actually answered" said={{ ...q.reopened, text: q.reopened.why }} textId={textId} />
       )}
       {q.answer && <Note label={q.reopened ? "Earlier answer" : "Answer"} said={q.answer} textId={textId} />}
+      <WorkedIn investigations={q.investigations} boardPath={plan.boardPath} textId={textId} />
       <WhatWaits q={q} plan={plan} textId={textId} />
     </div>
   );

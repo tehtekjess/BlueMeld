@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactElement } from "react";
 import { plural } from "../format";
-import type { KnownKind, PlanKnown, PlanTop } from "../types";
+import type { KnownKind, PlanKnown, PlanKnownQuestion, PlanTop } from "../types";
 import { Button } from "../ui/Button";
 import { AddLine } from "./bits";
 import type { PlanChanges } from "./data";
@@ -8,6 +8,7 @@ import { KnownRow } from "./KnownRow";
 import { usePlanList, type PlanSource } from "./listData";
 import { PlanBlock } from "./PlanBlock";
 import { PlanDialogs } from "./PlanDialogs";
+import { standingOf, type QuestionStanding } from "./questions";
 import { useFocusKept } from "./useFocusKept";
 
 /** The newest items each list shows before Show all. */
@@ -26,7 +27,11 @@ export function WhatWeKnow({ top, changes, source }: WhatWeKnowProps): ReactElem
   // the assumption being turned into a question, whose dialog needs to know what the question can sit under
   const [asking, setAsking] = useState<PlanKnown | null>(null);
   const list = usePlanList(source.planKey, source.team.id).data;
-  const shared = { changes, decides, onAsk: list && setAsking };
+  const standing = (q: PlanKnownQuestion): QuestionStanding => {
+    const listed = list?.questions.find((x) => x.id === q.id);
+    return listed ? standingOf(listed) : q.status;
+  };
+  const shared = { changes, decides, onAsk: list && setAsking, standing };
   const empty = facts.length === 0 && assumptions.length === 0;
   return (
     <PlanBlock
@@ -69,6 +74,8 @@ interface KnowListProps {
   decides: boolean;
   /** Turn an assumption into a question; none until the plan's lists have loaded. */
   onAsk: ((item: PlanKnown) => void) | undefined;
+  /** Where the question that tests an assumption stands. */
+  standing: (q: PlanKnownQuestion) => QuestionStanding;
 }
 
 function KnowList({ kind, items, ...shared }: KnowListProps): ReactElement {

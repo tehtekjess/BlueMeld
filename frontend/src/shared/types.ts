@@ -1827,6 +1827,33 @@ export interface PlanQuestion {
   decided_at: string | null;
   /** The change waiting for approval, if one is. */
   change: PlanQuestionChange | null;
+  /** The ones that work it, in their order, of those the reader may open. */
+  investigations: PlanQuestionInvestigation[];
+}
+
+/** An investigation as a team's plan names it (SPEC 2.21). */
+export interface PlanInvestigation {
+  id: string;
+  number: number;
+  title: string;
+  status: "draft" | "open" | "closed";
+}
+
+/** An investigation that works a question, with how many TTP reports it has, the withdrawn ones left out. */
+export interface PlanQuestionInvestigation extends PlanInvestigation {
+  ttp_reports: number;
+}
+
+/** A question an investigation serves, with what it sits under in words. */
+export interface BoardPlanQuestion extends PlanQuestion {
+  under: { kind: "hypothesis" | "requirement"; text: string };
+}
+
+/** What an investigation has to do with its team's plan (GET /investigations/{id}/plan): the questions it serves, in
+ * the order they are worked, and whether the reader may change which those are. */
+export interface BoardPlan {
+  questions: BoardPlanQuestion[];
+  links: boolean;
 }
 
 /** What came of a query or an action on an investigation plan (SPEC 2.21). */
@@ -1916,6 +1943,10 @@ export interface PlanList {
   decides: boolean;
   /** Sets a question's priority and owner: those who decide, and the team's leads. */
   orders: boolean;
+  /** The team's open and draft investigations that serve no question on the plan, of those the reader may open. */
+  unlinked: PlanInvestigation[];
+  /** Links the team's investigations to its questions: the team and the Intel cell. */
+  links: boolean;
 }
 
 /** A published actor brief as a team reads it (GET /actor-briefs): its text and techniques, nothing that names

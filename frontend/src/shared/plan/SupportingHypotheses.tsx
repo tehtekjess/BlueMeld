@@ -12,7 +12,7 @@ import { useSubmit } from "../ui/useSubmit";
 import { StatusBadge } from "./badges";
 import { sameIds, tacticGroups, tacticNameIn } from "./hypotheses";
 import { useHypothesisChanges, usePlanList, type PlanSource } from "./listData";
-import { answeredWords, questionCounts, servingRequirement, servingWords } from "./questions";
+import { answeredWords, questionCounts, servingRequirement, servingWords, standingOf } from "./questions";
 import { VerdictBadge } from "./VerdictBadge";
 
 /** How many lines show before Show all. */
@@ -91,7 +91,7 @@ function hypothesisLines(hypotheses: readonly PlanHypothesis[], list: PlanList):
 }
 
 function questionLine(q: PlanQuestion): Line {
-  return { id: q.id, text: q.text, meta: "", badge: <StatusBadge status={q.status} /> };
+  return { id: q.id, text: q.text, meta: "", badge: <StatusBadge status={standingOf(q)} /> };
 }
 
 /** The first few, and Show all. */

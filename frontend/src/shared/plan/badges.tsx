@@ -2,8 +2,8 @@
 // icon marks.
 import type { ReactElement } from "react";
 import { SignalHigh, SignalLow, SignalMedium } from "lucide-react";
-import type { PlanLevel, PlanQuestionStatus } from "../types";
-import { levelLabel, statusLabel } from "./questions";
+import type { PlanLevel } from "../types";
+import { levelLabel, standingLabel, type QuestionStanding } from "./questions";
 
 const LEVEL_ICON: Readonly<Record<PlanLevel, ReactElement>> = {
   high: <SignalHigh size={14} aria-hidden />,
@@ -21,13 +21,14 @@ export function PriorityTag({ level }: { level: PlanLevel }): ReactElement {
   );
 }
 
-const STATUS_BADGE: Readonly<Record<PlanQuestionStatus, string>> = {
+const STATUS_BADGE: Readonly<Record<QuestionStanding, string>> = {
   open: "badge",
+  working: "badge badge-info",
   answered: "badge badge-ok",
   reopened: "badge badge-danger",
 };
 
-/** Where a question stands: Open, Answered or Reopened. */
-export function StatusBadge({ status }: { status: PlanQuestionStatus }): ReactElement {
-  return <span className={STATUS_BADGE[status]}>{statusLabel(status)}</span>;
+/** Where a question stands: Open, In progress, Answered or Reopened. */
+export function StatusBadge({ status }: { status: QuestionStanding }): ReactElement {
+  return <span className={STATUS_BADGE[status]}>{standingLabel(status)}</span>;
 }

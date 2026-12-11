@@ -11,6 +11,7 @@ import {
   reopened,
   requirementIds,
   underRequirement,
+  worked,
 } from "../../test/planList";
 import {
   answeredWords,
@@ -23,9 +24,39 @@ import {
   questionDraft,
   servingRequirement,
   servingWords,
+  standingOf,
   underHypothesis,
   type QuestionDraft,
 } from "./questions";
+
+describe("Where a question stands", () => {
+  const open = worked();
+  const draft = worked({ status: "draft" });
+  const closed = worked({ status: "closed" });
+
+  it.each([
+    { what: "an open one that nothing works", q: question(), stands: "open" },
+    {
+      what: "an open one worked in an open investigation",
+      q: question({ investigations: [closed, open] }),
+      stands: "working",
+    },
+    {
+      what: "an open one whose investigations aren't open",
+      q: question({ investigations: [closed, draft] }),
+      stands: "open",
+    },
+    { what: "a reopened one worked again", q: question({ ...reopened(), investigations: [open] }), stands: "reopened" },
+    { what: "a reopened one", q: question({ ...reopened(), investigations: [closed] }), stands: "reopened" },
+    {
+      what: "an answered one, whatever is open",
+      q: question({ ...answered(), investigations: [open] }),
+      stands: "answered",
+    },
+  ])("$what is $stands", ({ q, stands }) => {
+    expect(standingOf(q)).toBe(stands);
+  });
+});
 
 describe("Counting a plan's questions", () => {
   it("counts those on the plan, and as answered those that are answered now", () => {
@@ -241,9 +272,10 @@ describe("A suggested change, against the question as it is now", () => {
 });
 
 describe("What a reader may do with a question", () => {
-  const mara = { id: "usr_mara", decides: true, orders: true };
-  const lead = { id: LEE.id!, decides: false, orders: true };
-  const hunter = { id: LEE.id!, decides: false, orders: false };
+  const mara = { id: "usr_mara", decides: true, orders: true, links: false, starts: false };
+  const ian = { ...mara, id: "usr_ian", links: true };
+  const lead = { id: LEE.id!, decides: false, orders: true, links: true, starts: true };
+  const hunter = { ...lead, orders: false };
   const open = question();
   const done = question(answered());
   const again = question(reopened());
@@ -281,15 +313,35 @@ describe("What a reader may do with a question", () => {
       q: changing,
       may: "edit answer owner level move remove",
     },
+    {
+      who: "the Intel cell",
+      reader: ian,
+      what: "an open one",
+      q: open,
+      may: "link edit answer owner level move remove",
+    },
+    { who: "the Intel cell", reader: ian, what: "a suggested one", q: theirs, may: "" },
     { who: "someone who decides", reader: mara, what: "a suggested one", q: theirs, may: "" },
-    { who: "the team's lead", reader: lead, what: "an open one", q: open, may: "edit owner level move" },
-    { who: "the team's lead", reader: lead, what: "an answered one", q: done, may: "edit reopen owner level" },
-    { who: "the team's lead", reader: lead, what: "one a change waits on", q: changing, may: "owner level move" },
+    { who: "the team's lead", reader: lead, what: "an open one", q: open, may: "start link edit owner level move" },
+    {
+      who: "the team's lead",
+      reader: lead,
+      what: "an answered one",
+      q: done,
+      may: "start link edit reopen owner level",
+    },
+    {
+      who: "the team's lead",
+      reader: lead,
+      what: "one a change waits on",
+      q: changing,
+      may: "start link owner level move",
+    },
     { who: "the team's lead", reader: lead, what: "their own suggestion", q: mine, may: "edit" },
-    { who: "a hunter", reader: hunter, what: "an open one", q: open, may: "edit" },
-    { who: "a hunter", reader: hunter, what: "an answered one", q: done, may: "edit reopen" },
-    { who: "a hunter", reader: hunter, what: "one someone else's change waits on", q: changing, may: "" },
-    { who: "a hunter", reader: hunter, what: "one their own change waits on", q: ownChange, may: "edit" },
+    { who: "a hunter", reader: hunter, what: "an open one", q: open, may: "start link edit" },
+    { who: "a hunter", reader: hunter, what: "an answered one", q: done, may: "start link edit reopen" },
+    { who: "a hunter", reader: hunter, what: "one someone else's change waits on", q: changing, may: "start link" },
+    { who: "a hunter", reader: hunter, what: "one their own change waits on", q: ownChange, may: "start link edit" },
     { who: "a hunter", reader: hunter, what: "their own suggestion", q: mine, may: "edit" },
     { who: "a hunter", reader: hunter, what: "someone else's suggestion", q: theirs, may: "" },
   ])("$who, with $what: $may", ({ reader, q, may }) => {

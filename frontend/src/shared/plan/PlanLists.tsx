@@ -1,5 +1,5 @@
 // What a team's plan lists under its top (SPEC 2.21): every ATT&CK tactic as a cell, then the hypotheses with their
-// questions, by tactic, or the questions by priority.
+// questions, by tactic, or the questions by priority; and the investigations that serve none of those.
 import { useState, type ReactElement } from "react";
 import { usePlanRequirements } from "../requirements/data";
 import type { PlanList, PlanRequirement } from "../types";
@@ -17,6 +17,7 @@ import { isBlank } from "./planShown";
 import { TacticStrip } from "./TacticStrip";
 import { useFocusKept } from "./useFocusKept";
 import { useListView } from "./useListView";
+import { UnlinkedInvestigations } from "./UnlinkedInvestigations";
 import { useRevealed } from "./useRevealed";
 import "./plan-list.css";
 import "./plan-questions.css";
@@ -45,6 +46,11 @@ interface ListsProps {
   source: PlanSource;
 }
 
+/** Whether the reader can link an investigation to a question: the plan has one. */
+function linkable({ links, questions }: PlanList): boolean {
+  return links && questions.some((q) => q.state === "current");
+}
+
 function Lists({ list, requirements, source }: ListsProps): ReactElement {
   const [dialog, setDialog] = useState<PlanDialog | null>(null);
   const plan = usePlanRows({ list, requirements, source, open: setDialog });
@@ -55,25 +61,36 @@ function Lists({ list, requirements, source }: ListsProps): ReactElement {
   return (
     <>
       <TacticStrip groups={plan.groups} chosen={filter.tactic} onChoose={(tactic) => narrow({ tactic })} />
-      <section className="plan-lists" aria-labelledby={LIST_TITLE_ID} {...keepsFocus}>
-        <PlanListHead
-          plan={plan}
-          shown={shown}
-          view={view}
-          onView={at.setView}
-          filter={filter}
-          onFilter={narrow}
-          folds={folds}
-          onWaiting={at.showWaiting}
-          onAll={at.showAll}
-          titleRef={title}
+      <div className="plan-lower" {...keepsFocus}>
+        <section className="plan-lists" aria-labelledby={LIST_TITLE_ID}>
+          <PlanListHead
+            plan={plan}
+            shown={shown}
+            view={view}
+            onView={at.setView}
+            filter={filter}
+            onFilter={narrow}
+            folds={folds}
+            onWaiting={at.showWaiting}
+            onAll={at.showAll}
+            titleRef={title}
+          />
+          <div className={cx("panel plan-list", !filter.mine && "marks-mine")}>
+            {isBlank(shown, view) && (
+              <NothingListed view={view} filter={shown.narrowed} plan={plan} onAll={at.showAll} />
+            )}
+            {!isBlank(shown, view) && view === "tactic" && <PlanByTactic shown={shown} plan={plan} folds={folds} />}
+            {!isBlank(shown, view) && view === "priority" && (
+              <PlanByPriority shown={shown} plan={plan} folds={levels} />
+            )}
+          </div>
+        </section>
+        <UnlinkedInvestigations
+          investigations={list.unlinked}
+          boardPath={plan.boardPath}
+          onLink={linkable(list) ? (inv) => setDialog({ kind: "serves", inv }) : undefined}
         />
-        <div className={cx("panel plan-list", !filter.mine && "marks-mine")}>
-          {isBlank(shown, view) && <NothingListed view={view} filter={shown.narrowed} plan={plan} onAll={at.showAll} />}
-          {!isBlank(shown, view) && view === "tactic" && <PlanByTactic shown={shown} plan={plan} folds={folds} />}
-          {!isBlank(shown, view) && view === "priority" && <PlanByPriority shown={shown} plan={plan} folds={levels} />}
-        </div>
-      </section>
+      </div>
       {dialog && <PlanDialogs dialog={dialog} source={source} list={list} onClose={() => setDialog(null)} />}
     </>
   );
