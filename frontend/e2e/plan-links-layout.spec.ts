@@ -327,6 +327,31 @@ test("the dialog that starts an investigation from a question holds at every wid
   pat.watcher.expectNone();
 });
 
+test("the dialog that starts an investigation holds at every width beside one it may repeat, whose title is one long word", async ({
+  browser,
+}) => {
+  allow(240_000);
+  const team = await newTeam(browser, "Repeating team");
+  const mara = await as(browser, "mara");
+  const under = await addHypothesis(mara, team, { tactic: "discovery", text: `Looking around (${team.name})` });
+  const asked = `Beacon from WKS-OPS-11 to the finance share of ${team.name}`;
+  await addQuestion(mara, team, { text: asked, hypothesis_id: under, level: "high" });
+  const pat = await asMember(browser, team, "pat");
+  await pat.send("POST", `/workspaces/${team.id}/investigations`, { title: `${asked} ${UNBROKEN}` });
+  await openAt(pat, HUNTER(team));
+  await pickFromMenu(row(pat.page, asked), "Start an investigation");
+  const create = pat.page.getByRole("dialog", { name: "New investigation" });
+  await expect(create.getByText("This looks like existing work")).toBeVisible();
+
+  const found = await atEveryWidth(pat.page, async () => [
+    ...(await dialogProblems(pat.page, create, /^Create( anyway)?$/)),
+    ...(await insideProblems(pat.page, ".modal")),
+  ]);
+
+  expect(found).toEqual([]);
+  pat.watcher.expectNone();
+});
+
 // ---- accessibility ----
 
 test("the plan with its boards, each dialog that links, and a board's Summary pass axe in both themes", async ({

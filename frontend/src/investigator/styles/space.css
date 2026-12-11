@@ -184,7 +184,7 @@
 /* new investigation */
 .new-inv-grid {
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: 18px;
 }
 
@@ -202,7 +202,7 @@
 
 @media (width <= 760px) {
   .new-inv-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .deconf {
