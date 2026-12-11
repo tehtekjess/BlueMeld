@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from ...core.models import Workspace
 from ...core.principal import Principal, current_principal
 from ...db import get_db
 from ...serialize import OkOut
@@ -28,8 +29,8 @@ def plan_people(
     return question_owners.people(db, get_plan_workspace(db, p, ws_id))
 
 
-def _out(db: Session, q: PlanQuestion) -> PlanQuestionOut:
-    return ser_questions(db, [q])[0]
+def _out(db: Session, p: Principal, ws: Workspace, q: PlanQuestion) -> PlanQuestionOut:
+    return ser_questions(db, p, ws, [q])[0]
 
 
 class PlanQuestionIn(BaseModel):
@@ -53,7 +54,7 @@ def add_plan_question(
     parent = Parent(body.hypothesis_id, body.requirement_id)
     q = questions.add(db, p, ws, questions.NewQuestion(body.text, parent, body.level, body.known_id))
     db.commit()
-    return _out(db, q)
+    return _out(db, p, ws, q)
 
 
 class PlanQuestionEditIn(BaseModel):
@@ -81,7 +82,7 @@ def edit_plan_question(
     wanted = questions.Edit(body.text, Parent(body.hypothesis_id, body.requirement_id))
     q = questions.edit(db, p, ws, get_question(db, ws, pq_id), wanted=wanted)
     db.commit()
-    return _out(db, q)
+    return _out(db, p, ws, q)
 
 
 @router.delete("/workspaces/{ws_id}/plan/questions/{pq_id}")
@@ -105,7 +106,7 @@ def approve_plan_question(
     ws = get_plan_workspace(db, p, ws_id)
     q = questions.approve(db, p, ws, get_question(db, ws, pq_id))
     db.commit()
-    return _out(db, q)
+    return _out(db, p, ws, q)
 
 
 @router.post("/workspaces/{ws_id}/plan/questions/{pq_id}/decline")
@@ -156,7 +157,7 @@ def move_plan_question(
     q = get_question(db, ws, pq_id)
     question_order.move(db, p, ws, q, direction=body.direction)
     db.commit()
-    return _out(db, q)
+    return _out(db, p, ws, q)
 
 
 class LevelIn(BaseModel):
@@ -180,7 +181,7 @@ def set_plan_question_level(
     q = get_question(db, ws, pq_id)
     question_order.set_level(db, p, ws, q, level=body.level)
     db.commit()
-    return _out(db, q)
+    return _out(db, p, ws, q)
 
 
 class OwnerIn(BaseModel):
@@ -203,7 +204,7 @@ def set_plan_question_owner(
     q = get_question(db, ws, pq_id)
     question_owners.set_owner(db, p, ws, q, user_id=body.user_id)
     db.commit()
-    return _out(db, q)
+    return _out(db, p, ws, q)
 
 
 class PlanAnswerIn(BaseModel):
@@ -226,7 +227,7 @@ def answer_plan_question(
     q = get_question(db, ws, pq_id)
     question_answers.answer(db, p, q, body.text)
     db.commit()
-    return _out(db, q)
+    return _out(db, p, ws, q)
 
 
 class ReopenIn(BaseModel):
@@ -249,4 +250,4 @@ def reopen_plan_question(
     q = get_question(db, ws, pq_id)
     question_answers.reopen(db, p, ws, q, why=body.why)
     db.commit()
-    return _out(db, q)
+    return _out(db, p, ws, q)

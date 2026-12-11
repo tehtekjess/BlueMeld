@@ -18,11 +18,11 @@ from __future__ import annotations
 from collections.abc import Collection
 from typing import Any, Final
 
-from sqlalchemy import Column, Delete, delete, select
+from sqlalchemy import Column, ColumnElement, Delete, and_, delete, exists, select
 from sqlalchemy.orm import Session
 
 from .agents.models import AgentMessage
-from .boards.models import Investigation
+from .boards.models import Card, Investigation, InvestigationStatus
 from .models import METADATA
 from .reports.models import Version, VersionState
 from .ttp.models import TTPReport
@@ -46,6 +46,14 @@ def kept_reports(db: Session, inv_id: str) -> list[str]:
             )
             .order_by(TTPReport.number)
         ).all()
+    )
+
+
+def emptied() -> ColumnElement[bool]:
+    """WHERE clause: the boards a sweep has emptied and kept for their reports. They are the closed ones with no card:
+    closing a board posts one, and only a sweep takes the cards of a closed board away."""
+    return and_(
+        Investigation.status == InvestigationStatus.CLOSED, ~exists().where(Card.investigation_id == Investigation.id)
     )
 
 

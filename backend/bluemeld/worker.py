@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any, Final
 
-from sqlalchemy import delete, or_, select, update
+from sqlalchemy import Select, delete, or_, select, update
 from sqlalchemy.orm import Session
 
 from . import retention
@@ -30,6 +30,7 @@ from .bulletins.models import Bulletin, BulletinStatus
 from .bulletins.service import deliver
 from .config import get_settings
 from .core.audit import audit
+from .core.locks import lock
 from .core.models import OIDC_STATE_LIFETIME, AuthSession, OidcState, Organization
 from .db import is_postgres, new_session, utcnow
 from .environment.uploads import give_up_reading
@@ -335,15 +336,23 @@ def _sweep(db: Session, org: Organization) -> int:
     cutoff = _retention_cutoff(org.retention_days)
     if cutoff is None:
         return 0
-    old = db.scalars(
-        select(Investigation).where(
-            Investigation.org_id == org.id,
-            Investigation.status == InvestigationStatus.CLOSED,
-            Investigation.closed_at < cutoff,
-            Investigation.legal_hold.is_(False),
-        )
-    ).all()
-    return sum(_remove_investigation(db, org, inv) for inv in old)
+    past = select(Investigation).where(
+        Investigation.org_id == org.id,
+        Investigation.status == InvestigationStatus.CLOSED,
+        Investigation.closed_at < cutoff,
+        Investigation.legal_hold.is_(False),
+    )
+    old = db.scalars(past.order_by(Investigation.id)).all()
+    return sum(_remove_investigation(db, org, inv) for inv in old if _hold_if_still(db, past, inv))
+
+
+def _hold_if_still(db: Session, past: Select[tuple[Investigation]], inv: Investigation) -> bool:
+    """Take a board's row, so nothing is linked to the board, nor merged with it, while it is removed; whether it is
+    still one of those `past` their retention, and wasn't reopened or held meanwhile. The boards are taken one after
+    another, by id, as everything that takes several takes them (`core/locks.py`)."""
+    lock(db, inv)
+    still = past.where(Investigation.id == inv.id).execution_options(populate_existing=True)
+    return db.scalars(still).first() is not None
 
 
 def retention_sweep() -> int:

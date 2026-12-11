@@ -73,8 +73,8 @@ ORG_WIDE = {
 
 def _plan_ids(client_for: Callable[[str], UserClient], ws_id: str) -> dict[str, str]:
     """A fact Lee adds to Blue team 1's plan; a hypothesis and a question under it that Mara does, so they are on the
-    plan and not waiting; a tactic she marks as not expected; and a technical question Lee adds under the question, with
-    a query."""
+    plan and not waiting; a tactic she marks as not expected; and, of Lee's, an investigation linked to the question and
+    a technical question under it, with a query."""
     url = f"/v1/workspaces/{ws_id}/plan"
     fact = client_for("lee").ok("post", f"{url}/known", json={"kind": "fact", "text": "Blue one fact"})
     hypothesis = client_for("mara").ok(
@@ -83,6 +83,8 @@ def _plan_ids(client_for: Callable[[str], UserClient], ws_id: str) -> dict[str, 
     question = client_for("mara").ok(
         "post", f"{url}/questions", json={"text": "Blue one plan question?", "hypothesis_id": hypothesis["id"]}
     )
+    board = client_for("lee").ok("get", f"/v1/workspaces/{ws_id}/investigations")[0]["id"]
+    client_for("lee").ok("put", f"{url}/questions/{question['id']}/investigations", json={"add": [board]})
     tactic = "reconnaissance"
     client_for("mara").ok("put", f"{url}/tactics/{tactic}/not-expected", json={"reason": "Blue one reason"})
     row = client_for("lee").ok(
@@ -209,6 +211,8 @@ BODIES: dict[tuple[str, str], dict[str, object]] = {
     ("PUT", "/v1/workspaces/{ws_id}/plan/rows/{row_id}"): {"text": "cross-workspace write", "version": 1},
     ("PUT", "/v1/workspaces/{ws_id}/plan/rows/{row_id}/answer"): {"text": "cross-workspace write"},
     ("PATCH", "/v1/workspaces/{ws_id}/plan/steps/{step_id}"): {"note": "cross-workspace write"},
+    ("PUT", "/v1/workspaces/{ws_id}/plan/questions/{pq_id}/investigations"): {"add": ["inv_x"]},
+    ("PUT", "/v1/investigations/{inv_id}/plan"): {"add": ["pqn_x"]},
     ("POST", "/v1/investigations/{inv_id}/observables"): {"type": "ip", "value": "10.9.9.9"},
     ("PATCH", "/v1/investigations/{inv_id}/observables/{obs_id}"): {"note": "overwritten"},
     ("PATCH", "/v1/observables/{obs_id}"): {"common": True},

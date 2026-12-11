@@ -205,6 +205,35 @@ def test_an_investigation_plan_runs_the_same_queries_for_more_technical_question
     assert_same_queries(reads, add)
 
 
+@pytest.mark.parametrize("view", ["reviewed", "live"])
+def test_a_teams_plan_runs_the_same_queries_for_more_investigations(demo, client_for, view):
+    """Each investigation linked to a question, and to several, and each that serves none; whoever reads the plan."""
+    lee, ian, mara = client_for("lee"), client_for("ian"), client_for("mara")
+    client_for("admin").ok("put", "/v1/admin/organization", json={"settings": {"management_view": view}})
+    ws = demo["ws"]["blue-1"].id
+    url = f"/v1/workspaces/{ws}/plan"
+    hyp = ian.ok("post", f"{url}/hypotheses", json={"tactic": "impact", "text": "Hypothesis"})["id"]
+    inv = new_board(lee, ws, complete=False)["id"]
+    readers = {"the team's": lee, "the Intel cell's": ian, "Management's": mara}
+    reads = {who: get(c, f"{url}/list") for who, c in readers.items()}
+    reads["the ones to link"] = get(lee, f"{url}/investigations")
+    reads["an investigation's questions"] = get(lee, f"/v1/investigations/{inv}/plan")
+
+    def add(n: int) -> None:
+        req = mara.ok("post", "/v1/requirements", json={"text": f"What about {n}?"})["id"]
+        under_hypothesis, under_requirement = (
+            ian.ok("post", f"{url}/questions", json={"text": f"Question {n}?", **under})["id"]
+            for under in ({"hypothesis_id": hyp}, {"requirement_id": req})
+        )
+        linked = new_board(lee, ws, title=f"Linked {n}", host=f"WKS-LK-{n:02d}", ip=f"203.0.113.{120 + n}")["id"]
+        new_board(lee, ws, title=f"Loose {n}", host=f"WKS-LO-{n:02d}", complete=False)
+        both = {"add": [under_hypothesis, under_requirement]}
+        for each in (linked, inv):
+            lee.ok("put", f"/v1/investigations/{each}/plan", json=both)
+
+    assert_same_queries(reads, add)
+
+
 @pytest.mark.regression
 def test_the_link_chart_runs_the_same_queries_for_more_reports(demo, client_for):
     """Regression: each TTP report on the chart read its technique with a query of its own."""

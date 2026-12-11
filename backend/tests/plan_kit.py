@@ -3,18 +3,22 @@ organization's team. The first functions are about its hypotheses; those about a
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor, wait
+from datetime import timedelta
 from http import HTTPStatus
 from threading import Event
 from typing import Any, Final
 
 import pytest
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from bluemeld.core.models import Workspace
-from bluemeld.db import new_session
+from bluemeld import worker
+from bluemeld.core.models import AuditLog, Workspace
+from bluemeld.db import new_session, utcnow
 from bluemeld.plan import service, suggested
+from bluemeld.plan.models import PlanQuestionInvestigation
 from bluemeld.requirements.models import Requirement
 
 from conftest import UserClient
@@ -26,6 +30,7 @@ QUESTION: Final = "Did anyone else open the attachment?"
 ROW: Final = "Which accounts opened it?"
 ASSUMPTION: Final = "Only one mailbox was written to."
 UNEXPECTED: Final = "Nothing points there."
+RETENTION_DAYS: Final = 30
 # How long a request under way waits for another one to get going, and then to finish, which it can't when it needs a
 # row this one holds (`during`).
 UNDER_WAY_SECONDS: Final = 30
@@ -172,6 +177,11 @@ def ask(c: UserClient, org: SmallOrg, text: str = QUESTION, **fields: Any) -> An
     return c.post(plan_url(org, "/questions"), json={"text": text, **fields})
 
 
+def another_question(org: SmallOrg, hyp_id: str, text: str = "What else did they read?", **fields: Any) -> str:
+    """One more question on the team's plan, under a hypothesis; its id."""
+    return str(done(ask(org.mgmt, org, text, hypothesis_id=hyp_id, **fields))["id"])
+
+
 def edit_question(c: UserClient, org: SmallOrg, pq_id: str, **fields: Any) -> Any:
     """`c`'s request to change (or suggest a change to) a question: its response."""
     return c.patch(question_url(org, pq_id), json=fields)
@@ -279,6 +289,75 @@ def record_step(c: UserClient, org: SmallOrg, step_id: str, **result: Any) -> An
 def steps_of(row: dict[str, Any]) -> list[dict[str, Any]]:
     """The queries and actions of a technical question, whatever source they are on."""
     return [step for s in row["sources"] for step in s["steps"]]
+
+
+# ---- its investigations --------------------------------------------------------------------------------------
+
+
+def board(c: UserClient, org: SmallOrg, title: str = "Beacon from WKS-OPS-11", **fields: Any) -> str:
+    """An investigation of the team's that `c` opened; its id."""
+    opened = c.ok("post", f"/v1/workspaces/{org.ws_id}/investigations", json={"title": title, **fields})
+    return str(opened["investigation"]["id"])
+
+
+def link(c: UserClient, org: SmallOrg, pq_id: str, add_ids: Sequence[str] = (), remove_ids: Sequence[str] = ()) -> Any:
+    """`c`'s request to link a question to investigations, and to unlink it from others: its response."""
+    body = {"add": list(add_ids), "remove": list(remove_ids)}
+    return c.put(question_url(org, pq_id, "/investigations"), json=body)
+
+
+def link_board(c: UserClient, inv_id: str, add_ids: Sequence[str] = (), remove_ids: Sequence[str] = ()) -> Any:
+    """`c`'s request to link an investigation to questions, and to unlink it from others: its response."""
+    return c.put(f"/v1/investigations/{inv_id}/plan", json={"add": list(add_ids), "remove": list(remove_ids)})
+
+
+def board_plan(c: UserClient, inv_id: str) -> dict[str, Any]:
+    """What an investigation shows of the plan, as `c` reads it."""
+    return dict(c.ok("get", f"/v1/investigations/{inv_id}/plan"))
+
+
+def served_by(c: UserClient, inv_id: str) -> list[str]:
+    """The questions an investigation serves, as `c` reads them on it, by id."""
+    return [q["id"] for q in board_plan(c, inv_id)["questions"]]
+
+
+def worked_in(c: UserClient, org: SmallOrg, pq_id: str) -> list[str]:
+    """The investigations that work a question, as `c` reads them on the plan, by id."""
+    return [inv["id"] for inv in listed_question(c, org, pq_id)["investigations"]]
+
+
+def unlinked(c: UserClient, org: SmallOrg) -> list[str]:
+    """The investigations that serve no question, as `c` reads them on the plan, by id."""
+    return [inv["id"] for inv in plan_list(c, org)["unlinked"]]
+
+
+def merge(c: UserClient, inv_id: str, into: str) -> Any:
+    """`c`'s request to merge an investigation into another: its response."""
+    return c.post(f"/v1/investigations/{inv_id}/merge", json={"into_id": into})
+
+
+def close(c: UserClient, inv_id: str, **fields: Any) -> Any:
+    """`c`'s request to close an investigation: its response."""
+    return c.post(f"/v1/investigations/{inv_id}/close", json={"reason": "", **fields})
+
+
+def links_recorded(db: Session) -> list[tuple[str, str | None, Any]]:
+    """The audit entries about the links, oldest first: each one's action, question and detail."""
+    db.expire_all()
+    rows = db.scalars(select(AuditLog).where(AuditLog.action.startswith("plan.investigation_")).order_by(AuditLog.id))
+    return [(a.action, a.target_id, a.detail) for a in rows.all()]
+
+
+def stored_links(db: Session) -> set[tuple[str, str]]:
+    """Every link that is stored: its question and its investigation."""
+    db.expire_all()
+    return {(row.question_id, row.investigation_id) for row in db.scalars(select(PlanQuestionInvestigation)).all()}
+
+
+def past_retention(org: SmallOrg, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Put every closed investigation past its retention."""
+    org.admin.ok("put", "/v1/admin/organization", json={"retention_days": RETENTION_DAYS})
+    monkeypatch.setattr(worker, "utcnow", lambda: utcnow() + timedelta(days=RETENTION_DAYS + 1))
 
 
 # ---- either ------------------------------------------------------------------------------------------------

@@ -2,8 +2,8 @@
 
 Everything on the duplicate moves (cards with their edit history, evidence, events, observables,
 hypotheses, remediations, action and assistance requests, members, TTP reports, the questions about
-it and the chart suggestions dismissed on it), and so does its legal hold; the duplicate keeps a
-pointer to the survivor and a permanent `duplicate_of` link.
+it, its links to the questions on the team's plan and the chart suggestions dismissed on it), and so
+does its legal hold; the duplicate keeps a pointer to the survivor and a permanent `duplicate_of` link.
 """
 
 from __future__ import annotations
@@ -26,6 +26,7 @@ from ..core.principal import Principal
 from ..integrations.outbox import emit, inv_ref
 from ..linkchart.models import ChartPosition, Question, QuestionAnchor, SuggestionDismissal
 from ..observables.models import InvestigationObservable, ObservableMention
+from ..plan import links as plan_links
 from ..ttp.models import EDITABLE as EDITABLE_TTP_STATUSES
 from ..ttp.models import TTPReport, TTPReportSystem, TTPStatus
 from .cards import post_system_record
@@ -89,6 +90,7 @@ def merge_into(
     _lock_unmerged(db, dup, survivor)
     _check_merge(dup, survivor)
     _move_rows(db, dup, survivor)
+    plan_links.move(db, dup, survivor)
     carry_hold(db, p, dup, survivor)
     moved_ttp, likely_dupes = _move_ttp_reports(db, dup, survivor)
     db.execute(delete(ChartPosition).where(ChartPosition.node_id == dup.id))

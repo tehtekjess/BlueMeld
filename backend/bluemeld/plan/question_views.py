@@ -1,4 +1,5 @@
-"""A team's questions as the API shows them, each with the change waiting for approval on it (SPEC 2.21)."""
+"""A team's questions as the API shows them, each with the change waiting for approval on it and the investigations
+that work it (SPEC 2.21)."""
 
 from __future__ import annotations
 
@@ -11,10 +12,13 @@ from sqlalchemy.orm import Session
 # pydantic accepts only typing_extensions.TypedDict on Python < 3.12 (see `bluemeld.serialize`).
 from typing_extensions import TypedDict
 
+from ..core.models import Workspace
+from ..core.principal import Principal
 from ..requirements.models import LIVE_STATUSES, Requirement
 from ..serialize import iso, names_for
 from . import rows as plan_rows
 from . import suggested
+from .link_views import PlanQuestionInvestigationOut, worked_in
 from .models import PlanQuestion, PlanQuestionStatus
 from .questions import QuestionField
 from .views import PlanItemOut, PlanPerson, person, ser_item
@@ -71,19 +75,21 @@ class PlanQuestionOut(PlanItemOut):
     rows: int  # the technical questions on its investigation plan
     rows_answered: int  # how many of them are answered
     change: PlanQuestionChangeOut | None
+    investigations: list[PlanQuestionInvestigationOut]  # the ones that work it, of those the reader may open
 
 
 @dataclass(frozen=True)
 class _Beside:
-    """What is read for several questions at once: who they name, the requirements they sit under, and how many
-    technical questions each has, and has answered."""
+    """What is read for several questions at once: who they name, the requirements they sit under, how many technical
+    questions each has, and has answered, and the investigations that work each."""
 
     names: Mapping[str, str]
     requirements: Mapping[str, Requirement]
     rows: Mapping[str, tuple[int, int]]
+    investigations: Mapping[str, list[PlanQuestionInvestigationOut]]
 
 
-def _beside(db: Session, rows: Sequence[PlanQuestion]) -> _Beside:
+def _beside(db: Session, p: Principal, ws: Workspace, rows: Sequence[PlanQuestion]) -> _Beside:
     people = [who for q in rows for who in (q.created_by, q.decided_by, q.owner_id, q.answered_by, q.reopened_by)]
     under = {q.requirement_id for q in rows if q.requirement_id}
     requirements = db.scalars(select(Requirement).where(Requirement.id.in_(under))).all()
@@ -91,6 +97,7 @@ def _beside(db: Session, rows: Sequence[PlanQuestion]) -> _Beside:
         names=names_for(db, people),
         requirements={r.id: r for r in requirements},
         rows=plan_rows.counts(db, [q.id for q in rows]),
+        investigations=worked_in(db, p, ws, [q.id for q in rows]),
     )
 
 
@@ -137,11 +144,13 @@ def _ser_question(q: PlanQuestion, change: PlanQuestion | None, beside: _Beside)
         "rows": rows,
         "rows_answered": rows_answered,
         "change": _ser_change(change, beside) if change else None,
+        "investigations": beside.investigations.get(q.id, []),
     }
 
 
-def ser_questions(db: Session, rows: Sequence[PlanQuestion]) -> list[PlanQuestionOut]:
-    """Questions (not the changes suggested to them), each with the change waiting on it."""
+def ser_questions(db: Session, p: Principal, ws: Workspace, rows: Sequence[PlanQuestion]) -> list[PlanQuestionOut]:
+    """The team's questions (not the changes suggested to them) as this reader sees them, each with the change waiting
+    on it and the investigations that work it."""
     changes = suggested.waiting_changes(db, PlanQuestion, [q.id for q in rows])
-    beside = _beside(db, [*rows, *changes.values()])
+    beside = _beside(db, p, ws, [*rows, *changes.values()])
     return [_ser_question(q, changes.get(q.id), beside) for q in rows]

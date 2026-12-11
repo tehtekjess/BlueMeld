@@ -18,6 +18,9 @@ from ...core.models import AccessMode
 from ...core.principal import Principal, current_principal, refuse_while_archived, writable_when_archived
 from ...core.scoping import get_investigation, reads_whole_board, require
 from ...db import get_db
+from ...plan import links as plan_links
+from ...plan.access import get_board_of_team
+from ...plan.link_fields import PlanLinksIn
 from ...reports.models import Version, VersionState
 from ...serialize import iso, names_for, ser_version
 from ...ttp.models import TTPReport
@@ -62,9 +65,11 @@ def patch_investigation(
 
 
 class CloseIn(BaseModel):
-    """Why the board is closed; shown on its stream."""
+    """Why the board is closed, shown on its stream; and which questions on the team's plan it served, so it is linked
+    to these and unlinked from those (left out: its links stay as they are)."""
 
     reason: str = ""
+    plan_questions: PlanLinksIn | None = None
 
 
 @router.post("/investigations/{inv_id}/close")
@@ -74,8 +79,12 @@ def close_investigation(
     p: Principal = Depends(current_principal),
     db: Session = Depends(get_db),
 ) -> BoardHeader:
-    """A lead closes the board; its TTP reports carry on (a return reopens it)."""
+    """A lead closes the board; its TTP reports carry on (a return reopens it). It may say which questions on the
+    team's plan the board served; one that can't be linked refuses the closing too."""
     inv = get_investigation(db, p, inv_id, AccessMode.LEAD)
+    if body.plan_questions is not None:
+        _, ws = get_board_of_team(db, p, inv_id)
+        plan_links.change_for_board(db, p, ws, inv, change=body.plan_questions.change())
     service.close_investigation(db, p, inv, reason=body.reason)
     db.commit()
     return board_header(db, p, inv)

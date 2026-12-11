@@ -151,7 +151,7 @@ def ser_rows(db: Session, rows: Sequence[PlanRow]) -> list[PlanRowOut]:
 
 def ser_investigation_plan(db: Session, p: Principal, ws: Workspace, q: PlanQuestion) -> PlanRowsOut:
     """The investigation plan of a question on the team's plan."""
-    (question,) = ser_questions(db, [q])
+    (question,) = ser_questions(db, p, ws, [q])
     hypothesis = db.get(PlanHypothesis, q.hypothesis_id) if q.hypothesis_id else None
     return {
         "question": question,

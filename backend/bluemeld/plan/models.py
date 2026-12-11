@@ -1,5 +1,6 @@
 """plan: a team's working theory, kept version by version with the changes suggested to it, what the team knows (its
-facts and assumptions), its hypotheses, the tactics it expects none under, and its questions (SPEC 2.21)."""
+facts and assumptions), its hypotheses, the tactics it expects none under, its questions, and the investigations that
+work them (SPEC 2.21)."""
 
 from __future__ import annotations
 
@@ -188,3 +189,17 @@ class PlanQuestionAnswer(Base):
     text: Mapped[str] = mapped_column(Text)
     answered_by: Mapped[str | None] = mapped_column(String(40), nullable=True)
     answered_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class PlanQuestionInvestigation(Base):
+    """A link between a question on a team's plan and an investigation of the team's that works it: any number each way.
+    The links of a question taken off the plan are kept, and shown nowhere."""
+
+    __tablename__ = "plan_question_investigations"
+    question_id: Mapped[str] = mapped_column(ForeignKey("plan_questions.id", ondelete="CASCADE"), primary_key=True)
+    investigation_id: Mapped[str] = mapped_column(
+        ForeignKey("investigations.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    linked_by: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    linked_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)

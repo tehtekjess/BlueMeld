@@ -108,6 +108,9 @@ FIELD_POOLS: Final = {
     "remediation_id": "rem_id",
     **{name: "req_id" for name in ("requirement_id", "requirement_ids")},
     **{name: "hyp_id" for name in ("hypothesis_id", "hypothesis_ids")},
+    "plan_question_id": "pq_id",
+    # a question's investigations, or an investigation's questions
+    **{name: "plan_link" for name in ("add", "remove")},
 }
 
 # ---- the checks -------------------------------------------------------------------------------
@@ -291,6 +294,7 @@ def id_pools(demo: Demo, db: Session, client_for: Callable[[str], UserClient]) -
     more = _demo_ids(db, demo)
     pools = {name: list(dict.fromkeys([first[name]] + more.get(name, []))) for name in first}
     pools |= {name: ids for name, ids in more.items() if name not in first}
+    pools["plan_link"] = [i for pair in zip(pools["inv_id"], pools["pq_id"], strict=False) for i in pair]
     for alias, name in SAME_POOL.items():
         pools[alias] = list(dict.fromkeys([*pools.get(alias, []), *pools[name]]))
     return pools

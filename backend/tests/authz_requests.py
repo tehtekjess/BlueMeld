@@ -307,6 +307,8 @@ REQUESTS: Final[Mapping[str, Req]] = {
     "PUT /v1/workspaces/{ws_id}/plan/rows/{row_id}": Req(json={"text": "Authz, edited?", "version": 0}),
     "PUT /v1/workspaces/{ws_id}/plan/rows/{row_id}/answer": Req(json={"text": "Authz answer"}),
     "PATCH /v1/workspaces/{ws_id}/plan/steps/{step_id}": Req(json={"outcome": "found"}),
+    "PUT /v1/workspaces/{ws_id}/plan/questions/{pq_id}/investigations": Req(json={"add": ["{inv_id}"]}),
+    "PUT /v1/investigations/{inv_id}/plan": Req(json={"add": ["{pq_id}"]}),
     # {pq_id} is a question on the plan that Mara added; these act on one Lee suggested
     **{
         f"POST /v1/workspaces/{{ws_id}}/plan/questions/{{pq_id}}/{decision} #suggestion": Req(

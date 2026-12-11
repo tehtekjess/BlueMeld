@@ -1,5 +1,6 @@
 """What a team's plan lists under its top, in one response (`GET /workspaces/{ws_id}/plan/list`, SPEC 2.21): its
-hypotheses, the ATT&CK tactics they sit under, and its questions. It runs as many queries however long the plan is."""
+hypotheses, the ATT&CK tactics they sit under, its questions, and the investigations that serve none of those. It runs
+as many queries however long the plan is."""
 
 from __future__ import annotations
 
@@ -18,7 +19,9 @@ from ..core.principal import Principal
 from ..serialize import iso, names_for
 from ..ttp.models import TTPReport, TTPStatus
 from . import question_order, service, suggested, tactics
+from .access import links_investigations
 from .hypothesis_views import PlanHypothesisOut, ser_hypotheses
+from .link_views import PlanInvestigationOut, unlinked
 from .models import PlanHypothesis, PlanQuestion
 from .question_views import PlanQuestionOut, ser_questions
 from .suggested import ItemState
@@ -52,6 +55,9 @@ class PlanListOut(TypedDict):
     tactics: list[PlanTacticOut]  # every tactic, in the matrix's order
     decides: bool  # whether the reader changes the plan directly, and approves what others suggest
     orders: bool  # whether the reader sets a question's priority and its owner
+    # the team's open and draft investigations that serve no question on the plan, of those the reader may open
+    unlinked: list[PlanInvestigationOut]
+    links: bool  # whether the reader links the team's investigations to its questions
 
 
 def ttp_report_counts(db: Session, ws_id: str) -> Counter[str]:
@@ -105,9 +111,11 @@ def ser_plan_list(db: Session, p: Principal, ws: Workspace) -> PlanListOut:
     questions = question_order.listed(suggested.shown(db, PlanQuestion, ws.id))
     return {
         "hypotheses": ser_hypotheses(db, hypotheses),
-        "questions": ser_questions(db, questions),
+        "questions": ser_questions(db, p, ws, questions),
         # a change names a tactic only when it sets one
         "tactics": _ser_tactics(db, ws.id, {h.tactic for h in rows if h.tactic}),
         "decides": service.decides(p),
         "orders": service.orders(p, ws),
+        "unlinked": unlinked(db, p, ws),
+        "links": links_investigations(p, ws),
     }
