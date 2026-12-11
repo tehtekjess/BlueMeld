@@ -1,48 +1,48 @@
 {
   "decides": false,
   "hypothesis": {
-    "at": "2026-12-10T15:06:54.043988Z",
+    "at": "2026-12-10T15:15:37.482679Z",
     "by": {
-      "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+      "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
       "name": "Ian Walsh"
     },
     "change": null,
     "decided_at": null,
     "decided_by": null,
-    "id": "phy_01M9J283CJ3GK623RFGP50FK6P",
+    "id": "phy_01M9J2R2HTZ3JD8ZW4T6JBY73X",
     "requirement_ids": [
-      "req_01M9J28393YN8QRJDFJ2FEZJ10"
+      "req_01M9J2R2EQPZ3PBFHP1QZT68EF"
     ],
     "state": "current",
     "tactic": "collection",
     "text": "The actor stages finance documents on the file servers before taking them",
-    "updated_at": "2026-12-10T15:06:54.043988Z",
+    "updated_at": "2026-12-10T15:15:37.482679Z",
     "verdict": "supported",
     "why": ""
   },
   "orders": true,
   "question": {
     "answer": {
-      "at": "2026-12-11T05:06:54.125043Z",
+      "at": "2026-12-11T05:15:37.554595Z",
       "by": {
-        "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+        "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
         "name": "Ian Walsh"
       },
       "text": "No."
     },
-    "at": "2026-12-10T15:36:54.125043Z",
+    "at": "2026-12-10T15:45:37.554595Z",
     "by": {
-      "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+      "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
       "name": "Ian Walsh"
     },
     "change": null,
     "decided_at": null,
     "decided_by": null,
-    "hypothesis_id": "phy_01M9J283CJ3GK623RFGP50FK6P",
-    "id": "pqn_01M9J283G4CMZ4T44591GMG88S",
+    "hypothesis_id": "phy_01M9J2R2HTZ3JD8ZW4T6JBY73X",
+    "id": "pqn_01M9J2R2MXM1T6VSAEB5AZ4W63",
     "investigations": [
       {
-        "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
+        "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
         "number": 1,
         "status": "open",
         "title": "Finance workstation beaconing to cdn-update-service[.]net",
@@ -51,13 +51,13 @@
     ],
     "level": "high",
     "owner": {
-      "id": "usr_01M9J280XZTNBSSY1JE422CQ10",
+      "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
       "name": "Lee Park"
     },
     "reopened": {
-      "at": "2026-12-11T07:06:54.125043Z",
+      "at": "2026-12-11T07:15:37.554595Z",
       "by": {
-        "id": "usr_01M9J28155FH9VXFZP9FTTEGD1",
+        "id": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
         "name": "Mara Okafor"
       },
       "why": "Only FS-01 was searched, and FS-02 holds the payroll share."
@@ -65,38 +65,39 @@
     "requirement": null,
     "rows": 4,
     "rows_answered": 1,
+    "rows_started": 3,
     "state": "current",
     "status": "reopened",
     "text": "Are there other archives on the file servers since 21 September?",
-    "updated_at": "2026-12-11T07:06:54.125043Z"
+    "updated_at": "2026-12-11T07:15:37.554595Z"
   },
   "requirement": null,
   "rows": [
     {
       "answer": {
-        "at": "2026-12-11T03:42:54.307454Z",
+        "at": "2026-12-11T03:51:37.709829Z",
         "by": {
-          "id": "usr_01M9J280XZTNBSSY1JE422CQ10",
+          "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
           "name": "Lee Park"
         },
         "text": "14 shares. Every user can write to three of them."
       },
-      "id": "prw_01M9J283JYNM8MKFQ8J8QKP9YN",
+      "id": "prw_01M9J2R2Q9B7BNSC84TMWW1P3D",
       "investigation": null,
       "sources": [
         {
           "gap": "",
-          "id": "psc_01M9J283JZ5WPR7XGC9YRV4PY7",
+          "id": "psc_01M9J2R2Q9BHHJDTHNJA2RM3Y1",
           "name": "File servers, hands on",
           "steps": [
             {
-              "at": "2026-12-11T03:36:54.306504Z",
+              "at": "2026-12-11T03:45:37.708850Z",
               "by": {
-                "id": "usr_01M9J280XZTNBSSY1JE422CQ10",
+                "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
                 "name": "Lee Park"
               },
               "cards": [],
-              "id": "pst_01M9J283JZMQ4DZ8RZCZYQZB01",
+              "id": "pst_01M9J2R2QA8AR9J1F4E9MJA1PG",
               "looking_for": "Shares where Everyone or Domain Users can change files",
               "note": "14 shares listed",
               "outcome": "done",
@@ -112,9 +113,9 @@
     },
     {
       "answer": null,
-      "id": "prw_01M9J283K7F8TB3WJE7E5CTHZM",
+      "id": "prw_01M9J2R2QJBYM2RFTS02EHT2SP",
       "investigation": {
-        "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
+        "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
         "number": 1,
         "status": "open",
         "title": "Finance workstation beaconing to cdn-update-service[.]net",
@@ -123,39 +124,39 @@
       "sources": [
         {
           "gap": "",
-          "id": "psc_01M9J283K819GE8WDKJXQ09T3C",
+          "id": "psc_01M9J2R2QMEWFMGC5VKT4D1N60",
           "name": "EDR, file events",
           "steps": [
             {
-              "at": "2026-12-11T04:36:54.317489Z",
+              "at": "2026-12-11T04:45:37.721883Z",
               "by": {
-                "id": "usr_01M9J280XZTNBSSY1JE422CQ10",
+                "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
                 "name": "Lee Park"
               },
               "cards": [
                 {
-                  "id": "crd_01M9J281T1SJNBAKMPBWS6Z247",
+                  "id": "crd_01M9J2R12PRCA98Y7R9J79Z5B5",
                   "label": "FS-01 security log: network logon over SMB"
                 },
                 {
-                  "id": "crd_01M9J281TAAPFG6FA7CHJ011YE",
+                  "id": "crd_01M9J2R12ZYCRHNTCMH8345KDZ",
                   "label": "7-Zip archiving the finance share"
                 }
               ],
-              "id": "pst_01M9J283K9WZMKE28GB5YQGSP7",
+              "id": "pst_01M9J2R2QNR8A1TMFBQN4Y7AJ1",
               "looking_for": "Archives in folders that users do not normally write to",
               "note": "3 archives in \\\\FS-01\\Finance\\tmp, written by j.moreno",
               "outcome": "found",
               "what": "file_create path:\"\\\\FS-0*\\*\" ext:(rar OR 7z OR zip) since:2026-09-21"
             },
             {
-              "at": "2026-12-11T07:42:54.319263Z",
+              "at": "2026-12-11T07:51:37.723592Z",
               "by": {
-                "id": "usr_01M9J280XZTNBSSY1JE422CQ10",
+                "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
                 "name": "Lee Park"
               },
               "cards": [],
-              "id": "pst_01M9J283K9X7J4W6N7MT69DGXT",
+              "id": "pst_01M9J2R2QNVC4GX25P6TRNSW2K",
               "looking_for": "A folder that gained more than 200 files in one day",
               "note": "",
               "outcome": "running",
@@ -165,17 +166,17 @@
         },
         {
           "gap": "File-share auditing is off",
-          "id": "psc_01M9J283K8A8GQWSSB2B8693QC",
+          "id": "psc_01M9J2R2QM8BN7D70VN1B7JK5Q",
           "name": "Windows Security log, FS-02",
           "steps": [
             {
-              "at": "2026-12-11T07:18:54.321005Z",
+              "at": "2026-12-11T07:27:37.725300Z",
               "by": {
-                "id": "usr_01M9J280XZTNBSSY1JE422CQ10",
+                "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
                 "name": "Lee Park"
               },
               "cards": [],
-              "id": "pst_01M9J283K9DFRBM32EMEEWQS4R",
+              "id": "pst_01M9J2R2QNADVBHAF03FY42XBD",
               "looking_for": "Writes to the payroll share by j.moreno",
               "note": "Nothing is logged: the client's IT will turn it on",
               "outcome": "cant",
@@ -200,19 +201,19 @@
     },
     {
       "answer": null,
-      "id": "prw_01M9J283KMM6SHP2JTMSSQACM5",
+      "id": "prw_01M9J2R2R0ZFAFH63BWF5EAJPX",
       "investigation": null,
       "sources": [
         {
           "gap": "",
-          "id": "psc_01M9J283KNXFNYGRPPMP9PRMW4",
+          "id": "psc_01M9J2R2R175FWXTPEYGN76HKC",
           "name": "EDR, file events",
           "steps": [
             {
               "at": null,
               "by": null,
               "cards": [],
-              "id": "pst_01M9J283KNS7X4594KQW7N3M59",
+              "id": "pst_01M9J2R2R1X59YHK06RCETGF48",
               "looking_for": "An account reading ten times its usual number of files",
               "note": "",
               "outcome": "todo",
@@ -233,22 +234,22 @@
     },
     {
       "answer": null,
-      "id": "prw_01M9J283KRCA4P1BQ1J6G4JQAM",
+      "id": "prw_01M9J2R2R4ZZ7ZF3FTCDMATGAH",
       "investigation": null,
       "sources": [
         {
           "gap": "",
-          "id": "psc_01M9J283KSFFPN6MJ92DA67N7F",
+          "id": "psc_01M9J2R2R4QA3D0QJ16KDNJDPE",
           "name": "EDR, process events",
           "steps": [
             {
-              "at": "2026-12-11T07:30:54.333067Z",
+              "at": "2026-12-11T07:39:37.736592Z",
               "by": {
-                "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+                "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
                 "name": "Ian Walsh"
               },
               "cards": [],
-              "id": "pst_01M9J283KS4P2P30HW38PEHNXA",
+              "id": "pst_01M9J2R2R5ANSXPX86FBSGNBEM",
               "looking_for": "7z.exe run by anyone but the backup service",
               "note": "FS-02 only: the backup service, at its usual times",
               "outcome": "nothing",
@@ -258,7 +259,7 @@
               "at": null,
               "by": null,
               "cards": [],
-              "id": "pst_01M9J283KSKX8YNR3M69K1VCX5",
+              "id": "pst_01M9J2R2R5VM7XV1SCMWF9C16H",
               "looking_for": "7z.exe run by anyone but the backup service",
               "note": "",
               "outcome": "todo",

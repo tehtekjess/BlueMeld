@@ -4,54 +4,54 @@
     {
       "closed_at": null,
       "confidence": "high",
-      "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
+      "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
       "iocs_here": [
         {
-          "id": "obs_01M9J281VHDR7V950NVV1JQC1M",
+          "id": "obs_01M9J2R13ZWXHP68PSQNFDCN1Q",
           "ioc": "yes",
           "type": "email",
           "value": "billing@invoices-portal.example"
         },
         {
-          "id": "obs_01M9J281VTYBJX2GKFRN7EB51H",
+          "id": "obs_01M9J2R1476KNKM0BA42P93RAS",
           "ioc": "yes",
           "type": "email_subject",
           "value": "Invoice 4471 overdue"
         },
         {
-          "id": "obs_01M9J281VYZZW6C21MTA6Q5F9A",
+          "id": "obs_01M9J2R14CYQES9NZFXQT2R82D",
           "ioc": "yes",
           "type": "file",
           "value": "Invoice_4471.docm"
         },
         {
-          "id": "obs_01M9J281W6YSJ2Q0ENKMG8BGEB",
+          "id": "obs_01M9J2R14P1TB051BWCWE8K00D",
           "ioc": "yes",
           "type": "hash",
           "value": "a0e9f5d64349fb13191bc781f81f42e1"
         },
         {
-          "id": "obs_01M9J281PM7APHKZQX4EAJEQ42",
+          "id": "obs_01M9J2R108J7DTQRH36902YXM4",
           "ioc": "yes",
           "type": "ip",
           "value": "198.51.100.23"
         },
         {
-          "id": "obs_01M9J281WEX4S7ZYDW4MEES6Z6",
+          "id": "obs_01M9J2R150QWSMQGXF7TP9DKKM",
           "ioc": "yes",
           "type": "ip",
           "value": "198.51.100.7"
         },
         {
-          "id": "obs_01M9J281W9YNX9RST3WQ6AKX3G",
+          "id": "obs_01M9J2R14SQJ51NYTRN8A76N7V",
           "ioc": "yes",
           "type": "url",
           "value": "http://cdn-update-service.net/update/stage2.bin"
         }
       ],
-      "last_activity_at": "2026-12-11T08:06:53.249568Z",
+      "last_activity_at": "2026-12-11T08:15:36.786765Z",
       "number": 1,
-      "opened_at": "2026-12-11T08:06:52.390285Z",
+      "opened_at": "2026-12-11T08:15:35.957552Z",
       "opened_by": "Alice Hunter",
       "origin": "observation",
       "status": "open",
@@ -61,78 +61,78 @@
       "ttps": [
         {
           "attack_id": "T1566.001",
-          "id": "ttp_01M9J2824JZFS2N2XR7J3N1W60",
+          "id": "ttp_01M9J2R1D7CDTJDB943KY7EWDS",
           "key": "BLUE1-T1",
           "status": "accepted",
           "tactic": "initial-access",
           "technique": "Spearphishing Attachment",
           "threat_actor": {
-            "id": "ta_01M9J281PZSZT2M4PFBZ98D0XX",
+            "id": "ta_01M9J2R10GWSHGAZY0MYR8VZDM",
             "is_default": false,
             "name": "INVOICE SPIDER"
           }
         },
         {
           "attack_id": "T1059.001",
-          "id": "ttp_01M9J2825KFNGFNEM4HA0XMZ20",
+          "id": "ttp_01M9J2R1ED4WC2MGK0MHJE25GH",
           "key": "BLUE1-T2",
           "status": "accepted",
           "tactic": "execution",
           "technique": "PowerShell",
           "threat_actor": {
-            "id": "ta_01M9J281PZSZT2M4PFBZ98D0XX",
+            "id": "ta_01M9J2R10GWSHGAZY0MYR8VZDM",
             "is_default": false,
             "name": "INVOICE SPIDER"
           }
         },
         {
           "attack_id": "T1071.001",
-          "id": "ttp_01M9J2826229DQXYZ86CXFCRR5",
+          "id": "ttp_01M9J2R1EYSMBKMNH35A0D13MD",
           "key": "BLUE1-T3",
           "status": "accepted",
           "tactic": "command-and-control",
           "technique": "Web Protocols",
           "threat_actor": {
-            "id": "ta_01M9J281PZSZT2M4PFBZ98D0XX",
+            "id": "ta_01M9J2R10GWSHGAZY0MYR8VZDM",
             "is_default": false,
             "name": "INVOICE SPIDER"
           }
         },
         {
           "attack_id": "T1021.002",
-          "id": "ttp_01M9J2826JP38TM7RGQ34K2S3F",
+          "id": "ttp_01M9J2R1FHQQBF5A5E5KNV6PZQ",
           "key": "BLUE1-T4",
           "status": "accepted",
           "tactic": "lateral-movement",
           "technique": "SMB/Windows Admin Shares",
           "threat_actor": {
-            "id": "ta_01M9J281PZSZT2M4PFBZ98D0XX",
+            "id": "ta_01M9J2R10GWSHGAZY0MYR8VZDM",
             "is_default": false,
             "name": "INVOICE SPIDER"
           }
         },
         {
           "attack_id": "T1560.001",
-          "id": "ttp_01M9J28270E3TKKKS7888S7Y41",
+          "id": "ttp_01M9J2R1G079E8V18J8MCW7BXC",
           "key": "BLUE1-T5",
           "status": "with_management",
           "tactic": "collection",
           "technique": "Archive via Utility",
           "threat_actor": {
-            "id": "ta_01M9J281PZSZT2M4PFBZ98D0XX",
+            "id": "ta_01M9J2R10GWSHGAZY0MYR8VZDM",
             "is_default": false,
             "name": "INVOICE SPIDER"
           }
         },
         {
           "attack_id": "T1048",
-          "id": "ttp_01M9J2827NWD24E3B7ZN4P6Z15",
+          "id": "ttp_01M9J2R1GPYCV8FKE1V11N2M4H",
           "key": "BLUE1-T6",
           "status": "intel_review",
           "tactic": "exfiltration",
           "technique": "Exfiltration Over Alternative Protocol",
           "threat_actor": {
-            "id": "ta_01M9J281PZSZT2M4PFBZ98D0XX",
+            "id": "ta_01M9J2R10GWSHGAZY0MYR8VZDM",
             "is_default": false,
             "name": "INVOICE SPIDER"
           }
@@ -142,11 +142,11 @@
     {
       "closed_at": null,
       "confidence": null,
-      "id": "inv_01M9J282J3CHFDQ5GS7KHQWEVA",
+      "id": "inv_01M9J2R1TMCRQNP6NQ5Q6J1WXQ",
       "iocs_here": [],
-      "last_activity_at": "2026-12-11T08:06:53.898380Z",
+      "last_activity_at": "2026-12-11T08:15:37.347312Z",
       "number": 2,
-      "opened_at": "2026-12-11T08:06:53.251451Z",
+      "opened_at": "2026-12-11T08:15:36.788374Z",
       "opened_by": "Alice Hunter",
       "origin": "observation",
       "status": "open",
@@ -156,13 +156,13 @@
       "ttps": [
         {
           "attack_id": "T1053.005",
-          "id": "ttp_01M9J282KG53M19XEB89T184J0",
+          "id": "ttp_01M9J2R1VVSTXZG7E3HXSMRMJC",
           "key": "BLUE1-T7",
           "status": "draft",
           "tactic": null,
           "technique": "Scheduled Task",
           "threat_actor": {
-            "id": "ta_01M9J280SK3D84FFV9367GSX60",
+            "id": "ta_01M9J2R0432TNQ1ZH1MS0XGKJG",
             "is_default": true,
             "name": "Unknown actor"
           }
@@ -172,11 +172,11 @@
     {
       "closed_at": null,
       "confidence": null,
-      "id": "inv_01M9J282MK05F1SSTHFN2N3ZB9",
+      "id": "inv_01M9J2R1WRQRW5Z2XHCWDE0PHY",
       "iocs_here": [],
-      "last_activity_at": "2026-12-11T08:06:53.416133Z",
+      "last_activity_at": "2026-12-11T08:15:36.927788Z",
       "number": 3,
-      "opened_at": "2026-12-11T08:06:53.331675Z",
+      "opened_at": "2026-12-11T08:15:36.856971Z",
       "opened_by": "Lee Park",
       "origin": "hypothesis",
       "status": "open",
@@ -186,13 +186,13 @@
       "ttps": [
         {
           "attack_id": "T1110.003",
-          "id": "ttp_01M9J282PDT03672Y63HSV43YH",
+          "id": "ttp_01M9J2R1YCPAKZH4FN7SCDGX0V",
           "key": "BLUE1-T8",
           "status": "submitted",
           "tactic": "credential-access",
           "technique": "Password Spraying",
           "threat_actor": {
-            "id": "ta_01M9J282MJSM0ACCYEQ0SEHKEA",
+            "id": "ta_01M9J2R1WQ5FW383DDYHX5FG93",
             "is_default": false,
             "name": "VPN sprayer (192.0.2.x)"
           }
@@ -202,11 +202,11 @@
     {
       "closed_at": null,
       "confidence": null,
-      "id": "inv_01M9J282QA4TGTF3EC4GS1Q7ED",
+      "id": "inv_01M9J2R1Z1GQZTQXSNH17GXKB0",
       "iocs_here": [],
-      "last_activity_at": "2026-12-11T08:06:53.896374Z",
+      "last_activity_at": "2026-12-11T08:15:37.344855Z",
       "number": 4,
-      "opened_at": "2026-12-11T08:06:53.418830Z",
+      "opened_at": "2026-12-11T08:15:36.929351Z",
       "opened_by": "Lee Park",
       "origin": "hypothesis",
       "status": "open",
@@ -216,13 +216,13 @@
       "ttps": [
         {
           "attack_id": "T1558.003",
-          "id": "ttp_01M9J282RMYTQXJDXBM4GGS0H9",
+          "id": "ttp_01M9J2R203T4CT560YKWQZNMYS",
           "key": "BLUE1-T9",
           "status": "with_management",
           "tactic": "credential-access",
           "technique": "Kerberoasting",
           "threat_actor": {
-            "id": "ta_01M9J280SK3D84FFV9367GSX60",
+            "id": "ta_01M9J2R0432TNQ1ZH1MS0XGKJG",
             "is_default": true,
             "name": "Unknown actor"
           }
@@ -232,11 +232,11 @@
     {
       "closed_at": null,
       "confidence": null,
-      "id": "inv_01M9J282VET34PMD6TZDRXFBP1",
+      "id": "inv_01M9J2R22894NZCNXYNQ3X0TZS",
       "iocs_here": [],
-      "last_activity_at": "2026-12-11T08:06:53.898393Z",
+      "last_activity_at": "2026-12-11T08:15:37.347327Z",
       "number": 5,
-      "opened_at": "2026-12-11T08:06:53.550641Z",
+      "opened_at": "2026-12-11T08:15:37.032872Z",
       "opened_by": "Alice Hunter",
       "origin": "observation",
       "status": "open",
@@ -249,124 +249,124 @@
   "campaigns": [
     {
       "board_ids": [
-        "inv_01M9J281Q6THN0TZ94RVFQP08K",
-        "inv_01M9J282J3CHFDQ5GS7KHQWEVA",
-        "inv_01M9J282VET34PMD6TZDRXFBP1"
+        "inv_01M9J2R10NF412SG5ZR8BVPB90",
+        "inv_01M9J2R1TMCRQNP6NQ5Q6J1WXQ",
+        "inv_01M9J2R22894NZCNXYNQ3X0TZS"
       ],
       "closed_at": null,
       "confidence": "likely",
-      "created_at": "2026-12-11T08:06:53.904337Z",
+      "created_at": "2026-12-11T08:15:37.353895Z",
       "created_by": {
         "cell": "team",
         "name": "Lee Park"
       },
       "draft": {
-        "at": "2026-12-11T08:06:53.959858Z",
+        "at": "2026-12-11T08:15:37.406517Z",
         "board_ids": [
-          "inv_01M9J281Q6THN0TZ94RVFQP08K",
-          "inv_01M9J282J3CHFDQ5GS7KHQWEVA",
-          "inv_01M9J282VET34PMD6TZDRXFBP1"
+          "inv_01M9J2R10NF412SG5ZR8BVPB90",
+          "inv_01M9J2R1TMCRQNP6NQ5Q6J1WXQ",
+          "inv_01M9J2R22894NZCNXYNQ3X0TZS"
         ],
         "pending": false,
         "source": "outline",
         "text": "3 boards are connected through cdn-update-service.net (#1, #2), CORP\\h.ali (#2, #5).\n#1 Finance workstation beaconing to cdn-update-service[.]net: Targeted data theft against finance: a tailored invoice lure, quick discovery of admin groups, a direct move to the finance share, and a password-protected archive (high confidence).\n#2 Suspicious scheduled task on WKS-HR-02: Persistence via a scheduled task that launches a second-stage binary.\n#5 RDP from an operations workstation to WKS-HR-02.\nTTP reports so far: T1566.001 Spearphishing Attachment, T1059.001 PowerShell, T1071.001 Web Protocols, T1021.002 SMB/Windows Admin Shares, T1560.001 Archive via Utility, T1048 Exfiltration Over Alternative Protocol, T1053.005 Scheduled Task.\nAlice Hunter linked #2 and #5: The RDP session to WKS-HR-02 came twenty minutes before the task."
       },
-      "id": "cmp_01M9J2836GT786P1GG5YFW9XCV",
+      "id": "cmp_01M9J2R2C9E8MFNPF2E1G3AA19",
       "name": "Invoice lure to an HR foothold",
       "status": "open",
       "theory_by": null,
       "theory_mode": "ai",
       "theory_text": "",
       "threat_actor": {
-        "id": "ta_01M9J281PZSZT2M4PFBZ98D0XX",
+        "id": "ta_01M9J2R10GWSHGAZY0MYR8VZDM",
         "is_default": false,
         "name": "INVOICE SPIDER"
       },
-      "threat_actor_id": "ta_01M9J281PZSZT2M4PFBZ98D0XX",
-      "updated_at": "2026-12-11T08:06:53.959872Z"
+      "threat_actor_id": "ta_01M9J2R10GWSHGAZY0MYR8VZDM",
+      "updated_at": "2026-12-11T08:15:37.406527Z"
     }
   ],
   "edges": [
     {
-      "board": "inv_01M9J281Q6THN0TZ94RVFQP08K",
-      "observable": "obs_01M9J281PAFCBBJR5CVK1TK5EX",
+      "board": "inv_01M9J2R10NF412SG5ZR8BVPB90",
+      "observable": "obs_01M9J2R101WCT5J3H2HAAA2GYA",
       "role": "connection destination",
-      "since": "2026-12-11T08:06:52.545696Z"
+      "since": "2026-12-11T08:15:36.080237Z"
     },
     {
-      "board": "inv_01M9J281Q6THN0TZ94RVFQP08K",
-      "observable": "obs_01M9J281W337BHAGTG4EE43C0D",
+      "board": "inv_01M9J2R10NF412SG5ZR8BVPB90",
+      "observable": "obs_01M9J2R14J3QP2H2T826WMGE5J",
       "role": "connection destination",
-      "since": "2026-12-11T08:06:52.548747Z"
+      "since": "2026-12-11T08:15:36.083828Z"
     },
     {
-      "board": "inv_01M9J282J3CHFDQ5GS7KHQWEVA",
-      "observable": "obs_01M9J282JWEW2299KHEVX91GBZ",
+      "board": "inv_01M9J2R1TMCRQNP6NQ5Q6J1WXQ",
+      "observable": "obs_01M9J2R1VAF2WSV1SD69NYEDSM",
       "role": "account used",
-      "since": "2026-12-11T08:06:53.278499Z"
+      "since": "2026-12-11T08:15:36.812131Z"
     },
     {
-      "board": "inv_01M9J282MK05F1SSTHFN2N3ZB9",
-      "observable": "obs_01M9J282N3VBF9A5E4FQHX95H8",
+      "board": "inv_01M9J2R1WRQRW5Z2XHCWDE0PHY",
+      "observable": "obs_01M9J2R1X807STDSZYA87WNKJF",
       "role": "sign-in source",
-      "since": "2026-12-11T08:06:53.348608Z"
+      "since": "2026-12-11T08:15:36.874563Z"
     },
     {
-      "board": "inv_01M9J282MK05F1SSTHFN2N3ZB9",
-      "observable": "obs_01M9J282N6GQ3XBRR325NT2JPR",
+      "board": "inv_01M9J2R1WRQRW5Z2XHCWDE0PHY",
+      "observable": "obs_01M9J2R1XCCGBCT6W25VBB0E9E",
       "role": "account used",
-      "since": "2026-12-11T08:06:53.351485Z"
+      "since": "2026-12-11T08:15:36.878329Z"
     },
     {
-      "board": "inv_01M9J282VET34PMD6TZDRXFBP1",
-      "observable": "obs_01M9J282JWEW2299KHEVX91GBZ",
+      "board": "inv_01M9J2R22894NZCNXYNQ3X0TZS",
+      "observable": "obs_01M9J2R1VAF2WSV1SD69NYEDSM",
       "role": "account used",
-      "since": "2026-12-11T08:06:53.567895Z"
+      "since": "2026-12-11T08:15:37.049004Z"
     },
     {
-      "board": "inv_01M9J282J3CHFDQ5GS7KHQWEVA",
-      "observable": "obs_01M9J281W337BHAGTG4EE43C0D",
+      "board": "inv_01M9J2R1TMCRQNP6NQ5Q6J1WXQ",
+      "observable": "obs_01M9J2R14J3QP2H2T826WMGE5J",
       "role": "tagged",
-      "since": "2026-12-11T08:06:53.878021Z"
+      "since": "2026-12-11T08:15:37.327728Z"
     },
     {
-      "board": "inv_01M9J282QA4TGTF3EC4GS1Q7ED",
-      "observable": "obs_01M9J282N6GQ3XBRR325NT2JPR",
+      "board": "inv_01M9J2R1Z1GQZTQXSNH17GXKB0",
+      "observable": "obs_01M9J2R1XCCGBCT6W25VBB0E9E",
       "role": "tagged",
-      "since": "2026-12-11T08:06:53.895892Z"
+      "since": "2026-12-11T08:15:37.344373Z"
     }
   ],
   "groups": [
     {
       "also": [],
       "board_ids": [
-        "inv_01M9J281Q6THN0TZ94RVFQP08K",
-        "inv_01M9J282J3CHFDQ5GS7KHQWEVA",
-        "inv_01M9J282VET34PMD6TZDRXFBP1"
+        "inv_01M9J2R10NF412SG5ZR8BVPB90",
+        "inv_01M9J2R1TMCRQNP6NQ5Q6J1WXQ",
+        "inv_01M9J2R22894NZCNXYNQ3X0TZS"
       ],
-      "campaign_id": "cmp_01M9J2836GT786P1GG5YFW9XCV",
+      "campaign_id": "cmp_01M9J2R2C9E8MFNPF2E1G3AA19",
       "closed": false,
-      "id": "cmp_01M9J2836GT786P1GG5YFW9XCV",
+      "id": "cmp_01M9J2R2C9E8MFNPF2E1G3AA19",
       "new_since_closed": [],
       "observable_ids": [
-        "obs_01M9J281PAFCBBJR5CVK1TK5EX",
-        "obs_01M9J281W337BHAGTG4EE43C0D",
-        "obs_01M9J282JWEW2299KHEVX91GBZ"
+        "obs_01M9J2R101WCT5J3H2HAAA2GYA",
+        "obs_01M9J2R14J3QP2H2T826WMGE5J",
+        "obs_01M9J2R1VAF2WSV1SD69NYEDSM"
       ]
     },
     {
       "also": [],
       "board_ids": [
-        "inv_01M9J282MK05F1SSTHFN2N3ZB9",
-        "inv_01M9J282QA4TGTF3EC4GS1Q7ED"
+        "inv_01M9J2R1WRQRW5Z2XHCWDE0PHY",
+        "inv_01M9J2R1Z1GQZTQXSNH17GXKB0"
       ],
       "campaign_id": null,
       "closed": false,
-      "id": "grp:inv_01M9J282MK05F1SSTHFN2N3ZB9",
+      "id": "grp:inv_01M9J2R1WRQRW5Z2XHCWDE0PHY",
       "new_since_closed": [],
       "observable_ids": [
-        "obs_01M9J282N3VBF9A5E4FQHX95H8",
-        "obs_01M9J282N6GQ3XBRR325NT2JPR"
+        "obs_01M9J2R1X807STDSZYA87WNKJF",
+        "obs_01M9J2R1XCCGBCT6W25VBB0E9E"
       ]
     }
   ],
@@ -374,19 +374,19 @@
   "links": [
     {
       "by": "Alice Hunter",
-      "from": "inv_01M9J282J3CHFDQ5GS7KHQWEVA",
+      "from": "inv_01M9J2R1TMCRQNP6NQ5Q6J1WXQ",
       "id": 1,
       "note": "The RDP session to WKS-HR-02 came twenty minutes before the task.",
       "relation": "same_campaign",
-      "since": "2026-12-11T08:06:53.898039Z",
-      "to": "inv_01M9J282VET34PMD6TZDRXFBP1"
+      "since": "2026-12-11T08:15:37.346889Z",
+      "to": "inv_01M9J2R22894NZCNXYNQ3X0TZS"
     }
   ],
   "observables": [
     {
       "boards": 2,
-      "first_seen": "2026-12-11T08:06:52.547513Z",
-      "id": "obs_01M9J281W337BHAGTG4EE43C0D",
+      "first_seen": "2026-12-11T08:15:36.082247Z",
+      "id": "obs_01M9J2R14J3QP2H2T826WMGE5J",
       "ioc": "yes",
       "subtype": "fqdn",
       "type": "domain",
@@ -394,8 +394,8 @@
     },
     {
       "boards": 1,
-      "first_seen": "2026-12-11T08:06:53.347358Z",
-      "id": "obs_01M9J282N3VBF9A5E4FQHX95H8",
+      "first_seen": "2026-12-11T08:15:36.872963Z",
+      "id": "obs_01M9J2R1X807STDSZYA87WNKJF",
       "ioc": "unassessed",
       "subtype": "ipv4",
       "type": "ip",
@@ -403,8 +403,8 @@
     },
     {
       "boards": 1,
-      "first_seen": "2026-12-11T08:06:52.362164Z",
-      "id": "obs_01M9J281PAFCBBJR5CVK1TK5EX",
+      "first_seen": "2026-12-11T08:15:35.937406Z",
+      "id": "obs_01M9J2R101WCT5J3H2HAAA2GYA",
       "ioc": "yes",
       "subtype": "ipv4",
       "type": "ip",
@@ -412,8 +412,8 @@
     },
     {
       "boards": 2,
-      "first_seen": "2026-12-11T08:06:53.276945Z",
-      "id": "obs_01M9J282JWEW2299KHEVX91GBZ",
+      "first_seen": "2026-12-11T08:15:36.810408Z",
+      "id": "obs_01M9J2R1VAF2WSV1SD69NYEDSM",
       "ioc": "unassessed",
       "subtype": "domain_account",
       "type": "user",
@@ -421,8 +421,8 @@
     },
     {
       "boards": 2,
-      "first_seen": "2026-12-11T08:06:53.350352Z",
-      "id": "obs_01M9J282N6GQ3XBRR325NT2JPR",
+      "first_seen": "2026-12-11T08:15:36.876920Z",
+      "id": "obs_01M9J2R1XCCGBCT6W25VBB0E9E",
       "ioc": "unassessed",
       "subtype": "username",
       "type": "user",
@@ -431,41 +431,41 @@
   ],
   "positions": {},
   "questions": {
-    "campaign:cmp_01M9J2836GT786P1GG5YFW9XCV": {
+    "campaign:cmp_01M9J2R2C9E8MFNPF2E1G3AA19": {
       "open": 1,
       "total": 1
     },
-    "investigation:inv_01M9J282QA4TGTF3EC4GS1Q7ED": {
+    "investigation:inv_01M9J2R1Z1GQZTQXSNH17GXKB0": {
       "open": 1,
       "total": 1
     },
-    "observable:obs_01M9J281PAFCBBJR5CVK1TK5EX": {
+    "observable:obs_01M9J2R101WCT5J3H2HAAA2GYA": {
       "open": 1,
       "total": 1
     },
-    "observable:obs_01M9J282N3VBF9A5E4FQHX95H8": {
+    "observable:obs_01M9J2R1X807STDSZYA87WNKJF": {
       "open": 0,
       "total": 1
     }
   },
   "range": {
-    "first": "2026-12-11T08:06:52.390285Z",
-    "last": "2026-12-11T08:06:53.898393Z"
+    "first": "2026-12-11T08:15:35.957552Z",
+    "last": "2026-12-11T08:15:37.347327Z"
   },
   "relations": [],
   "suggestions": [
     {
-      "card_id": "crd_01M9J2835PQV6MPSK1RPTVZ4D9",
-      "id": "sug:inv_01M9J282VET34PMD6TZDRXFBP1:obs_01M9J281PAFCBBJR5CVK1TK5EX",
-      "investigation_id": "inv_01M9J282VET34PMD6TZDRXFBP1",
-      "observable_id": "obs_01M9J281PAFCBBJR5CVK1TK5EX",
+      "card_id": "crd_01M9J2R2BG4RXSKFGD0RJJ5KW7",
+      "id": "sug:inv_01M9J2R22894NZCNXYNQ3X0TZS:obs_01M9J2R101WCT5J3H2HAAA2GYA",
+      "investigation_id": "inv_01M9J2R22894NZCNXYNQ3X0TZS",
+      "observable_id": "obs_01M9J2R101WCT5J3H2HAAA2GYA",
       "reason": "203.0.113.44 appears in a card on #5 but isn't tagged there; #1 tagged it."
     },
     {
-      "card_id": "crd_01M9J2835XN5NXCJSSTQH9VVG0",
-      "id": "sug:inv_01M9J282QA4TGTF3EC4GS1Q7ED:obs_01M9J282N3VBF9A5E4FQHX95H8",
-      "investigation_id": "inv_01M9J282QA4TGTF3EC4GS1Q7ED",
-      "observable_id": "obs_01M9J282N3VBF9A5E4FQHX95H8",
+      "card_id": "crd_01M9J2R2BQCA1WR0JE5Z2C106H",
+      "id": "sug:inv_01M9J2R1Z1GQZTQXSNH17GXKB0:obs_01M9J2R1X807STDSZYA87WNKJF",
+      "investigation_id": "inv_01M9J2R1Z1GQZTQXSNH17GXKB0",
+      "observable_id": "obs_01M9J2R1X807STDSZYA87WNKJF",
       "reason": "192.0.2.200 appears in a card on #4 but isn't tagged there; #3 tagged it."
     }
   ]

@@ -38,7 +38,7 @@
       }
     ],
     "name": "Base template",
-    "updated_at": "2026-12-11T08:06:51.449494Z"
+    "updated_at": "2026-12-11T08:15:35.061868Z"
   },
   {
     "attack_id": "T1003.001",
@@ -85,7 +85,7 @@
       }
     ],
     "name": "LSASS Memory",
-    "updated_at": "2026-12-11T08:06:51.449513Z"
+    "updated_at": "2026-12-11T08:15:35.061885Z"
   },
   {
     "attack_id": "T1018",
@@ -110,7 +110,7 @@
       }
     ],
     "name": "Remote System Discovery",
-    "updated_at": "2026-12-11T08:06:51.449517Z"
+    "updated_at": "2026-12-11T08:15:35.061888Z"
   },
   {
     "attack_id": "T1021.001",
@@ -138,7 +138,7 @@
       }
     ],
     "name": "Remote Desktop Protocol",
-    "updated_at": "2026-12-11T08:06:51.449510Z"
+    "updated_at": "2026-12-11T08:15:35.061881Z"
   },
   {
     "attack_id": "T1021.002",
@@ -172,7 +172,7 @@
       }
     ],
     "name": "SMB/Windows Admin Shares",
-    "updated_at": "2026-12-11T08:06:51.449510Z"
+    "updated_at": "2026-12-11T08:15:35.061882Z"
   },
   {
     "attack_id": "T1021.006",
@@ -200,7 +200,7 @@
       }
     ],
     "name": "Windows Remote Management",
-    "updated_at": "2026-12-11T08:06:51.449511Z"
+    "updated_at": "2026-12-11T08:15:35.061883Z"
   },
   {
     "attack_id": "T1041",
@@ -224,7 +224,7 @@
       }
     ],
     "name": "Exfiltration Over C2 Channel",
-    "updated_at": "2026-12-11T08:06:51.449519Z"
+    "updated_at": "2026-12-11T08:15:35.061891Z"
   },
   {
     "attack_id": "T1048",
@@ -274,7 +274,7 @@
       }
     ],
     "name": "Exfiltration Over Alternative Protocol",
-    "updated_at": "2026-12-11T08:06:51.449518Z"
+    "updated_at": "2026-12-11T08:15:35.061890Z"
   },
   {
     "attack_id": "T1053.005",
@@ -318,7 +318,7 @@
       }
     ],
     "name": "Scheduled Task",
-    "updated_at": "2026-12-11T08:06:51.449515Z"
+    "updated_at": "2026-12-11T08:15:35.061886Z"
   },
   {
     "attack_id": "T1059.001",
@@ -378,7 +378,7 @@
       }
     ],
     "name": "PowerShell",
-    "updated_at": "2026-12-11T08:06:51.449503Z"
+    "updated_at": "2026-12-11T08:15:35.061875Z"
   },
   {
     "attack_id": "T1059.003",
@@ -428,7 +428,7 @@
       }
     ],
     "name": "Windows Command Shell",
-    "updated_at": "2026-12-11T08:06:51.449504Z"
+    "updated_at": "2026-12-11T08:15:35.061876Z"
   },
   {
     "attack_id": "T1071.001",
@@ -498,7 +498,7 @@
       }
     ],
     "name": "Web Protocols",
-    "updated_at": "2026-12-11T08:06:51.449507Z"
+    "updated_at": "2026-12-11T08:15:35.061879Z"
   },
   {
     "attack_id": "T1071.004",
@@ -530,7 +530,7 @@
       }
     ],
     "name": "DNS",
-    "updated_at": "2026-12-11T08:06:51.449508Z"
+    "updated_at": "2026-12-11T08:15:35.061880Z"
   },
   {
     "attack_id": "T1078",
@@ -562,7 +562,7 @@
       }
     ],
     "name": "Valid Accounts",
-    "updated_at": "2026-12-11T08:06:51.449512Z"
+    "updated_at": "2026-12-11T08:15:35.061883Z"
   },
   {
     "attack_id": "T1082",
@@ -578,7 +578,7 @@
       }
     ],
     "name": "System Information Discovery",
-    "updated_at": "2026-12-11T08:06:51.449517Z"
+    "updated_at": "2026-12-11T08:15:35.061889Z"
   },
   {
     "attack_id": "T1087.002",
@@ -603,7 +603,7 @@
       }
     ],
     "name": "Domain Account",
-    "updated_at": "2026-12-11T08:06:51.449516Z"
+    "updated_at": "2026-12-11T08:15:35.061888Z"
   },
   {
     "attack_id": "T1090",
@@ -632,7 +632,7 @@
       }
     ],
     "name": "Proxy",
-    "updated_at": "2026-12-11T08:06:51.449509Z"
+    "updated_at": "2026-12-11T08:15:35.061881Z"
   },
   {
     "attack_id": "T1105",
@@ -683,7 +683,7 @@
       }
     ],
     "name": "Ingress Tool Transfer",
-    "updated_at": "2026-12-11T08:06:51.449507Z"
+    "updated_at": "2026-12-11T08:15:35.061878Z"
   },
   {
     "attack_id": "T1110.001",
@@ -716,7 +716,7 @@
       }
     ],
     "name": "Password Guessing",
-    "updated_at": "2026-12-11T08:06:51.449512Z"
+    "updated_at": "2026-12-11T08:15:35.061884Z"
   },
   {
     "attack_id": "T1110.003",
@@ -755,7 +755,7 @@
       }
     ],
     "name": "Password Spraying",
-    "updated_at": "2026-12-11T08:06:51.449513Z"
+    "updated_at": "2026-12-11T08:15:35.061884Z"
   },
   {
     "attack_id": "T1133",
@@ -805,7 +805,7 @@
       }
     ],
     "name": "External Remote Services",
-    "updated_at": "2026-12-11T08:06:51.449506Z"
+    "updated_at": "2026-12-11T08:15:35.061878Z"
   },
   {
     "attack_id": "T1190",
@@ -862,7 +862,7 @@
       }
     ],
     "name": "Exploit Public-Facing Application",
-    "updated_at": "2026-12-11T08:06:51.449505Z"
+    "updated_at": "2026-12-11T08:15:35.061877Z"
   },
   {
     "attack_id": "T1204.002",
@@ -910,7 +910,7 @@
       }
     ],
     "name": "Malicious File",
-    "updated_at": "2026-12-11T08:06:51.449505Z"
+    "updated_at": "2026-12-11T08:15:35.061876Z"
   },
   {
     "attack_id": "T1486",
@@ -947,7 +947,7 @@
       }
     ],
     "name": "Data Encrypted for Impact",
-    "updated_at": "2026-12-11T08:06:51.449520Z"
+    "updated_at": "2026-12-11T08:15:35.061892Z"
   },
   {
     "attack_id": "T1543.003",
@@ -982,7 +982,7 @@
       }
     ],
     "name": "Windows Service",
-    "updated_at": "2026-12-11T08:06:51.449515Z"
+    "updated_at": "2026-12-11T08:15:35.061887Z"
   },
   {
     "attack_id": "T1547.001",
@@ -1021,7 +1021,7 @@
       }
     ],
     "name": "Registry Run Keys / Startup Folder",
-    "updated_at": "2026-12-11T08:06:51.449516Z"
+    "updated_at": "2026-12-11T08:15:35.061887Z"
   },
   {
     "attack_id": "T1558.003",
@@ -1060,7 +1060,7 @@
       }
     ],
     "name": "Kerberoasting",
-    "updated_at": "2026-12-11T08:06:51.449514Z"
+    "updated_at": "2026-12-11T08:15:35.061885Z"
   },
   {
     "attack_id": "T1560.001",
@@ -1120,7 +1120,7 @@
       }
     ],
     "name": "Archive via Utility",
-    "updated_at": "2026-12-11T08:06:51.449518Z"
+    "updated_at": "2026-12-11T08:15:35.061890Z"
   },
   {
     "attack_id": "T1566",
@@ -1198,7 +1198,7 @@
       }
     ],
     "name": "Phishing",
-    "updated_at": "2026-12-11T08:06:51.449501Z"
+    "updated_at": "2026-12-11T08:15:35.061873Z"
   },
   {
     "attack_id": "T1566.001",
@@ -1235,7 +1235,7 @@
       }
     ],
     "name": "Spearphishing Attachment",
-    "updated_at": "2026-12-11T08:06:51.449502Z"
+    "updated_at": "2026-12-11T08:15:35.061873Z"
   },
   {
     "attack_id": "T1566.002",
@@ -1262,7 +1262,7 @@
       }
     ],
     "name": "Spearphishing Link",
-    "updated_at": "2026-12-11T08:06:51.449502Z"
+    "updated_at": "2026-12-11T08:15:35.061874Z"
   },
   {
     "attack_id": "T1566.003",
@@ -1302,7 +1302,7 @@
       }
     ],
     "name": "Spearphishing via Service",
-    "updated_at": "2026-12-11T08:06:51.449503Z"
+    "updated_at": "2026-12-11T08:15:35.061875Z"
   },
   {
     "attack_id": "T1567.002",
@@ -1348,7 +1348,7 @@
       }
     ],
     "name": "Exfiltration to Cloud Storage",
-    "updated_at": "2026-12-11T08:06:51.449520Z"
+    "updated_at": "2026-12-11T08:15:35.061891Z"
   },
   {
     "attack_id": "T1573",
@@ -1392,6 +1392,6 @@
       }
     ],
     "name": "Encrypted Channel",
-    "updated_at": "2026-12-11T08:06:51.449508Z"
+    "updated_at": "2026-12-11T08:15:35.061880Z"
   }
 ]

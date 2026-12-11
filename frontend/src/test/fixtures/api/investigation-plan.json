@@ -3,26 +3,26 @@
   "questions": [
     {
       "answer": null,
-      "at": "2026-12-10T13:06:54.125043Z",
+      "at": "2026-12-10T13:15:37.554595Z",
       "by": {
-        "id": "usr_01M9J28155FH9VXFZP9FTTEGD1",
+        "id": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
         "name": "Mara Okafor"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283C2B2TMF0F405PV8X48",
-      "id": "pqn_01M9J283FJVV3KA1NBQPRXHQCG",
+      "hypothesis_id": "phy_01M9J2R2HCCKP4E2MV933Q1J3Z",
+      "id": "pqn_01M9J2R2MGFMA6EJB44QFDPH48",
       "investigations": [
         {
-          "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
+          "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
           "number": 1,
           "status": "open",
           "title": "Finance workstation beaconing to cdn-update-service[.]net",
           "ttp_reports": 6
         },
         {
-          "id": "inv_01M9J282J3CHFDQ5GS7KHQWEVA",
+          "id": "inv_01M9J2R1TMCRQNP6NQ5Q6J1WXQ",
           "number": 2,
           "status": "open",
           "title": "Suspicious scheduled task on WKS-HR-02",
@@ -35,6 +35,7 @@
       "requirement": null,
       "rows": 0,
       "rows_answered": 0,
+      "rows_started": 0,
       "state": "current",
       "status": "open",
       "text": "Does upd.exe on WKS-HR-02 match the loader on WKS-FIN-07?",
@@ -42,24 +43,24 @@
         "kind": "hypothesis",
         "text": "The actor keeps a way back in through scheduled tasks"
       },
-      "updated_at": "2026-12-11T06:06:54.125043Z",
+      "updated_at": "2026-12-11T06:15:37.554595Z",
       "worked_rows": []
     },
     {
       "answer": null,
-      "at": "2026-12-10T14:36:54.125043Z",
+      "at": "2026-12-10T14:45:37.554595Z",
       "by": {
-        "id": "usr_01M9J28155FH9VXFZP9FTTEGD1",
+        "id": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
         "name": "Mara Okafor"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283C6SG4JB9KSP2WTDJZ7",
-      "id": "pqn_01M9J283FRCEAMP5AS23P69YBQ",
+      "hypothesis_id": "phy_01M9J2R2HG82RCVR2NN0QQZCPQ",
+      "id": "pqn_01M9J2R2MMTNXE8CCKDH8N3B91",
       "investigations": [
         {
-          "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
+          "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
           "number": 1,
           "status": "open",
           "title": "Finance workstation beaconing to cdn-update-service[.]net",
@@ -68,13 +69,14 @@
       ],
       "level": "high",
       "owner": {
-        "id": "usr_01M9J280W5J760T2CDTB0ESZTV",
+        "id": "usr_01M9J2R06P9Z937KPEG767A726",
         "name": "Alice Hunter"
       },
       "reopened": null,
       "requirement": null,
       "rows": 2,
       "rows_answered": 0,
+      "rows_started": 2,
       "state": "current",
       "status": "open",
       "text": "Where else has j.moreno's account signed in since 21 September?",
@@ -82,38 +84,41 @@
         "kind": "hypothesis",
         "text": "The actor moves with j.moreno's account over SMB and RDP"
       },
-      "updated_at": "2026-12-11T07:54:54.125043Z",
+      "updated_at": "2026-12-11T08:03:37.554595Z",
       "worked_rows": [
         {
           "answered": false,
-          "id": "prw_01M9J283JG0CWAK25QC63600QJ",
+          "id": "prw_01M9J2R2PTF941RYJRMMTYZ15M",
           "number": 1,
+          "outcomes": [
+            "running"
+          ],
           "text": "Which machines has j.moreno signed in to since 21 September?"
         }
       ]
     },
     {
       "answer": {
-        "at": "2026-12-11T05:06:54.125043Z",
+        "at": "2026-12-11T05:15:37.554595Z",
         "by": {
-          "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+          "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
           "name": "Ian Walsh"
         },
         "text": "No."
       },
-      "at": "2026-12-10T15:36:54.125043Z",
+      "at": "2026-12-10T15:45:37.554595Z",
       "by": {
-        "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+        "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
         "name": "Ian Walsh"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283CJ3GK623RFGP50FK6P",
-      "id": "pqn_01M9J283G4CMZ4T44591GMG88S",
+      "hypothesis_id": "phy_01M9J2R2HTZ3JD8ZW4T6JBY73X",
+      "id": "pqn_01M9J2R2MXM1T6VSAEB5AZ4W63",
       "investigations": [
         {
-          "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
+          "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
           "number": 1,
           "status": "open",
           "title": "Finance workstation beaconing to cdn-update-service[.]net",
@@ -122,13 +127,13 @@
       ],
       "level": "high",
       "owner": {
-        "id": "usr_01M9J280XZTNBSSY1JE422CQ10",
+        "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
         "name": "Lee Park"
       },
       "reopened": {
-        "at": "2026-12-11T07:06:54.125043Z",
+        "at": "2026-12-11T07:15:37.554595Z",
         "by": {
-          "id": "usr_01M9J28155FH9VXFZP9FTTEGD1",
+          "id": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
           "name": "Mara Okafor"
         },
         "why": "Only FS-01 was searched, and FS-02 holds the payroll share."
@@ -136,6 +141,7 @@
       "requirement": null,
       "rows": 4,
       "rows_answered": 1,
+      "rows_started": 3,
       "state": "current",
       "status": "reopened",
       "text": "Are there other archives on the file servers since 21 September?",
@@ -143,31 +149,36 @@
         "kind": "hypothesis",
         "text": "The actor stages finance documents on the file servers before taking them"
       },
-      "updated_at": "2026-12-11T07:06:54.125043Z",
+      "updated_at": "2026-12-11T07:15:37.554595Z",
       "worked_rows": [
         {
           "answered": false,
-          "id": "prw_01M9J283K7F8TB3WJE7E5CTHZM",
+          "id": "prw_01M9J2R2QJBYM2RFTS02EHT2SP",
           "number": 2,
+          "outcomes": [
+            "found",
+            "running",
+            "cant"
+          ],
           "text": "Were archives or large folders created on those shares since 21 September?"
         }
       ]
     },
     {
       "answer": null,
-      "at": "2026-12-10T17:36:54.125043Z",
+      "at": "2026-12-10T17:45:37.554595Z",
       "by": {
-        "id": "usr_01M9J28155FH9VXFZP9FTTEGD1",
+        "id": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
         "name": "Mara Okafor"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283CW3NF6D36MWYCGCYAH",
-      "id": "pqn_01M9J283GDSNTSDDWQ9FECQRTY",
+      "hypothesis_id": "phy_01M9J2R2J5NC4M7SWYKNQ9VF2A",
+      "id": "pqn_01M9J2R2N5RAD9PGX36M5PK8XC",
       "investigations": [
         {
-          "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
+          "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
           "number": 1,
           "status": "open",
           "title": "Finance workstation beaconing to cdn-update-service[.]net",
@@ -176,13 +187,14 @@
       ],
       "level": "high",
       "owner": {
-        "id": "usr_01M9J280XZTNBSSY1JE422CQ10",
+        "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
         "name": "Lee Park"
       },
       "reopened": null,
       "requirement": null,
       "rows": 1,
       "rows_answered": 0,
+      "rows_started": 1,
       "state": "current",
       "status": "open",
       "text": "Did anything else leave for 198.51.100.23, or for addresses like it?",
@@ -190,31 +202,31 @@
         "kind": "hypothesis",
         "text": "The actor takes data out over HTTPS to 198.51.100.23"
       },
-      "updated_at": "2026-12-11T07:30:54.125043Z",
+      "updated_at": "2026-12-11T07:39:37.554595Z",
       "worked_rows": []
     },
     {
       "answer": {
-        "at": "2026-12-10T07:06:54.125043Z",
+        "at": "2026-12-10T07:15:37.554595Z",
         "by": {
-          "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+          "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
           "name": "Ian Walsh"
         },
         "text": "Yes: WKS-FIN-07 to 203.0.113.44, every 60 seconds."
       },
-      "at": "2026-12-10T06:06:54.125043Z",
+      "at": "2026-12-10T06:15:37.554595Z",
       "by": {
-        "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+        "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
         "name": "Ian Walsh"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283CQQYBXJDSY02ZM1SHJ",
-      "id": "pqn_01M9J283ERNRSZ2GZX9Y1CCKNT",
+      "hypothesis_id": "phy_01M9J2R2J0YPCX5N72S5WN361Z",
+      "id": "pqn_01M9J2R2KR24ZPT6Y6H1YD9NR2",
       "investigations": [
         {
-          "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
+          "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
           "number": 1,
           "status": "open",
           "title": "Finance workstation beaconing to cdn-update-service[.]net",
@@ -223,13 +235,14 @@
       ],
       "level": "medium",
       "owner": {
-        "id": "usr_01M9J280W5J760T2CDTB0ESZTV",
+        "id": "usr_01M9J2R06P9Z937KPEG767A726",
         "name": "Alice Hunter"
       },
       "reopened": null,
       "requirement": null,
       "rows": 2,
       "rows_answered": 2,
+      "rows_started": 2,
       "state": "current",
       "status": "answered",
       "text": "Is any machine calling out at regular intervals?",
@@ -237,18 +250,24 @@
         "kind": "hypothesis",
         "text": "The actor still controls WKS-FIN-07 from outside"
       },
-      "updated_at": "2026-12-10T07:06:54.125043Z",
+      "updated_at": "2026-12-10T07:15:37.554595Z",
       "worked_rows": [
         {
           "answered": true,
-          "id": "prw_01M9J283M0XZEYECNJEHF22P54",
+          "id": "prw_01M9J2R2RBZ7VEVXYQM6AWGGX4",
           "number": 1,
+          "outcomes": [
+            "found"
+          ],
           "text": "Which hosts connect out at a fixed interval?"
         },
         {
           "answered": true,
-          "id": "prw_01M9J283M8GNDVCNGHCEDP23JV",
+          "id": "prw_01M9J2R2RJ84ADKVQ94QVM4BFE",
           "number": 2,
+          "outcomes": [
+            "nothing"
+          ],
           "text": "Does anything else talk to 203.0.113.44?"
         }
       ]

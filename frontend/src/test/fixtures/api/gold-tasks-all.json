@@ -3,7 +3,7 @@
     "action_type": {
       "enabled": true,
       "executor_group": "gold",
-      "id": "act_01M9J280S3WQ0TFSJ9EWPB0AD1",
+      "id": "act_01M9J2R03R8VRJRDV8NPM7C392",
       "key": "block_ip_firewall",
       "label": "Block IP or CIDR at the firewall",
       "needs_customer_approval": false,
@@ -12,79 +12,79 @@
     },
     "approved_scope": null,
     "authority": {
-      "at": "2026-12-11T08:06:52.731440Z",
+      "at": "2026-12-11T08:15:36.271874Z",
       "by": "Mara Okafor",
       "kind": "delegated",
       "ref": "",
       "via": null
     },
-    "containment_event_id": "evt_01M9J28223CZJGP75Z24TNJR80",
-    "decided_at": "2026-12-11T08:06:52.731466Z",
+    "containment_event_id": "evt_01M9J2R1AT7EA8BHRR02VG5RHB",
+    "decided_at": "2026-12-11T08:15:36.271914Z",
     "decided_by_name": "Mara Okafor",
     "decision_note": "Approved; block immediately.",
-    "endorsed_at": "2026-12-11T08:06:52.726613Z",
+    "endorsed_at": "2026-12-11T08:15:36.266075Z",
     "endorsed_by_name": "Ivy Chen",
     "evidence_ids": [
-      "ev_01M9J281SN42QX7YDST1YZ3YNB"
+      "ev_01M9J2R12DCKTGGMZJ825G9J4P"
     ],
-    "executed_at": "2026-12-11T08:06:52.736021Z",
+    "executed_at": "2026-12-11T08:15:36.278267Z",
     "executed_by_name": "Gus Adams",
     "executor_group": "gold",
     "history": [
       {
         "action": "raised",
-        "at": "2026-12-11T08:06:52.717163Z",
-        "by": "usr_01M9J280W5J760T2CDTB0ESZTV",
+        "at": "2026-12-11T08:15:36.255843Z",
+        "by": "usr_01M9J2R06P9Z937KPEG767A726",
         "by_kind": "user",
         "by_name": "Alice Hunter",
         "note": "Active C2 beaconing from WKS-FIN-07 (proxy log)."
       },
       {
         "action": "endorsed",
-        "at": "2026-12-11T08:06:52.726627Z",
-        "by": "usr_01M9J2811H3FTXB61N1DRMB86H",
+        "at": "2026-12-11T08:15:36.266092Z",
+        "by": "usr_01M9J2R0C55YKQ895VTDW0WQM5",
         "by_kind": "user",
         "by_name": "Ivy Chen",
         "note": "Proxy evidence is clear; beaconing is ongoing."
       },
       {
         "action": "approved",
-        "at": "2026-12-11T08:06:52.731494Z",
-        "by": "usr_01M9J28155FH9VXFZP9FTTEGD1",
+        "at": "2026-12-11T08:15:36.271945Z",
+        "by": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
         "by_kind": "user",
         "by_name": "Mara Okafor",
         "note": "Approved; block immediately."
       },
       {
         "action": "executed",
-        "at": "2026-12-11T08:06:52.736032Z",
-        "by": "usr_01M9J2818PRTCJZEGJN0C4V2SQ",
+        "at": "2026-12-11T08:15:36.278285Z",
+        "by": "usr_01M9J2R0KMBJSPDMBVVXZWQ8Q5",
         "by_kind": "user",
         "by_name": "Gus Adams",
         "note": "Rule 4471 added on pfSense at the perimeter; confirmed no further hits."
       }
     ],
-    "id": "ar_01M9J2821BXJ978M3MR6K0DA8P",
+    "id": "ar_01M9J2R19YHE6RFS8XHY5CB3KA",
     "intel_note": "Proxy evidence is clear; beaconing is ongoing.",
     "investigation": {
-      "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
+      "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
       "number": 1,
       "title": "Finance workstation beaconing to cdn-update-service[.]net",
-      "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS"
+      "workspace_id": "ws_01M9J2R051Z19XQW33AFQ75681"
     },
     "justification": "Active C2 beaconing from WKS-FIN-07 (proxy log).",
     "outcome": "Rule 4471 added on pfSense at the perimeter; confirmed no further hits.",
-    "raised_at": "2026-12-11T08:06:52.715699Z",
-    "raised_by": "usr_01M9J280W5J760T2CDTB0ESZTV",
+    "raised_at": "2026-12-11T08:15:36.254300Z",
+    "raised_by": "usr_01M9J2R06P9Z937KPEG767A726",
     "raised_by_name": "Alice Hunter",
     "remediation_id": null,
     "scope": "Perimeter firewall, all egress",
     "status": "executed",
     "target": "203.0.113.44",
-    "target_observable_id": "obs_01M9J281PAFCBBJR5CVK1TK5EX",
+    "target_observable_id": "obs_01M9J2R101WCT5J3H2HAAA2GYA",
     "target_system": {
       "band": "red",
-      "id": "sys_01M9J281PE4756AW2GCQ6S36V4",
+      "id": "sys_01M9J2R104HDY72Y080CQWBG5J",
       "identifiers": [
         "203.0.113.44"
       ],
@@ -92,7 +92,7 @@
       "role": ""
     },
     "ttp_report_id": null,
-    "updated_at": "2026-12-11T08:06:52.736042Z",
+    "updated_at": "2026-12-11T08:15:36.278305Z",
     "urgency": "urgent",
     "workspace_name": "Blue team 1"
   },
@@ -100,7 +100,7 @@
     "action_type": {
       "enabled": true,
       "executor_group": "gold",
-      "id": "act_01M9J280S34XQCA9C8314SDHA0",
+      "id": "act_01M9J2R03RN0HVTQSVNFSB6DSK",
       "key": "isolate_host_edr",
       "label": "Network-contain a host",
       "needs_customer_approval": false,
@@ -109,79 +109,79 @@
     },
     "approved_scope": "Network-contain only; do not reimage until memory is captured",
     "authority": {
-      "at": "2026-12-11T08:06:52.760615Z",
+      "at": "2026-12-11T08:15:36.306905Z",
       "by": "Mara Okafor",
       "kind": "delegated",
       "ref": "",
       "via": null
     },
-    "containment_event_id": "evt_01M9J28230V0GBTKZFE3SS2A0G",
-    "decided_at": "2026-12-11T08:06:52.760646Z",
+    "containment_event_id": "evt_01M9J2R1BT2SKQ5BEZCJZFMJ7J",
+    "decided_at": "2026-12-11T08:15:36.306945Z",
     "decided_by_name": "Mara Okafor",
     "decision_note": null,
-    "endorsed_at": "2026-12-11T08:06:52.755080Z",
+    "endorsed_at": "2026-12-11T08:15:36.301626Z",
     "endorsed_by_name": "Ivy Chen",
     "evidence_ids": [
-      "ev_01M9J281S9PHZXDJEFGY3EFE4R"
+      "ev_01M9J2R124DXMVG7A1DBKT0R72"
     ],
-    "executed_at": "2026-12-11T08:06:52.766174Z",
+    "executed_at": "2026-12-11T08:15:36.312506Z",
     "executed_by_name": "Gus Adams",
     "executor_group": "gold",
     "history": [
       {
         "action": "raised",
-        "at": "2026-12-11T08:06:52.750330Z",
-        "by": "usr_01M9J280W5J760T2CDTB0ESZTV",
+        "at": "2026-12-11T08:15:36.296292Z",
+        "by": "usr_01M9J2R06P9Z937KPEG767A726",
         "by_kind": "user",
         "by_name": "Alice Hunter",
         "note": "Host is running the loader."
       },
       {
         "action": "endorsed",
-        "at": "2026-12-11T08:06:52.755093Z",
-        "by": "usr_01M9J2811H3FTXB61N1DRMB86H",
+        "at": "2026-12-11T08:15:36.301638Z",
+        "by": "usr_01M9J2R0C55YKQ895VTDW0WQM5",
         "by_kind": "user",
         "by_name": "Ivy Chen",
         "note": ""
       },
       {
         "action": "approved (narrowed)",
-        "at": "2026-12-11T08:06:52.760685Z",
-        "by": "usr_01M9J28155FH9VXFZP9FTTEGD1",
+        "at": "2026-12-11T08:15:36.306984Z",
+        "by": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
         "by_kind": "user",
         "by_name": "Mara Okafor",
         "note": "Network-contain only; do not reimage until memory is captured"
       },
       {
         "action": "executed",
-        "at": "2026-12-11T08:06:52.766186Z",
-        "by": "usr_01M9J2818PRTCJZEGJN0C4V2SQ",
+        "at": "2026-12-11T08:15:36.312517Z",
+        "by": "usr_01M9J2R0KMBJSPDMBVVXZWQ8Q5",
         "by_kind": "user",
         "by_name": "Gus Adams",
         "note": "Contained in Falcon; memory capture queued."
       }
     ],
-    "id": "ar_01M9J2822DP41DTCWEEPQR91RR",
+    "id": "ar_01M9J2R1B7063YXKT8EKPPQ6GZ",
     "intel_note": null,
     "investigation": {
-      "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
+      "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
       "number": 1,
       "title": "Finance workstation beaconing to cdn-update-service[.]net",
-      "workspace_id": "ws_01M9J280T88B5VW31J5WTKJ0XS"
+      "workspace_id": "ws_01M9J2R051Z19XQW33AFQ75681"
     },
     "justification": "Host is running the loader.",
     "outcome": "Contained in Falcon; memory capture queued.",
-    "raised_at": "2026-12-11T08:06:52.749387Z",
-    "raised_by": "usr_01M9J280W5J760T2CDTB0ESZTV",
+    "raised_at": "2026-12-11T08:15:36.295137Z",
+    "raised_by": "usr_01M9J2R06P9Z937KPEG767A726",
     "raised_by_name": "Alice Hunter",
     "remediation_id": null,
     "scope": "Network-contain; keep the sensor connected",
     "status": "executed",
     "target": "WKS-FIN-07",
-    "target_observable_id": "obs_01M9J281ENSZFZTK9VZ9GDTD8G",
+    "target_observable_id": "obs_01M9J2R0S7052QSSR5VNCGK7NB",
     "target_system": {
       "band": "blue",
-      "id": "sys_01M9J281EMKERMHCMAYZ2N3VE9",
+      "id": "sys_01M9J2R0S6GJMB0R6Y5NY4537K",
       "identifiers": [
         "WKS-FIN-07",
         "10.4.2.17"
@@ -190,7 +190,7 @@
       "role": "Finance workstation (accounts payable)"
     },
     "ttp_report_id": null,
-    "updated_at": "2026-12-11T08:06:52.766204Z",
+    "updated_at": "2026-12-11T08:15:36.312537Z",
     "urgency": "urgent",
     "workspace_name": "Blue team 1"
   }

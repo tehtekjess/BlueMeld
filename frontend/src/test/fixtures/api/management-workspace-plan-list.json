@@ -2,78 +2,78 @@
   "decides": true,
   "hypotheses": [
     {
-      "at": "2026-12-10T03:06:54.043988Z",
+      "at": "2026-12-10T03:15:37.482679Z",
       "by": {
-        "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+        "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
         "name": "Ian Walsh"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "id": "phy_01M9J283B316S8VQNFTRTRACNZ",
+      "id": "phy_01M9J2R2GHKN73ATF7RAEHEDD5",
       "requirement_ids": [
-        "req_01M9J2839EX3S03PHV6EQ6S7Q6"
+        "req_01M9J2R2F5010JQDJKCGPQFMP3"
       ],
       "state": "current",
       "tactic": "initial-access",
       "text": "The actor got in through a phishing attachment opened in finance",
-      "updated_at": "2026-12-10T03:06:54.043988Z",
+      "updated_at": "2026-12-10T03:15:37.482679Z",
       "verdict": "supported",
       "why": "WINWORD.EXE started PowerShell on WKS-FIN-07 three minutes after the email arrived."
     },
     {
-      "at": "2026-12-10T04:06:54.043988Z",
+      "at": "2026-12-10T04:15:37.482679Z",
       "by": {
-        "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+        "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
         "name": "Ian Walsh"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "id": "phy_01M9J283BWVZPKW5W5NK22J65K",
+      "id": "phy_01M9J2R2H6TCJF40BGC9SX39QC",
       "requirement_ids": [
-        "req_01M9J2839EX3S03PHV6EQ6S7Q6"
+        "req_01M9J2R2F5010JQDJKCGPQFMP3"
       ],
       "state": "current",
       "tactic": "initial-access",
       "text": "The actor got in through the VPN with sprayed passwords",
-      "updated_at": "2026-12-10T04:06:54.043988Z",
+      "updated_at": "2026-12-10T04:15:37.482679Z",
       "verdict": "refuted",
       "why": "Investigation\u00a0#3 found password spraying against the VPN gateway the week before."
     },
     {
-      "at": "2026-12-10T12:06:54.043988Z",
+      "at": "2026-12-10T12:15:37.482679Z",
       "by": {
-        "id": "usr_01M9J28155FH9VXFZP9FTTEGD1",
+        "id": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
         "name": "Mara Okafor"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "id": "phy_01M9J283C2B2TMF0F405PV8X48",
+      "id": "phy_01M9J2R2HCCKP4E2MV933Q1J3Z",
       "requirement_ids": [
-        "req_01M9J2839ACV0FPW5V5JQYSC40"
+        "req_01M9J2R2F11378F72T5ZEM279R"
       ],
       "state": "current",
       "tactic": "persistence",
       "text": "The actor keeps a way back in through scheduled tasks",
-      "updated_at": "2026-12-10T12:06:54.043988Z",
+      "updated_at": "2026-12-10T12:15:37.482679Z",
       "verdict": "testing",
       "why": "The task on WKS-HR-02 starts upd.exe, which calls 203.0.113.80 every 15 minutes."
     },
     {
-      "at": "2026-12-10T14:06:54.043988Z",
+      "at": "2026-12-10T14:15:37.482679Z",
       "by": {
-        "id": "usr_01M9J28155FH9VXFZP9FTTEGD1",
+        "id": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
         "name": "Mara Okafor"
       },
       "change": {
-        "at": "2026-12-11T07:46:54.094732Z",
+        "at": "2026-12-11T07:55:37.527375Z",
         "by": {
-          "id": "usr_01M9J280W5J760T2CDTB0ESZTV",
+          "id": "usr_01M9J2R06P9Z937KPEG767A726",
           "name": "Alice Hunter"
         },
-        "id": "phy_01M9J283CE5P3JCMQMZ381MNBC",
+        "id": "phy_01M9J2R2HP0E7D9NA21R4RZWE7",
         "requirement_ids": null,
         "tactic": null,
         "text": "The actor moves with j.moreno's account over SMB, and over RDP from WKS-OPS-11",
@@ -81,115 +81,115 @@
       },
       "decided_at": null,
       "decided_by": null,
-      "id": "phy_01M9J283C6SG4JB9KSP2WTDJZ7",
+      "id": "phy_01M9J2R2HG82RCVR2NN0QQZCPQ",
       "requirement_ids": [
-        "req_01M9J2839ACV0FPW5V5JQYSC40",
-        "req_01M9J2839JX5M41QYWJXFPV0W4"
+        "req_01M9J2R2F11378F72T5ZEM279R",
+        "req_01M9J2R2F9KWWKS7T9MDT9Z1VP"
       ],
       "state": "current",
       "tactic": "lateral-movement",
       "text": "The actor moves with j.moreno's account over SMB and RDP",
-      "updated_at": "2026-12-10T14:06:54.043988Z",
+      "updated_at": "2026-12-10T14:15:37.482679Z",
       "verdict": "testing",
       "why": "j.moreno signed in to FS-01 over SMB; WKS-HR-02 had an RDP logon from WKS-OPS-11 before the task appeared."
     },
     {
-      "at": "2026-12-10T15:06:54.043988Z",
+      "at": "2026-12-10T15:15:37.482679Z",
       "by": {
-        "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+        "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
         "name": "Ian Walsh"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "id": "phy_01M9J283CJ3GK623RFGP50FK6P",
+      "id": "phy_01M9J2R2HTZ3JD8ZW4T6JBY73X",
       "requirement_ids": [
-        "req_01M9J28393YN8QRJDFJ2FEZJ10"
+        "req_01M9J2R2EQPZ3PBFHP1QZT68EF"
       ],
       "state": "current",
       "tactic": "collection",
       "text": "The actor stages finance documents on the file servers before taking them",
-      "updated_at": "2026-12-10T15:06:54.043988Z",
+      "updated_at": "2026-12-10T15:15:37.482679Z",
       "verdict": "supported",
       "why": ""
     },
     {
-      "at": "2026-12-10T16:06:54.043988Z",
+      "at": "2026-12-10T16:15:37.482679Z",
       "by": {
-        "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+        "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
         "name": "Ian Walsh"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "id": "phy_01M9J283CQQYBXJDSY02ZM1SHJ",
+      "id": "phy_01M9J2R2J0YPCX5N72S5WN361Z",
       "requirement_ids": [
-        "req_01M9J2839ACV0FPW5V5JQYSC40"
+        "req_01M9J2R2F11378F72T5ZEM279R"
       ],
       "state": "current",
       "tactic": "command-and-control",
       "text": "The actor still controls WKS-FIN-07 from outside",
-      "updated_at": "2026-12-10T16:06:54.043988Z",
+      "updated_at": "2026-12-10T16:15:37.482679Z",
       "verdict": "supported",
       "why": ""
     },
     {
-      "at": "2026-12-10T17:06:54.043988Z",
+      "at": "2026-12-10T17:15:37.482679Z",
       "by": {
-        "id": "usr_01M9J28155FH9VXFZP9FTTEGD1",
+        "id": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
         "name": "Mara Okafor"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "id": "phy_01M9J283CW3NF6D36MWYCGCYAH",
+      "id": "phy_01M9J2R2J5NC4M7SWYKNQ9VF2A",
       "requirement_ids": [
-        "req_01M9J28393YN8QRJDFJ2FEZJ10"
+        "req_01M9J2R2EQPZ3PBFHP1QZT68EF"
       ],
       "state": "current",
       "tactic": "exfiltration",
       "text": "The actor takes data out over HTTPS to 198.51.100.23",
-      "updated_at": "2026-12-10T17:06:54.043988Z",
+      "updated_at": "2026-12-10T17:15:37.482679Z",
       "verdict": "supported",
       "why": ""
     },
     {
-      "at": "2026-12-11T02:06:54.043988Z",
+      "at": "2026-12-11T02:15:37.482679Z",
       "by": {
-        "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+        "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
         "name": "Ian Walsh"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "id": "phy_01M9J283D20977A1VBX2A02BNQ",
+      "id": "phy_01M9J2R2JA369CRW24H51TGJYX",
       "requirement_ids": [
-        "req_01M9J2839JX5M41QYWJXFPV0W4"
+        "req_01M9J2R2F9KWWKS7T9MDT9Z1VP"
       ],
       "state": "current",
       "tactic": "credential-access",
       "text": "The actor is stealing service-account passwords by Kerberoasting",
-      "updated_at": "2026-12-11T02:06:54.043988Z",
+      "updated_at": "2026-12-11T02:15:37.482679Z",
       "verdict": "testing",
       "why": "Investigation\u00a0#4 found RC4 service-ticket requests from WKS-FIN-03."
     },
     {
-      "at": "2026-12-11T07:36:54.043988Z",
+      "at": "2026-12-11T07:45:37.482679Z",
       "by": {
-        "id": "usr_01M9J280XZTNBSSY1JE422CQ10",
+        "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
         "name": "Lee Park"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "id": "phy_01M9J283D6P9W2X11BSW7C59F9",
+      "id": "phy_01M9J2R2JDMXE3HZ9NSJGTVA9K",
       "requirement_ids": [
-        "req_01M9J2839JX5M41QYWJXFPV0W4"
+        "req_01M9J2R2F9KWWKS7T9MDT9Z1VP"
       ],
       "state": "suggested",
       "tactic": "discovery",
       "text": "The actor mapped the domain from WKS-FIN-07 before moving on",
-      "updated_at": "2026-12-11T07:36:54.043988Z",
+      "updated_at": "2026-12-11T07:45:37.482679Z",
       "verdict": "testing",
       "why": "net group and nltest ran on WKS-FIN-07 at 15:12 on 21 September."
     }
@@ -199,124 +199,127 @@
   "questions": [
     {
       "answer": {
-        "at": "2026-12-10T08:06:54.125043Z",
+        "at": "2026-12-10T08:15:37.554595Z",
         "by": {
-          "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+          "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
           "name": "Ian Walsh"
         },
         "text": "No. Only j.moreno, at 14:03 on 21 September."
       },
-      "at": "2026-12-10T03:36:54.125043Z",
+      "at": "2026-12-10T03:45:37.554595Z",
       "by": {
-        "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+        "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
         "name": "Ian Walsh"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283B316S8VQNFTRTRACNZ",
-      "id": "pqn_01M9J283DR21XFM34392E114CN",
+      "hypothesis_id": "phy_01M9J2R2GHKN73ATF7RAEHEDD5",
+      "id": "pqn_01M9J2R2JVFEQ8MPYZMTP7K7WG",
       "investigations": [],
       "level": "high",
       "owner": {
-        "id": "usr_01M9J280W5J760T2CDTB0ESZTV",
+        "id": "usr_01M9J2R06P9Z937KPEG767A726",
         "name": "Alice Hunter"
       },
       "reopened": null,
       "requirement": null,
       "rows": 0,
       "rows_answered": 0,
+      "rows_started": 0,
       "state": "current",
       "status": "answered",
       "text": "Did anyone else open Invoice_4471.docm, or another attachment from invoices-portal.example?",
-      "updated_at": "2026-12-10T08:06:54.125043Z"
+      "updated_at": "2026-12-10T08:15:37.554595Z"
     },
     {
       "answer": {
-        "at": "2026-12-11T03:06:54.125043Z",
+        "at": "2026-12-11T03:15:37.554595Z",
         "by": {
-          "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+          "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
           "name": "Ian Walsh"
         },
         "text": "No. 1,200 attempts from four addresses, none successful."
       },
-      "at": "2026-12-10T04:36:54.125043Z",
+      "at": "2026-12-10T04:45:37.554595Z",
       "by": {
-        "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+        "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
         "name": "Ian Walsh"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283BWVZPKW5W5NK22J65K",
-      "id": "pqn_01M9J283EGJNDXBY829C5RRA9R",
+      "hypothesis_id": "phy_01M9J2R2H6TCJF40BGC9SX39QC",
+      "id": "pqn_01M9J2R2KFHWEF9FX1X5JV6PSD",
       "investigations": [],
       "level": "high",
       "owner": {
-        "id": "usr_01M9J280XZTNBSSY1JE422CQ10",
+        "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
         "name": "Lee Park"
       },
       "reopened": null,
       "requirement": null,
       "rows": 0,
       "rows_answered": 0,
+      "rows_started": 0,
       "state": "current",
       "status": "answered",
       "text": "Did any VPN sign-in succeed from the spraying addresses?",
-      "updated_at": "2026-12-11T03:06:54.125043Z"
+      "updated_at": "2026-12-11T03:15:37.554595Z"
     },
     {
       "answer": null,
-      "at": "2026-12-10T12:36:54.125043Z",
+      "at": "2026-12-10T12:45:37.554595Z",
       "by": {
-        "id": "usr_01M9J28155FH9VXFZP9FTTEGD1",
+        "id": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
         "name": "Mara Okafor"
       },
       "change": {
-        "at": "2026-12-11T07:51:54.125043Z",
+        "at": "2026-12-11T08:00:37.554595Z",
         "by": {
-          "id": "usr_01M9J280XZTNBSSY1JE422CQ10",
+          "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
           "name": "Lee Park"
         },
         "hypothesis_id": null,
-        "id": "pqn_01M9J283FC7FCY8CW0N4FHA7AB",
+        "id": "pqn_01M9J2R2MB7FBRFA4RNGG9P94B",
         "requirement_id": null,
         "text": "Were scheduled tasks created on other workstations or servers since 21 September?"
       },
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283C2B2TMF0F405PV8X48",
-      "id": "pqn_01M9J283F1CRGJB0K0EFHWXE0X",
+      "hypothesis_id": "phy_01M9J2R2HCCKP4E2MV933Q1J3Z",
+      "id": "pqn_01M9J2R2M29BJ3V4Y12QBQ9FCT",
       "investigations": [],
       "level": "high",
       "owner": {
-        "id": "usr_01M9J280XZTNBSSY1JE422CQ10",
+        "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
         "name": "Lee Park"
       },
       "reopened": null,
       "requirement": null,
       "rows": 2,
       "rows_answered": 0,
+      "rows_started": 1,
       "state": "current",
       "status": "open",
       "text": "Were scheduled tasks created on other workstations since 21 September?",
-      "updated_at": "2026-12-11T07:48:54.125043Z"
+      "updated_at": "2026-12-11T07:57:37.554595Z"
     },
     {
       "answer": null,
-      "at": "2026-12-10T13:06:54.125043Z",
+      "at": "2026-12-10T13:15:37.554595Z",
       "by": {
-        "id": "usr_01M9J28155FH9VXFZP9FTTEGD1",
+        "id": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
         "name": "Mara Okafor"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283C2B2TMF0F405PV8X48",
-      "id": "pqn_01M9J283FJVV3KA1NBQPRXHQCG",
+      "hypothesis_id": "phy_01M9J2R2HCCKP4E2MV933Q1J3Z",
+      "id": "pqn_01M9J2R2MGFMA6EJB44QFDPH48",
       "investigations": [
         {
-          "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
+          "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
           "number": 1,
           "status": "open",
           "title": "Finance workstation beaconing to cdn-update-service[.]net",
@@ -329,26 +332,27 @@
       "requirement": null,
       "rows": 0,
       "rows_answered": 0,
+      "rows_started": 0,
       "state": "current",
       "status": "open",
       "text": "Does upd.exe on WKS-HR-02 match the loader on WKS-FIN-07?",
-      "updated_at": "2026-12-11T06:06:54.125043Z"
+      "updated_at": "2026-12-11T06:15:37.554595Z"
     },
     {
       "answer": null,
-      "at": "2026-12-10T14:36:54.125043Z",
+      "at": "2026-12-10T14:45:37.554595Z",
       "by": {
-        "id": "usr_01M9J28155FH9VXFZP9FTTEGD1",
+        "id": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
         "name": "Mara Okafor"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283C6SG4JB9KSP2WTDJZ7",
-      "id": "pqn_01M9J283FRCEAMP5AS23P69YBQ",
+      "hypothesis_id": "phy_01M9J2R2HG82RCVR2NN0QQZCPQ",
+      "id": "pqn_01M9J2R2MMTNXE8CCKDH8N3B91",
       "investigations": [
         {
-          "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
+          "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
           "number": 1,
           "status": "open",
           "title": "Finance workstation beaconing to cdn-update-service[.]net",
@@ -357,40 +361,41 @@
       ],
       "level": "high",
       "owner": {
-        "id": "usr_01M9J280W5J760T2CDTB0ESZTV",
+        "id": "usr_01M9J2R06P9Z937KPEG767A726",
         "name": "Alice Hunter"
       },
       "reopened": null,
       "requirement": null,
       "rows": 2,
       "rows_answered": 0,
+      "rows_started": 2,
       "state": "current",
       "status": "open",
       "text": "Where else has j.moreno's account signed in since 21 September?",
-      "updated_at": "2026-12-11T07:54:54.125043Z"
+      "updated_at": "2026-12-11T08:03:37.554595Z"
     },
     {
       "answer": {
-        "at": "2026-12-11T05:06:54.125043Z",
+        "at": "2026-12-11T05:15:37.554595Z",
         "by": {
-          "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+          "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
           "name": "Ian Walsh"
         },
         "text": "No."
       },
-      "at": "2026-12-10T15:36:54.125043Z",
+      "at": "2026-12-10T15:45:37.554595Z",
       "by": {
-        "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+        "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
         "name": "Ian Walsh"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283CJ3GK623RFGP50FK6P",
-      "id": "pqn_01M9J283G4CMZ4T44591GMG88S",
+      "hypothesis_id": "phy_01M9J2R2HTZ3JD8ZW4T6JBY73X",
+      "id": "pqn_01M9J2R2MXM1T6VSAEB5AZ4W63",
       "investigations": [
         {
-          "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
+          "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
           "number": 1,
           "status": "open",
           "title": "Finance workstation beaconing to cdn-update-service[.]net",
@@ -399,13 +404,13 @@
       ],
       "level": "high",
       "owner": {
-        "id": "usr_01M9J280XZTNBSSY1JE422CQ10",
+        "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
         "name": "Lee Park"
       },
       "reopened": {
-        "at": "2026-12-11T07:06:54.125043Z",
+        "at": "2026-12-11T07:15:37.554595Z",
         "by": {
-          "id": "usr_01M9J28155FH9VXFZP9FTTEGD1",
+          "id": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
           "name": "Mara Okafor"
         },
         "why": "Only FS-01 was searched, and FS-02 holds the payroll share."
@@ -413,26 +418,27 @@
       "requirement": null,
       "rows": 4,
       "rows_answered": 1,
+      "rows_started": 3,
       "state": "current",
       "status": "reopened",
       "text": "Are there other archives on the file servers since 21 September?",
-      "updated_at": "2026-12-11T07:06:54.125043Z"
+      "updated_at": "2026-12-11T07:15:37.554595Z"
     },
     {
       "answer": null,
-      "at": "2026-12-10T17:36:54.125043Z",
+      "at": "2026-12-10T17:45:37.554595Z",
       "by": {
-        "id": "usr_01M9J28155FH9VXFZP9FTTEGD1",
+        "id": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
         "name": "Mara Okafor"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283CW3NF6D36MWYCGCYAH",
-      "id": "pqn_01M9J283GDSNTSDDWQ9FECQRTY",
+      "hypothesis_id": "phy_01M9J2R2J5NC4M7SWYKNQ9VF2A",
+      "id": "pqn_01M9J2R2N5RAD9PGX36M5PK8XC",
       "investigations": [
         {
-          "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
+          "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
           "number": 1,
           "status": "open",
           "title": "Finance workstation beaconing to cdn-update-service[.]net",
@@ -441,74 +447,76 @@
       ],
       "level": "high",
       "owner": {
-        "id": "usr_01M9J280XZTNBSSY1JE422CQ10",
+        "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
         "name": "Lee Park"
       },
       "reopened": null,
       "requirement": null,
       "rows": 1,
       "rows_answered": 0,
+      "rows_started": 1,
       "state": "current",
       "status": "open",
       "text": "Did anything else leave for 198.51.100.23, or for addresses like it?",
-      "updated_at": "2026-12-11T07:30:54.125043Z"
+      "updated_at": "2026-12-11T07:39:37.554595Z"
     },
     {
       "answer": {
-        "at": "2026-12-11T07:06:54.125043Z",
+        "at": "2026-12-11T07:15:37.554595Z",
         "by": {
-          "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+          "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
           "name": "Ian Walsh"
         },
         "text": "WKS-FIN-03, for svc-backup and svc-sql, at 11:02 on 22 September."
       },
-      "at": "2026-12-11T02:36:54.125043Z",
+      "at": "2026-12-11T02:45:37.554595Z",
       "by": {
-        "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+        "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
         "name": "Ian Walsh"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283D20977A1VBX2A02BNQ",
-      "id": "pqn_01M9J283GJ6M8RVE5SJBP4FADH",
+      "hypothesis_id": "phy_01M9J2R2JA369CRW24H51TGJYX",
+      "id": "pqn_01M9J2R2NAXY9VKTAPVY3A5RV6",
       "investigations": [],
       "level": "high",
       "owner": {
-        "id": "usr_01M9J280XZTNBSSY1JE422CQ10",
+        "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
         "name": "Lee Park"
       },
       "reopened": null,
       "requirement": null,
       "rows": 0,
       "rows_answered": 0,
+      "rows_started": 0,
       "state": "current",
       "status": "answered",
       "text": "Which accounts requested RC4 service tickets since 21 September?",
-      "updated_at": "2026-12-11T07:06:54.125043Z"
+      "updated_at": "2026-12-11T07:15:37.554595Z"
     },
     {
       "answer": {
-        "at": "2026-12-10T07:06:54.125043Z",
+        "at": "2026-12-10T07:15:37.554595Z",
         "by": {
-          "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+          "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
           "name": "Ian Walsh"
         },
         "text": "Yes: WKS-FIN-07 to 203.0.113.44, every 60 seconds."
       },
-      "at": "2026-12-10T06:06:54.125043Z",
+      "at": "2026-12-10T06:15:37.554595Z",
       "by": {
-        "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+        "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
         "name": "Ian Walsh"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283CQQYBXJDSY02ZM1SHJ",
-      "id": "pqn_01M9J283ERNRSZ2GZX9Y1CCKNT",
+      "hypothesis_id": "phy_01M9J2R2J0YPCX5N72S5WN361Z",
+      "id": "pqn_01M9J2R2KR24ZPT6Y6H1YD9NR2",
       "investigations": [
         {
-          "id": "inv_01M9J281Q6THN0TZ94RVFQP08K",
+          "id": "inv_01M9J2R10NF412SG5ZR8BVPB90",
           "number": 1,
           "status": "open",
           "title": "Finance workstation beaconing to cdn-update-service[.]net",
@@ -517,57 +525,59 @@
       ],
       "level": "medium",
       "owner": {
-        "id": "usr_01M9J280W5J760T2CDTB0ESZTV",
+        "id": "usr_01M9J2R06P9Z937KPEG767A726",
         "name": "Alice Hunter"
       },
       "reopened": null,
       "requirement": null,
       "rows": 2,
       "rows_answered": 2,
+      "rows_started": 2,
       "state": "current",
       "status": "answered",
       "text": "Is any machine calling out at regular intervals?",
-      "updated_at": "2026-12-10T07:06:54.125043Z"
+      "updated_at": "2026-12-10T07:15:37.554595Z"
     },
     {
       "answer": null,
-      "at": "2026-12-10T15:06:54.125043Z",
+      "at": "2026-12-10T15:15:37.554595Z",
       "by": {
-        "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+        "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
         "name": "Ian Walsh"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283C6SG4JB9KSP2WTDJZ7",
-      "id": "pqn_01M9J283FZCZ2KMMXASB56FQVK",
+      "hypothesis_id": "phy_01M9J2R2HG82RCVR2NN0QQZCPQ",
+      "id": "pqn_01M9J2R2MSF05VA1TWYCED5JH0",
       "investigations": [],
       "level": "medium",
       "owner": {
-        "id": "usr_01M9J280W5J760T2CDTB0ESZTV",
+        "id": "usr_01M9J2R06P9Z937KPEG767A726",
         "name": "Alice Hunter"
       },
       "reopened": null,
       "requirement": null,
       "rows": 0,
       "rows_answered": 0,
+      "rows_started": 0,
       "state": "current",
       "status": "open",
       "text": "Who opened the RDP session to WKS-HR-02 from WKS-OPS-11?",
-      "updated_at": "2026-12-11T07:24:54.125043Z"
+      "updated_at": "2026-12-11T07:33:37.554595Z"
     },
     {
       "answer": null,
-      "at": "2026-12-11T03:06:54.125043Z",
+      "at": "2026-12-11T03:15:37.554595Z",
       "by": {
-        "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+        "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
         "name": "Ian Walsh"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283D20977A1VBX2A02BNQ",
-      "id": "pqn_01M9J283GTT0J1S2N6SEKJJNRH",
+      "hypothesis_id": "phy_01M9J2R2JA369CRW24H51TGJYX",
+      "id": "pqn_01M9J2R2NG96SDTSYA12QFM0VK",
       "investigations": [],
       "level": "medium",
       "owner": null,
@@ -575,81 +585,84 @@
       "requirement": null,
       "rows": 0,
       "rows_answered": 0,
+      "rows_started": 0,
       "state": "current",
       "status": "open",
       "text": "Have svc-backup or svc-sql signed in anywhere new?",
-      "updated_at": "2026-12-11T03:06:54.125043Z"
+      "updated_at": "2026-12-11T03:15:37.554595Z"
     },
     {
       "answer": null,
-      "at": "2026-12-11T04:06:54.125043Z",
+      "at": "2026-12-11T04:15:37.554595Z",
       "by": {
-        "id": "usr_01M9J28155FH9VXFZP9FTTEGD1",
+        "id": "usr_01M9J2R0FZV092NAZJHKMYPX7G",
         "name": "Mara Okafor"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
       "hypothesis_id": null,
-      "id": "pqn_01M9J283GZKQ58AHP2AMH8GGK7",
+      "id": "pqn_01M9J2R2NN05X8NPHT94GJKYW5",
       "investigations": [],
       "level": "medium",
       "owner": {
-        "id": "usr_01M9J280XZTNBSSY1JE422CQ10",
+        "id": "usr_01M9J2R08EXZ5286VG47FDHXBB",
         "name": "Lee Park"
       },
       "reopened": null,
       "requirement": {
-        "id": "req_01M9J2839JX5M41QYWJXFPV0W4",
+        "id": "req_01M9J2R2F9KWWKS7T9MDT9Z1VP",
         "on_list": true,
         "text": "Which accounts and hosts are affected?"
       },
       "rows": 0,
       "rows_answered": 0,
+      "rows_started": 0,
       "state": "current",
       "status": "open",
       "text": "Has every finance workstation been checked for the loader?",
-      "updated_at": "2026-12-11T07:18:54.125043Z"
+      "updated_at": "2026-12-11T07:27:37.554595Z"
     },
     {
       "answer": null,
-      "at": "2026-12-10T03:51:54.125043Z",
+      "at": "2026-12-10T04:00:37.554595Z",
       "by": {
-        "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+        "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
         "name": "Ian Walsh"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283B316S8VQNFTRTRACNZ",
-      "id": "pqn_01M9J283E7EPMHT2V61NYQN0HT",
+      "hypothesis_id": "phy_01M9J2R2GHKN73ATF7RAEHEDD5",
+      "id": "pqn_01M9J2R2K8Z5VSQ79M2F141XB8",
       "investigations": [],
       "level": "low",
       "owner": {
-        "id": "usr_01M9J280W5J760T2CDTB0ESZTV",
+        "id": "usr_01M9J2R06P9Z937KPEG767A726",
         "name": "Alice Hunter"
       },
       "reopened": null,
       "requirement": null,
       "rows": 1,
       "rows_answered": 0,
+      "rows_started": 1,
       "state": "current",
       "status": "open",
       "text": "Which other mailboxes received mail from invoices-portal.example?",
-      "updated_at": "2026-12-11T07:36:54.125043Z"
+      "updated_at": "2026-12-11T07:45:37.554595Z"
     },
     {
       "answer": null,
-      "at": "2026-12-11T07:45:54.125043Z",
+      "at": "2026-12-11T07:54:37.554595Z",
       "by": {
-        "id": "usr_01M9J280W5J760T2CDTB0ESZTV",
+        "id": "usr_01M9J2R06P9Z937KPEG767A726",
         "name": "Alice Hunter"
       },
       "change": null,
       "decided_at": null,
       "decided_by": null,
-      "hypothesis_id": "phy_01M9J283CW3NF6D36MWYCGCYAH",
-      "id": "pqn_01M9J283H5WNA0R9WYGDD0ZTT0",
+      "hypothesis_id": "phy_01M9J2R2J5NC4M7SWYKNQ9VF2A",
+      "id": "pqn_01M9J2R2NVQ8KC98EKYTC48V66",
       "investigations": [],
       "level": "low",
       "owner": null,
@@ -657,10 +670,11 @@
       "requirement": null,
       "rows": 0,
       "rows_answered": 0,
+      "rows_started": 0,
       "state": "suggested",
       "status": "open",
       "text": "Is there outbound DNS with high-entropy names?",
-      "updated_at": "2026-12-11T07:45:54.125043Z"
+      "updated_at": "2026-12-11T07:54:37.554595Z"
     }
   ],
   "tactics": [
@@ -674,9 +688,9 @@
       "id": "resource-development",
       "name": "Resource Development",
       "not_expected": {
-        "at": "2026-12-10T17:06:54.043988Z",
+        "at": "2026-12-10T17:15:37.482679Z",
         "by": {
-          "id": "usr_01M9J2813B8DY513GM4H08MCTQ",
+          "id": "usr_01M9J2R0E24XQJ1TPKPWT6550X",
           "name": "Ian Walsh"
         },
         "reason": "The actor set up its servers and tools outside our network, where we have no logs."
