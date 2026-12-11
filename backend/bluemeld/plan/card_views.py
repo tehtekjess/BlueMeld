@@ -72,10 +72,10 @@ def _readable_cards(p: Principal, ws: Workspace) -> ColumnElement[bool]:
 
 
 def _label(card: Card, evidence: Evidence | None, *, withheld: bool) -> str:
-    """A few words of a card: its text, unless that is raw evidence the reader may not read (`withheld`), and else what
-    its evidence is called."""
-    words = ["" if withheld else card.body, *((evidence.caption, evidence.filename) if evidence else ())]
-    said = next((each for each in words if each and each.strip()), None)
+    """A few words of a card: what its evidence is said to be, or its text, unless that is raw evidence the reader may
+    not read (`withheld`), or its file's name."""
+    caption, filename = (evidence.caption, evidence.filename) if evidence else (None, None)
+    said = next((each for each in (caption, "" if withheld else card.body, filename) if each and each.strip()), None)
     if said is None:
         return EVIDENCE_LABEL if evidence else NO_WORDS_LABEL
     return shorten(said, LABEL_CHARS, placeholder="…")
