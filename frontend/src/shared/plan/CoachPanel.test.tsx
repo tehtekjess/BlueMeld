@@ -53,6 +53,7 @@ describe("the coach's panel", () => {
     const start = await within(panel).findByRole("button", { name: "Review the plan" });
     expect(start).toHaveClass("btn-primary");
     expect(within(panel).queryByRole("heading", { name: /Checks/ })).not.toBeInTheDocument();
+    expect(panel).toHaveTextContent("A review lists what the plan doesn't cover yet:");
   });
 });
 
@@ -74,6 +75,23 @@ describe("a review", () => {
       "No model is available under this organization's model policy, so this review has the checks alone.",
     );
     expect(within(panel).queryByRole("heading", { name: /Observations/ })).not.toBeInTheDocument();
+  });
+
+  it("shows the first five checks, then all of them, and says when the review was asked for", async () => {
+    const many = Array.from({ length: 7 }, (_, i) => ({
+      kind: "assumption_untested" as const,
+      known_id: `pkn_${String(i)}`,
+      text: `Assumption ${String(i)}`,
+    }));
+    openCoach({ coach: coachWith({ runs: [{ ...offlineReview, checks: many, asked_at: new Date().toISOString() }] }) });
+    const panel = await pressCoach();
+
+    expect(await waitFor(() => checks(panel))).toHaveLength(5);
+    expect(within(panel).getByRole("heading", { name: /Checks/ })).toHaveTextContent("Checks 7Reviewed just now");
+    await userEvent.click(within(panel).getByRole("button", { name: "Show all 7" }));
+    expect(checks(panel)).toHaveLength(7);
+    await userEvent.click(within(panel).getByRole("button", { name: "Show the first five" }));
+    expect(checks(panel)).toHaveLength(5);
   });
 
   it("says when the checks found nothing", async () => {

@@ -1,6 +1,6 @@
 // The coach's review of a team's plan, in its panel (SPEC 5): the button that asks for one, then the person's latest
-// review: its checks (each with the plan's dialog that acts on it), then, once a model has answered, what it observed
-// and one other reading of the facts; or, without one, why the review has its checks alone.
+// review: its checks (CoachCheckList.tsx), then, once a model has answered, what it observed and one other reading of the
+// facts; or, without one, why the review has its checks alone.
 import { useId, type ReactElement } from "react";
 import { useLabels } from "../auth";
 import { plural } from "../format";
@@ -8,7 +8,8 @@ import type { PlanCoach, PlanCoachRun } from "../types";
 import { Button } from "../ui/Button";
 import { Spinner } from "../ui/Spinner";
 import { useSubmit } from "../ui/useSubmit";
-import { checkLine, type CheckContext } from "./coachChecks";
+import type { CheckContext } from "./coachChecks";
+import { CoachCheckList } from "./CoachCheckList";
 import { useCoachRequests } from "./coachData";
 import { coachBlocks, reviewNote, runsOf } from "./coachStates";
 import type { PlanSource } from "./listData";
@@ -48,7 +49,14 @@ export function CoachReview({ coach, source, ctx, onAct }: CoachReviewProps): Re
           </span>
         )}
       </div>
-      {review && <ReviewResult run={review} coach={coach} ctx={ctx} onAct={onAct} />}
+      {review ? (
+        <ReviewResult run={review} coach={coach} ctx={ctx} onAct={onAct} />
+      ) : (
+        <p className="plan-meta">
+          A review lists what the plan doesn&apos;t cover yet: a tactic with TTP reports and no hypothesis, an
+          assumption nothing tests, a hypothesis with no question, a requirement nothing works toward.
+        </p>
+      )}
     </section>
   );
 }
@@ -65,7 +73,7 @@ function ReviewResult({ run, coach, ctx, onAct }: ReviewResultProps): ReactEleme
   const note = reviewNote(run, coach);
   return (
     <>
-      <Checks run={run} ctx={ctx} onAct={onAct} />
+      <CoachCheckList run={run} ctx={ctx} onAct={onAct} />
       {run.status === "queued" && <Reading />}
       {note && <p className="callout plan-coach-note">{note}</p>}
       {(run.status === "ok" || run.status === "redacted") && <Observations run={run} />}
@@ -80,35 +88,6 @@ export function Reading(): ReactElement {
       <Spinner size={12} />
       The coach is reading the plan…
     </p>
-  );
-}
-
-function Checks({ run, ctx, onAct }: Omit<ReviewResultProps, "coach">): ReactElement {
-  const lines = (run.checks ?? []).map((check) => checkLine(ctx, check));
-  return (
-    <>
-      <h3 className="plan-sub">
-        Checks <span className="badge">{lines.length}</span>
-      </h3>
-      {lines.length === 0 ? (
-        <p className="plan-none">The checks found nothing to raise.</p>
-      ) : (
-        <ul className="plan-coach-list" aria-label="Checks">
-          {lines.map((line) => (
-            <li key={line.key} className="plan-coach-item">
-              <div className="plan-coach-text">{line.text}</div>
-              <div className="plan-meta">It read: {line.read}</div>
-              {line.act && (
-                <Button size="sm" onClick={() => line.act && onAct(line.act.dialog)}>
-                  {line.act.label}
-                </Button>
-              )}
-              {line.note && <div className="plan-meta">{line.note}</div>}
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
   );
 }
 

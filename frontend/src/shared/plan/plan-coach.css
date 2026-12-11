@@ -50,6 +50,15 @@
   overflow-wrap: anywhere;
 }
 
+/* in the small capitals of .plan-sub (0.78em): the size of .plan-meta elsewhere, 0.82em of the panel's text */
+.plan-sub .plan-coach-when {
+  margin-left: auto;
+  font-size: 1.05em;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
 .plan-coach-item .btn {
   align-self: flex-start;
 }
