@@ -99,6 +99,7 @@ describe("Adding a technical question", () => {
       ttps: ["T1074", "T1560.001"],
       sources: [{ name: "EDR", gap: "", steps: [{ what: "ext:zip\n| count", looking_for: "Archives" }] }],
     });
+    expect(entryBox("Technical question")).toHaveFocus(); // for the next one
   });
 
   it("opens it for more sources and queries with Ctrl+Enter", async () => {
@@ -163,12 +164,15 @@ describe("Adding a technical question", () => {
   });
 
   it("keeps what is typed as the plan changes, with the focus", async () => {
-    const api = openTwo();
+    let rows = [STORED];
+    const api = openQuestion({ plan: () => investigationPlan(rows) });
     await grid();
     await userEvent.type(entryBox("Query or action"), "ext:7z");
+    rows = [STORED, OTHER];
 
     await api.reload();
 
+    await waitFor(() => expect(techListed()).toEqual(["Any archives?", "Any uploads?"]));
     expect(entryBox("Query or action")).toHaveValue("ext:7z");
     expect(entryBox("Query or action")).toHaveFocus();
   });

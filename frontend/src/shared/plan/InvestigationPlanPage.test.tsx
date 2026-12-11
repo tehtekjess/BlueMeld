@@ -409,14 +409,17 @@ describe("The technical question that the address names", () => {
   });
 
   it("isn't scrolled to again, or given the focus again, when the plan changes", async () => {
-    const api = openQuestion({ hash: `#${target.id}` });
+    let rows = RECORDED.hunter.rows;
+    const api = openQuestion({ plan: () => ({ ...RECORDED.hunter, rows }), hash: `#${target.id}` });
     await grid();
     const scrolled = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(() => undefined);
     const button = screen.getByRole("button", { name: "Add a technical question" });
     button.focus();
+    rows = rows.map((t) => (t.id === target.id ? { ...t, why: "Because" } : t));
 
     await api.reload();
 
+    await waitFor(() => expect(techRow(target.text)).toHaveTextContent("Why: Because"));
     expect(button).toHaveFocus();
     expect(scrolled).not.toHaveBeenCalled();
   });

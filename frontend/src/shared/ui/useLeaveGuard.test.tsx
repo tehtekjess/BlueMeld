@@ -122,6 +122,50 @@ describe("Leaving a page with something typed on it", () => {
   });
 });
 
+describe("Two things typed on one page", () => {
+  it("are each guarded while they are there, whichever goes first", async () => {
+    function Two() {
+      const [texts, setTexts] = useState({ One: "", Two: "" });
+      const one = useLeaveGuard(texts.One !== "");
+      const two = useLeaveGuard(texts.Two !== "");
+      return (
+        <>
+          {(["One", "Two"] as const).map((name) => (
+            <input
+              key={name}
+              aria-label={name}
+              value={texts[name]}
+              onChange={(e) => setTexts({ ...texts, [name]: e.target.value })}
+            />
+          ))}
+          <Link to="/other">Other page</Link>
+          {one.asking}
+          {two.asking}
+        </>
+      );
+    }
+    render(
+      <MemoryRouter initialEntries={["/two"]}>
+        <Routes>
+          <Route path="/two" element={<Two />} />
+          <Route path="/other" element={<p>The other page</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    const [one, two] = screen.getAllByRole("textbox");
+    await userEvent.type(one!, "x");
+    await userEvent.type(two!, "x");
+
+    await userEvent.clear(one!);
+    await follow("Other page");
+    await answer("Keep editing");
+    await userEvent.clear(two!);
+    await follow("Other page");
+
+    expect(screen.getByText("The other page")).toBeInTheDocument();
+  });
+});
+
 describe("Going back from a page with something typed on it", () => {
   /** The page in the browser's own history, after another. */
   async function openAfterAnother(): Promise<void> {

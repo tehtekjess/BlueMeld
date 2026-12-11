@@ -62,18 +62,20 @@ function useAskOnNavigation(active: boolean, ask: Ask): void {
     if (!active) return;
     const push: Navigator["push"] = navigator.push.bind(navigator);
     const replace: Navigator["replace"] = navigator.replace.bind(navigator);
+    const guarding = { on: true };
     const guarded =
       (go: Navigator["push"]): Navigator["push"] =>
       (to, state, opts) => {
         const path = pathOf(to);
-        if (path === undefined || path === here) go(to, state, opts);
+        if (!guarding.on || path === undefined || path === here) go(to, state, opts);
         else ask(() => go(to, state, opts));
       };
-    navigator.push = guarded(push);
-    navigator.replace = guarded(replace);
+    const own = { push: guarded(push), replace: guarded(replace) };
+    Object.assign(navigator, own);
     return () => {
-      navigator.push = push;
-      navigator.replace = replace;
+      guarding.on = false; // a guard that started after this one may still go through it
+      if (navigator.push === own.push) navigator.push = push;
+      if (navigator.replace === own.replace) navigator.replace = replace;
     };
   }, [active, ask, navigator, here]);
 }

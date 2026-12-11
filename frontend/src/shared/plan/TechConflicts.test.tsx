@@ -201,12 +201,12 @@ describe("A technical question that somebody removed", () => {
     await grid();
     await recordOn("ext:zip");
     await userEvent.type(screen.getByRole("textbox", { name: "Note" }), "Three archives");
-    theirs([saved({ sources: [] }), OTHER]);
+    theirs([saved({ sources: [] }), { ...OTHER, text: "Any uploads out?" }]);
 
     await reload();
 
+    await waitFor(() => expect(techListed()).toEqual(["Any archives?", "Any uploads out?"]));
     expect(screen.getByRole("textbox", { name: "Note" })).toHaveValue("Three archives");
-    expect(techListed()).toEqual(["Any archives?", "Any uploads?"]);
   });
 });
 
