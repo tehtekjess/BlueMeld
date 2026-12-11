@@ -4,7 +4,7 @@
 // questions' dialogs, menus and both views under axe, in both themes. The task, the order and the keyboard are in
 // plan-questions.spec.ts.
 /// <reference lib="dom" />
-import type { Browser, Locator, Page } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { blocking, loadKnown, save, scanThemes, summarize, type A11yViolation } from "./a11y";
 import { test, expect, signIn, settle, allow, type Who } from "./fixtures";
 import {
@@ -21,79 +21,17 @@ import {
   newTeam,
   openAt,
   openMenu,
-  onScreen,
   pickFromMenu,
+  planProblems,
   question,
   requirements,
   showAnswered,
   type Person,
   type RunTeam,
 } from "./plan-kit";
-import { atEveryWidth, layoutProblems } from "./widths";
+import { atEveryWidth } from "./widths";
 
 test.afterEach(closeOpened);
-
-/** Below this width a question's priority, status, owner and time are on a line under its words (SPEC 2.21). */
-const STACKED_BELOW = 860;
-
-/** Nothing in the list reaches past the list's own edge, or runs out of its own box (a long word the box doesn't wrap):
- * the list clips what does, so only this shows a word cut off. */
-async function cutOffProblems(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
-    const box = document.querySelector(".plan-list");
-    if (!box) return [];
-    const edge = box.getBoundingClientRect().right + 1;
-    const found = Array.from(box.querySelectorAll<HTMLElement>("*")).filter((e) => {
-      const r = e.getBoundingClientRect();
-      const runsOut =
-        e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === "visible";
-      return r.width > 0 && (r.right > edge || runsOut);
-    });
-    return found.slice(0, 5).map((e) => `${e.tagName.toLowerCase()}.${e.className} is cut off by the list's edge`);
-  });
-}
-
-/** The columns line up down the whole list, under the names over them: each starts at one place for every row. Below 860
- * px the rows stack, and each one's priority, status, owner and time are then under its words, with no names over them. */
-async function columnProblems(page: Page): Promise<string[]> {
-  return page.evaluate((stackedBelow) => {
-    const out: string[] = [];
-    const box = document.querySelector(".plan-list");
-    if (!box) return out;
-    const seen = (e: Element): boolean => e.getClientRects().length > 0;
-    if (innerWidth <= stackedBelow) {
-      if (Array.from(box.querySelectorAll(".plan-cols")).some(seen))
-        out.push("the names of the columns show on a narrow row");
-      const rows = Array.from(box.querySelectorAll<HTMLElement>(".plan-q")).filter(seen);
-      const flat = rows.filter((r) => {
-        const words = r.querySelector(".plan-q-main")!.getBoundingClientRect();
-        return r.querySelector(".plan-q-pri")!.getBoundingClientRect().top < words.bottom - 1;
-      });
-      if (flat.length) out.push(`${flat.length} narrow row(s) keep their priority beside their words`);
-      return out;
-    }
-    for (const name of ["pri", "status", "owner", "updated", "actions"]) {
-      const lefts = Array.from(box.querySelectorAll(`.plan-q > .plan-q-${name}`))
-        .filter(seen)
-        .map((e) => Math.round(e.getBoundingClientRect().left));
-      if (lefts.length && Math.max(...lefts) - Math.min(...lefts) > 1)
-        out.push(`the ${name} column starts at ${[...new Set(lefts)].sort((a, b) => a - b).join(", ")}`);
-    }
-    return out;
-  }, STACKED_BELOW);
-}
-
-/** Everything the plan's list must hold at the width the page is now: no sideways scroll, nothing past the edge or cut
- * off, the columns in line, and the main action in view. */
-async function planProblems(page: Page, action: Locator, name: string): Promise<string[]> {
-  await page.evaluate(() => document.querySelectorAll(".ws-outlet, main").forEach((e) => (e.scrollTop = 0)));
-  return [
-    ...(await layoutProblems(page)),
-    ...(await cutOffProblems(page)),
-    ...(await columnProblems(page)),
-    ...(await onScreen(action, name)),
-  ];
-}
 
 async function teamIdOf(page: Page, name: string): Promise<string> {
   const teams = (await (await page.context().request.get("/v1/teams")).json()) as { id: string; name: string }[];

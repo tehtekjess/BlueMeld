@@ -5,6 +5,7 @@
 /// <reference lib="dom" />
 import type { Browser, BrowserContext, Locator, Page } from "@playwright/test";
 import { test, expect, signIn, settle, slowdown, teamCode, Watcher, type Who } from "./fixtures";
+import { layoutProblems } from "./widths";
 
 /** Each journey's contexts, closed after the test: an open page holds a live-update stream (see flows.spec.ts). */
 const opened: BrowserContext[] = [];
@@ -250,4 +251,161 @@ export async function orderIn(region: Locator, words: readonly string[]): Promis
     .filter((x) => x.at >= 0)
     .sort((a, b) => a.at - b.at)
     .map((x) => x.w);
+}
+
+// ---- what the filters and the tactic strip share ----
+
+/** Tick a checkbox (or take the tick off) and wait for the page to show it: what it filters is drawn after the click. */
+export async function tick(box: Locator, on = true): Promise<void> {
+  await box.click();
+  if (on) await expect(box).toBeChecked();
+  else await expect(box).not.toBeChecked();
+}
+
+/** The group of the plan by priority that is named `level`. */
+export function level(page: Page, name: "High" | "Medium" | "Low"): Locator {
+  return list(page).getByRole("region", { name, exact: true });
+}
+
+/** The filters beside the view switch. */
+export function filters(page: Page): Locator {
+  return page.getByRole("group", { name: "Show only" });
+}
+
+/** One of the filters that is a button that stays pressed. */
+export function toggle(page: Page, name: string): Locator {
+  return filters(page).getByRole("button", { name, exact: true });
+}
+
+/** The requirement filter's button, whatever it says it has chosen. */
+export function requirementButton(page: Page): Locator {
+  return filters(page).getByRole("button", { name: /^Filter by requirement/ });
+}
+
+/** The cell of the tactic strip for a tactic. */
+export function cell(page: Page, tactic: string): Locator {
+  return page.getByRole("region", { name: "Tactics" }).getByRole("button", { name: new RegExp(`^${tactic}:`) });
+}
+
+/** What the address of the page holds. */
+export function address(page: Page): URLSearchParams {
+  return new URL(page.url()).searchParams;
+}
+
+/** The line beside the list's heading that counts what shows. */
+export function counts(page: Page): Locator {
+  return page.locator(".plan-list-head > .plan-meta");
+}
+
+/** People of the team by name, to give questions an owner. */
+export async function peopleOf(who: Person, team: RunTeam): Promise<Record<string, string>> {
+  const r = await who.page.request.get(`/v1/workspaces/${team.id}/plan/people`);
+  return Object.fromEntries(((await r.json()) as { id: string; name: string }[]).map((p) => [p.name, p.id]));
+}
+
+/** Give a question an owner, as someone who orders. */
+export async function own(who: Person, team: RunTeam, id: string, owner: string): Promise<void> {
+  await who.send("PUT", `/workspaces/${team.id}/plan/questions/${id}/owner`, {
+    user_id: (await peopleOf(who, team))[owner],
+  });
+}
+
+export async function answer(who: Person, team: RunTeam, id: string): Promise<void> {
+  await who.send("POST", `/workspaces/${team.id}/plan/questions/${id}/answer`, { text: "Only j.moreno, at 14:03." });
+}
+
+/** A team whose plan holds five questions under two hypotheses: Pat owns Alpha and Bravo, which are open, and Charlie,
+ * which is answered; Lena owns Delta; Echo has no owner. */
+export async function fiveQuestions(mara: Person, team: RunTeam): Promise<Record<string, string>> {
+  const collecting = await addHypothesis(mara, team, {
+    tactic: "collection",
+    text: `The actor staged finance documents on FS-01 (${team.name})`,
+  });
+  const running = await addHypothesis(mara, team, {
+    tactic: "execution",
+    text: `The actor ran a macro from Invoice_4471.docm (${team.name})`,
+  });
+  const ask = async (
+    name: string,
+    under: string,
+    at: "high" | "medium" | "low",
+    by?: { owner?: string; done?: true },
+  ) => {
+    const text = `${name}: which hosts were reached (${team.name})?`;
+    const id = await addQuestion(mara, team, { text, hypothesis_id: under, level: at });
+    if (by?.owner) await own(mara, team, id, by.owner);
+    if (by?.done) await answer(mara, team, id);
+    return [name, text] as const;
+  };
+  return Object.fromEntries([
+    await ask("Alpha", collecting, "high", { owner: "Pat Planner" }),
+    await ask("Bravo", running, "medium", { owner: "Pat Planner" }),
+    await ask("Charlie", collecting, "high", { owner: "Pat Planner", done: true }),
+    await ask("Delta", running, "low", { owner: "Lena Lead" }),
+    await ask("Echo", collecting, "high"),
+  ]);
+}
+
+// ---- layout ----
+
+/** Below this width a question's priority, status, owner and time are on a line under its words (SPEC 2.21). */
+const STACKED_BELOW = 860;
+
+/** Nothing in the list reaches past the list's own edge, or runs out of its own box (a long word the box doesn't wrap):
+ * the list clips what does, so only this shows a word cut off. */
+export async function cutOffProblems(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const box = document.querySelector(".plan-list");
+    if (!box) return [];
+    const edge = box.getBoundingClientRect().right + 1;
+    const found = Array.from(box.querySelectorAll<HTMLElement>("*")).filter((e) => {
+      const r = e.getBoundingClientRect();
+      const runsOut =
+        e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === "visible";
+      return r.width > 0 && (r.right > edge || runsOut);
+    });
+    return found.slice(0, 5).map((e) => `${e.tagName.toLowerCase()}.${e.className} is cut off by the list's edge`);
+  });
+}
+
+/** The columns line up down the whole list, under the names over them: each starts at one place for every row. Below 860
+ * px the rows stack, and each one's priority, status, owner and time are then under its words, with no names over them. */
+export async function columnProblems(page: Page): Promise<string[]> {
+  return page.evaluate((stackedBelow) => {
+    const out: string[] = [];
+    const box = document.querySelector(".plan-list");
+    if (!box) return out;
+    const seen = (e: Element): boolean => e.getClientRects().length > 0;
+    if (innerWidth <= stackedBelow) {
+      if (Array.from(box.querySelectorAll(".plan-cols")).some(seen))
+        out.push("the names of the columns show on a narrow row");
+      const rows = Array.from(box.querySelectorAll<HTMLElement>(".plan-q")).filter(seen);
+      const flat = rows.filter((r) => {
+        const words = r.querySelector(".plan-q-main")!.getBoundingClientRect();
+        return r.querySelector(".plan-q-pri")!.getBoundingClientRect().top < words.bottom - 1;
+      });
+      if (flat.length) out.push(`${flat.length} narrow row(s) keep their priority beside their words`);
+      return out;
+    }
+    for (const name of ["pri", "status", "owner", "updated", "actions"]) {
+      const lefts = Array.from(box.querySelectorAll(`.plan-q > .plan-q-${name}`))
+        .filter(seen)
+        .map((e) => Math.round(e.getBoundingClientRect().left));
+      if (lefts.length && Math.max(...lefts) - Math.min(...lefts) > 1)
+        out.push(`the ${name} column starts at ${[...new Set(lefts)].sort((a, b) => a - b).join(", ")}`);
+    }
+    return out;
+  }, STACKED_BELOW);
+}
+
+/** Everything the plan's list must hold at the width the page is now: no sideways scroll, nothing past the edge or cut
+ * off, the columns in line, and the main action in view. */
+export async function planProblems(page: Page, action: Locator, name: string): Promise<string[]> {
+  await page.evaluate(() => document.querySelectorAll(".ws-outlet, main").forEach((e) => (e.scrollTop = 0)));
+  return [
+    ...(await layoutProblems(page)),
+    ...(await cutOffProblems(page)),
+    ...(await columnProblems(page)),
+    ...(await onScreen(action, name)),
+  ];
 }
