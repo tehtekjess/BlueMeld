@@ -26,12 +26,17 @@ from plan_coach_kit import (
     reviewed,
     set_org,
 )
-from sqlalchemy import update
+from sqlalchemy import select, update
+from sqlalchemy.orm import Session
 
+from bluemeld.agents import plan_coach_job
+from bluemeld.agents.coach import GAVE_UP
 from bluemeld.agents.coach_status import BUSY
 from bluemeld.agents.models import AgentMessage, AgentName, AgentStatus
 from bluemeld.core.models import ApiScope, AuditLog
 from bluemeld.db import utcnow
+from bluemeld.integrations.models import Job, JobStatus
+from bluemeld.worker import MAX_JOB_ATTEMPTS
 
 from agents_testkit import FakeClaude
 from conftest import run_jobs
@@ -182,6 +187,46 @@ def test_a_review_queued_before_the_coach_was_paused_is_dropped_and_asks_no_mode
     assert (run["status"], run["error"]) == ("dropped", "The coach was paused before it could answer")
     assert claude.requests == []
     assert coach_state(org.lead, org)["allowance"]["used_hour"] == 0
+
+
+def _broken(*_args: object, **_kwargs: object) -> None:
+    raise RuntimeError("the database went away")
+
+
+def _fail_for_good(db: Session) -> Job:
+    """Run the plan's coach jobs, each retry due at once, until the failing one has failed for good; returns it."""
+    for _ in range(MAX_JOB_ATTEMPTS):
+        run_jobs()
+        db.execute(update(Job).where(Job.status == JobStatus.QUEUED).values(run_after=Job.created_at))
+        db.commit()
+    db.expire_all()
+    job = db.scalars(select(Job).where(Job.kind == "plan_coach").order_by(Job.id.desc())).first()
+    assert job is not None
+    return job
+
+
+def test_a_run_whose_job_fails_for_good_ends_as_an_error_that_frees_its_asker_and_counts_for_nothing(
+    org, monkeypatch, db, claude
+):
+    allow_models(org, monkeypatch)
+    assert ask(org.lead, org).status_code == HTTPStatus.CREATED
+    monkeypatch.setattr(plan_coach_job, "plan_context", _broken)
+
+    job = _fail_for_good(db)
+
+    (logged_run,) = logged(db, org.ws_id)
+    assert (job.status, logged_run.status, logged_run.error, logged_run.assisted) == (
+        JobStatus.FAILED,
+        AgentStatus.ERROR,
+        GAVE_UP,
+        False,
+    )
+    state = coach_state(org.lead, org)
+    assert (state["runs"][0]["error"], state["busy"]) == (
+        "The model could not answer just now; ask again in a few minutes",
+        None,
+    )
+    assert claude.requests == []
 
 
 # ---- a question ---------------------------------------------------------------------------------------------
