@@ -14,9 +14,10 @@ import {
   planList,
   question,
   questionChange,
+  reopened,
   underRequirement,
 } from "../../test/planList";
-import { movedQuestions } from "./questions";
+import { movedQuestions, type MoveTo } from "./questions";
 import {
   asked,
   AT,
@@ -56,8 +57,8 @@ function ordering(start: PlanList): { list: () => PlanList; routes: Record<strin
     list: () => list,
     routes: {
       [`POST ${Q}/move`]: (call: ApiCall, { id }: Record<string, string>) => {
-        const by = (call.body as { direction: string }).direction === "up" ? -1 : 1;
-        list = { ...list, questions: movedQuestions(list.questions, id!, by) };
+        const { direction } = call.body as { direction: MoveTo };
+        list = { ...list, questions: movedQuestions(list.questions, id!, direction) };
         return list.questions.find((q) => q.id === id);
       },
     },
@@ -73,6 +74,11 @@ async function openOrdered(start: PlanList = orders()) {
   return api;
 }
 
+/** Show the answered questions at a priority, which are folded behind a line that counts them. */
+async function openAnswered(level: string): Promise<void> {
+  await userEvent.click(within(group(level)).getByRole("button", { name: /answered questions?$/ }));
+}
+
 /** The words of the questions under each priority. */
 const shown = () => Object.fromEntries(["High", "Medium", "Low"].map((l) => [l, questionsListed(group(l))]));
 const button = (text: string, name: "Move up" | "Move down") => within(asked(text)).getByRole("button", { name });
@@ -86,14 +92,58 @@ describe("A plan's questions by priority", () => {
     await loaded();
     await byPriority();
 
-    const named = (level: PlanLevel) => list.questions.filter((q) => q.level === level).map((q) => q.text);
-    expect(shown()).toEqual({ High: named("high"), Medium: named("medium"), Low: named("low") });
+    const named = (level: PlanLevel, isAnswered: boolean) =>
+      list.questions.filter((q) => q.level === level && (q.status === "answered") === isAnswered).map((q) => q.text);
+    expect(shown()).toEqual({
+      High: named("high", false),
+      Medium: named("medium", false),
+      Low: named("low", false),
+    });
     expect(listed()).toEqual([]); // no hypotheses here
+    for (const level of ["High", "Medium"]) await openAnswered(level);
+    expect(shown()).toEqual({
+      High: [...named("high", false), ...named("high", true)],
+      Medium: [...named("medium", false), ...named("medium", true)],
+      Low: named("low", false),
+    });
     const parents = new Map(list.hypotheses.map((x) => [x.id, x.text]));
     for (const q of list.questions)
       expect(asked(q.text)).toHaveTextContent(q.requirement?.text ?? parents.get(q.hypothesis_id!)!);
-    expect(asked(questionsListed(group("High"))[0]!)).toHaveTextContent(/^Initial access › The actor got in/);
+    expect(asked(named("high", true)[0]!)).toHaveTextContent(/^Initial access › The actor got in/);
     expect(screen.getByText("4 of 13 questions answered")).toBeInTheDocument();
+  });
+
+  it("keep what is left to answer in view: the answered ones are behind a line at the end that counts them", async () => {
+    const done = [at("high", "Done?", answered()), at("high", "Done too?", answered())];
+    const again = at("high", "Again?", reopened());
+    openLists({ list: orders({ questions: [done[0]!, h1, done[1]!, again, m1] }) });
+    await loaded();
+    await byPriority();
+
+    expect(shown().High).toEqual(["High one?", "Again?"]); // a reopened one is left to answer
+    const line = within(group("High")).getByRole("button", { name: "2 answered questions" });
+    expect(line).toHaveAttribute("aria-expanded", "false");
+    expect(within(group("High")).getByText("2 of 4 questions answered")).toBeInTheDocument();
+    expect(within(group("Medium")).queryByRole("button", { name: /answered/ })).not.toBeInTheDocument();
+
+    line.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(line).toHaveAttribute("aria-expanded", "true");
+    expect(shown().High).toEqual(["High one?", "Again?", "Done?", "Done too?"]);
+    // they have no place in what is left, so nothing moves them; their priority can still be set
+    expect(within(asked("Done?")).queryByRole("button", { name: /^Move/ })).not.toBeInTheDocument();
+    await userEvent.keyboard("{Enter}");
+    expect(shown().High).toEqual(["High one?", "Again?"]);
+  });
+
+  it("show a priority whose questions are all answered as done, and one with none as empty", async () => {
+    openLists({ list: orders({ questions: [{ ...h1, ...answered() }] }) });
+    await loaded();
+    await byPriority();
+
+    expect(within(group("High")).getByRole("button", { name: "1 answered question" })).toBeInTheDocument();
+    expect(within(group("High")).queryByText("Nothing at this priority.")).not.toBeInTheDocument();
+    expect(within(group("Low")).getByText("Nothing at this priority.")).toBeInTheDocument();
   });
 
   it("puts one only suggested after those at its priority, and doesn't count it", async () => {
@@ -130,8 +180,11 @@ describe("A plan's questions by priority", () => {
 
     expect(shown()).toEqual({ High: [], Medium: ["Medium one?"], Low: ["Low one?"] });
     expect(within(group("High")).getByText("1 of 2 questions answered")).toBeInTheDocument();
+    expect(within(group("High")).queryByRole("button", { name: "1 answered question" })).not.toBeInTheDocument();
     await userEvent.click(fold);
-    expect(shown().High).toEqual(["High one?", "High two?"]);
+    expect(shown().High).toEqual(["High two?"]);
+    await openAnswered("High");
+    expect(shown().High).toEqual(["High two?", "High one?"]);
   });
 
   it("goes back to the plan by tactic", async () => {
@@ -151,9 +204,11 @@ describe("A plan's questions by priority", () => {
     await loaded();
     await byPriority();
 
-    expect(questionsListed()).toHaveLength(305);
+    expect(questionsListed()).toHaveLength(205);
     expect(screen.getAllByText(/of 100 questions answered$/)).toHaveLength(3);
-    expect(screen.getAllByTitle("Move up")).toHaveLength(300);
+    expect(screen.getAllByTitle("Move up")).toHaveLength(200);
+    for (const level of ["High", "Medium", "Low"]) await openAnswered(level);
+    expect(questionsListed()).toHaveLength(305);
   });
 
   it("can't be arranged on a plan with none, and says so once the last one is gone", async () => {
@@ -193,14 +248,49 @@ describe("A plan by priority, narrowed", () => {
     await userEvent.click(cell("Impact"));
     expect(questionsListed()).toEqual(["Other?"]);
     expect(screen.getByText("1 of 2 questions")).toBeInTheDocument();
-    // a move is past a question that may not show, so none is offered
-    expect(screen.queryByRole("button", { name: "Move up" })).not.toBeInTheDocument();
 
     await userEvent.click(cell("Discovery"));
     expect(screen.getByText("No questions under Discovery")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Only Discovery: show the whole plan" }));
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(questionsListed()).toEqual(["High one?", "Other?"]);
-    expect(screen.getAllByRole("button", { name: "Move up" })).toHaveLength(2);
+  });
+
+  it("doesn't move a question one place, which may be past one that doesn't show, and says why", async () => {
+    const api = openLists({ list: orders(), at: "?view=priority&open=1" });
+    await loaded();
+
+    const down = button("High one?", "Move down");
+    expect(down).toHaveAttribute("aria-disabled", "true");
+    expect(down).toHaveAttribute("title", "Clear the filters to move a question one place");
+    expect(down).toHaveAccessibleDescription("High one? Clear the filters to move a question one place");
+    await userEvent.click(down);
+    expect(latestToast()).toHaveTextContent("Clear the filters to move a question one place");
+    expect(moves(api)).toEqual([]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(button("High one?", "Move down")).not.toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("still takes a question to the end of its priority, or to another", async () => {
+    const api = openLists({
+      list: orders(),
+      at: "?view=priority&tactic=persistence",
+      routes: { [`POST ${Q}/move`]: h1, [`PUT ${Q}/level`]: h1 },
+    });
+    await loaded();
+
+    await pick("High one?", "Move to the bottom");
+    await waitFor(() => expect(moves(api)).toEqual([[`${AT}/questions/${h1.id}/move`, { direction: "bottom" }]]));
+    await pick("High one?", "Priority: Low");
+    await waitFor(() => expect(api.called(`PUT ${AT}/questions/${h1.id}/level`)).toHaveLength(1));
+  });
+
+  it("shows only the priorities that have a question of it", async () => {
+    openLists({ list: orders({ questions: [h1, { ...m1, ...answered() }] }), at: "?view=priority&open=1" });
+    await loaded();
+
+    expect(screen.getByRole("region", { name: "High" })).toBeInTheDocument();
+    for (const name of ["Medium", "Low"]) expect(screen.queryByRole("region", { name })).not.toBeInTheDocument();
   });
 
   it("shows what waits by tactic, as hypotheses wait too", async () => {
@@ -307,6 +397,46 @@ describe("Moving a question", () => {
 
     expect(moves(api)).toEqual([]);
     expect(questionsListed()).toEqual(questions.map((q) => q.text));
+  });
+
+  it("takes it to the top of its priority from its menu, the list showing it at once", async () => {
+    const h3 = at("high", "High three?");
+    const slow = held(h3);
+    const list = orders({ questions: [h1, h2, h3, m1] });
+    const api = openLists({ list, routes: { [`POST ${Q}/move`]: slow.handler } });
+    await loaded();
+    await byPriority();
+
+    await pick("High three?", "Move to the top");
+
+    expect(shown().High).toEqual(["High three?", "High one?", "High two?"]); // before the server answers
+    expect(moves(api)).toEqual([[`${AT}/questions/${h3.id}/move`, { direction: "top" }]]);
+    expect(within(asked("High three?")).getByRole("button", { name: "More actions" })).toHaveFocus();
+    slow.release(0);
+    await waitFor(() => expect(latestToast()).toHaveTextContent("Moved to the top of High"));
+  });
+
+  it("takes it to the bottom, and says why it couldn't", async () => {
+    const refused = reply(409, { detail: "The question is already at the bottom of its priority" });
+    openLists({ list: orders(), routes: { [`POST ${Q}/move`]: refused } });
+    await loaded();
+    await byPriority();
+
+    await pick("High one?", "Move to the bottom");
+
+    await waitFor(() => expect(latestToast()).toHaveTextContent("already at the bottom of its priority"));
+    await waitFor(() => expect(shown().High).toEqual(["High one?", "High two?"])); // as the server has it
+  });
+
+  it("goes past what is left to answer, over the answered ones that are folded away", async () => {
+    const done = at("high", "Done?", answered());
+    const api = await openOrdered(orders({ questions: [h1, done, h2, m1] }));
+
+    await userEvent.click(button("High two?", "Move up"));
+
+    expect(shown().High).toEqual(["High two?", "High one?"]);
+    expect(moves(api)).toHaveLength(1);
+    expect(button("High two?", "Move up")).toHaveAttribute("aria-disabled", "true"); // the first that is left
   });
 
   it("puts a refused move back as the server has it, and says why", async () => {
@@ -443,7 +573,8 @@ describe("Moving a question", () => {
     list = orders({ questions: [h2, { ...h1, ...answered() }] });
     await reload();
 
-    await waitFor(() => expect(questionsListed(group("High"))).toEqual(["High two?", "High one?"]));
+    await waitFor(() => expect(questionsListed(group("High"))).toEqual(["High two?"]));
+    await openAnswered("High");
     expect(within(asked("High one?")).getByText("Answered")).toBeInTheDocument();
     // at its priority, and on the whole plan
     expect(within(screen.getByRole("region", { name: LIST })).getAllByText("1 of 2 questions answered")).toHaveLength(

@@ -2,7 +2,6 @@
 // one changes (SPEC 2.21).
 import { plural } from "../format";
 import type { PlanLevel, PlanList, PlanQuestion, PlanQuestionChange, PlanQuestionStatus } from "../types";
-import type { MoveBy } from "../ui/MoveButtons";
 import { mayWriteAgain } from "./suggestForm";
 
 /** The priorities, the questions worked first first. */
@@ -26,6 +25,11 @@ export function statusLabel(status: PlanQuestionStatus): string {
   return STATUS_LABEL[status];
 }
 
+/** Whether a question is still to be answered: open, or reopened. */
+export function isOpen(q: { status: PlanQuestionStatus }): boolean {
+  return q.status !== "answered";
+}
+
 // ---- counting them ------------------------------------------------------------------------------------------
 
 /** How many questions are on the plan, and how many of them are answered. */
@@ -37,12 +41,20 @@ export interface QuestionCounts {
 /** The counts of `questions`; those suggested aren't on the plan yet, and one reopened isn't answered. */
 export function questionCounts(questions: readonly PlanQuestion[]): QuestionCounts {
   const current = questions.filter((q) => q.state === "current");
-  return { questions: current.length, answered: current.filter((q) => q.status === "answered").length };
+  return { questions: current.length, answered: current.filter((q) => !isOpen(q)).length };
 }
 
 /** "1 of 3 questions answered"; empty while there are none. */
 export function answeredWords({ questions, answered }: QuestionCounts): string {
   return questions === 0 ? "" : `${answered} of ${plural(questions, "question")} answered`;
+}
+
+/** How many questions a part of the list has, and how many are answered: "1 of 3 questions answered". Where it shows
+ * only `some` of them, how many show, since the answered ones may not. */
+export function countsOf(questions: readonly PlanQuestion[], some: boolean): string {
+  const counts = questionCounts(questions);
+  if (!some) return answeredWords(counts);
+  return counts.questions === 0 ? "" : plural(counts.questions, "question");
 }
 
 /** What serves a requirement on a plan: the hypotheses that would help answer it, and the questions under those and
@@ -82,42 +94,72 @@ export function underHypothesis(questions: readonly PlanQuestion[], id: string):
 
 // ---- the order they are worked in ---------------------------------------------------------------------------
 
-/** Where a move up or down takes the question at `at`: past the one beside it at its priority, or into the next
- * priority from the edge of its own. Undefined at the very top and the very bottom. */
-function moveTarget(order: readonly PlanQuestion[], at: number, by: MoveBy): "past" | PlanLevel | undefined {
-  const q = order[at];
-  if (q === undefined) return undefined;
-  if (order[at + by]?.level === q.level) return "past";
-  return LEVELS[LEVELS.indexOf(q.level) + by];
+/** Which way a question moves: one place up or down, or to the top or the bottom of its priority. */
+export type MoveTo = "up" | "down" | "top" | "bottom";
+
+/** The questions on the plan at a priority, in their order. */
+type AtLevel = readonly PlanQuestion[];
+
+function atLevel(questions: readonly PlanQuestion[], level: PlanLevel): AtLevel {
+  return questions.filter((q) => q.state === "current" && q.level === level);
 }
 
-/** The questions on the plan, in the order they are worked. */
-function inOrder(questions: readonly PlanQuestion[]): PlanQuestion[] {
-  return questions.filter((q) => q.state === "current");
+/** The priorities a move changes, each with the questions it is left with. */
+type Moved = Partial<Record<PlanLevel, AtLevel>>;
+
+/** A question first or last at its priority. */
+function movedFar(here: AtLevel, q: PlanQuestion, to: "top" | "bottom"): Moved {
+  const rest = here.filter((x) => x !== q);
+  return { [q.level]: to === "top" ? [q, ...rest] : [...rest, q] };
 }
 
-/** Whether a question can move up (-1) or down (1). */
-export function canMove(questions: readonly PlanQuestion[], id: string, by: MoveBy): boolean {
-  const order = inOrder(questions);
-  const at = order.findIndex((q) => q.id === id);
-  return moveTarget(order, at, by) !== undefined;
+/** A question in the next priority, up (-1) or down (1): the last there, or the first. Null past the last of them. */
+function movedOn(questions: readonly PlanQuestion[], q: PlanQuestion, by: -1 | 1): Moved | null {
+  const next = LEVELS[LEVELS.indexOf(q.level) + by];
+  if (next === undefined) return null;
+  const there = atLevel(questions, next);
+  const gone = { ...q, level: next };
+  return {
+    [q.level]: atLevel(questions, q.level).filter((x) => x !== q),
+    [next]: by < 0 ? [...there, gone] : [gone, ...there],
+  };
 }
 
-/** The plan's questions once one has moved a place. Past the edge of its priority it takes the next one and keeps its
- * place in the list, so the first Medium question moved up becomes the last High one. */
-export function movedQuestions(questions: readonly PlanQuestion[], id: string, by: MoveBy): PlanQuestion[] {
-  const order = inOrder(questions);
-  const at = order.findIndex((q) => q.id === id);
-  const target = moveTarget(order, at, by);
-  const q = order[at];
-  const beside = order[at + by];
-  if (q !== undefined && target === "past" && beside !== undefined) {
-    order[at] = beside;
-    order[at + by] = q;
-  } else if (q !== undefined && target !== undefined && target !== "past") {
-    order[at] = { ...q, level: target };
-  }
-  return [...order, ...questions.filter((x) => x.state !== "current")];
+/** A question and the one beside it in each other's place. */
+function traded(here: AtLevel, q: PlanQuestion, beside: PlanQuestion): Moved {
+  const other = new Map([
+    [q, beside],
+    [beside, q],
+  ]);
+  return { [q.level]: here.map((x) => other.get(x) ?? x) };
+}
+
+/** What a move leaves; null when the question can't make it. It is made among the questions still to be answered, as
+ * those answered are folded away: they keep their places and are passed over (SPEC 2.21). */
+function moved(questions: readonly PlanQuestion[], id: string, to: MoveTo): Moved | null {
+  const q = questions.find((x) => x.id === id && x.state === "current");
+  if (q === undefined) return null;
+  const here = atLevel(questions, q.level);
+  const open = here.filter((x) => x === q || isOpen(x));
+  const by = to === "up" || to === "top" ? -1 : 1;
+  const beside = open[open.indexOf(q) + by];
+  if (to === "top" || to === "bottom") return beside ? movedFar(here, q, to) : null;
+  return beside ? traded(here, q, beside) : movedOn(questions, q, by);
+}
+
+/** Whether a question can move that way: whether the list would show it somewhere else. */
+export function canMove(questions: readonly PlanQuestion[], id: string, to: MoveTo): boolean {
+  return moved(questions, id, to) !== null;
+}
+
+/** The plan's questions once one has moved. Up or down past the edge of its priority it takes the next one and keeps
+ * its place in the list, so the first Medium question moved up becomes the last High one. */
+export function movedQuestions(questions: readonly PlanQuestion[], id: string, to: MoveTo): PlanQuestion[] {
+  const now = moved(questions, id, to) ?? {};
+  return [
+    ...LEVELS.flatMap((level) => now[level] ?? atLevel(questions, level)),
+    ...questions.filter((x) => x.state !== "current"),
+  ];
 }
 
 // ---- adding one, and changing one ---------------------------------------------------------------------------
@@ -154,8 +196,8 @@ export interface QuestionDraft {
   level: PlanLevel;
 }
 
-/** A new question, as it is sent. */
-export type NewQuestion = { text: string; level: PlanLevel } & SentUnder;
+/** A new question, as it is sent; `known_id` names the assumption it is made from. */
+export type NewQuestion = { text: string; level: PlanLevel; known_id?: string } & SentUnder;
 
 /** What an edit sends: the fields it changes. */
 export interface QuestionPatch {
@@ -195,7 +237,7 @@ export function questionChangeShown(q: PlanQuestion, c: PlanQuestionChange): Que
 // ---- who may do what ----------------------------------------------------------------------------------------
 
 /** What a row's menu offers on a question. */
-export type QuestionAct = "edit" | "answer" | "reopen" | "owner" | "level" | "remove";
+export type QuestionAct = "edit" | "answer" | "reopen" | "owner" | "level" | "move" | "remove";
 
 /** Who reads the plan, as far as what they may do on it goes. */
 export interface Reader {
@@ -214,7 +256,9 @@ export function questionActs(q: PlanQuestion, reader: Reader): QuestionAct[] {
     reopen: current && q.status === "answered",
     owner: current && reader.orders,
     level: current && reader.orders,
+    // one that is answered has no place to see
+    move: current && reader.orders && isOpen(q),
     remove: current && reader.decides,
   };
-  return (["edit", "answer", "reopen", "owner", "level", "remove"] as const).filter((act) => may[act]);
+  return (["edit", "answer", "reopen", "owner", "level", "move", "remove"] as const).filter((act) => may[act]);
 }

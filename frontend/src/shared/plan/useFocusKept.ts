@@ -39,6 +39,13 @@ function placeFor({ parts }: Had, fallback: HTMLElement | null): HTMLElement | n
   return part?.querySelector<HTMLElement>("[tabindex='-1']") ?? fallback;
 }
 
+/** Give the focus to a row of the list, by its id, where the reader sees it. Nothing happens when it isn't there. */
+export function focusRow(id: string): void {
+  const words = partOf(id)?.querySelector<HTMLElement>("[tabindex='-1']");
+  words?.focus({ preventScroll: true });
+  words?.scrollIntoView({ block: "center" });
+}
+
 interface FocusKept {
   onFocus: (e: FocusEvent<HTMLElement>) => void;
   onBlur: (e: FocusEvent<HTMLElement>) => void;

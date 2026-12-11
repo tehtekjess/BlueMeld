@@ -99,7 +99,8 @@ describe("Adding a hypothesis", () => {
   });
 
   it("offers every tactic the server lists, one BlueMeld has no words for by its name alone", async () => {
-    openLists({ list: planList({ tactics: [{ id: "new-tactic", name: "New Tactic", ttp_reports: 0 }] }) });
+    const tactics = [{ id: "new-tactic", name: "New Tactic", ttp_reports: 0, not_expected: null }];
+    openLists({ list: planList({ tactics }) });
     await loaded();
 
     await pickAdd("Suggest a hypothesis");

@@ -381,7 +381,7 @@ describe("A question that waits for approval", () => {
     expect(within(row("Changing")).getByText("None of its questions is waiting.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add a question" })).not.toBeInTheDocument();
     expect(screen.getByText("3 waiting for approval")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Only what is waiting: show the whole plan" }));
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(questionsListed()).toHaveLength(4);
   });
 
@@ -463,10 +463,11 @@ describe("A question's menu", () => {
       who: "someone who decides",
       list: decided(all),
       offers: {
-        "Open?": ["Edit the question", "Write the answer", ...orders, "Remove…"],
+        // each is medium: the first, one that is answered, one between them, and the last
+        "Open?": ["Edit the question", "Write the answer", ...orders, "Move to the bottom", "Remove…"],
         "Done?": ["Edit the question", "Answer again", "Not actually answered…", ...orders, "Remove…"],
-        "Again?": ["Edit the question", "Answer again", ...orders, "Remove…"],
-        "Changing?": ["Edit the question", "Write the answer", ...orders, "Remove…"],
+        "Again?": ["Edit the question", "Answer again", ...orders, "Move to the top", "Move to the bottom", "Remove…"],
+        "Changing?": ["Edit the question", "Write the answer", ...orders, "Move to the top", "Remove…"],
       },
       nothing: ["Mine?", "Theirs?"],
     },
@@ -474,9 +475,9 @@ describe("A question's menu", () => {
       who: "the team's lead",
       list: withQuestions(all),
       offers: {
-        "Open?": ["Suggest a change", ...orders],
+        "Open?": ["Suggest a change", ...orders, "Move to the bottom"],
         "Done?": ["Suggest a change", "Not actually answered…", ...orders],
-        "Changing?": orders,
+        "Changing?": [...orders, "Move to the top"],
         "Mine?": ["Edit your suggestion"],
       },
       nothing: ["Theirs?"],

@@ -12,6 +12,8 @@ export interface TacticFolds {
   allFolded: boolean;
   /** Fold every group, or open them all once they are folded. */
   toggleAll: () => void;
+  /** Open a group, if it is folded. */
+  open: (id: string) => void;
 }
 
 /** The folds of the groups shown, by id. A long plan opens with every one folded, so that all of them are in view. */
@@ -28,5 +30,6 @@ export function useTacticFolds(groups: readonly string[], long: boolean): Tactic
     several: groups.length > 1,
     allFolded,
     toggleAll: () => setFolded(new Set(allFolded ? [] : groups)),
+    open: (id) => setFolded(new Set([...folded].filter((x) => x !== id))),
   };
 }

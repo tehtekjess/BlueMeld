@@ -2,16 +2,14 @@
 import { plural } from "../format";
 import type { PlanList, PlanQuestion } from "../types";
 import { byHypothesis, hypothesesCount, waits, type TacticGroup } from "./hypotheses";
+import { isNarrowed, keeps, waitingCount, type PlanFilter } from "./planFilter";
 import { answeredWords, questionCounts } from "./questions";
 
 /** How the list is arranged: hypotheses and their questions under each tactic, or the questions in the order they are
  * worked. */
 export type PlanView = "tactic" | "priority";
 
-/** What the list is narrowed to, if anything: one tactic, by its shortname, or what waits for approval. */
-export type Narrowed = { tactic: string } | "waiting" | null;
-
-/** What of the plan the list shows, and what to call the narrowing. */
+/** What of the plan the list shows. */
 export interface Shown {
   /** The tactics, each with the hypotheses that show under it. */
   groups: readonly TacticGroup[];
@@ -21,7 +19,8 @@ export interface Shown {
   loose: readonly PlanQuestion[];
   /** Every question that shows, in the order they are worked. */
   questions: readonly PlanQuestion[];
-  narrowed: { tactic?: string; label: string } | null;
+  /** What it is narrowed to; null while all of it shows. */
+  narrowed: PlanFilter | null;
 }
 
 /** The whole plan has more hypotheses, or more questions, than can be read open: its tactics open folded. */
@@ -34,55 +33,62 @@ export function isLong(list: PlanList): boolean {
 function shownWith(
   groups: readonly TacticGroup[],
   questions: readonly PlanQuestion[],
-  narrowed: Shown["narrowed"],
+  narrowed: PlanFilter | null,
 ): Shown {
   const listed = new Set(groups.flatMap((g) => g.hypotheses.map((h) => h.id)));
   const loose = questions.filter((q) => q.hypothesis_id === null || !listed.has(q.hypothesis_id));
   return { groups, under: byHypothesis(questions), loose, questions, narrowed };
 }
 
+/** The tactics with only some of their hypotheses; one that is left with none goes, unless `stays` says otherwise. */
+function withOnly(
+  groups: readonly TacticGroup[],
+  keep: (h: TacticGroup["hypotheses"][number]) => boolean,
+  stays: (g: TacticGroup) => boolean = () => false,
+): TacticGroup[] {
+  return groups
+    .filter((g) => g.hypotheses.some(keep) || stays(g))
+    .map((g) => ({ ...g, hypotheses: g.hypotheses.filter(keep) }));
+}
+
 /** Only what waits: the questions that do, under their hypotheses, whether those wait too or not. */
-function onlyWaiting(list: PlanList, groups: readonly TacticGroup[]): Shown {
+function onlyWaiting(list: PlanList, groups: readonly TacticGroup[], filter: PlanFilter): Shown {
   const questions = list.questions.filter(waits);
   const under = byHypothesis(questions);
-  const waiting = groups
-    .map((g) => ({ ...g, hypotheses: g.hypotheses.filter((h) => waits(h) || under.has(h.id)) }))
-    .filter((g) => g.hypotheses.length > 0);
-  return shownWith(waiting, questions, { label: "what is waiting" });
+  return shownWith(
+    withOnly(groups, (h) => waits(h) || under.has(h.id)),
+    questions,
+    filter,
+  );
 }
 
-/** Only one tactic, with the questions under its hypotheses. */
-function onlyTactic(list: PlanList, g: TacticGroup): Shown {
-  const here = new Set(g.hypotheses.map((h) => h.id));
-  const questions = list.questions.filter((q) => q.hypothesis_id !== null && here.has(q.hypothesis_id));
-  return shownWith([g], questions, { tactic: g.id, label: g.name });
+/** What the list shows of the plan, narrowed to `filter`, as far as that is in force (`inForce`). A tactic that is
+ * chosen and has no hypothesis at all still shows, to say so. */
+export function shownOf(
+  list: PlanList,
+  groups: readonly TacticGroup[],
+  { filter, readerId }: { filter: PlanFilter; readerId: string },
+): Shown {
+  if (filter.waiting) return onlyWaiting(list, groups, filter);
+  const kept = keeps(filter, list, readerId);
+  const blank = (g: TacticGroup): boolean => g.id === filter.tactic && g.hypotheses.length === 0;
+  return shownWith(
+    withOnly(groups, kept.hypothesis, blank),
+    list.questions.filter(kept.question),
+    isNarrowed(filter) ? filter : null,
+  );
 }
 
-/** What the list shows of the plan. A narrowing that has nothing left to show is over: the last thing waiting was
- * decided, or the tactic has left the list. */
-export function shownOf(list: PlanList, groups: readonly TacticGroup[], narrowed: Narrowed): Shown {
-  const all = (): Shown =>
-    shownWith(
-      groups.filter((g) => g.hypotheses.length > 0),
-      list.questions,
-      null,
-    );
-  if (narrowed === null) return all();
-  if (narrowed === "waiting") return waitingCount(list) > 0 ? onlyWaiting(list, groups) : all();
-  const only = groups.find((g) => g.id === narrowed.tactic);
-  return only ? onlyTactic(list, only) : all();
-}
-
-/** How much waits for approval on the plan. */
-export function waitingCount(list: PlanList): number {
-  return [...list.hypotheses, ...list.questions].filter(waits).length;
+/** Whether the list has nothing to show in this view. */
+export function isBlank({ groups, loose, questions }: Shown, view: PlanView): boolean {
+  return view === "tactic" ? groups.length === 0 && loose.length === 0 : questions.length === 0;
 }
 
 /** The line beside the list's heading: "8 hypotheses · 4 of 13 questions answered"; while it is narrowed, how many of
  * them show, "2 of 8 hypotheses · 3 of 13 questions", or how much waits. By priority, the questions alone. Those suggested don't count,
  * and what there is none of isn't said. */
 export function countsLine(list: PlanList, shown: Shown, view: PlanView): string {
-  if (shown.narrowed && shown.narrowed.tactic === undefined) return `${waitingCount(list)} waiting for approval`;
+  if (shown.narrowed?.waiting) return `${waitingCount(list)} waiting for approval`;
   const said =
     view === "tactic" ? [hypothesesLine(list, shown), questionsLine(list, shown)] : [questionsLine(list, shown)];
   return said.filter(Boolean).join(" · ");

@@ -1,7 +1,9 @@
 // Mounting the part of a team's plan under its top, for its tests: the page's button, and the hypotheses and questions,
 // as a hunter who leads the team, as a hunter who doesn't, or as someone who decides.
+import type { ReactElement } from "react";
 import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useLocation, useNavigate, type Location, type NavigateFunction } from "react-router-dom";
 import type { Me, PlanList } from "@shared/types";
 import { mockApi, nth, renderPage } from "../../test/render";
 import meInvestigator from "../../test/fixtures/api/me-investigator.json";
@@ -38,6 +40,29 @@ interface Open {
   me?: Me;
   routes?: Record<string, unknown>;
   pollMs?: number;
+  /** The address the plan is opened at, past its path: "?view=priority". */
+  at?: string;
+}
+
+/** Where the page is, for the tests that read its address or go back from it. */
+const page: { location?: Location; navigate?: NavigateFunction } = {};
+
+/** Keeps `page` up to date; it shows nothing. */
+export function Whereabouts(): ReactElement | null {
+  page.location = useLocation();
+  page.navigate = useNavigate();
+  return null;
+}
+
+/** What the page's address says past its path: "?view=priority", and "#" and the row a link led to. */
+export function address(): string {
+  const { search = "", hash = "" } = page.location ?? {};
+  return search + hash;
+}
+
+/** Press the browser's Back, or (1) Forward. */
+export async function goBack(by: -1 | 1 = -1): Promise<void> {
+  await act(async () => page.navigate?.(by));
 }
 
 /** The mocked API; `reload`, which loads the plan again as a live update does; and `startReload`, which doesn't wait for
@@ -49,15 +74,16 @@ type Opened = ReturnType<typeof mockApi> & {
 };
 
 /** The plan's lists and its button. The reader is the hunter, or Mara when the list says they decide. */
-export function openLists({ list = planList(), me, routes, pollMs }: Open = {}): Opened {
+export function openLists({ list = planList(), me, routes, pollMs, at = "" }: Open = {}): Opened {
   const decides = (list as Partial<PlanList>).decides === true; // a route's own `list` says it with `me`
   const api = mockApi({ [`GET ${PLAN}/list`]: list, [`GET ${PLAN}/requirements`]: requirements, ...routes });
   const { client, unmount } = renderPage(
     <>
       <AddToPlan source={source} />
       <PlanLists source={source} pollMs={pollMs} />
+      <Whereabouts />
     </>,
-    { me: me ?? (decides ? decider : hunter) },
+    { me: me ?? (decides ? decider : hunter), url: `/${at}` },
   );
   return {
     ...api,
@@ -98,6 +124,11 @@ export async function pickAdd(label: string): Promise<void> {
 /** The list arranged by priority. */
 export async function byPriority(): Promise<void> {
   await userEvent.click(screen.getByRole("tab", { name: "By priority" }));
+}
+
+/** Narrow the list, or no longer: "Still open", "Mine". */
+export async function press(name: string): Promise<void> {
+  await userEvent.click(screen.getByRole("button", { name }));
 }
 
 /** A tactic's cell in the strip. */

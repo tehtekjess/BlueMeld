@@ -9,6 +9,7 @@ import type {
   PlanHypothesis,
   PlanHypothesisChange,
   PlanList,
+  PlanNotExpected,
   PlanPerson,
   PlanQuestion,
   PlanQuestionChange,
@@ -142,9 +143,22 @@ export function questionChange(o: Partial<PlanQuestionChange> = {}): PlanQuestio
   };
 }
 
-/** Every tactic in the matrix's order, with the TTP reports filed under some of them. */
-export function planTactics(reports: Readonly<Record<string, number>> = {}): PlanTactic[] {
-  return tactics.map((t) => ({ id: t.shortname, name: t.name, ttp_reports: reports[t.shortname] ?? 0 }));
+/** Why a tactic is not expected, as Management says it. */
+export function notExpected(reason = "Nothing points there."): PlanNotExpected {
+  return { reason, by: MARA, at: hoursAgo(4) };
+}
+
+/** Every tactic in the matrix's order, with the TTP reports filed under some of them, and why some aren't expected. */
+export function planTactics(
+  reports: Readonly<Record<string, number>> = {},
+  off: Readonly<Record<string, PlanNotExpected>> = {},
+): PlanTactic[] {
+  return tactics.map(({ shortname, name }) => ({
+    id: shortname,
+    name,
+    ttp_reports: reports[shortname] ?? 0,
+    not_expected: off[shortname] ?? null,
+  }));
 }
 
 /** With hypotheses of its own, a plan has no questions but those it gives: the recorded ones sit under others. */
@@ -153,8 +167,9 @@ function withChanges(list: PlanList, o: Partial<PlanList>): PlanList {
 }
 
 /** The demo's plan as Lee reads it, a hunter who leads the team (so `orders`), with what `o` changes: a hypothesis or
- * two under most tactics, one refuted, one that Lee suggested, and one with a change suggested; thirteen questions, one
- * of them reopened, one under a requirement, and one with a change Lee suggested; and one that Alice suggested. */
+ * two under most tactics, one refuted, one that Lee suggested, and one with a change suggested; a tactic that is not
+ * expected; thirteen questions, one of them reopened, one under a requirement, and one with a change Lee suggested; and
+ * one that Alice suggested. */
 export function planList(o: Partial<PlanList> = {}): PlanList {
   return withChanges(recordedList as PlanList, o);
 }

@@ -12,7 +12,7 @@ export function TeamPlan({ source, pollMs }: { source: PlanSource; pollMs?: numb
   const top = usePlanTop(planKey, team.id);
   return (
     <>
-      <PlanTop planKey={planKey} wsId={team.id} between={<PlanRequirements source={source} />} />
+      <PlanTop source={source} between={<PlanRequirements source={source} />} />
       {/* once the top is in place (or has failed), so that the top arriving doesn't push these down the page */}
       {!top.isPending && <PlanLists source={source} pollMs={pollMs} />}
     </>

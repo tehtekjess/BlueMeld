@@ -1712,7 +1712,15 @@ export interface PlanTheory {
 
 export type KnownKind = "fact" | "assumption";
 
-/** A fact or an assumption on a team's plan; an assumption may have been ruled out. */
+/** The question that tests an assumption: on the plan, or suggested and waiting for approval (SPEC 2.21). */
+export interface PlanKnownQuestion {
+  id: string;
+  text: string;
+  state: PlanItemState;
+  status: PlanQuestionStatus;
+}
+
+/** A fact or an assumption on a team's plan; an assumption may have been ruled out, and a question may test it. */
 export interface PlanKnown {
   id: string;
   kind: KnownKind;
@@ -1722,6 +1730,8 @@ export interface PlanKnown {
   at: string | null;
   updated_at: string | null;
   ruled_out: { by: PlanPerson; at: string | null } | null;
+  /** Null for a fact, and for an assumption that nothing tests. */
+  question: PlanKnownQuestion | null;
 }
 
 /** The top of a team's plan (GET /workspaces/{id}/plan): `decides` says whether the reader writes the working theory
@@ -1822,12 +1832,21 @@ export interface PlanOwner {
   name: string;
 }
 
+/** Why a team expects to find nothing under a tactic, who said so, and when. */
+export interface PlanNotExpected {
+  reason: string;
+  by: PlanPerson;
+  at: string | null;
+}
+
 /** An ATT&CK tactic on a team's plan, with how many of the team's TTP reports fall under it. */
 export interface PlanTactic {
   /** The tactic's shortname ("initial-access"). */
   id: string;
   name: string;
   ttp_reports: number;
+  /** Set while the team expects to find nothing under it. */
+  not_expected: PlanNotExpected | null;
 }
 
 /** What a team's plan lists under its top (GET /workspaces/{id}/plan/list). */

@@ -5,7 +5,7 @@ import type { PlanLevel, PlanQuestion } from "../types";
 import { ActionMenu, type MenuAction } from "../ui/ActionMenu";
 import { useSubmit } from "../ui/useSubmit";
 import type { PlanRows } from "./planRows";
-import { LEVELS, levelLabel, questionActs, type QuestionAct } from "./questions";
+import { canMove, LEVELS, levelLabel, questionActs, type QuestionAct } from "./questions";
 
 export interface QuestionMenuProps {
   q: PlanQuestion;
@@ -21,9 +21,14 @@ export function QuestionMenu({ q, plan, textId }: QuestionMenuProps): ReactEleme
     await plan.questionChanges.setLevel(q.id, to);
     toast(`Priority set to ${levelLabel(to).toLowerCase()}`);
   });
+  const move = useSubmit(async (to: "top" | "bottom") => {
+    await plan.questionChanges.move(q.id, to);
+    toast(`Moved to the ${to} of ${levelLabel(q.level)}`);
+  });
   if (acts.length === 0) return null;
   const offered = (act: QuestionAct, label: string, onPick: () => void): MenuAction[] =>
     acts.includes(act) ? [{ label, onPick }] : [];
+  const ends = (["top", "bottom"] as const).filter((to) => canMove(plan.list.questions, q.id, to));
   const levels = LEVELS.map((to) => ({
     label: levelLabel(to),
     chosen: to === q.level,
@@ -51,6 +56,7 @@ export function QuestionMenu({ q, plan, textId }: QuestionMenuProps): ReactEleme
           ],
         },
         { label: "Priority", actions: acts.includes("level") ? levels : [] },
+        { actions: ends.flatMap((to) => offered("move", `Move to the ${to}`, () => void move.submit(to))) },
         { actions: offered("remove", "Remove…", () => plan.open({ kind: "remove", q })) },
       ]}
     />

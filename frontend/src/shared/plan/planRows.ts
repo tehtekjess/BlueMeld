@@ -1,14 +1,24 @@
 // What every row of the plan's lists reads from the plan around it (SPEC 2.21).
-import type { PlanHypothesis, PlanList, PlanQuestion, PlanRequirement } from "../types";
+import { useLocation } from "react-router-dom";
+import type { Me, PlanHypothesis, PlanList, PlanQuestion, PlanRequirement } from "../types";
 import { useMe } from "../auth";
 import { tacticGroups, tacticNameIn, type TacticGroup } from "./hypotheses";
-import { useHypothesisChanges, type HypothesisChanges, type PlanSource } from "./listData";
+import {
+  useHypothesisChanges,
+  useTacticChanges,
+  type HypothesisChanges,
+  type PlanSource,
+  type TacticChanges,
+} from "./listData";
 import type { PlanDialog } from "./PlanDialogs";
 import { useQuestionChanges, type QuestionChanges } from "./questionData";
 import type { Reader, Under } from "./questions";
+import { linkedRow } from "./useRevealed";
 
 export interface PlanRows {
   reader: Reader;
+  /** The reader is someone who can own a question. */
+  owns: boolean;
   list: PlanList;
   /** Every tactic, with all that is under it. */
   groups: readonly TacticGroup[];
@@ -16,6 +26,9 @@ export interface PlanRows {
   requirements: readonly PlanRequirement[] | null;
   changes: HypothesisChanges;
   questionChanges: QuestionChanges;
+  tacticChanges: TacticChanges;
+  /** The question a link has led to, by its id: it shows marked for a moment. */
+  found: string | null;
   open: (d: PlanDialog) => void;
 }
 
@@ -27,16 +40,27 @@ export interface PlanRowsOptions {
   open: (d: PlanDialog) => void;
 }
 
+/** The roles of the Intel cell, whose people can own a question on any team's plan. */
+const INTEL_ROLES: readonly string[] = ["intel", "intel_lead"];
+
+/** Whether someone can own a question on a team's plan: those on the team, and the Intel cell. */
+export function canOwn(me: Pick<Me, "org_roles" | "workspaces">, wsId: string): boolean {
+  return me.org_roles.some((r) => INTEL_ROLES.includes(r)) || me.workspaces.some((w) => w.id === wsId);
+}
+
 export function usePlanRows({ list, requirements, source, open }: PlanRowsOptions): PlanRows {
-  const id = useMe().user.id;
+  const me = useMe();
   const { planKey, team } = source;
   return {
-    reader: { id, decides: list.decides, orders: list.orders },
+    reader: { id: me.user.id, decides: list.decides, orders: list.orders },
+    owns: canOwn(me, team.id),
     list,
     groups: tacticGroups(list),
     requirements,
     changes: useHypothesisChanges(planKey, team.id),
     questionChanges: useQuestionChanges(planKey, team.id),
+    tacticChanges: useTacticChanges(planKey, team.id),
+    found: linkedRow(useLocation().hash),
     open,
   };
 }

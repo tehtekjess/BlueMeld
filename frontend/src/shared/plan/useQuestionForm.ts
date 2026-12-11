@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useMe } from "../auth";
 import { usePlanRequirements } from "../requirements/data";
 import { toast } from "../toast";
-import type { PlanLevel, PlanList, PlanQuestion, PlanQuestionChange, PlanRequirements } from "../types";
+import type { PlanKnown, PlanLevel, PlanList, PlanQuestion, PlanQuestionChange, PlanRequirements } from "../types";
 import type { ChecklistItem } from "../ui/FilterChecklist";
 import type { QueryLike } from "../ui/QueryState";
 import { useSubmit } from "../ui/useSubmit";
@@ -33,6 +33,8 @@ export interface QuestionFormOptions {
   under?: Under;
   /** The question to change; none to add one. */
   editing?: PlanQuestion;
+  /** The assumption a new one is made from, which it tests; it starts from its words. */
+  tests?: PlanKnown;
   onClose: () => void;
 }
 
@@ -52,14 +54,14 @@ export interface QuestionForm extends FormFoot {
 }
 
 /** The form's state: what is written, compared with what it opened on and with what the plan says. */
-export function useQuestionForm({ source, list, under, editing, onClose }: QuestionFormOptions): QuestionForm {
+export function useQuestionForm({ source, list, under, editing, tests, onClose }: QuestionFormOptions): QuestionForm {
   const now = list.questions.find((q) => q.id === editing?.id) ?? editing;
   const mode = modeOf(now, list.decides);
   const own = useOwnChange(editing);
   const changes = useQuestionChanges(source.planKey, source.team.id);
   const requirements = usePlanRequirements(source.listKey, source.team.id);
   const [start] = useState<QuestionDraft>(() =>
-    editing ? questionDraft(editing, own) : { text: "", under: under ?? null, level: START_LEVEL },
+    editing ? questionDraft(editing, own) : { text: tests?.text ?? "", under: under ?? null, level: START_LEVEL },
   );
   const [draft, setDraft] = useState(start);
   const places = placesFor(list, requirements.data, now);
@@ -73,7 +75,12 @@ export function useQuestionForm({ source, list, under, editing, onClose }: Quest
     async () => {
       if (editing) await changes.edit(editing.id, patch);
       else if (draft.under)
-        await changes.add({ text: draft.text.trim(), level: draft.level, ...sentUnder(draft.under) });
+        await changes.add({
+          text: draft.text.trim(),
+          level: draft.level,
+          ...sentUnder(draft.under),
+          ...(tests && { known_id: tests.id }),
+        });
       toast(DONE[mode]);
       onClose();
     },

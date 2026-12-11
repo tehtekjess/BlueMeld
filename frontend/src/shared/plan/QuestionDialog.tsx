@@ -43,8 +43,18 @@ export function QuestionDialog(props: QuestionFormOptions): ReactElement {
         </>
       }
     >
+      {props.tests && <Tests text={props.tests.text} />}
       <QuestionFields form={form} isNew={props.editing === undefined} />
     </Modal>
+  );
+}
+
+/** What a question made from an assumption tests, as it says now. */
+function Tests({ text }: { text: string }): ReactElement {
+  return (
+    <p className="plan-tests" title={text}>
+      <span className="plan-q-label">It tests the assumption:</span> {text}
+    </p>
   );
 }
 

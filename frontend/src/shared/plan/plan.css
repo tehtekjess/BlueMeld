@@ -321,6 +321,36 @@
   gap: 2px 6px;
 }
 
+/* what a question made from an assumption tests, in its dialog: cut, as its words are in the box under it too */
+.plan-tests {
+  display: -webkit-box;
+  flex: none;
+  margin: 0 0 12px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+/* the question that tests an assumption, on a line of its own, cut to it */
+.plan-know-test {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 6px;
+  min-width: 0;
+}
+
+.plan-know-test > span {
+  flex: none;
+}
+
+.plan-know-test > a {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .plan-know-item.ruled-out .plan-know-text {
   color: var(--muted);
   text-decoration: line-through;

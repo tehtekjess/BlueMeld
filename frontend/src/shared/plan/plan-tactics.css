@@ -59,6 +59,11 @@
   border-color: var(--border-strong);
 }
 
+/* one the team expects to find nothing under */
+.plan-tactic.is-off {
+  background: var(--surface-2);
+}
+
 .plan-tactic.is-unexpected {
   border-color: var(--warn);
 }
@@ -86,7 +91,8 @@
   color: var(--text-2);
 }
 
-.plan-tactic.is-blank .plan-tactic-state {
+.plan-tactic.is-blank .plan-tactic-state,
+.plan-tactic.is-off .plan-tactic-state {
   color: var(--muted);
 }
 

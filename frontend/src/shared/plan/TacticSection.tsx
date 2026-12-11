@@ -4,10 +4,11 @@ import { plural } from "../format";
 import type { PlanQuestion } from "../types";
 import { Button } from "../ui/Button";
 import { GroupHead } from "./GroupHead";
-import { addLabel, hypothesesCount, waitingWords, type TacticGroup } from "./hypotheses";
+import { addLabel, hypothesesCount, waitingCounts, waitingWords, type TacticGroup } from "./hypotheses";
 import { HypothesisRow } from "./HypothesisRow";
+import { NoHypothesis, NotExpected } from "./NotExpected";
 import type { PlanRows } from "./planRows";
-import { answeredWords } from "./questions";
+import { answeredWords, countsOf } from "./questions";
 
 export interface TacticSectionProps {
   /** The tactic, with the hypotheses that show under it. */
@@ -20,6 +21,10 @@ export interface TacticSectionProps {
   onFold?: () => void;
   /** Only what waits for approval shows. */
   onlyWaiting: boolean;
+  /** It is the tactic the list is narrowed to. */
+  chosen: boolean;
+  /** Only some of what is under it shows. */
+  some: boolean;
 }
 
 /** One tactic's hypotheses, each with its questions, under a heading that folds them away. */
@@ -29,7 +34,7 @@ export function TacticSection(props: TacticSectionProps): ReactElement {
   return (
     <section className="plan-group" aria-labelledby={headingId}>
       <TacticHead id={headingId} {...props} />
-      {!folded && g.hypotheses.length === 0 && <p className="plan-none plan-pad">{noneLine(g)}</p>}
+      {!folded && <NoneUnder {...props} />}
       {!folded &&
         g.hypotheses.map((h) => (
           <HypothesisRow key={h.id} h={h} questions={under.get(h.id) ?? []} plan={plan} onlyWaiting={onlyWaiting} />
@@ -38,16 +43,16 @@ export function TacticSection(props: TacticSectionProps): ReactElement {
   );
 }
 
-type TacticHeadProps = Omit<TacticSectionProps, "under"> & { id: string };
-
-/** Folded, what the tactic holds; open, what it covers and how many of its questions are answered, with a button that
- * adds a hypothesis. What waits shows either way. */
-function TacticHead({ id, g, plan, folded, onFold, onlyWaiting }: TacticHeadProps): ReactElement {
-  const counts = folded || g.gloss === undefined;
+/** Folded, what the tactic holds; open, what it covers and how many of its questions are answered, or, when only some
+ * of it shows, how many questions do, with a button that adds a hypothesis. What waits shows either way. */
+function TacticHead(props: TacticSectionProps & { id: string }): ReactElement {
+  const { id, g, plan, folded, onFold, onlyWaiting } = props;
+  const inFull = folded || g.gloss === undefined;
+  const { questions, waiting } = shownIn(props);
   return (
-    <GroupHead id={id} name={g.name} folded={folded} onFold={onFold} summary={counts ? countsOf(g) : g.gloss}>
-      {!counts && <span className="plan-meta">{answeredWords(g)}</span>}
-      {g.waiting > 0 && <span className="badge badge-accent">{waitingWords(g)}</span>}
+    <GroupHead id={id} name={g.name} folded={folded} onFold={onFold} summary={inFull ? holdsOf(g) : g.gloss}>
+      {!inFull && <span className="plan-meta">{questions}</span>}
+      {waiting && <span className="badge badge-accent">{waiting}</span>}
       {!folded && !onlyWaiting && (
         <AddUnder
           name={g.name}
@@ -69,15 +74,26 @@ function AddUnder({ name, decides, onAdd }: { name: string; decides: boolean; on
   );
 }
 
+/** How many questions a tactic has, and what waits under it: of all of it, or of what shows. */
+function shownIn({ g, under, some }: TacticSectionProps): { questions: string; waiting: string } {
+  if (!some) return { questions: answeredWords(g), waiting: waitingWords(g) };
+  const questions = g.hypotheses.flatMap((h) => under.get(h.id) ?? []);
+  return {
+    questions: countsOf(questions, true),
+    waiting: waitingWords(waitingCounts([...g.hypotheses, ...questions])),
+  };
+}
+
 /** "2 hypotheses · 1 of 4 questions answered · 1 TTP report". */
-function countsOf(g: TacticGroup): string {
+function holdsOf(g: TacticGroup): string {
   const reports = g.ttpReports ? plural(g.ttpReports, "TTP report") : "";
   return [hypothesesCount(g.current), answeredWords(g), reports].filter(Boolean).join(" · ");
 }
 
-/** A tactic shown alone with nothing under it: what would go there, or that its TTP reports call for one. */
-function noneLine(g: TacticGroup): string {
-  if (!g.unexpected) return "No hypothesis yet. What do you think the actor did at this stage?";
-  const filed = g.ttpReports === 1 ? "1 TTP report is filed" : `${g.ttpReports} TTP reports are filed`;
-  return `No hypothesis yet, though ${filed} under ${g.name}.`;
+/** Of a tactic with no hypothesis on the plan: that none is expected, or, for the tactic that is chosen, that there is
+ * none yet. */
+function NoneUnder({ g, plan, chosen }: TacticSectionProps): ReactElement | null {
+  if (g.current > 0) return null;
+  if (g.notExpected) return <NotExpected g={g} why={g.notExpected} plan={plan} />;
+  return chosen ? <NoHypothesis g={g} plan={plan} /> : null;
 }

@@ -5,10 +5,11 @@ import type { PlanQuestion } from "../types";
 import { GroupHead } from "./GroupHead";
 import { waitingCounts, waitingWords } from "./hypotheses";
 import { PlanColumns } from "./PlanColumns";
+import { filtersOn, type PlanFilter } from "./planFilter";
 import type { PlanRows } from "./planRows";
 import type { Shown } from "./planShown";
 import { QuestionRow } from "./QuestionRow";
-import { answeredWords, questionCounts } from "./questions";
+import { countsOf } from "./questions";
 import { TacticSection } from "./TacticSection";
 import { UNDER_REQUIREMENTS, type TacticFolds } from "./useTacticFolds";
 
@@ -16,23 +17,37 @@ export interface PlanByTacticProps {
   shown: Shown;
   plan: PlanRows;
   folds: TacticFolds;
-  /** Only what waits for approval shows. */
-  onlyWaiting: boolean;
+}
+
+/** Whether only some of what a group holds may show: a tactic that is chosen shows all of it. */
+function showsSome(filter: PlanFilter): boolean {
+  return filtersOn(filter).some((name) => name !== "tactic");
 }
 
 /** The groups, each folding to its heading; while the list is narrowed, all of them are open. */
-export function PlanByTactic({ shown, plan, folds, onlyWaiting }: PlanByTacticProps): ReactElement {
+export function PlanByTactic({ shown, plan, folds }: PlanByTacticProps): ReactElement {
+  const { narrowed } = shown;
   const fold = (id: string): { folded: boolean; onFold?: () => void } =>
-    shown.narrowed ? { folded: false } : { folded: folds.folded.has(id), onFold: () => folds.toggle(id) };
-  const open = shown.narrowed !== null || !folds.allFolded;
+    narrowed ? { folded: false } : { folded: folds.folded.has(id), onFold: () => folds.toggle(id) };
+  const open = narrowed !== null || !folds.allFolded;
+  const some = narrowed !== null && showsSome(narrowed);
   return (
     <>
       {open && <PlanColumns first="Hypothesis" />}
       {shown.groups.map((g) => (
-        <TacticSection key={g.id} g={g} under={shown.under} plan={plan} onlyWaiting={onlyWaiting} {...fold(g.id)} />
+        <TacticSection
+          key={g.id}
+          g={g}
+          under={shown.under}
+          plan={plan}
+          onlyWaiting={narrowed?.waiting === true}
+          chosen={narrowed?.tactic === g.id}
+          some={some}
+          {...fold(g.id)}
+        />
       ))}
       {shown.loose.length > 0 && (
-        <UnderRequirements questions={shown.loose} plan={plan} {...fold(UNDER_REQUIREMENTS)} />
+        <UnderRequirements questions={shown.loose} plan={plan} some={some} {...fold(UNDER_REQUIREMENTS)} />
       )}
     </>
   );
@@ -41,14 +56,16 @@ export function PlanByTactic({ shown, plan, folds, onlyWaiting }: PlanByTacticPr
 interface UnderRequirementsProps {
   questions: readonly PlanQuestion[];
   plan: PlanRows;
+  /** They are only some of them. */
+  some: boolean;
   folded: boolean;
   onFold?: () => void;
 }
 
 /** The questions asked straight under a requirement, each with the requirement it would help answer. */
-function UnderRequirements({ questions, plan, folded, onFold }: UnderRequirementsProps): ReactElement {
+function UnderRequirements({ questions, plan, some, folded, onFold }: UnderRequirementsProps): ReactElement {
   const headingId = useId();
-  const counts = answeredWords(questionCounts(questions));
+  const counts = countsOf(questions, some);
   const waiting = waitingWords(waitingCounts(questions));
   return (
     <section className="plan-group" aria-labelledby={headingId}>

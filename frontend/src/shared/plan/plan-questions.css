@@ -37,6 +37,38 @@
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
+/* one a link has led to: marked for a moment, and then as it is */
+.plan-q.fresh {
+  animation: plan-found 2.4s ease-out;
+}
+
+@keyframes plan-found {
+  0%,
+  60% {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-q.fresh {
+    animation: none;
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+}
+
+/* ---- by priority: the answered questions, behind one line at the end ---- */
+.plan-answered {
+  border-top: 1px solid var(--border);
+}
+
+.plan-answered-fold {
+  margin: 6px 0 6px 8px;
+  color: var(--muted);
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
 /* ---- the names of the columns ---- */
 .plan-cols {
   position: sticky;
@@ -145,7 +177,11 @@
   overflow-wrap: anywhere;
 }
 
-/* by priority, what is left to answer stands out */
+/* by priority, the reader's own questions that are left to answer stand out, and then the others that are */
+.plan-by-priority.marks-mine .plan-q.mine {
+  box-shadow: inset 3px 0 0 var(--text-2);
+}
+
 .plan-by-priority .plan-q.answered .plan-q-text {
   color: var(--text-2);
   font-weight: 450;

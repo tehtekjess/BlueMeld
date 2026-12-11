@@ -1,26 +1,32 @@
-import { useState, type ReactElement } from "react";
+import { useRef, useState, type ReactElement } from "react";
 import { plural } from "../format";
-import type { KnownKind, PlanKnown } from "../types";
+import type { KnownKind, PlanKnown, PlanTop } from "../types";
 import { Button } from "../ui/Button";
 import { AddLine } from "./bits";
 import type { PlanChanges } from "./data";
 import { KnownRow } from "./KnownRow";
+import { usePlanList, type PlanSource } from "./listData";
 import { PlanBlock } from "./PlanBlock";
+import { PlanDialogs } from "./PlanDialogs";
+import { useFocusKept } from "./useFocusKept";
 
 /** The newest items each list shows before Show all. */
 const SHOWN = 5;
 
+interface WhatWeKnowProps {
+  top: PlanTop;
+  changes: PlanChanges;
+  source: PlanSource;
+}
+
 /** What the team knows, as facts and assumptions side by side. Each list adds at its top, where the newest item
  * shows, and shows its newest five, so the block keeps its size however long the lists grow. */
-export function WhatWeKnow({
-  facts,
-  assumptions,
-  changes,
-}: {
-  facts: readonly PlanKnown[];
-  assumptions: readonly PlanKnown[];
-  changes: PlanChanges;
-}): ReactElement {
+export function WhatWeKnow({ top, changes, source }: WhatWeKnowProps): ReactElement {
+  const { facts, assumptions, decides } = top;
+  // the assumption being turned into a question, whose dialog needs to know what the question can sit under
+  const [asking, setAsking] = useState<PlanKnown | null>(null);
+  const list = usePlanList(source.planKey, source.team.id).data;
+  const shared = { changes, decides, onAsk: list && setAsking };
   const empty = facts.length === 0 && assumptions.length === 0;
   return (
     <PlanBlock
@@ -30,9 +36,17 @@ export function WhatWeKnow({
       summary={empty ? undefined : `${plural(facts.length, "fact")} · ${plural(assumptions.length, "assumption")}`}
     >
       <div className="plan-know">
-        <KnowList kind="fact" items={facts} changes={changes} />
-        <KnowList kind="assumption" items={assumptions} changes={changes} />
+        <KnowList kind="fact" items={facts} {...shared} />
+        <KnowList kind="assumption" items={assumptions} {...shared} />
       </div>
+      {asking && list && (
+        <PlanDialogs
+          dialog={{ kind: "question", tests: asking }}
+          source={source}
+          list={list}
+          onClose={() => setAsking(null)}
+        />
+      )}
     </PlanBlock>
   );
 }
@@ -47,15 +61,30 @@ function inOrder(items: readonly PlanKnown[]): PlanKnown[] {
   return [...items.filter((i) => !i.ruled_out), ...items.filter((i) => i.ruled_out)];
 }
 
-function KnowList({ kind, items, changes }: { kind: KnownKind; items: readonly PlanKnown[]; changes: PlanChanges }) {
+interface KnowListProps {
+  kind: KnownKind;
+  items: readonly PlanKnown[];
+  changes: PlanChanges;
+  /** Whether the reader changes the plan directly. */
+  decides: boolean;
+  /** Turn an assumption into a question; none until the plan's lists have loaded. */
+  onAsk: ((item: PlanKnown) => void) | undefined;
+}
+
+function KnowList({ kind, items, ...shared }: KnowListProps): ReactElement {
+  const { changes } = shared;
+  const heading = useRef<HTMLHeadingElement | null>(null);
+  const keepsFocus = useFocusKept(heading);
   const [all, setAll] = useState(false);
   const [fresh, setFresh] = useState<string | null>(null);
   const ordered = inOrder(items);
   const shown = all ? ordered : ordered.slice(0, SHOWN);
   const title = kind === "fact" ? "Facts" : "Assumptions";
   return (
-    <div className="plan-know-col">
-      <h3 className="plan-sub">{title}</h3>
+    <div className="plan-know-col" {...keepsFocus}>
+      <h3 className="plan-sub" ref={heading} tabIndex={-1}>
+        {title}
+      </h3>
       <AddLine
         label={kind === "fact" ? "Add a fact" : "Add an assumption"}
         onAdd={async (text) => setFresh((await changes.addKnown(kind, text)).id)}
@@ -65,7 +94,7 @@ function KnowList({ kind, items, changes }: { kind: KnownKind; items: readonly P
       ) : (
         <ul className="plan-know-list" aria-label={title}>
           {shown.map((i) => (
-            <KnownRow key={i.id} item={i} changes={changes} fresh={i.id === fresh} />
+            <KnownRow key={i.id} item={i} fresh={i.id === fresh} {...shared} />
           ))}
         </ul>
       )}

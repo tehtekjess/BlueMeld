@@ -70,7 +70,9 @@ describe("The plan by tactic", () => {
     expect(tacticName({ id: "brand-new", name: "Brand New" })).toBe("Brand New");
     expect(tacticGloss("initial-access")).toBe("How the actor got in");
     expect(tacticGloss("brand-new")).toBeUndefined();
-    const groups = tacticGroups(emptyPlanList({ tactics: [{ id: "brand-new", name: "Brand New", ttp_reports: 0 }] }));
+    const groups = tacticGroups(
+      emptyPlanList({ tactics: [{ id: "brand-new", name: "Brand New", ttp_reports: 0, not_expected: null }] }),
+    );
     expect(tacticNameIn(groups, "brand-new")).toBe("Brand New");
     expect(tacticNameIn(groups, "impact")).toBe("Impact");
   });

@@ -3,10 +3,9 @@ import { useRef } from "react";
 import { useQuery, useQueryClient, type QueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { api } from "../api";
 import type { PlanLevel, PlanList, PlanOwner, PlanQuestion } from "../types";
-import type { MoveBy } from "../ui/MoveButtons";
 import { useReloading, type PlanKey } from "./data";
 import { planListKey } from "./listData";
-import { movedQuestions, type NewQuestion, type QuestionPatch } from "./questions";
+import { movedQuestions, type MoveTo, type NewQuestion, type QuestionPatch } from "./questions";
 
 /** Who can own a question, by name: the team's members and the Intel cell. */
 export function usePlanPeople(planKey: PlanKey, wsId: string): UseQueryResult<PlanOwner[]> {
@@ -29,8 +28,8 @@ export interface QuestionChanges {
   withdraw: (id: string) => Promise<unknown>;
   /** Take a question off the plan for good, for the whole team. */
   remove: (id: string) => Promise<unknown>;
-  /** Move it one place up (-1) or down (1) in the order of work; the list shows it at once. */
-  move: (id: string, by: MoveBy) => Promise<unknown>;
+  /** Move it in the order of work: a place up or down, or to an end of its priority. The list shows it at once. */
+  move: (id: string, to: MoveTo) => Promise<unknown>;
   setLevel: (id: string, level: PlanLevel) => Promise<unknown>;
   /** Give it an owner, or (null) none. */
   setOwner: (id: string, userId: string | null) => Promise<unknown>;
@@ -56,7 +55,7 @@ async function moveNow(client: QueryClient, planKey: PlanKey, moves: Moves, move
   if (moves.pending === 1) moves.before = client.getQueryData<PlanList>(key);
   client.setQueryData<PlanList>(
     key,
-    (list) => list && { ...list, questions: movedQuestions(list.questions, move.id, move.by) },
+    (list) => list && { ...list, questions: movedQuestions(list.questions, move.id, move.to) },
   );
   const sent = moves.last.then(move.send);
   moves.last = sent.catch(() => undefined);
@@ -73,7 +72,7 @@ async function moveNow(client: QueryClient, planKey: PlanKey, moves: Moves, move
 
 interface Move {
   id: string;
-  by: MoveBy;
+  to: MoveTo;
   send: () => Promise<unknown>;
 }
 
@@ -91,9 +90,9 @@ export function useQuestionChanges(planKey: PlanKey, wsId: string): QuestionChan
     decline: (id) => reload(api.post(`${one(id)}/decline`, {})),
     withdraw: (id) => reload(api.post(`${one(id)}/withdraw`, {})),
     remove: (id) => reload(api.del(one(id))),
-    move: (id, by) => {
-      const send = () => api.post(`${one(id)}/move`, { direction: by < 0 ? "up" : "down" });
-      return moveNow(client, planKey, moves.current, { id, by, send });
+    move: (id, to) => {
+      const send = () => api.post(`${one(id)}/move`, { direction: to });
+      return moveNow(client, planKey, moves.current, { id, to, send });
     },
     setLevel: (id, level) => reload(api.put(`${one(id)}/level`, { level })),
     setOwner: (id, userId) => reload(api.put(`${one(id)}/owner`, { user_id: userId })),

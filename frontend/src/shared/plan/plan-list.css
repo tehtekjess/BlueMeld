@@ -10,6 +10,13 @@
   min-height: 26px;
 }
 
+/* what it can be narrowed to */
+.plan-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
 /* ---- a tactic ---- */
 
 /* what is under its heading starts where the name does: past the arrow, when the heading folds */
@@ -57,6 +64,30 @@
 /* a button that wraps to a line of its own keeps to the right */
 .plan-list-head > .btn:last-child {
   margin-left: auto;
+}
+
+/* that a group has nothing, in line with its name */
+.plan-group > .plan-none.plan-pad {
+  padding-left: var(--plan-start);
+}
+
+/* a tactic with no hypothesis: that there is none yet, or why none is expected, and what can be done about it */
+.plan-none-under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 10px 12px 10px var(--plan-start);
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.plan-none-under > .plan-none {
+  max-width: 110ch;
+}
+
+.plan-none-under strong {
+  color: var(--text);
 }
 
 /* ---- a hypothesis, and its questions beside it ---- */

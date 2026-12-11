@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactElement } from "react";
+import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { toast } from "../toast";
 import type { PlanKnown } from "../types";
@@ -11,12 +11,7 @@ import { cx } from "../ui/cx";
 import { useSubmit } from "../ui/useSubmit";
 import { byWhen } from "./bits";
 import type { PlanChanges } from "./data";
-
-/** Where an item comes from; for an assumption, that nothing tests it yet. */
-function sourceLine(item: PlanKnown): string {
-  if (item.source) return item.source;
-  return item.kind === "fact" ? "No source yet" : "Nothing tests it yet";
-}
+import { TestOfAssumption } from "./TestOfAssumption";
 
 /** What the editor opens on: the whole item, or straight to its source. */
 type Editing = "item" | "source" | null;
@@ -24,28 +19,37 @@ type Editing = "item" | "source" | null;
 export interface KnownRowProps {
   item: PlanKnown;
   changes: PlanChanges;
+  /** Whether the reader changes the plan directly; anyone else suggests. */
+  decides: boolean;
+  /** Turn an assumption into a question; none until the plan's lists have loaded. */
+  onAsk: ((item: PlanKnown) => void) | undefined;
   /** It was just added here: it shows marked for a moment. */
   fresh: boolean;
 }
 
-/** One fact or assumption: its words, who added it, its source or that it was ruled out, and what can be done. */
-export function KnownRow({ item, changes, fresh }: KnownRowProps): ReactElement {
+/** One fact or assumption: its words, who added it, its source or that it was ruled out, the question that tests an
+ * assumption, and what can be done. */
+export function KnownRow({ item, changes, decides, onAsk, fresh }: KnownRowProps): ReactElement {
   const textId = useId();
   const [editing, setEditing] = useState<Editing>(null);
   const [removing, setRemoving] = useState(false);
   if (editing)
     return (
-      <li className="plan-know-item editing">
+      <li className="plan-know-item editing" data-keeps-focus={item.id}>
         <KnownEditor item={item} changes={changes} focusSource={editing === "source"} onDone={() => setEditing(null)} />
       </li>
     );
   return (
-    <li className={cx("plan-know-item", item.ruled_out && "ruled-out", fresh && "fresh")}>
+    <li className={cx("plan-know-item", item.ruled_out && "ruled-out", fresh && "fresh")} data-keeps-focus={item.id}>
       <div className="plan-know-main">
-        <div className="plan-know-text" id={textId}>
+        <div className="plan-know-text" id={textId} tabIndex={-1}>
           {item.text}
         </div>
-        <KnownMeta item={item} onAddSource={() => setEditing("source")} />
+        <KnownMeta item={item} onAddSource={() => setEditing("source")}>
+          {item.kind === "assumption" && (
+            <TestOfAssumption item={item} decides={decides} textId={textId} onAsk={onAsk && (() => onAsk(item))} />
+          )}
+        </KnownMeta>
       </div>
       <KnownActions
         item={item}
@@ -59,16 +63,27 @@ export function KnownRow({ item, changes, fresh }: KnownRowProps): ReactElement 
   );
 }
 
+interface KnownMetaProps {
+  item: PlanKnown;
+  onAddSource: () => void;
+  /** What tests an assumption. */
+  children: ReactNode;
+}
+
+/** Who added it and when; who ruled it out, or where it comes from. */
+function saidOf(item: PlanKnown): string {
+  const missing = item.kind === "fact" ? "No source yet" : "";
+  const then = item.ruled_out ? `ruled out by ${byWhen(item.ruled_out.by, item.ruled_out.at)}` : item.source || missing;
+  return [byWhen(item.by, item.at), then].filter(Boolean).join(" · ");
+}
+
 /** Who added it and when, then its source, or "No source yet · Add one" for a fact without one; for an assumption
- * ruled out, who ruled it out. */
-function KnownMeta({ item, onAddSource }: { item: PlanKnown; onAddSource: () => void }): ReactElement {
+ * ruled out, who ruled it out; and what tests an assumption. */
+function KnownMeta({ item, onAddSource, children }: KnownMetaProps): ReactElement {
   return (
     <div className="plan-meta plan-know-meta">
       {item.ruled_out && <span className="badge">Ruled out</span>}
-      <span>
-        {byWhen(item.by, item.at)}
-        {item.ruled_out ? ` · ruled out by ${byWhen(item.ruled_out.by, item.ruled_out.at)}` : ` · ${sourceLine(item)}`}
-      </span>
+      <span>{saidOf(item)}</span>
       {item.kind === "fact" && !item.source && (
         <>
           <span aria-hidden>·</span>
@@ -77,6 +92,7 @@ function KnownMeta({ item, onAddSource }: { item: PlanKnown; onAddSource: () => 
           </button>
         </>
       )}
+      {children}
     </div>
   );
 }

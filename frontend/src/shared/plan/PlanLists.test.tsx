@@ -69,7 +69,7 @@ describe("The tactics of a team's plan", () => {
     openLists({
       list: emptyPlanList({
         hypotheses: [hypothesis({ tactic: "new-tactic", text: "Something new" })],
-        tactics: [{ id: "new-tactic", name: "New Tactic", ttp_reports: 1 }],
+        tactics: [{ id: "new-tactic", name: "New Tactic", ttp_reports: 1, not_expected: null }],
       }),
     });
     await loaded();
@@ -108,9 +108,10 @@ describe("The tactics of a team's plan", () => {
     expect(cell("Initial access")).toHaveAttribute("aria-pressed", "false");
     expect(listed()).toEqual(listed(group("Exfiltration")));
 
-    await userEvent.click(screen.getByRole("button", { name: "Only Exfiltration: show the whole plan" }));
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
 
     expect(listed()).toEqual(all);
+    expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: LIST })).toHaveFocus(); // the button pressed is gone
   });
 
@@ -253,9 +254,7 @@ describe("The hypotheses of a team's plan", () => {
     expect(screen.getByText("20 waiting for approval")).toBeInTheDocument();
     expect(listed()).toEqual([]);
     // the fourteen tactics, and the questions asked under a requirement
-    expect(within(screen.getByRole("region", { name: LIST })).getAllByRole("button", { expanded: false })).toHaveLength(
-      15,
-    );
+    expect(document.querySelectorAll(".plan-group-head [aria-expanded='false']")).toHaveLength(15);
     await userEvent.click(within(group("Impact")).getByRole("button", { name: "Impact" }));
     expect(listed()).toEqual(list.hypotheses.filter((h) => h.tactic === "impact").map((h) => h.text));
 
@@ -520,7 +519,7 @@ describe("Showing only what waits for approval", () => {
     expect(screen.queryByRole("button", { name: /^Add a hypothesis under/ })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: LIST })).toHaveFocus(); // the button pressed is gone
 
-    await userEvent.click(screen.getByRole("button", { name: "Only what is waiting: show the whole plan" }));
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(listed()).toEqual([]); // folded, as it was
     expect(screen.getByRole("button", { name: /waiting for approval: show only/ })).toBeInTheDocument();
   });

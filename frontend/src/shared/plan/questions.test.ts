@@ -89,11 +89,17 @@ describe("Counting a plan's questions", () => {
   });
 });
 
-/** Questions in the order they are worked, each named by its level and a number: "h1", "m1". */
+/** Questions in the order they are worked, each named by its level and a number: "h1", "m1"; "h1?" for one that is only
+ * suggested, and "h1!" for one that is answered. */
 function order(...names: string[]): PlanQuestion[] {
   const levels: Record<string, PlanLevel> = { h: "high", m: "medium", l: "low" };
   return names.map((id) =>
-    question({ id, level: levels[id.charAt(0)], state: id.endsWith("?") ? "suggested" : "current" }),
+    question({
+      id,
+      level: levels[id.charAt(0)],
+      state: id.endsWith("?") ? "suggested" : "current",
+      ...(id.endsWith("!") && answered()),
+    }),
   );
 }
 
@@ -102,35 +108,81 @@ const placed = (questions: readonly PlanQuestion[]) => questions.map((q) => `${q
 
 describe("The order a plan's questions are worked in", () => {
   it.each([
-    { case: "past the one above it", id: "h2", by: -1, gives: ["h2:high", "h1:high", "m1:medium", "l1:low"] },
-    { case: "past the one below it", id: "h1", by: 1, gives: ["h2:high", "h1:high", "m1:medium", "l1:low"] },
-    { case: "up out of its priority", id: "m1", by: -1, gives: ["h1:high", "h2:high", "m1:high", "l1:low"] },
-    { case: "down out of its priority", id: "h2", by: 1, gives: ["h1:high", "h2:medium", "m1:medium", "l1:low"] },
-    { case: "no further than the top", id: "h1", by: -1, gives: ["h1:high", "h2:high", "m1:medium", "l1:low"] },
-    { case: "no further than the bottom", id: "l1", by: 1, gives: ["h1:high", "h2:high", "m1:medium", "l1:low"] },
-  ] as const)("moves a question $case", ({ id, by, gives }) => {
+    { case: "past the one above it", id: "h2", to: "up", gives: ["h2:high", "h1:high", "m1:medium", "l1:low"] },
+    { case: "past the one below it", id: "h1", to: "down", gives: ["h2:high", "h1:high", "m1:medium", "l1:low"] },
+    { case: "up out of its priority", id: "m1", to: "up", gives: ["h1:high", "h2:high", "m1:high", "l1:low"] },
+    { case: "down out of its priority", id: "h2", to: "down", gives: ["h1:high", "h2:medium", "m1:medium", "l1:low"] },
+    { case: "no further than the top", id: "h1", to: "up", gives: ["h1:high", "h2:high", "m1:medium", "l1:low"] },
+    { case: "no further than the bottom", id: "l1", to: "down", gives: ["h1:high", "h2:high", "m1:medium", "l1:low"] },
+  ] as const)("moves a question $case", ({ id, to, gives }) => {
     const questions = order("h1", "h2", "m1", "l1");
 
-    const moved = movedQuestions(questions, id, by);
+    const moved = movedQuestions(questions, id, to);
 
     expect(placed(moved)).toEqual(gives);
-    expect(canMove(questions, id, by)).toBe(placed(questions).join() !== gives.join());
+    expect(canMove(questions, id, to)).toBe(placed(questions).join() !== gives.join());
+  });
+
+  it.each([
+    { case: "to the top", id: "m3", to: "top", gives: ["h1:high", "m3:medium", "m1:medium", "m2:medium", "l1:low"] },
+    {
+      case: "to the bottom",
+      id: "m1",
+      to: "bottom",
+      gives: ["h1:high", "m2:medium", "m3:medium", "m1:medium", "l1:low"],
+    },
+  ] as const)("moves one $case of its priority", ({ id, to, gives }) => {
+    const questions = order("h1", "m1", "m2", "m3", "l1");
+
+    expect(placed(movedQuestions(questions, id, to))).toEqual(gives);
+    expect(canMove(questions, id, to)).toBe(true);
+  });
+
+  it("has nowhere to move one that is first, last or alone at its priority", () => {
+    const questions = order("h1", "m1", "m2", "l1");
+
+    expect(canMove(questions, "m1", "top")).toBe(false);
+    expect(canMove(questions, "m2", "bottom")).toBe(false);
+    for (const to of ["top", "bottom"] as const) expect(canMove(questions, "h1", to)).toBe(false);
+    expect(placed(movedQuestions(questions, "m1", "top"))).toEqual(placed(questions));
+  });
+
+  it("passes over the answered ones, which are folded away and keep their places", () => {
+    const questions = order("h1", "h2!", "h3!", "h4", "m1!", "m2");
+
+    expect(placed(movedQuestions(questions, "h4", "up"))).toEqual(
+      ["h4:high", "h2!:high", "h3!:high", "h1:high", "m1!:medium", "m2:medium"], // it and h1 trade places
+    );
+    expect(placed(movedQuestions(questions, "m2", "up"))).toEqual(
+      ["h1:high", "h2!:high", "h3!:high", "h4:high", "m2:high", "m1!:medium"], // none is left before it at medium
+    );
+    expect(canMove(questions, "m2", "top")).toBe(false); // it is the first of those that show
+    expect(canMove(questions, "h4", "top")).toBe(true);
+    expect(placed(movedQuestions(questions, "h4", "top")).slice(0, 3)).toEqual(["h4:high", "h1:high", "h2!:high"]);
+  });
+
+  it("shows several moves one after another, as each is made", () => {
+    const up = (questions: PlanQuestion[], id: string) => movedQuestions(questions, id, "up");
+
+    const moved = ["l1", "l1", "l1", "m1", "l1"].reduce(up, order("h1", "h2!", "m1", "l1"));
+
+    expect(placed(moved)).toEqual(["l1:high", "h2!:high", "h1:high", "m1:high"]);
   });
 
   it("moves one into a priority that has none", () => {
-    expect(placed(movedQuestions(order("m1", "m2"), "m1", -1))).toEqual(["m1:high", "m2:medium"]);
-    expect(placed(movedQuestions(order("h1"), "h1", 1))).toEqual(["h1:medium"]);
-    expect(canMove(order("m1"), "m1", -1)).toBe(true);
-    expect(canMove(order("m1"), "m1", 1)).toBe(true);
+    expect(placed(movedQuestions(order("m1", "m2"), "m1", "up"))).toEqual(["m1:high", "m2:medium"]);
+    expect(placed(movedQuestions(order("h1"), "h1", "down"))).toEqual(["h1:medium"]);
+    expect(canMove(order("m1"), "m1", "up")).toBe(true);
+    expect(canMove(order("m1"), "m1", "down")).toBe(true);
   });
 
   it("leaves out those suggested, which have no place yet", () => {
     const questions = order("h1", "m1", "h9?");
 
-    expect(canMove(questions, "h9?", 1)).toBe(false);
-    expect(placed(movedQuestions(questions, "h1", 1))).toEqual(["h1:medium", "m1:medium", "h9?:high"]);
-    expect(placed(movedQuestions(questions, "h9?", 1))).toEqual(placed(questions));
-    expect(placed(movedQuestions(questions, "gone", 1))).toEqual(placed(questions));
+    expect(canMove(questions, "h9?", "down")).toBe(false);
+    expect(placed(movedQuestions(questions, "h1", "down"))).toEqual(["h1:medium", "m1:medium", "h9?:high"]);
+    expect(placed(movedQuestions(questions, "h9?", "down"))).toEqual(placed(questions));
+    expect(placed(movedQuestions(questions, "gone", "down"))).toEqual(placed(questions));
   });
 });
 
@@ -201,7 +253,13 @@ describe("What a reader may do with a question", () => {
   const theirs = question({ state: "suggested", by: ALICE });
 
   it.each([
-    { who: "someone who decides", reader: mara, what: "an open one", q: open, may: "edit answer owner level remove" },
+    {
+      who: "someone who decides",
+      reader: mara,
+      what: "an open one",
+      q: open,
+      may: "edit answer owner level move remove",
+    },
     {
       who: "someone who decides",
       reader: mara,
@@ -214,19 +272,19 @@ describe("What a reader may do with a question", () => {
       reader: mara,
       what: "a reopened one",
       q: again,
-      may: "edit answer owner level remove",
+      may: "edit answer owner level move remove",
     },
     {
       who: "someone who decides",
       reader: mara,
       what: "one a change waits on",
       q: changing,
-      may: "edit answer owner level remove",
+      may: "edit answer owner level move remove",
     },
     { who: "someone who decides", reader: mara, what: "a suggested one", q: theirs, may: "" },
-    { who: "the team's lead", reader: lead, what: "an open one", q: open, may: "edit owner level" },
+    { who: "the team's lead", reader: lead, what: "an open one", q: open, may: "edit owner level move" },
     { who: "the team's lead", reader: lead, what: "an answered one", q: done, may: "edit reopen owner level" },
-    { who: "the team's lead", reader: lead, what: "one a change waits on", q: changing, may: "owner level" },
+    { who: "the team's lead", reader: lead, what: "one a change waits on", q: changing, may: "owner level move" },
     { who: "the team's lead", reader: lead, what: "their own suggestion", q: mine, may: "edit" },
     { who: "a hunter", reader: hunter, what: "an open one", q: open, may: "edit" },
     { who: "a hunter", reader: hunter, what: "an answered one", q: done, may: "edit reopen" },

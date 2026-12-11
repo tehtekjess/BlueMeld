@@ -6,13 +6,16 @@ import {
   emptyPlanList,
   heaviestPlanList,
   hypothesis,
+  LEE,
   planList,
   question,
   questionChange,
+  requirementIds,
   underRequirement,
 } from "../../test/planList";
 import { tacticGroups } from "./hypotheses";
-import { countsLine, isLong, shownOf, waitingCount, type Narrowed, type PlanView } from "./planShown";
+import { NO_FILTER, waitingCount, type PlanFilter } from "./planFilter";
+import { countsLine, isBlank, isLong, shownOf, type PlanView } from "./planShown";
 
 const inn = hypothesis({ id: "in", tactic: "initial-access" });
 const stays = hypothesis({ id: "stays", tactic: "persistence" });
@@ -29,9 +32,13 @@ const list = planList({
   ],
 });
 
+/** What the list shows narrowed to this, or all of it. */
+const showing = (l: PlanList, filter: Partial<PlanFilter> = {}) =>
+  shownOf(l, tacticGroups(l), { filter: { ...NO_FILTER, ...filter }, readerId: LEE.id! });
+
 /** What shows: each tactic's hypotheses, each with its questions; then the questions under no hypothesis. */
-function shown(l: PlanList, narrowed: Narrowed): string[] {
-  const s = shownOf(l, tacticGroups(l), narrowed);
+function shown(l: PlanList, filter: Partial<PlanFilter> = {}): string[] {
+  const s = showing(l, filter);
   const hypotheses = s.groups.flatMap((g) =>
     g.hypotheses.map((h) => [h.id, ...(s.under.get(h.id) ?? []).map((q) => q.id)].join(" ")),
   );
@@ -40,8 +47,8 @@ function shown(l: PlanList, narrowed: Narrowed): string[] {
 
 describe("What the plan's list shows", () => {
   it("is all of it, at first, the questions in the order they are worked", () => {
-    expect(shown(list, null)).toEqual(["in q-in q-idea", "stays q-stays q-stays-2", "changing", "idea", "- q-req"]);
-    const all = shownOf(list, tacticGroups(list), null);
+    expect(shown(list)).toEqual(["in q-in q-idea", "stays q-stays q-stays-2", "changing", "idea", "- q-req"]);
+    const all = showing(list);
     expect(all.narrowed).toBeNull();
     expect(all.questions).toEqual(list.questions);
   });
@@ -49,13 +56,29 @@ describe("What the plan's list shows", () => {
   it("is one tactic alone once it is chosen, with the questions under its hypotheses", () => {
     expect(shown(list, { tactic: "persistence" })).toEqual(["stays q-stays q-stays-2", "changing"]);
     expect(shown(list, { tactic: "discovery" })).toEqual([]); // nothing under it, and it still shows
-    const s = shownOf(list, tacticGroups(list), { tactic: "persistence" });
-    expect(s.narrowed).toEqual({ tactic: "persistence", label: "Persistence" });
+    const s = showing(list, { tactic: "persistence" });
+    expect(s.narrowed).toEqual({ ...NO_FILTER, tactic: "persistence" });
     expect(s.questions.map((q) => q.id)).toEqual(["q-stays", "q-stays-2"]);
   });
 
+  it("is the tactic chosen when it has no hypothesis at all, and not when none of them matches", () => {
+    const blank = showing(list, { tactic: "discovery", open: true });
+    expect(blank.groups.map((g) => g.id)).toEqual(["discovery"]);
+    expect([isBlank(blank, "tactic"), isBlank(blank, "priority")]).toEqual([false, true]);
+
+    const none = showing(list, { tactic: "initial-access", mine: true });
+    expect([isBlank(none, "tactic"), isBlank(none, "priority")]).toEqual([true, true]);
+    expect(isBlank(showing(list, { requirements: requirementIds(1) }), "tactic")).toBe(false); // a question does
+  });
+
+  it("counts a tactic whole, whatever is narrowed to: what is left out is still on the plan", () => {
+    const [g] = showing(list, { tactic: "initial-access", open: true }).groups;
+
+    expect(g).toMatchObject({ id: "initial-access", questions: 1, answered: 1 });
+  });
+
   it("is what waits, a question that does under its hypothesis, which needn't wait too", () => {
-    expect(shown(list, "waiting")).toEqual(["in q-idea", "stays q-stays", "changing", "idea"]);
+    expect(shown(list, { waiting: true })).toEqual(["in q-idea", "stays q-stays", "changing", "idea"]);
   });
 
   it("is a question that waits under a requirement too", () => {
@@ -64,26 +87,18 @@ describe("What the plan's list shows", () => {
       questions: [question({ id: "w", state: "suggested", ...underRequirement(1) })],
     });
 
-    expect(shown(l, "waiting")).toEqual(["- w"]);
-  });
-
-  it("is all of it again once nothing is left of what it was narrowed to", () => {
-    const quiet = planList({ hypotheses: [inn], questions: [question({ id: "q", hypothesis_id: "in" })] });
-
-    expect(shown(quiet, "waiting")).toEqual(["in q"]);
-    expect(shownOf(quiet, tacticGroups(quiet), "waiting").narrowed).toBeNull();
-    expect(shownOf(quiet, tacticGroups(quiet), { tactic: "gone" }).narrowed).toBeNull();
+    expect(shown(l, { waiting: true })).toEqual(["- w"]);
   });
 
   it("is still a question whose hypothesis the list doesn't have", () => {
     const l = planList({ hypotheses: [inn], questions: [question({ id: "lost", hypothesis_id: "elsewhere" })] });
 
-    expect(shown(l, null)).toEqual(["in", "- lost"]);
+    expect(shown(l)).toEqual(["in", "- lost"]);
   });
 
   it("has every hypothesis and every question once, on the heaviest plan", () => {
     const l = heaviestPlanList();
-    const s = shownOf(l, tacticGroups(l), null);
+    const s = showing(l);
 
     expect(s.groups.flatMap((g) => g.hypotheses)).toHaveLength(105);
     expect([...s.under.values()].flat().length + s.loose.length).toBe(305);
@@ -92,28 +107,28 @@ describe("What the plan's list shows", () => {
 });
 
 describe("The line beside the list's heading", () => {
-  const line = (l: PlanList, narrowed: Narrowed, view: PlanView) =>
-    countsLine(l, shownOf(l, tacticGroups(l), narrowed), view);
+  const line = (l: PlanList, filter: Partial<PlanFilter>, view: PlanView) => countsLine(l, showing(l, filter), view);
 
   it.each([
-    { case: "all of it by tactic", narrowed: null, view: "tactic", says: "3 hypotheses · 1 of 4 questions answered" },
-    { case: "all of it by priority", narrowed: null, view: "priority", says: "1 of 4 questions answered" },
+    { case: "all of it by tactic", filter: {}, view: "tactic", says: "3 hypotheses · 1 of 4 questions answered" },
+    { case: "all of it by priority", filter: {}, view: "priority", says: "1 of 4 questions answered" },
     {
       case: "one tactic",
-      narrowed: { tactic: "persistence" },
+      filter: { tactic: "persistence" },
       view: "tactic",
       says: "2 of 3 hypotheses · 2 of 4 questions",
     },
-    { case: "one tactic by priority", narrowed: { tactic: "persistence" }, view: "priority", says: "2 of 4 questions" },
-    { case: "what waits", narrowed: "waiting", view: "tactic", says: "4 waiting for approval" },
-  ] as const)("counts $case, leaving out what is only suggested", ({ narrowed, view, says }) => {
-    expect(line(list, narrowed, view)).toBe(says);
+    { case: "one tactic by priority", filter: { tactic: "persistence" }, view: "priority", says: "2 of 4 questions" },
+    { case: "what is still open", filter: { open: true }, view: "priority", says: "3 of 4 questions" },
+    { case: "what waits", filter: { waiting: true }, view: "tactic", says: "4 waiting for approval" },
+  ] as const)("counts $case, leaving out what is only suggested", ({ filter, view, says }) => {
+    expect(line(list, filter, view)).toBe(says);
   });
 
   it("says nothing of what there is none of", () => {
-    expect(line(emptyPlanList(), null, "tactic")).toBe("");
-    expect(line(planList({ hypotheses: [inn] }), null, "tactic")).toBe("1 hypothesis");
-    expect(line(planList({ hypotheses: [], questions: [question(underRequirement(1))] }), null, "tactic")).toBe(
+    expect(line(emptyPlanList(), {}, "tactic")).toBe("");
+    expect(line(planList({ hypotheses: [inn] }), {}, "tactic")).toBe("1 hypothesis");
+    expect(line(planList({ hypotheses: [], questions: [question(underRequirement(1))] }), {}, "tactic")).toBe(
       "0 of 1 question answered",
     );
   });

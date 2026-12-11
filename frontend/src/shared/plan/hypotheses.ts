@@ -6,6 +6,7 @@ import type {
   PlanHypothesisChange,
   PlanItemState,
   PlanList,
+  PlanNotExpected,
   PlanQuestion,
   PlanTactic,
 } from "../types";
@@ -30,6 +31,8 @@ export interface TacticGroup extends QuestionCounts {
   ttpReports: number;
   /** TTP reports were filed under it, but no hypothesis on the plan expects it. */
   unexpected: boolean;
+  /** Why the team expects to find nothing under it, while it does. */
+  notExpected: PlanNotExpected | null;
 }
 
 /** Whether something about a hypothesis or a question waits for approval: the thing itself, or a change to it. */
@@ -51,7 +54,7 @@ export function byHypothesis(questions: readonly PlanQuestion[]): ReadonlyMap<st
 function tacticsOf(list: PlanList): PlanTactic[] {
   const known = new Set(list.tactics.map((t) => t.id));
   const others = new Set(list.hypotheses.map((h) => h.tactic).filter((id) => !known.has(id)));
-  return [...list.tactics, ...[...others].map((id) => ({ id, name: id, ttp_reports: 0 }))];
+  return [...list.tactics, ...[...others].map((id) => ({ id, name: id, ttp_reports: 0, not_expected: null }))];
 }
 
 /** Every tactic in the matrix's order, with its hypotheses, and counts of the questions under them. */
@@ -71,6 +74,7 @@ export function tacticGroups(list: PlanList): TacticGroup[] {
       ...waitingCounts([...hypotheses, ...asked]),
       ttpReports: t.ttp_reports,
       unexpected: current === 0 && t.ttp_reports > 0,
+      notExpected: t.not_expected,
     };
   });
 }

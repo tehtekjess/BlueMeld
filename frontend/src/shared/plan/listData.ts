@@ -36,6 +36,24 @@ export function usePlanList(planKey: PlanKey, wsId: string, pollMs?: number): Us
   });
 }
 
+/** The changes to which tactics the team expects to find something under, each reloading the plan. */
+export interface TacticChanges {
+  /** Say that it expects to find nothing under a tactic, and why; or why again. */
+  notExpected: (tactic: string, reason: string) => Promise<unknown>;
+  /** Take that back. */
+  expected: (tactic: string) => Promise<unknown>;
+}
+
+/** Changing the tactics of the plan whose query is under `planKey`. */
+export function useTacticChanges(planKey: PlanKey, wsId: string): TacticChanges {
+  const reload = useReloading(planKey);
+  const at = (tactic: string): string => `/workspaces/${wsId}/plan/tactics/${tactic}/not-expected`;
+  return {
+    notExpected: (tactic, reason) => reload(api.put(at(tactic), { reason })),
+    expected: (tactic) => reload(api.del(at(tactic))),
+  };
+}
+
 /** The changes to a plan's hypotheses, each reloading the plan once it is saved or refused. */
 export interface HypothesisChanges {
   /** Added by someone who decides; suggested by anyone else. */

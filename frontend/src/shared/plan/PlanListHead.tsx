@@ -1,16 +1,20 @@
 import type { ReactElement, RefObject } from "react";
 import { X } from "lucide-react";
-import type { PlanList } from "../types";
 import { Button } from "../ui/Button";
 import { Seg } from "../ui/Seg";
-import { countsLine, waitingCount, type PlanView, type Shown } from "./planShown";
+import { waitingCount, type PlanFilter } from "./planFilter";
+import { PlanFilters } from "./PlanFilters";
+import type { PlanRows } from "./planRows";
+import { countsLine, type PlanView, type Shown } from "./planShown";
 import type { TacticFolds } from "./useTacticFolds";
 
 export interface PlanListHeadProps {
-  list: PlanList;
+  plan: PlanRows;
   shown: Shown;
   view: PlanView;
   onView: (v: PlanView) => void;
+  filter: PlanFilter;
+  onFilter: (to: Partial<PlanFilter>) => void;
   folds: TacticFolds;
   /** Show only what waits for approval. */
   onWaiting: () => void;
@@ -23,37 +27,32 @@ export interface PlanListHeadProps {
 export const LIST_TITLE_ID = "plan-list-title";
 const VIEW_LABEL_ID = "plan-view-label";
 
-/** The list's heading; how it is arranged; how much of the plan it shows and how much waits (a button that shows that
- * alone); what it is narrowed to (a button that shows all of it again); and a button that folds or opens every
+/** The list's heading; how it is arranged, and what it can be narrowed to; how much of the plan it shows, with a button
+ * that shows all of it again; how much waits (a button that shows that alone); and a button that folds or opens every
  * tactic. */
 export function PlanListHead(props: PlanListHeadProps): ReactElement {
-  const { list, shown, view, onView, onWaiting, onAll, titleRef } = props;
-  const { narrowed } = shown;
-  const waiting = waitingCount(list);
+  const { plan, shown, view, onView, filter, onFilter, onAll, titleRef } = props;
+  const { list } = plan;
+  const asks = list.questions.length > 0 || view === "priority" || shown.narrowed !== null;
   return (
     <div className="plan-section-head plan-list-head">
       <h2 id={LIST_TITLE_ID} ref={titleRef} tabIndex={-1}>
         Hypotheses and questions
       </h2>
-      {(list.questions.length > 0 || view === "priority") && <ViewSwitch view={view} onView={onView} />}
-      <span className="plan-meta">{countsLine(list, shown, view)}</span>
-      {waiting > 0 && !narrowed && (
-        <button
-          type="button"
-          className="plan-link-button plan-meta-link"
-          aria-label={`${waiting} waiting for approval: show only these`}
-          onClick={onWaiting}
-        >
-          {waiting} waiting for approval
-        </button>
+      {asks && (
+        <>
+          <ViewSwitch view={view} onView={onView} />
+          <PlanFilters plan={plan} filter={filter} onFilter={onFilter} />
+        </>
       )}
-      <span className="spacer" />
-      {narrowed && (
-        <Button size="sm" aria-label={`Only ${narrowed.label}: show the whole plan`} onClick={onAll}>
-          Only {narrowed.label}
-          <X size={13} aria-hidden />
+      <span className="plan-meta">{countsLine(list, shown, view)}</span>
+      {shown.narrowed && (
+        <Button size="sm" variant="ghost" icon={<X size={13} />} onClick={onAll}>
+          Clear
         </Button>
       )}
+      <WaitingLink {...props} />
+      <span className="spacer" />
       <FoldAll {...props} />
     </div>
   );
@@ -76,6 +75,22 @@ function ViewSwitch({ view, onView }: Pick<PlanListHeadProps, "view" | "onView">
         ]}
       />
     </>
+  );
+}
+
+/** How much waits for approval: a button that shows that alone. None while the list is narrowed. */
+function WaitingLink({ plan, shown, onWaiting }: PlanListHeadProps): ReactElement | null {
+  const waiting = waitingCount(plan.list);
+  if (waiting === 0 || shown.narrowed) return null;
+  return (
+    <button
+      type="button"
+      className="plan-link-button plan-meta-link"
+      aria-label={`${waiting} waiting for approval: show only these`}
+      onClick={onWaiting}
+    >
+      {waiting} waiting for approval
+    </button>
   );
 }
 
