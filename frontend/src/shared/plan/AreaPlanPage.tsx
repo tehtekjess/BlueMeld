@@ -13,6 +13,7 @@ import { AddToPlan } from "./AddToPlan";
 import { teamsWaiting, usePlansWaiting, type PlanKey } from "./data";
 import type { PlanSource } from "./listData";
 import { TeamPlan } from "./TeamPlan";
+import { YourQuestions } from "./YourQuestions";
 
 /** Where this browser keeps the team whose plan it opened last, so Plans opens on it again. */
 const LAST_TEAM = "bluemeld.plan.ws";
@@ -79,7 +80,12 @@ function PlanOfTeam({ teams, planKey, listKey, waitingKey }: AreaPlanPageProps &
   // the plan and its button have the team's own key, so an editor or a dialog left open doesn't carry over to the next
   return (
     <>
-      <PlanHead team={team} teams={teams} waitingKey={waitingKey}>
+      <PlanHead
+        team={team}
+        teams={teams}
+        waitingKey={waitingKey}
+        yours={source && <YourQuestions key={source.team.id} source={source} />}
+      >
         {source && <AddToPlan key={source.team.id} source={source} />}
       </PlanHead>
       {source ? <TeamPlan key={source.team.id} source={source} pollMs={REPORT_COUNTS_POLL_MS} /> : <TeamGone />}
@@ -94,12 +100,14 @@ interface TeamPickerProps {
 }
 
 interface PlanHeadProps extends TeamPickerProps {
+  /** The reader's own questions, after what the page is. */
+  yours: ReactNode;
   /** The page's button. */
   children: ReactNode;
 }
 
 /** The title with whose plan it is, the team picker when there are several, and the page's button. */
-function PlanHead({ team, teams, waitingKey, children }: PlanHeadProps): ReactElement {
+function PlanHead({ team, teams, waitingKey, yours, children }: PlanHeadProps): ReactElement {
   const one = (useLabels().workspace || "Team").toLowerCase();
   return (
     <div className="page-head">
@@ -107,6 +115,7 @@ function PlanHead({ team, teams, waitingKey, children }: PlanHeadProps): ReactEl
         <h1>Plan{team && <span className="muted"> · {team.name}</span>}</h1>
         <div className="sub">
           {team ? `What this ${one} thinks is happening, and what it knows.` : `Choose a ${one} to open its plan.`}
+          {yours}
         </div>
       </div>
       {teams.length > 1 && <TeamPicker team={team} teams={teams} waitingKey={waitingKey} />}

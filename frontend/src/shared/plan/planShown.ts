@@ -85,13 +85,14 @@ export function isBlank({ groups, loose, questions }: Shown, view: PlanView): bo
 }
 
 /** The line beside the list's heading: "8 hypotheses · 4 of 13 questions answered"; while it is narrowed, how many of
- * them show, "2 of 8 hypotheses · 3 of 13 questions", or how much waits. By priority, the questions alone. Those suggested don't count,
- * and what there is none of isn't said. */
+ * them show, "2 of 8 hypotheses · 3 of 13 questions shown", or how much waits. By priority, the questions alone. Those
+ * suggested don't count, and what there is none of isn't said. */
 export function countsLine(list: PlanList, shown: Shown, view: PlanView): string {
   if (shown.narrowed?.waiting) return `${waitingCount(list)} waiting for approval`;
   const said =
     view === "tactic" ? [hypothesesLine(list, shown), questionsLine(list, shown)] : [questionsLine(list, shown)];
-  return said.filter(Boolean).join(" · ");
+  const line = said.filter(Boolean).join(" · ");
+  return line && shown.narrowed ? `${line} shown` : line;
 }
 
 function hypothesesLine(list: PlanList, { groups, narrowed }: Shown): string {

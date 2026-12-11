@@ -9,7 +9,7 @@ import mgmtPlan from "../../test/fixtures/api/management-workspace-plan.json";
 import versions from "../../test/fixtures/api/workspace-plan-versions.json";
 import requirements from "../../test/fixtures/api/workspace-plan-requirements.json";
 import { held } from "../../test/held";
-import { emptyPlanList, planList, QUINN } from "../../test/planList";
+import { emptyPlanList, planList, question, QUINN } from "../../test/planList";
 import { addButton, LIST, pickAdd } from "@shared/plan/planTestKit";
 import { TeamPlanPage } from "./TeamPlanPage";
 
@@ -42,6 +42,14 @@ function block(name: string): HTMLElement {
 }
 
 describe("A team's plan, its top", () => {
+  it("leads to the reader's own questions, when there are any left to answer", async () => {
+    const [first, ...rest] = planList().questions;
+    const own = { ...first!, ...question(), owner: QUINN };
+    openPlan({ [`GET ${PLAN}/list`]: planList({ questions: [own, ...rest] }) });
+
+    expect(await screen.findByRole("link", { name: "1 of your questions is still open" })).toBeInTheDocument();
+  });
+
   it("shows the working theory, the change waiting for approval, and what the team knows", async () => {
     openPlan();
 

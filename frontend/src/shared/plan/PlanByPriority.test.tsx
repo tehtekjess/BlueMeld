@@ -247,16 +247,17 @@ describe("A plan by priority, narrowed", () => {
 
     await userEvent.click(cell("Impact"));
     expect(questionsListed()).toEqual(["Other?"]);
-    expect(screen.getByText("1 of 2 questions")).toBeInTheDocument();
+    expect(screen.getByText("1 of 2 questions shown")).toBeInTheDocument();
 
     await userEvent.click(cell("Discovery"));
     expect(screen.getByText("No questions under Discovery")).toBeInTheDocument();
+    expect(screen.queryByText(/no owner yet/)).not.toBeInTheDocument(); // it wasn't their own they asked for
     await userEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(questionsListed()).toEqual(["High one?", "Other?"]);
   });
 
   it("doesn't move a question one place, which may be past one that doesn't show, and says why", async () => {
-    const api = openLists({ list: orders(), at: "?view=priority&open=1" });
+    const api = openLists({ list: orders(), at: "?view=priority&open=1&tactic=persistence" });
     await loaded();
 
     const down = button("High one?", "Move down");
@@ -269,6 +270,18 @@ describe("A plan by priority, narrowed", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(button("High one?", "Move down")).not.toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("still moves a question one place among those still open, as it passes over the answered ones anyway", async () => {
+    const api = openLists({
+      list: orders(),
+      at: "?view=priority&open=1",
+      routes: { [`POST ${Q}/move`]: h1 },
+    });
+    await loaded();
+
+    await userEvent.click(button("High one?", "Move down"));
+    await waitFor(() => expect(moves(api)).toEqual([[`${AT}/questions/${h1.id}/move`, { direction: "down" }]]));
   });
 
   it("still takes a question to the end of its priority, or to another", async () => {

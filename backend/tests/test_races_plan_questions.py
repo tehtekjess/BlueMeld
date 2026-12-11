@@ -145,6 +145,8 @@ def test_a_question_moved_as_it_and_the_one_beside_it_are_answered_keeps_both(ap
     assert outcomes(responses) == [OK] * len(sends)
     listed = plan_list(org.mgmt, org)["questions"]
     assert [(each["text"], each["answer"]["text"]) for each in listed] == [("B?", "Two"), ("A?", "One")]
+    # past the first one, or, once that was answered, past the edge of their level: there is nothing else to pass
+    assert [each["level"] for each in listed] in (["medium", "medium"], ["high", "medium"])
 
 
 @pytest.mark.parametrize("what", ["reworded", "level", "owner"])
@@ -375,6 +377,23 @@ def test_one_question_moved_twice_at_once_moves_two_places(app, org, hyp, monkey
 
     assert outcomes(responses) == [OK, OK]
     assert order_of_work(org.mgmt, org) == [("high", text) for text in "CAB"]
+
+
+@pytest.mark.parametrize(("direction", "ends"), [("top", "CD"), ("bottom", "AB")])
+def test_two_questions_taken_to_one_end_at_once_take_places_of_their_own(app, org, hyp, monkeypatch, direction, ends):
+    ids = {text: done(ask(org.mgmt, org, text, hypothesis_id=hyp, level="high"))["id"] for text in "ABCD"}
+    sends = [partial(move, tab(app, c), org, ids[t], direction) for c, t in zip((org.mgmt, org.lead), ends)]
+
+    responses = _race(monkeypatch, [(question_order, "move")], sends)
+
+    assert outcomes(responses) == [OK, OK]
+    words = [text for _level, text in order_of_work(org.mgmt, org)]
+    at_end = words[:2] if direction == "top" else words[2:]
+    assert sorted(at_end) == list(ends)
+    # each has a place of its own, so the second of them moves past the first
+    done(move(org.mgmt, org, ids[at_end[1]], "up"))
+    again = [text for _level, text in order_of_work(org.mgmt, org)]
+    assert [text for text in again if text in ends] == at_end[::-1]
 
 
 @pytest.mark.parametrize("rival", ["its level", "the one above removed", "itself removed"])

@@ -10,6 +10,7 @@ import { MoveButtons, type MoveBy } from "../ui/MoveButtons";
 import { GroupHead } from "./GroupHead";
 import { waitingCounts, waitingWords } from "./hypotheses";
 import { PlanColumns } from "./PlanColumns";
+import { filtersOn, NO_FILTER } from "./planFilter";
 import type { PlanRows } from "./planRows";
 import type { Shown } from "./planShown";
 import { QuestionRow } from "./QuestionRow";
@@ -22,7 +23,8 @@ const LEVEL_HINT: Readonly<Record<PlanLevel, string>> = {
   low: "When there is time",
 };
 
-/** Why a question doesn't move one place while only some of them show: it may be past one that doesn't. */
+/** Why a question doesn't move one place while a filter hides some that are left to answer: it may be past one of
+ * them. "Still open" hides none: the answered ones are passed over anyway. */
 const BLOCKED = "Clear the filters to move a question one place";
 
 export interface PlanByPriorityProps {
@@ -34,10 +36,10 @@ export interface PlanByPriorityProps {
 export function PlanByPriority({ shown, plan, folds }: PlanByPriorityProps): ReactElement {
   const moves = plan.reader.orders;
   return (
-    <div className={cx("plan-by-priority", moves && "has-move", !shown.narrowed?.mine && "marks-mine")}>
+    <div className={cx("plan-by-priority", moves && "has-move")}>
       <PlanColumns move={moves} />
-      {levelsOf(shown).map(({ level, questions, narrowed }) => (
-        <LevelGroup key={level} level={level} questions={questions} plan={plan} folds={folds} narrowed={narrowed} />
+      {levelsOf(shown).map((g) => (
+        <LevelGroup key={g.level} {...g} plan={plan} folds={folds} />
       ))}
     </div>
   );
@@ -45,11 +47,13 @@ export function PlanByPriority({ shown, plan, folds }: PlanByPriorityProps): Rea
 
 /** The priorities with their questions that show: all three of them, or, where only some questions show, those that
  * have one. */
-function levelsOf({ questions, narrowed }: Shown): Pick<LevelGroupProps, "level" | "questions" | "narrowed">[] {
+function levelsOf({ questions, narrowed }: Shown): Omit<LevelGroupProps, "plan" | "folds">[] {
+  const hides = filtersOn(narrowed ?? NO_FILTER).some((name) => name !== "open");
   return LEVELS.map((level) => ({
     level,
     questions: questions.filter((q) => q.level === level),
     narrowed: narrowed !== null,
+    hides,
   })).filter((g) => narrowed === null || g.questions.length > 0);
 }
 
@@ -61,6 +65,8 @@ interface LevelGroupProps {
   folds: LevelFolds;
   /** They are only some of them. */
   narrowed: boolean;
+  /** Some of those that don't show are left to answer, so a move could be past one. */
+  hides: boolean;
 }
 
 /** The questions at one priority under a heading that folds them away. */
@@ -88,7 +94,7 @@ function LevelGroup(props: LevelGroupProps): ReactElement {
 
 /** Those still to be answered, the ones suggested after the ones on the plan, as the server lists them; then those
  * answered. */
-function LevelQuestions({ level, questions, plan, folds, narrowed, titleId }: LevelGroupProps & { titleId: string }) {
+function LevelQuestions({ level, questions, plan, folds, hides, titleId }: LevelGroupProps & { titleId: string }) {
   const left = questions.filter(isOpen);
   const answered = questions.filter((q) => !isOpen(q));
   return (
@@ -96,7 +102,7 @@ function LevelQuestions({ level, questions, plan, folds, narrowed, titleId }: Le
       {left.length > 0 && (
         <ul className="plan-q-list flat" aria-labelledby={titleId}>
           {left.map((q) => (
-            <QuestionRow key={q.id} q={q} plan={plan} placed move={moverOf(q, plan, narrowed)} />
+            <QuestionRow key={q.id} q={q} plan={plan} placed move={moverOf(q, plan, hides)} />
           ))}
         </ul>
       )}
@@ -145,18 +151,18 @@ function Answered({ questions, plan, open, onToggle }: AnsweredProps): ReactElem
 function moverOf(
   q: PlanQuestion,
   plan: PlanRows,
-  narrowed: boolean,
+  blocked: boolean,
 ): ((textId: string) => ReactElement) | null | undefined {
   if (!plan.reader.orders) return undefined;
   if (q.state !== "current") return null;
-  return (textId) => <Mover q={q} plan={plan} textId={textId} blocked={narrowed} />;
+  return (textId) => <Mover q={q} plan={plan} textId={textId} blocked={blocked} />;
 }
 
 interface MoverProps {
   q: PlanQuestion;
   plan: PlanRows;
   textId: string;
-  /** Only some of the questions show. */
+  /** It can't move one place just now. */
   blocked: boolean;
 }
 

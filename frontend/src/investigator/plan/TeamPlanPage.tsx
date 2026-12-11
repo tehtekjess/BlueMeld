@@ -6,6 +6,7 @@ import { useLabels, useMe } from "@shared/auth";
 import { AddToPlan } from "@shared/plan/AddToPlan";
 import type { PlanSource } from "@shared/plan/listData";
 import { TeamPlan } from "@shared/plan/TeamPlan";
+import { YourQuestions } from "@shared/plan/YourQuestions";
 import { qk } from "../data";
 
 export function TeamPlanPage(): ReactElement {
@@ -20,6 +21,7 @@ export function TeamPlanPage(): ReactElement {
           <h1>Plan</h1>
           <div className="sub">
             What this {labels.workspace.toLowerCase() || "team"} thinks is happening, and what it knows.
+            <YourQuestions source={source} />
           </div>
         </div>
         <AddToPlan source={source} />

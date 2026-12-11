@@ -89,7 +89,7 @@ describe("The tactics of a team's plan", () => {
     await userEvent.click(cell("Initial access"));
     expect(cell("Initial access")).toHaveAttribute("aria-pressed", "true");
     expect(listed()).toEqual(here);
-    expect(screen.getByText(`${here.length} of 8 hypotheses · 3 of 13 questions`)).toBeInTheDocument();
+    expect(screen.getByText(`${here.length} of 8 hypotheses · 3 of 13 questions shown`)).toBeInTheDocument();
     // it can't be folded while it is alone, so it has no fold button
     expect(within(group("Initial access")).queryByRole("button", { expanded: true })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Fold every tactic" })).not.toBeInTheDocument();
@@ -97,6 +97,14 @@ describe("The tactics of a team's plan", () => {
     await userEvent.click(cell("Initial access"));
     expect(cell("Initial access")).toHaveAttribute("aria-pressed", "false");
     expect(listed()).toEqual(all);
+
+    // it is named among the filters too, which the strip may be out of sight of
+    await userEvent.click(cell("Initial access"));
+    const only = screen.getByRole("button", { name: "Only Initial access" });
+    expect(only).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(only);
+    expect(listed()).toEqual(all);
+    expect(screen.getByRole("heading", { name: LIST })).toHaveFocus(); // the button pressed is gone
   });
 
   it("goes from one tactic to another, and back to all of them from the list", async () => {

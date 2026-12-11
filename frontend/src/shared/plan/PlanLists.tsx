@@ -3,6 +3,7 @@
 import { useState, type ReactElement } from "react";
 import { usePlanRequirements } from "../requirements/data";
 import type { PlanList, PlanRequirement } from "../types";
+import { cx } from "../ui/cx";
 import { Loading } from "../ui/Loading";
 import { QueryView } from "../ui/QueryView";
 import { usePlanList, type PlanSource } from "./listData";
@@ -67,7 +68,7 @@ function Lists({ list, requirements, source }: ListsProps): ReactElement {
           onAll={at.showAll}
           titleRef={title}
         />
-        <div className="panel plan-list">
+        <div className={cx("panel plan-list", !filter.mine && "marks-mine")}>
           {isBlank(shown, view) && <NothingListed view={view} filter={shown.narrowed} plan={plan} onAll={at.showAll} />}
           {!isBlank(shown, view) && view === "tactic" && <PlanByTactic shown={shown} plan={plan} folds={folds} />}
           {!isBlank(shown, view) && view === "priority" && <PlanByPriority shown={shown} plan={plan} folds={levels} />}

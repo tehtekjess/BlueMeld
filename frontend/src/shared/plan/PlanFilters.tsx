@@ -4,6 +4,7 @@ import { FilterMenu } from "../ui/FilterMenu";
 import { ToggleButton } from "../ui/ToggleButton";
 import type { PlanFilter } from "./planFilter";
 import { placesOf, type PlanRows } from "./planRows";
+import { tacticNameIn } from "./hypotheses";
 
 export interface PlanFiltersProps {
   plan: PlanRows;
@@ -13,7 +14,8 @@ export interface PlanFiltersProps {
 }
 
 /** What the list can be narrowed to, one press each: what is still open, the reader's own questions (for someone who
- * can own one), and what would help answer a requirement. The tactics' own strip narrows it to a tactic. */
+ * can own one), and what would help answer a requirement. The tactics' own strip narrows it to a tactic, which is named
+ * here, where pressing it shows the others again. */
 export function PlanFilters({ plan, filter, onFilter }: PlanFiltersProps): ReactElement {
   return (
     <div className="plan-filters" role="group" aria-label="Show only">
@@ -26,6 +28,11 @@ export function PlanFilters({ plan, filter, onFilter }: PlanFiltersProps): React
         </ToggleButton>
       )}
       <RequirementFilter plan={plan} chosen={filter.requirements} onFilter={onFilter} />
+      {filter.tactic !== null && (
+        <ToggleButton on onChange={() => onFilter({ tactic: null })}>
+          Only {tacticNameIn(plan.groups, filter.tactic)}
+        </ToggleButton>
+      )}
     </div>
   );
 }

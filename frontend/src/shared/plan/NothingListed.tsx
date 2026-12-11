@@ -2,12 +2,14 @@
 // with the first thing to do; or that nothing matches what it is narrowed to, with the way back.
 import type { ReactElement } from "react";
 import { CircleHelp, ListTree, Plus } from "lucide-react";
+import { plural } from "../format";
 import { Button } from "../ui/Button";
 import { Empty } from "../ui/Empty";
 import { addLabel, tacticNameIn } from "./hypotheses";
 import { filtersOn, type PlanFilter } from "./planFilter";
 import type { PlanRows } from "./planRows";
 import type { PlanView } from "./planShown";
+import { isOpen } from "./questions";
 
 export interface NothingListedProps {
   view: PlanView;
@@ -28,11 +30,18 @@ function noneOf({ filter, view, plan }: Omit<NothingListedProps, "onAll"> & { fi
   const said: Readonly<Record<string, string>> = {
     open: view === "tactic" ? "Nothing is still open" : "No question is still open",
     mine: "None of the questions is yours yet",
-    "open mine": "None of your questions is still open",
+    "open mine": "You have no open questions",
     tactic: `No questions under ${tacticNameIn(plan.groups, filter.tactic ?? "")}`,
     waiting: "No question is waiting for approval",
   };
   return said[filtersOn(filter).join(" ")] ?? "Nothing matches these filters";
+}
+
+/** For someone who has none of their own to work on: how many are still nobody's. */
+function nobodys({ filter, plan }: NothingListedProps & { filter: PlanFilter }): string {
+  const free = plan.list.questions.filter((q) => q.state === "current" && isOpen(q) && q.owner === null).length;
+  if (!filter.mine || free === 0) return "";
+  return `${plural(free, "open question")} on the plan ${free === 1 ? "has" : "have"} no owner yet.`;
 }
 
 function NothingMatches(props: NothingListedProps & { filter: PlanFilter }): ReactElement {
@@ -45,7 +54,9 @@ function NothingMatches(props: NothingListedProps & { filter: PlanFilter }): Rea
           Show the whole plan
         </Button>
       }
-    />
+    >
+      {nobodys(props)}
+    </Empty>
   );
 }
 

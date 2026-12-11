@@ -12,7 +12,7 @@ import mgmtRequirements from "../../test/fixtures/api/management-workspace-plan-
 import intelPlan from "../../test/fixtures/api/intel-workspace-plan.json";
 import intelRequirements from "../../test/fixtures/api/intel-workspace-plan-requirements.json";
 import versions from "../../test/fixtures/api/workspace-plan-versions.json";
-import { deciderPlanList, plansWaiting } from "../../test/planList";
+import { deciderPlanList, plansWaiting, question } from "../../test/planList";
 import { AreaPlanPage } from "./AreaPlanPage";
 import { waits } from "./hypotheses";
 import { addButton, LIST, pickAdd } from "./planTestKit";
@@ -96,6 +96,16 @@ describe("A team's plan in Management and the Intel console", () => {
     expect(await screen.findByRole("list", { name: "Requirements" })).toBeInTheDocument();
     const blocks = Array.from(document.querySelectorAll(".plan-block-title")).map((h) => h.textContent);
     expect(blocks).toEqual(["Working theory", "What Management needs to know", "What we know"]);
+  });
+
+  it("leads someone of the Intel cell to their own questions", async () => {
+    const own = question({ owner: { id: ian.user.id, name: ian.user.name } });
+    openPlans(`/plan/${blue1.id}`, {
+      me: ian,
+      routes: { [`GET ${PLAN}/list`]: deciderPlanList({ questions: [own] }) },
+    });
+
+    expect(await screen.findByRole("link", { name: "1 of your questions is still open" })).toBeInTheDocument();
   });
 
   it.each([

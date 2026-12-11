@@ -116,10 +116,15 @@ describe("The line beside the list's heading", () => {
       case: "one tactic",
       filter: { tactic: "persistence" },
       view: "tactic",
-      says: "2 of 3 hypotheses · 2 of 4 questions",
+      says: "2 of 3 hypotheses · 2 of 4 questions shown",
     },
-    { case: "one tactic by priority", filter: { tactic: "persistence" }, view: "priority", says: "2 of 4 questions" },
-    { case: "what is still open", filter: { open: true }, view: "priority", says: "3 of 4 questions" },
+    {
+      case: "one tactic by priority",
+      filter: { tactic: "persistence" },
+      view: "priority",
+      says: "2 of 4 questions shown",
+    },
+    { case: "what is still open", filter: { open: true }, view: "priority", says: "3 of 4 questions shown" },
     { case: "what waits", filter: { waiting: true }, view: "tactic", says: "4 waiting for approval" },
   ] as const)("counts $case, leaving out what is only suggested", ({ filter, view, says }) => {
     expect(line(list, filter, view)).toBe(says);

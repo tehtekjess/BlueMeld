@@ -80,7 +80,7 @@ describe("What is still open on a plan", () => {
     expect(toggle("Still open")).toHaveAttribute("aria-pressed", "true");
     expect(listed()).toEqual([inn.text, stays.text, untested.text]);
     expect(questionsListed()).toEqual(["Mine, open?", "Reopened?", "Under a requirement?"]);
-    expect(screen.getByText("3 of 4 hypotheses · 3 of 5 questions")).toBeInTheDocument();
+    expect(screen.getByText("3 of 4 hypotheses · 3 of 5 questions shown")).toBeInTheDocument();
 
     await press("Still open");
     expect(toggle("Still open")).toHaveAttribute("aria-pressed", "false");
@@ -123,7 +123,7 @@ describe("One's own questions on a plan", () => {
 
     expect(listed()).toEqual([inn.text]);
     expect(questionsListed()).toEqual(["Mine, open?", "Mine, answered?"]);
-    expect(screen.getByText("1 of 4 hypotheses · 2 of 5 questions")).toBeInTheDocument();
+    expect(screen.getByText("1 of 4 hypotheses · 2 of 5 questions shown")).toBeInTheDocument();
   });
 
   it("are counted as they show on each tactic's heading, and whole in the strip", async () => {
@@ -153,7 +153,7 @@ describe("One's own questions on a plan", () => {
     await tick(1);
 
     expect(questionsListed()).toEqual(["Mine, open?"]);
-    expect(screen.getByText("1 of 5 questions")).toBeInTheDocument();
+    expect(screen.getByText("1 of 5 questions shown")).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Low" })).not.toBeInTheDocument(); // nothing of that shows at Low
     expect(new URLSearchParams(address()).getAll("requirement")).toEqual([one]);
   });
@@ -174,11 +174,15 @@ describe("One's own questions on a plan", () => {
     const others = question({ text: "Alice's?", hypothesis_id: inn.id, owner: ALICE });
     const { unmount } = await open("?mine=1", { list: planList({ hypotheses: [inn], questions: [others] }) });
     expect(screen.getByText("None of the questions is yours yet")).toBeInTheDocument();
+    expect(screen.queryByText(/no owner yet/)).not.toBeInTheDocument();
     unmount();
 
     const done = question({ hypothesis_id: inn.id, owner: LEE, ...answered() });
-    await open("?mine=1&open=1", { list: planList({ hypotheses: [inn], questions: [done] }) });
-    expect(screen.getByText("None of your questions is still open")).toBeInTheDocument();
+    const free = question({ hypothesis_id: inn.id });
+    await open("?mine=1&open=1", { list: planList({ hypotheses: [inn], questions: [done, free] }) });
+    expect(screen.getByText("You have no open questions")).toBeInTheDocument();
+    // one that nobody has is there for the taking
+    expect(screen.getByText("1 open question on the plan has no owner yet.")).toBeInTheDocument();
   });
 
   it("stand out by priority while they are left to answer", async () => {
@@ -260,7 +264,7 @@ describe("The tactic strip and the filters", () => {
     await open("?tactic=persistence&mine=1");
 
     expect(screen.getByText("Nothing matches these filters")).toBeInTheDocument();
-    expect(screen.getByText("0 of 4 hypotheses · 0 of 5 questions")).toBeInTheDocument();
+    expect(screen.getByText("0 of 4 hypotheses · 0 of 5 questions shown")).toBeInTheDocument();
     await press("Show the whole plan");
     expect(listed().sort()).toEqual(everything);
   });
@@ -310,7 +314,7 @@ describe("The tactic strip and the filters", () => {
     const expected = wanted.filter((q) => tied.has(q.hypothesis_id ?? "") || q.requirement?.id === one);
     expect(expected.length).toBeGreaterThan(1);
     expect(questionsListed().sort()).toEqual(expected.map((q) => q.text).sort());
-    expect(screen.getByText(new RegExp(`· ${expected.length} of 300 questions$`))).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`· ${expected.length} of 300 questions shown$`))).toBeInTheDocument();
   });
 
   it("show the longest words there are", async () => {
@@ -419,7 +423,7 @@ describe("The plan's address", () => {
     await reload();
 
     await waitFor(() => expect(questionsListed()).toEqual([]));
-    expect(screen.getByText("None of your questions is still open")).toBeInTheDocument();
+    expect(screen.getByText("You have no open questions")).toBeInTheDocument();
   });
 });
 

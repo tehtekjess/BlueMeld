@@ -177,8 +177,9 @@
   overflow-wrap: anywhere;
 }
 
-/* by priority, the reader's own questions that are left to answer stand out, and then the others that are */
-.plan-by-priority.marks-mine .plan-q.mine {
+/* the reader's own questions that are left to answer stand out, unless only their own show; and by priority, then the
+   others that are */
+.plan-list.marks-mine .plan-q.mine {
   box-shadow: inset 3px 0 0 var(--text-2);
 }
 
