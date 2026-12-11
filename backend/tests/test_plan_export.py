@@ -11,13 +11,14 @@ from http import HTTPStatus
 from typing import Any, Final
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import event, select
 
 from bluemeld.core.models import ApiScope, AuditLog
+from bluemeld.db import engine
 from bluemeld.plan import export
 
 from conftest import UserClient
-from helpers import outcomes
+from helpers import new_board, outcomes, to_management
 from plan_kit import (
     TEXT,
     add_row,
@@ -55,7 +56,7 @@ QUESTIONS_HEADER: Final = (
     "technical_answered,investigations,added,changed"
 )
 QUERIES_HEADER: Final = (
-    "question,technical_question,technical_question_text,why,ttps,source,source_gap,query_or_action,looking_for,"
+    "place,question,technical_question,technical_question_text,why,ttps,source,source_gap,query_or_action,looking_for,"
     "outcome,note,cited_cards,worked_in,technical_answer"
 )
 HEADERS: Final = {"questions": QUESTIONS_HEADER, "queries": QUERIES_HEADER}
@@ -210,6 +211,24 @@ def test_a_cell_a_spreadsheet_would_run_is_guarded(org, file):
     assert {k: row[k] for k in guarded} == guarded
 
 
+def test_every_cell_of_the_teams_words_is_guarded(org):
+    q = _question(org, "Did anyone else open it?")
+    done(answer(org.mgmt, org, q, "=answer"))
+    _worked(org, q, title="Beacon from WKS-OPS-11", card="=2+2")
+    row = only_row(org.lead, org, q)
+    step = steps_of(row)[0]["id"]
+    (mail,) = as_sent(row)["sources"]
+    done(save_row(org.lead, org, row, why="@why", sources=[{**mail, "gap": "+gap"}]))
+    done(record_step(org.lead, org, step, outcome="found", note="@note"))
+    done(answer_row(org.lead, org, row["id"], "-answer"))
+
+    (question,), (query,) = _rows(org.lead, org, "questions"), _rows(org.lead, org, "queries")
+
+    assert question["answer"] == "'=answer"
+    cells = ("why", "source_gap", "note", "cited_cards", "technical_answer")
+    assert {k: query[k] for k in cells} == dict(zip(cells, ("'@why", "'+gap", "'@note", "'=2+2", "'-answer")))
+
+
 # ---- the questions file -------------------------------------------------------------------------------------
 
 
@@ -316,10 +335,38 @@ def test_the_queries_are_in_order_with_a_line_for_a_source_or_technical_question
         ("Asked second, worked first", "2", "", "", ""),
         ("Asked first, worked second", "1", "Mail", "", "search fwd:"),
     ]
+    assert [r["place"] for r in rows] == ["1", "1", "1", "1", "2"], "the question's place, as the questions file has it"
     assert [r["technical_question_text"] for r in rows] == ["Which hosts opened it?"] * 3 + [
         "Who sent it?",
         "Who forwarded it?",
     ]
+
+
+def _values_bound(org: SmallOrg) -> list[int]:
+    """How many values each statement binds while the team's lead downloads the queries file, in order."""
+    bound: list[int] = []
+
+    def note(_conn: object, _cursor: object, _statement: str, parameters: Any, *_rest: object) -> None:
+        bound.append(len(parameters or ()))
+
+    event.listen(engine(), "before_cursor_execute", note)
+    try:
+        _rows(org.lead, org, "queries")
+    finally:
+        event.remove(engine(), "before_cursor_execute", note)
+    return bound
+
+
+def test_the_queries_file_binds_as_many_values_however_many_sources_its_plan_has(org):
+    """A plan may hold 300,000 sources (300 questions, 50 technical questions each, 20 sources each): more values than a
+    database takes in one statement (32,766 on SQLite). The file reads them by the team's questions, not by their ids.
+    """
+    q = _question(org, "How far did it spread?")
+    done(add_row(org.lead, org, q, "Which hosts?", sources=[source("EDR", "proc where name = 7z.exe")]))
+    one = _values_bound(org)
+    done(save_row(org.lead, org, only_row(org.lead, org, q), sources=[source(f"S{n}", "q") for n in range(20)]))
+
+    assert _values_bound(org) == one
 
 
 def test_a_query_carries_its_technical_question_result_cited_cards_and_investigation(org):
@@ -336,6 +383,7 @@ def test_a_query_carries_its_technical_question_result_cited_cards_and_investiga
     (line,) = _rows(org.lead, org, "queries")
 
     assert line == {
+        "place": "1",
         "question": "Did anyone else open it?",
         "technical_question": "1",
         "technical_question_text": "Which mailboxes opened it?",
@@ -375,3 +423,23 @@ def test_management_reads_only_the_investigations_it_may_open_and_what_is_cited_
         assert seen["queries"] == [{**line, **dict.fromkeys(FROM_INVESTIGATIONS, "")} for line in team["queries"]]
         assert all(line["investigations"] for line in team["questions"])
         assert all(line[k] for line in team["queries"] for k in FROM_INVESTIGATIONS)
+
+
+def test_under_the_reviewed_view_management_reads_the_investigation_a_report_relies_on_and_not_another(org, mgmt):
+    q = _question(org, "Did anyone else open it?")
+    reported = new_board(org.lead, org.ws_id, "Reported beacon")
+    to_management(org.lead, org.intel_lead, reported["ttp"]["id"])
+    working = board(org.lead, org, "Still working")
+    done(link(org.lead, org, q, [reported["id"], working]))
+    for inv, card in ((reported["id"], "Seen in the report"), (working, "Seen while working")):
+        row = done(add_row(org.lead, org, q, f"In {inv}?", sources=[source("Mail", "search *.docm")]))
+        done(work_in(org.lead, org, row["id"], inv))
+        done(cite(org.lead, org, steps_of(row)[0]["id"], [post_card(org.lead, inv, card)]))
+    named = f"#{_number(org, reported['id'])} Reported beacon"
+
+    (team,), (seen,) = _rows(org.lead, org, "questions"), _rows(mgmt, org, "questions")
+    queries = [(line["worked_in"], line["cited_cards"]) for line in _rows(mgmt, org, "queries")]
+
+    assert team["investigations"] == f"{named}; #{_number(org, working)} Still working"
+    assert seen["investigations"] == named
+    assert queries == [(named, "Seen in the report"), ("", "")]

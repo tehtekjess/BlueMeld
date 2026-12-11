@@ -73,7 +73,7 @@ describe("The plan's Download menu", () => {
     expect(downloadButton()).toHaveFocus();
   });
 
-  it("shows that it is working until the file arrives, and downloads one file at a time", async () => {
+  it("shows that it is working, and offers no second file, until the file arrives", async () => {
     const saved = saving();
     const file = held("question");
     openLists({ routes: { [QUESTIONS]: file.handler } });
@@ -131,7 +131,7 @@ describe("The plan's Download menu", () => {
     await waitFor(() => expect(api.called(`GET ${AT}/export/queries.csv`)).toHaveLength(2));
   });
 
-  it("is there for an empty plan, whose files hold their header row alone", async () => {
+  it("is there for an empty plan too", async () => {
     openLists({ list: emptyPlanList() });
     await loaded();
     expect(downloadButton()).toBeInTheDocument();

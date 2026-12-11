@@ -31,7 +31,7 @@ from .card_views import cited
 from .link_views import PlanInvestigationOut, PlanQuestionInvestigationOut, boards, worked_in
 from .models import PlanHypothesis, PlanQuestion
 from .row_models import PlanRow, PlanStep
-from .rows import Parts, RowCounts, counts, parts_of
+from .rows import Parts, RowCounts, counts, parts_under
 from .suggested import ItemState
 
 CSV_MIME: Final = "text/csv"
@@ -61,6 +61,7 @@ QUESTIONS_HEADER: Final = (
     "changed",
 )
 QUERIES_HEADER: Final = (
+    "place",
     "question",
     "technical_question",
     "technical_question_text",
@@ -250,24 +251,32 @@ class _Rows:
 
 
 def _rows_beside(db: Session, p: Principal, ws: Workspace, questions: Sequence[PlanQuestion]) -> _Rows:
-    found = db.scalars(
-        select(PlanRow).where(PlanRow.question_id.in_([q.id for q in questions])).order_by(PlanRow.position, PlanRow.id)
-    ).all()
+    ids = [q.id for q in questions]
+    found = db.scalars(select(PlanRow).where(PlanRow.question_id.in_(ids)).order_by(PlanRow.position, PlanRow.id)).all()
     of_question: dict[str, list[PlanRow]] = {}
     for row in found:
         of_question.setdefault(row.question_id, []).append(row)
-    named = select(Technique.attack_id, Technique.name).where(
-        Technique.attack_id.in_({t for r in found for t in r.ttps})
-    )
     return _Rows(
         of_question=of_question,
-        parts=parts_of(db, found),
-        techniques=dict(db.execute(named).tuples().all()),
+        parts=parts_under(db, ids),
+        techniques=_technique_names(db, found),
         investigations=boards(db, p, ws, {row.investigation_id for row in found if row.investigation_id}),
-        cards={
-            step: [card["label"] for card in each] for step, each in cited(db, p, ws, [r.id for r in found]).items()
-        },
+        cards=_cited_labels(db, p, ws, found),
     )
+
+
+def _technique_names(db: Session, rows: Sequence[PlanRow]) -> dict[str, str]:
+    """The names of the techniques these technical questions name, by their ids, as the catalog holds them."""
+    named = select(Technique.attack_id, Technique.name).where(
+        Technique.attack_id.in_({t for r in rows for t in r.ttps})
+    )
+    return dict(db.execute(named).tuples().all())
+
+
+def _cited_labels(db: Session, p: Principal, ws: Workspace, rows: Sequence[PlanRow]) -> dict[str, list[str]]:
+    """The labels of the cards the results on these technical questions cite, of those the reader may see, by the
+    query's id."""
+    return {step: [card["label"] for card in each] for step, each in cited(db, p, ws, [r.id for r in rows]).items()}
 
 
 def write_queries(db: Session, p: Principal, ws: Workspace, out: TextOut) -> int:
@@ -278,19 +287,20 @@ def write_queries(db: Session, p: Principal, ws: Workspace, out: TextOut) -> int
     questions = on_plan(db, ws)
     beside = _rows_beside(db, p, ws, questions)
     file, written = GuardedCsv(out, QUERIES_HEADER), 0
-    for q in questions:
+    for place, q in enumerate(questions, start=1):
         for number, row in enumerate(beside.of_question.get(q.id, ()), start=1):
-            for line in _row_lines(q, number, row, beside):
+            for line in _row_lines(q, (place, number), row, beside):
                 file.row(line)
                 written += 1
     return written
 
 
-def _row_lines(q: PlanQuestion, number: int, row: PlanRow, beside: _Rows) -> Iterator[list[Cell]]:
-    """The lines of a technical question, the `number`th of its question's: one for each query or action, and one for
-    a source with none, or for the technical question when it has no source."""
+def _row_lines(q: PlanQuestion, at: tuple[int, int], row: PlanRow, beside: _Rows) -> Iterator[list[Cell]]:
+    """The lines of a technical question `at` its question's place on the plan and its own number there: one for each
+    query or action, and one for a source with none, or for the technical question when it has no source."""
     ttps = ITEMS.join(_ttp(attack_id, beside.techniques) for attack_id in row.ttps)
-    first: list[Cell] = [q.text, number, row.text, row.why, ttps]
+    place, number = at
+    first: list[Cell] = [place, q.text, number, row.text, row.why, ttps]
     worked = beside.investigations.get(row.investigation_id or "")
     last: list[Cell] = [_investigations([worked] if worked else []), row.answer]
     for cells in _source_lines(row, beside):

@@ -72,6 +72,22 @@ def parts_of(db: Session, rows: Sequence[PlanRow]) -> Parts:
     return Parts(sources, steps)
 
 
+def parts_under(db: Session, question_ids: Sequence[str]) -> Parts:
+    """The sources of every technical question of these questions, and the queries and actions on them: read through
+    the questions, so that the statements bind as many values for a plan of 300,000 sources as for one of a few."""
+    sources: dict[str, list[PlanSource]] = {}
+    of_rows = select(PlanSource).join(PlanRow, PlanRow.id == PlanSource.row_id)
+    of_rows = of_rows.where(PlanRow.question_id.in_(question_ids)).order_by(PlanSource.position, PlanSource.id)
+    for source in db.scalars(of_rows).all():
+        sources.setdefault(source.row_id, []).append(source)
+    steps: dict[str, list[PlanStep]] = {}
+    of_sources = select(PlanStep).join(PlanSource, PlanSource.id == PlanStep.source_id)
+    of_sources = of_sources.join(PlanRow, PlanRow.id == PlanSource.row_id).where(PlanRow.question_id.in_(question_ids))
+    for step in db.scalars(of_sources.order_by(PlanStep.position, PlanStep.id)).all():
+        steps.setdefault(step.source_id, []).append(step)
+    return Parts(sources, steps)
+
+
 def row_of(db: Session, step: PlanStep) -> PlanRow:
     """The row a query or an action is on."""
     row = db.scalar(

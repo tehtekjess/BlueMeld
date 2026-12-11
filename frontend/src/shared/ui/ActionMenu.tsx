@@ -1,4 +1,13 @@
-import { Fragment, useEffect, useId, useRef, type ReactElement, type ReactNode, type RefObject } from "react";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { Check } from "lucide-react";
 import { Button } from "./Button";
 import { Menu, type MenuPlacement } from "./Menu";
@@ -88,9 +97,14 @@ export function ActionMenu({ button, groups, align, placement, width }: ActionMe
 }
 
 /** A browser takes the focus off a button while it is disabled, as a busy one is. Once the action picked is no longer
- * busy, the focus comes back to the button, unless something else has taken it meanwhile. Returns what a pick calls. */
+ * busy, the focus comes back to the button, unless something else has taken it meanwhile. An action that didn't make
+ * the button busy as it was picked leaves it be when something else does later. Returns what a pick calls. */
 function useFocusBackWhenDone(opener: RefObject<HTMLButtonElement | null>, busy: boolean | undefined): () => void {
   const picking = useRef(false);
+  const busyNow = useRef(busy);
+  useLayoutEffect(() => {
+    busyNow.current = busy;
+  }, [busy]);
   useEffect(() => {
     if (busy) return;
     const lost = document.activeElement === null || document.activeElement === document.body;
@@ -99,6 +113,10 @@ function useFocusBackWhenDone(opener: RefObject<HTMLButtonElement | null>, busy:
   }, [busy, opener]);
   return () => {
     picking.current = true;
+    // a pick's own updates are drawn before the next task: by then, an action that keeps the button busy has made it so
+    window.setTimeout(() => {
+      if (!busyNow.current) picking.current = false;
+    });
   };
 }
 

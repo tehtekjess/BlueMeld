@@ -37,12 +37,30 @@ function Actions({ onPick = vi.fn() }: { onPick?: (label: string) => void }): Re
   );
 }
 
+/** The focus goes nowhere, as a browser sends it from a button once it is disabled (jsdom keeps it there). */
+function loseFocus(): void {
+  const gone = document.createElement("button");
+  document.body.append(gone);
+  gone.focus();
+  gone.remove();
+}
+
 const opener = () => screen.getByRole("button", { name: "More actions" });
 const items = () =>
   within(opener().parentElement!)
     .getAllByRole("button")
     .slice(1)
     .map((b) => b.textContent);
+
+/** A menu of one action that keeps nothing busy, on a button something else may keep busy. */
+function CopyMenu({ busy }: { busy: boolean }): ReactElement {
+  return (
+    <ActionMenu
+      button={{ label: "More actions", icon: "…", busy }}
+      groups={[{ actions: [{ label: "Copy", onPick: vi.fn() }] }]}
+    />
+  );
+}
 
 describe("A menu of actions", () => {
   it("opens from its button, which says what it is for, and lists them in their groups", async () => {
@@ -105,5 +123,17 @@ describe("A menu of actions", () => {
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(opener()).toHaveFocus();
+  });
+
+  it("takes the focus back after a busy spell only when the action picked began it", async () => {
+    const { rerender } = render(<CopyMenu busy={false} />);
+    await userEvent.click(opener());
+    await userEvent.click(screen.getByRole("button", { name: "Copy" }));
+
+    rerender(<CopyMenu busy />);
+    loseFocus(); // as a browser does while the button is disabled
+    rerender(<CopyMenu busy={false} />);
+
+    expect(document.body).toHaveFocus();
   });
 });
