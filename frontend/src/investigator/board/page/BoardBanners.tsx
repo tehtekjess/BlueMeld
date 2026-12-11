@@ -1,8 +1,10 @@
-// Under the header: the what's-next strip, the current hypothesis, and where a consolidated board went.
+// Under the header: the what's-next strip, the questions on the plan it serves, the current hypothesis, and where a
+// consolidated board went.
 import type { ReactElement } from "react";
 import { Link } from "react-router-dom";
 import { GitMerge, Lightbulb } from "lucide-react";
 import type { BoardHeader, Card } from "@shared/types";
+import { BoardPlanBanner } from "./BoardPlanBanner";
 import type { ModalState } from "./modalState";
 import { NextSteps } from "./NextSteps";
 
@@ -13,15 +15,18 @@ export interface BoardBannersProps {
   onHypothesis: () => void;
   /** Open one of the board's dialogs (the what's-next strip's actions). */
   onModal: (m: ModalState) => void;
+  /** Show the Summary tab's Plan section. */
+  onShowPlan: () => void;
   /** The board's cards, once loaded (the what's-next strip counts their untagged values). */
   cards: readonly Card[] | undefined;
 }
 
-export function BoardBanners({ b, wsId, onHypothesis, onModal, cards }: BoardBannersProps): ReactElement {
+export function BoardBanners({ b, wsId, onHypothesis, onModal, onShowPlan, cards }: BoardBannersProps): ReactElement {
   const inv = b.investigation;
   return (
     <>
       <NextSteps b={b} cards={cards} onModal={onModal} onHypothesis={onHypothesis} />
+      <BoardPlanBanner invId={inv.id} wsId={wsId} onShowPlan={onShowPlan} />
       {b.hypothesis && (
         <button type="button" className="hyp-bar" onClick={onHypothesis} title="Current hypothesis (H to change)">
           <Lightbulb size={13} /> <span className="ellipsis">{b.hypothesis.text}</span>

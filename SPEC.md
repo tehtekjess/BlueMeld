@@ -3135,9 +3135,10 @@ Query parameters:
 - **Layout:** Top to bottom:
   1. The board header.
   2. The what's-next strip, for the team on a draft or open board unless an admin hid it.
-  3. The hypothesis bar, shown only when a hypothesis exists.
-  4. The merged notice, shown only on a merged board.
-  5. The body, in three columns:
+  3. The line that names the questions on the team's plan it serves, shown only when it serves one.
+  4. The hypothesis bar, shown only when a hypothesis exists.
+  5. The merged notice, shown only on a merged board.
+  6. The body, in three columns:
      - The **stream pane** (about 58%). It holds the pinned strip, the virtualized card stream, the TTP selection bar when something is selected, and the composer.
      - The **quick-action bar**, a 52 px column of icon buttons.
      - The **side pane** (about 42%), with six tabs.
@@ -3177,7 +3178,8 @@ Query parameters:
   - The page subscribes to SSE topics `inv:{invId}` and `ws:{wsId}`. A message invalidates every board query and every workspace query, debounced 150 ms: the header, cards, events, observables, evidence, TTP reports, adjacency, action requests, versions, open TTP reports, the list, systems, any open system panel, the map, merge suggestions, the observable index, and workspace TTP reports. The exceptions:
     - `presence` and `lock` messages refresh only what they change (below);
     - a `card` message on `inv:` (a card posted or edited on this board) refetches only the cards, the header and open TTP reports;
-    - a `ws:` message about this board (`investigation_id`) refetches nothing more, since the board's own message comes on `inv:`; nor does one saying a card was posted or edited on another board (`what` is `card`), which changes nothing this page shows.
+    - a `ws:` message about this board (`investigation_id`) refetches nothing more, since the board's own message comes on `inv:`; nor does one saying a card was posted or edited on another board (`what` is `card`), which changes nothing this page shows;
+    - a `plan` message, on either topic, refetches only the questions on the plan that the board serves.
   - `presence` messages replace the online set. `lock` messages refetch cards, so lock badges appear and clear.
   - While the SSE connection is down, the same invalidation runs every 20 s, and it runs once more when the connection comes back after a drop.
   - A presence heartbeat posts every 12 s, and again when the user's composer draft card changes. The server forgets a person after 25 s.
@@ -3292,24 +3294,27 @@ Query parameters:
 
 <!-- src: shared/useAdvancedTools.ts, shared/AdvancedToolsSwitch.tsx, shared/ui/KeyHint.tsx, shared/ui/Button.tsx, investigator/board/page/BoardHead.tsx, investigator/board/page/BoardMenu.tsx, investigator/board/page/QuickBar.tsx, investigator/board/stream/cardActions.tsx, investigator/board/stream/CardMenu.tsx, investigator/board/ttp/useReportLayout.ts (useReportView), investigator/space/SpaceView.tsx -->
 
-### Hypothesis bar and merged notice
+### Plan line, hypothesis bar and merged notice
 
 - **Who:** Everyone. What a click does depends on permissions.
-- **Purpose:** Keep the current hypothesis in view. On a merged board, point to the board that survived.
+- **Purpose:** Keep the question being worked and the current hypothesis in view. On a merged board, point to the board that survived.
 - **Layout:**
+  - A line under the header that names the questions on the team's plan that the board serves (2.21): **Plan question:** and the question, cut off with an ellipsis (the whole as its tooltip). With several, **Plan questions:**, the first still to be answered in the order they are worked, and **and N more**.
   - A one-line bar under the header with a lightbulb and the latest hypothesis text, cut off with an ellipsis.
   - On a merged board, an info callout: **Consolidated. Open the surviving board**.
 - **Interactions:**
+  - The question is a link to it on the team's plan. **and N more** switches the side pane to **Summary**, at its **Plan** section.
   - **Hypothesis bar** (tooltip **Current hypothesis (H to change)**):
     - For team on a draft or open board, a click opens **Change the hypothesis**.
     - For everyone else, a click switches the side pane to **Summary**.
   - **Open the surviving board** link goes to `/w/{wsId}/i/{merged_into_id}`.
 - **States:**
+  - The plan line is hidden when the board serves no question, and until its questions have loaded.
   - The bar is hidden when no hypothesis exists.
   - The callout shows only when the board's status is `merged` and it has a merge target.
-- **Live updates:** Both refresh with the board header.
+- **Live updates:** The bar and the notice refresh with the board header; the plan line as the plan and the board's links to it change.
 
-<!-- src: investigator/board/page/BoardBanners.tsx, investigator/board/InvestigationPage.tsx (onHypothesis) -->
+<!-- src: investigator/board/page/BoardBanners.tsx, investigator/board/page/BoardPlanBanner.tsx, shared/plan/BoardPlanLine.tsx, shared/plan/planSection.ts, investigator/board/InvestigationPage.tsx (onHypothesis) -->
 
 ### Stream
 
@@ -3738,16 +3743,17 @@ Query parameters:
   - Everyone reads it.
   - Writing the summary, management summary, and assessment needs can edit.
   - **Change** (hypothesis), **Log a check** and **Ask** need team and can post.
-  - **Link** and the Questions section need team or Intel. Removing a link needs team.
+  - **Link**, **Link a question** and unlinking one, and the Questions section need team or Intel. Removing a link needs team.
   - **Request action** needs can raise action.
   - Remediations need can edit; a remediation's **Request action** also needs can raise action.
   - **Rewrite for management** needs the coach enabled (a model usable under the model policy, 3.3), not paused, and can edit.
-- **Purpose:** The board's own writing, its hypothesis history, the checks already run, links, action requests and remediations, and questions to Gold.
+- **Purpose:** The board's own writing, its hypothesis history, the questions on the team's plan it serves, the checks already run, links, action requests and remediations, and questions to Gold.
 - **Layout:** Sections:
   - **Technical summary**, with the hint "For the team, Intel and the coach. Hosts and indicators are fine here."
   - **Summary for {Management}**, with the hint "{Management} sees this on the live board. Plain language, no indicator values." and, while **Rewrite for management** is offered, " Rewrite for management drafts it from the technical summary."
   - **Assessment**
   - **Hypothesis** (count)
+  - **Plan** (count)
   - **Checks** (count)
   - **Links** (count)
   - **Actions and remediations** (count)
@@ -3775,6 +3781,11 @@ Query parameters:
     - The list is newest first; the current one is highlighted. Each entry shows its time.
     - **Change** opens **Change the hypothesis**.
     - Empty: **What do you think is happening? Write down your best guess, then test it against what you find.** and, for team who can post, **Set your hypothesis** (key hint H), which opens **Change the hypothesis**. While the hypotheses load, a spinner (**Loading…**) instead; if they fail, **Could not load the hypotheses** with **Try again**.
+  - **Plan** (2.21):
+    - One row for each question on the team's plan that the board serves, in the order they are worked: the question, a link to it on the plan; under it "Hypothesis: …" or "Requirement: …", what it sits under, cut to one line (the whole as its tooltip); its status, as on the plan; and **×** (aria and tooltip **Unlink the question**), which unlinks it with no confirmation: "Question unlinked". Refused: the toast gives the reason. Up to four show; of more, three with **Show all N** / **Show fewer**.
+    - **Link a question** opens **Link questions to this {investigation}** (the Plan page, Part 8), the ones it serves ticked.
+    - A merged board, one that retention emptied, and any while the incident is archived have neither **Link a question** nor **×**.
+    - Empty: **This {investigation} serves no question on the plan yet. Link the ones it helps answer.** While it loads, a spinner (**Loading…**); when it fails, **Could not load the plan's questions** with **Try again**.
   - **Checks** (4.24):
     - One row per check, oldest first, read from the board's cards: the outcome badge (as on the card), the text, then `{platform} · {data source} · {span}` and the words for the reason, muted.
     - Clicking a check's text (tooltip **Show the check in the stream**) selects its card in the stream.
@@ -3814,7 +3825,7 @@ Query parameters:
 - **States:** Closed or merged boards are read-only, and the remediations block is hidden entirely.
 - **Live updates:** Header fields, hypotheses, remediations, action requests, and assistance requests refresh on the messages that refetch the whole board (see the board page's Live updates). The header, hypotheses, remediations and questions to {Gold} sit under the board's query key, so they also refetch on `card` messages; the checks refresh with the stream's cards.
 
-<!-- src: investigator/board/side/SummaryTab.tsx, investigator/board/side/SummaryField.tsx, investigator/board/side/HypothesisSection.tsx, investigator/board/side/ChecksSection.tsx, shared/board/CheckList.tsx, investigator/board/side/LinksSection.tsx, investigator/board/side/ActionsSection.tsx, investigator/board/side/ActionRequestItem.tsx, investigator/board/side/Remediations.tsx, investigator/board/side/GoldSection.tsx, investigator/board/common/AutoText.tsx, investigator/board/common/ConfidenceSeg.tsx, backend boards/routes/boards.py, boards/routes/links.py, boards/routes/techniques.py, boards/routes/remediations.py, actions/routes/requests.py, actions/routes/assistance.py, agents/router.py -->
+<!-- src: investigator/board/side/SummaryTab.tsx, investigator/board/side/SummaryField.tsx, investigator/board/side/HypothesisSection.tsx, investigator/board/side/PlanSection.tsx, shared/plan/BoardPlan.tsx, shared/plan/linkData.ts, investigator/board/side/ChecksSection.tsx, shared/board/CheckList.tsx, investigator/board/side/LinksSection.tsx, investigator/board/side/ActionsSection.tsx, investigator/board/side/ActionRequestItem.tsx, investigator/board/side/Remediations.tsx, investigator/board/side/GoldSection.tsx, investigator/board/common/AutoText.tsx, investigator/board/common/ConfidenceSeg.tsx, backend boards/routes/boards.py, boards/routes/links.py, boards/routes/techniques.py, boards/routes/remediations.py, actions/routes/requests.py, actions/routes/assistance.py, agents/router.py -->
 
 ### Events tab
 
@@ -4388,8 +4399,9 @@ Every dialog closes on Escape, on a click on the backdrop, or on its × button. 
   - The card's text and tags are cleared.
 - **Close this board?**
   - Body: **Work stops on it; its TTP reports and action requests carry on, and a lead can reopen it.**
+  - **Which questions on the plan did it serve? (optional)**: the questions on the team's plan to tick (2.21), the ones it is linked to ticked, under their headings as **Link questions to this {investigation}** has them. What was ticked or unticked is linked or unlinked as the board closes; passed over, its links stay as they are. Not asked while the plan has no question. When they can't be loaded: **The questions on the plan could not be loaded, so its links stay as they are. You can change them later, in its Summary.**
   - Box **Why (optional, recorded on the board)**. It may stay empty: **Close** is always enabled.
-  - Posts the system card **Closed. {reason}**. Server 409 **Only an open board can be closed** (shown in the dialog, which stays open).
+  - Posts the system card **Closed. {reason}**. Server 409 **Only an open board can be closed**, or what refuses a link (2.21): shown in the dialog, which stays open, with what was ticked.
 - **Reopen this board?** Body: **The board opens for editing again.** **Cancel** / **Reopen**. Posts **Reopened.** Server 409 **Only a closed board can be reopened**.
 - **Place this board on legal hold?** Body: **Retention keeps the board, and its evidence can't be tombstoned, until a lead or an admin lifts the hold. This is audited.** **Cancel** / **Place on hold**. Sends `PUT /investigations/{id}/legal-hold {legal_hold: true}`; the header then shows the **legal hold** badge.
 - **Lift the legal hold?** (danger). Body: **Retention may then remove the board once it has been closed longer than the organization keeps boards, and its evidence can be tombstoned again. This is audited.** **Cancel** / **Lift the hold**. Sends `{legal_hold: false}`.
@@ -4794,10 +4806,11 @@ The Intel bundle is served under `/intel/` (React Router `basename="/intel"`). E
 
 **Purpose:** read a team's board; post Intel notes; merge duplicate boards.
 
-**Layout:** header with board number, title, and meta; stream column (hypothesis, cards, note composer); side panel with tabs.
+**Layout:** header with board number, title, and meta; a line that names the questions on the team's plan it serves, as on the team's own page (Part 9), each question a link to the team's plan in **Plans**; stream column (hypothesis, cards, note composer); side panel with tabs.
 
 **Interactions:**
 - Back button: browser back.
+- **and N more** in the line opens the **Summary** tab, at its **Plan** section.
 - Header meta: workspace, status pill, "opened … ago by …", member names, "active … ago".
 - **Replay**: overlay with the board's draft replay (`GET /investigations/:id/replay`), subtitle "Draft replay of the board as it stands · <workspace>".
 - **Mind map** (hidden when the board has no workspace): a link to `/w/<workspace id>/mindmap`, the team's mind map, read-only.
@@ -4818,7 +4831,7 @@ The Intel bundle is served under `/intel/` (React Router `basename="/intel"`). E
     - "on n other boards" is a button ("on n other boards: choose one to open") that opens a menu over the page (the table doesn't clip it): each board a link to its reader, "#n {title}" with its status badge, at most 20 (open boards first, then the most recently active), then **and N more: see the observable** when the count is larger, which opens the Observable dialog (it lists every board with the value).
   - **Evidence**: thumbnails (open in a new tab; none for tombstoned items), caption (or file name, or "Pasted excerpt"), evidence-type badge, **management-visible** badge, text excerpt (400 chars), "sha256" and the hash's first 16 characters, size, uploader, time, a "tombstoned" marker, **Download** for non-image items that are not tombstoned. Empty "No evidence".
   - **Actions** (count of raised/endorsed/approved): status badge, **urgent** badge, action and target, "raised … by … · routed to …", and **Endorse or return →** (link to `/actions`) for raised ones. Empty "No action requests from this board". A spinner while they load; if they fail, "Could not load the action requests" with the error and **Try again**.
-  - **Summary**: **Technical summary** ("No summary yet." when empty), **Summary for {Management}** ("Not written."), **Team assessment** (with confidence badge; "Not written."), **Links** (count badge; each with its relation badge, the linked board link and the link's note; "No linked boards."), **Origin** (origin and its detail), **Adjacent boards** ("n in the same {workspace}", lower case).
+  - **Summary**: **Technical summary** ("No summary yet." when empty), **Summary for {Management}** ("Not written."), **Team assessment** (with confidence badge; "Not written."), **Plan** (count badge; the questions on the team's plan the board serves, with **Link a question** and **×**, as in the team's own Summary tab, Part 9), **Links** (count badge; each with its relation badge, the linked board link and the link's note; "No linked boards."), **Origin** (origin and its detail), **Adjacent boards** ("n in the same {workspace}", lower case).
 - Merge dialog, title "Merge as a duplicate":
   - Text: "#n is marked a duplicate of the board you pick. Its cards, evidence, events, observables, TTP reports, and requests move to the surviving board; nothing is deleted."
   - **Surviving board (same workspace)** select ("Choose…" until one is picked): other non-merged boards in the same workspace, any status, "#n title (status)". If the boards fail to load, "Could not load the workspace's boards" with the error and **Try again** in its place.

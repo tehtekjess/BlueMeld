@@ -1,0 +1,213 @@
+// What an investigation shows of its team's plan (SPEC 2.21): the line under its header, and its Plan section.
+import type { ReactElement } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { act, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { BoardPlan as Plan, BoardPlanQuestion } from "@shared/types";
+import { failOnce, latestToast, mockApi, renderPage, reply } from "../../test/render";
+import { answered, planList, question, reopened, worked } from "../../test/planList";
+import { BoardPlan } from "./BoardPlan";
+import { BoardPlanLine } from "./BoardPlanLine";
+import { useBoardPlan } from "./linkData";
+import { hunter, PLAN, source } from "./planTestKit";
+
+const INV = { id: "inv_1", number: 1, title: "Beacon from WKS-OPS-11" };
+
+function served(o: Partial<BoardPlanQuestion> = {}): BoardPlanQuestion {
+  return { ...question(), under: { kind: "hypothesis", text: "The actor keeps a way in" }, ...o };
+}
+
+function some(n: number): BoardPlanQuestion[] {
+  return Array.from({ length: n }, (_, i) => served({ id: `pqn_${i + 1}`, text: `Question ${i + 1}?` }));
+}
+
+describe("The line under an investigation's header", () => {
+  function line(questions: BoardPlanQuestion[], onAll = vi.fn()) {
+    mockApi({});
+    const { container } = renderPage(<BoardPlanLine questions={questions} planPath="/w/ws_1/plan" onAll={onAll} />);
+    return { onAll, box: container.querySelector(".plan-board-line") };
+  }
+
+  it("shows nothing for an investigation that serves no question", () => {
+    expect(line([]).box).toBeNull();
+  });
+
+  it("names its one question, as a link to it on the plan", () => {
+    const { box } = line(some(1));
+
+    expect(box).toHaveTextContent("Plan question:Question 1?");
+    expect(screen.getByRole("link", { name: "Question 1?" })).toHaveAttribute("href", "/w/ws_1/plan#pqn_1");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("names the first one still to be answered, with the rest behind a count", async () => {
+    const [first, ...rest] = some(4);
+    const { onAll } = line([{ ...first!, ...answered() }, ...rest]);
+
+    expect(screen.getByRole("link")).toHaveTextContent("Question 2?");
+    await userEvent.click(screen.getByRole("button", { name: "and 3 more" }));
+    expect(onAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("names an answered one when they all are", () => {
+    line(some(2).map((q) => ({ ...q, ...answered() })));
+
+    expect(screen.getByRole("link")).toHaveTextContent("Question 1?");
+  });
+});
+
+/** The section as an area draws it. */
+function Drawn({ locked }: { locked?: boolean }): ReactElement {
+  const plan = useBoardPlan(source.planKey, INV.id);
+  return (
+    <BoardPlan inv={INV} plan={plan} source={source} planPath="/w/ws_1/plan" locked={locked}>
+      {({ count, action, body }) => (
+        <section aria-label="Plan">
+          <span data-testid="count">{count}</span>
+          {action}
+          {body}
+        </section>
+      )}
+    </BoardPlan>
+  );
+}
+
+function open(plan: unknown, routes: Record<string, unknown> = {}, locked = false) {
+  const api = mockApi({
+    "GET /investigations/:id/plan": plan,
+    [`GET ${PLAN}/list`]: planList(),
+    ...routes,
+  });
+  const { client } = renderPage(<Drawn locked={locked} />, { me: hunter });
+  return { ...api, reload: () => act(() => client.invalidateQueries()) };
+}
+
+function plan(questions: BoardPlanQuestion[], links = true): Plan {
+  return { questions, links };
+}
+
+const items = () => within(screen.getByRole("list", { name: "Questions on the plan this investigation serves" }));
+const PUT = "PUT /investigations/:id/plan";
+
+describe("An investigation's Plan section", () => {
+  it("lists each question with where it stands and what it sits under", async () => {
+    open(
+      plan([
+        served({ text: "First?", investigations: [worked()] }),
+        served({ text: "Second?", ...reopened(), under: { kind: "requirement", text: "How did they get in?" } }),
+      ]),
+    );
+
+    const [first, second] = (await screen.findAllByRole("listitem")) as [HTMLElement, HTMLElement];
+    expect(within(first).getByRole("link", { name: "First?" })).toBeInTheDocument();
+    expect(within(first).getByText("In progress")).toBeInTheDocument();
+    expect(within(first).getByText("Hypothesis: The actor keeps a way in")).toBeInTheDocument();
+    expect(within(second).getByText("Reopened")).toBeInTheDocument();
+    expect(within(second).getByText("Requirement: How did they get in?")).toBeInTheDocument();
+    expect(screen.getByTestId("count")).toHaveTextContent("2");
+  });
+
+  it("waits while it loads, and says so when it can't", async () => {
+    open(failOnce(plan(some(1))));
+
+    expect(screen.getByText("Loading…")).toBeInTheDocument();
+    expect(await screen.findByText("Could not load the plan's questions")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Link a question" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("link", { name: "Question 1?" })).toBeInTheDocument();
+  });
+
+  it("asks for a question when it serves none", async () => {
+    open(plan([]));
+
+    expect(
+      await screen.findByText("This investigation serves no question on the plan yet. Link the ones it helps answer."),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("count")).toBeEmptyDOMElement();
+    expect(screen.getByRole("button", { name: "Link a question" })).toBeInTheDocument();
+  });
+
+  it("shows up to four", async () => {
+    open(plan(some(4)));
+    await screen.findByRole("link", { name: "Question 4?" });
+
+    expect(items().getAllByRole("listitem")).toHaveLength(4);
+    expect(screen.queryByRole("button", { name: /^Show all/ })).not.toBeInTheDocument();
+  });
+
+  it("shows three of more than four, and all of them on request", async () => {
+    open(plan(some(24)));
+    await screen.findByRole("link", { name: "Question 1?" });
+
+    expect(items().getAllByRole("listitem")).toHaveLength(3);
+    await userEvent.click(screen.getByRole("button", { name: "Show all 24" }));
+    expect(items().getAllByRole("listitem")).toHaveLength(24);
+    await userEvent.click(screen.getByRole("button", { name: "Show fewer" }));
+    expect(items().getAllByRole("listitem")).toHaveLength(3);
+  });
+
+  it("unlinks one, the focus staying in the section", async () => {
+    let now = plan(some(2));
+    const api = open(() => now, {
+      [PUT]: () => {
+        now = plan(some(1));
+        return now;
+      },
+    });
+    const second = (await screen.findByRole("link", { name: "Question 2?" })).closest("li")!;
+
+    await userEvent.click(within(second).getByRole("button", { name: "Unlink the question" }));
+
+    await waitFor(() => expect(screen.queryByRole("link", { name: "Question 2?" })).not.toBeInTheDocument());
+    expect(api.called("PUT /investigations/inv_1/plan").map((c) => c.body)).toEqual([{ add: [], remove: ["pqn_2"] }]);
+    expect(latestToast()).toHaveTextContent("Question unlinked");
+    expect(document.querySelector(".plan-served")).toHaveFocus();
+  });
+
+  it("keeps one that couldn't be unlinked, and says why", async () => {
+    open(plan(some(1)), { [PUT]: reply(404, { detail: "The question was not found" }) });
+
+    await userEvent.click(await screen.findByRole("button", { name: "Unlink the question" }));
+
+    await waitFor(() => expect(latestToast()).toHaveTextContent("The question was not found"));
+    expect(screen.getByRole("link", { name: "Question 1?" })).toBeInTheDocument();
+  });
+
+  it("links others, starting from the ones it serves", async () => {
+    const list = planList();
+    const [mine, other] = list.questions.filter((q) => q.state === "current" && q.status === "open");
+    const api = open(plan([{ ...mine!, under: { kind: "hypothesis", text: "" } }]), { [PUT]: plan([]) });
+
+    await userEvent.click(await screen.findByRole("button", { name: "Link a question" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Link questions to this investigation" }));
+    expect(dialog.getByText("#1 Beacon from WKS-OPS-11")).toBeInTheDocument();
+    expect(await dialog.findByRole("checkbox", { name: mine!.text })).toBeChecked();
+    await userEvent.click(dialog.getByRole("checkbox", { name: other!.text }));
+    await userEvent.click(dialog.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(api.called("PUT /investigations/inv_1/plan").map((c) => c.body)).toEqual([{ add: [other!.id], remove: [] }]);
+    expect(screen.getByRole("button", { name: "Link a question" })).toHaveFocus();
+  });
+
+  it.each([
+    { what: "the plan says the reader may not", links: false, locked: false },
+    { what: "the incident is archived", links: true, locked: true },
+  ])("changes nothing when $what", async ({ links, locked }) => {
+    open(plan(some(1), links), {}, locked);
+
+    await screen.findByRole("link", { name: "Question 1?" });
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("shows what is linked elsewhere as it is", async () => {
+    let now = plan([]);
+    const api = open(() => now);
+    await screen.findByText(/serves no question on the plan yet/);
+
+    now = plan(some(1));
+    await api.reload();
+
+    expect(await screen.findByRole("link", { name: "Question 1?" })).toBeInTheDocument();
+  });
+});

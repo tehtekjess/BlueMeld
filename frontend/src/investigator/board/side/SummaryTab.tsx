@@ -1,5 +1,6 @@
 // Summary tab: the investigation's own writing (summary, management summary, assessment),
-// hypotheses, checks, links, action requests and remediations, and questions to Gold.
+// hypotheses, the questions on the plan it serves, checks, links, action requests and remediations, and questions to
+// Gold.
 import type { ReactElement } from "react";
 import { Wand2 } from "lucide-react";
 import { api } from "@shared/api";
@@ -19,6 +20,7 @@ import { ChecksSection, type CardsQuery } from "./ChecksSection";
 import { GoldSection } from "./GoldSection";
 import { HypothesisSection } from "./HypothesisSection";
 import { LinksSection } from "./LinksSection";
+import { PlanSection } from "./PlanSection";
 import { patchInvestigation, SummaryField } from "./SummaryField";
 
 /** The assessment's confidence: a control for the team (picking the current level clears it), a
@@ -117,6 +119,7 @@ export function SummaryTab(props: SummaryTabProps): ReactElement {
         />
       </Section>
       <HypothesisSection onHypothesis={onHypothesis} />
+      <PlanSection />
       <ChecksSection cards={cards} onCheck={onCheck} />
       <LinksSection onLink={onLink} />
       <ActionsSection onAction={onAction} onResubmit={onResubmit} />

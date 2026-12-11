@@ -5,6 +5,7 @@ import { useRef, type ReactElement } from "react";
 import { Navigate, useLocation, useParams } from "react-router-dom";
 import { isNotFound } from "@shared/api";
 import { useMe } from "@shared/auth";
+import { showPlanSection } from "@shared/plan/planSection";
 import { Empty } from "@shared/ui/Empty";
 import { LoadError } from "@shared/ui/LoadError";
 import { Loading } from "@shared/ui/Loading";
@@ -82,6 +83,7 @@ function BoardView(props: BoardViewProps): ReactElement {
           wsId={page.wsId}
           onHypothesis={onHypothesis}
           onModal={page.setModal}
+          onShowPlan={() => showPlanSection(() => page.setTab("summary"))}
           cards={page.cards.data}
         />
         <div className="board-body">

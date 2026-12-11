@@ -25,6 +25,7 @@ import { ConsolidateDialog } from "../adjacency/ConsolidateDialog";
 import { NewTTPModal } from "../ttp/NewTTPModal";
 import { ReplayOverlay } from "../common/ReplayOverlay";
 import type { BoardHeader } from "@shared/types";
+import { CloseBoardDialog } from "./CloseBoardDialog";
 import type { ModalKind, ModalOf, ModalState } from "./modalState";
 
 /** The start of a card's first line that names it in the chooser. */
@@ -115,22 +116,6 @@ function TombstoneDialog({ env, card }: { env: DialogEnv; card: Card }): ReactEl
       confirmLabel="Tombstone"
       onConfirm={async (reason) => {
         await api.post(`/evidence/${evidence.id}/tombstone`, { reason });
-        await env.changed();
-      }}
-      onClose={env.close}
-    />
-  );
-}
-
-function CloseBoardDialog({ env }: { env: DialogEnv }): ReactElement {
-  return (
-    <Confirm
-      title="Close this board?"
-      body="Work stops on it; its TTP reports and action requests carry on, and a lead can reopen it."
-      optionalText="Why (optional, recorded on the board)"
-      confirmLabel="Close"
-      onConfirm={async (reason) => {
-        await api.post(`/investigations/${env.invId}/close`, { reason });
         await env.changed();
       }}
       onClose={env.close}

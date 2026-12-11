@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { emitLive, failOnce, nth, reply } from "../test/render";
 import replaySample from "../test/fixtures/api/investigation-replay.json";
 import canned from "../test/fixtures/api/intel-canned-questions.json";
+import planSample from "../test/fixtures/api/investigation-plan.json";
 import { analyst, findToast, lead, never } from "./intelTestKit";
-import type { BoardHeader } from "@shared/types";
+import type { BoardHeader, BoardPlan, BoardPlanQuestion } from "@shared/types";
 import { boards, boardWith, cards, closedBoard, header, inv, openReader, ttps } from "./boards/readerTestKit";
 
 const NOTE_URL = `POST /intel/investigations/${inv.id}/cards`;
@@ -563,5 +564,51 @@ describe("Intel board reader: moving to another board", () => {
     await expect.poll(() => api.called(NOTE_URL)).toHaveLength(1);
     await waitFor(() => expect(box).toHaveValue("and a second thought"));
     expect(nth(api.called(NOTE_URL), 0).body).toEqual(expect.objectContaining({ body: "First question" }));
+  });
+});
+
+describe("Intel board reader: the questions on the team's plan it serves", () => {
+  const plan = planSample as unknown as BoardPlan;
+  const [first, second] = plan.questions as [BoardPlanQuestion, BoardPlanQuestion];
+  const planUrl = `PUT /investigations/${inv.id}/plan`;
+
+  it("names one under the header, as a link to it on the team's plan", async () => {
+    openReader();
+
+    const link = await screen.findByRole("link", { name: first.text });
+    expect(link).toHaveAttribute("href", `/plan/${inv.workspace_id}#${first.id}`);
+  });
+
+  it("shows all of them in the Summary tab, where the Intel cell unlinks one", async () => {
+    let now = plan;
+    const api = openReader({
+      "GET /investigations/:id/plan": () => now,
+      "PUT /investigations/:id/plan": () => {
+        now = { ...plan, questions: plan.questions.filter((q) => q !== second) };
+        return now;
+      },
+    });
+    const shown: string[] = [];
+    vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) {
+      shown.push(this.id);
+    });
+    fireEvent.click(await screen.findByRole("button", { name: `and ${plan.questions.length - 1} more` }));
+    await waitFor(() => expect(shown).toEqual(["board-plan"])); // the tab is long, and below the stream on a small window
+
+    const list = await screen.findByRole("list", { name: "Questions on the plan this investigation serves" });
+    expect(screen.getByRole("button", { name: "Link a question" })).toBeInTheDocument();
+    const row = within(list).getByRole("link", { name: second.text }).closest("li")!;
+    fireEvent.click(within(row).getByRole("button", { name: "Unlink the question" }));
+
+    await waitFor(() => expect(within(list).queryByRole("link", { name: second.text })).not.toBeInTheDocument());
+    expect(api.called(planUrl).map((c) => c.body)).toEqual([{ add: [], remove: [second.id] }]);
+  });
+
+  it("says so when the board serves none", async () => {
+    openReader({ "GET /investigations/:id/plan": { questions: [], links: true } });
+    fireEvent.click(await screen.findByRole("tab", { name: "Summary" }));
+
+    expect(await screen.findByText(/serves no question on the plan yet/)).toBeInTheDocument();
+    expect(document.querySelector(".plan-board-line")).toBeNull();
   });
 });

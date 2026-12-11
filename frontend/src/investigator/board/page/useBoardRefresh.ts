@@ -6,16 +6,19 @@ import { boardKeys, isCardPost, qk, workspaceKeys } from "../../data";
 
 /** A card was posted or edited on the board. */
 const CARD_MESSAGE = "card";
-/** Board messages that refresh only what they change: presence and card locks (handled below), and cards. */
-const OWN_REFRESH = ["presence", "lock", CARD_MESSAGE];
+/** The team's plan changed, or the board's links to it: the workspace frame reloads what shows it. */
+const PLAN_MESSAGE = "plan";
+/** Board messages that refresh only what they change: presence and card locks (handled below), cards, and the board's
+ * place on the plan. */
+const OWN_REFRESH = ["presence", "lock", CARD_MESSAGE, PLAN_MESSAGE];
 
 /** Whether a live message refetches everything the board and its workspace show. A board message
  * does, except presence, a card lock and a card (which refresh only what they change). A workspace
- * message does, except one about this board, which comes with a board message of its own, and a
- * card posted on another board, which changes nothing here (DEV.md quirk 19). */
+ * message does, except one about this board, which comes with a board message of its own, a
+ * card posted on another board, which changes nothing here (DEV.md quirk 19), and one about the plan. */
 function refreshesAll(m: LiveMessage, invId: string): boolean {
   if (m.topic.startsWith("inv:")) return !OWN_REFRESH.includes(m.type);
-  return m.investigation_id !== invId && !isCardPost(m);
+  return m.investigation_id !== invId && m.type !== PLAN_MESSAGE && !isCardPost(m);
 }
 
 /** Subscribes the board to its live topics and returns `changed`, which refetches everything

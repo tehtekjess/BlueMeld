@@ -6,6 +6,7 @@ import { useLiveInvalidate } from "@shared/live";
 import { Empty } from "@shared/ui/Empty";
 import { QueryState } from "@shared/ui/QueryState";
 import type { BoardHeader, Card, Investigation } from "@shared/types";
+import { BoardPlanBanner } from "./boards/BoardPlanBanner";
 import { useBoardActions, useBoardHeader, fetchBoardReplay } from "./boards/data";
 import { MergeModal } from "./boards/MergeModal";
 import { ReaderHeader } from "./boards/ReaderHeader";
@@ -62,6 +63,7 @@ function ReaderPage({ id }: { id: string }): ReactElement {
   return (
     <div className="reader">
       <ReaderHeader h={h} onReplay={() => setModal("replay")} onMerge={() => setModal("merge")} />
+      {h.workspace && <BoardPlanBanner invId={id} wsId={h.workspace.id} onSummary={() => setTab("summary")} />}
       <MergedCallout inv={inv} />
 
       <div className="reader-body">

@@ -12,6 +12,8 @@ import ttpRows from "../../../test/fixtures/api/investigation-ttp-reports.json";
 import observables from "../../../test/fixtures/api/investigation-observables.json";
 import evidence from "../../../test/fixtures/api/investigation-evidence.json";
 import hypotheses from "../../../test/fixtures/api/investigation-hypotheses.json";
+import boardPlan from "../../../test/fixtures/api/investigation-plan.json";
+import planList from "../../../test/fixtures/api/workspace-plan-list.json";
 import actionRequests from "../../../test/fixtures/api/investigation-action-requests.json";
 import systems from "../../../test/fixtures/api/workspace-systems.json";
 import obsIndex from "../../../test/fixtures/api/workspace-observable-index.json";
@@ -109,6 +111,8 @@ export function boardRoutes(
     "GET /investigations/:id/observables": observables,
     "GET /investigations/:id/evidence": evidence,
     "GET /investigations/:id/hypotheses": hypotheses,
+    "GET /investigations/:id/plan": boardPlan,
+    "GET /workspaces/:ws/plan/list": planList,
     "GET /investigations/:id/assistance-requests": [],
     "GET /investigations/:id/action-requests": actionRequests,
     "GET /investigations/:id/remediations": [],

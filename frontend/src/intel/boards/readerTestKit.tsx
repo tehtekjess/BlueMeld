@@ -7,6 +7,7 @@ import cardSample from "../../test/fixtures/api/investigation-cards.json";
 import eventSample from "../../test/fixtures/api/investigation-events.json";
 import evidenceSample from "../../test/fixtures/api/investigation-evidence.json";
 import observableSample from "../../test/fixtures/api/investigation-observables.json";
+import planSample from "../../test/fixtures/api/investigation-plan.json";
 import ttpSample from "../../test/fixtures/api/investigation-ttp-reports.json";
 import boardsSample from "../../test/fixtures/api/intel-investigations.json";
 import type {
@@ -45,6 +46,7 @@ export function readerRoutes(over: Record<string, unknown> = {}): Record<string,
     "GET /investigations/:id/observables": observables,
     "GET /investigations/:id/ttp-reports": ttps,
     "GET /investigations/:id/action-requests": actions,
+    "GET /investigations/:id/plan": planSample,
     "GET /intel/investigations": boards,
     ...over,
   };

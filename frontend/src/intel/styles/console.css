@@ -173,6 +173,21 @@
   padding: 4px 12px 0;
 }
 
+/* the Summary's Plan section: the button that links a question, at the right of its heading */
+.reader-plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.reader-plan-head > .rview-h {
+  padding-block: 6px;
+  border-bottom: 0;
+}
+
 .reader-side-body {
   flex: 1 1 auto;
   min-height: 0;

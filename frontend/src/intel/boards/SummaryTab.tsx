@@ -1,8 +1,10 @@
 import type { ReactElement } from "react";
 import { Link } from "react-router-dom";
 import type { BoardHeader } from "@shared/types";
+import { PlanSection } from "./PlanSection";
 
-/** The board's written summaries, the team's assessment, its links and where it came from. */
+/** The board's written summaries, the team's assessment, the questions on the plan it serves, its links and where it
+ * came from. */
 export function SummaryTab({ h }: { h: BoardHeader }): ReactElement {
   const inv = h.investigation;
   return (
@@ -21,6 +23,7 @@ export function SummaryTab({ h }: { h: BoardHeader }): ReactElement {
         </h3>
         <Prose text={inv.assessment} missing="Not written." />
       </section>
+      {h.workspace && <PlanSection h={h} team={h.workspace} />}
       <section>
         <h3 className="rview-h">
           Links <span className="badge">{h.links.length}</span>
