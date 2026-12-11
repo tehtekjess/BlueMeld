@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { useLinkPicks } from "./useLinkPicks";
 
-const ids = (letters: string) => [...letters].map((id) => ({ id }));
+const ids = (letters: string) => Array.from(letters, (id) => ({ id }));
 
 /** The ticks over what is `linked`, of everything that is `offered`. */
 function picks(linked: string[], offered = "abcd") {
