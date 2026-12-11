@@ -55,13 +55,6 @@
   margin-top: 8px;
 }
 
-.plan-question-answer {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-}
-
 .plan-question-answer-text {
   max-width: 110ch;
   white-space: pre-line;

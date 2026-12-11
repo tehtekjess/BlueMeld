@@ -9,6 +9,7 @@ import { DeconflictMatches } from "./newinvestigation/DeconflictMatches";
 import { NewInvestigationFields } from "./newinvestigation/NewInvestigationFields";
 import {
   useCreateInvestigation,
+  workedRow,
   type InvestigationDraft,
   type NewInvestigationPreset,
 } from "./newinvestigation/useCreateInvestigation";
@@ -18,6 +19,9 @@ type Origin = DeconflictDraft["origin"];
 
 /** The most characters a board's title holds. */
 const TITLE_MAX_CHARS = 300;
+
+/** What is said of the question it serves when it is started from one of that question's technical questions. */
+const WORKS_ROW = "It works on the technical question it is started from.";
 
 /** The fields' first values: the preset's, else empty, from an observation. */
 function firstValues(preset: NewInvestigationPreset = {}): Omit<InvestigationDraft, "wsId"> {
@@ -86,7 +90,7 @@ export function NewInvestigation({
               void create();
             }}
           />
-          <QuestionSelect choice={question} />
+          <QuestionSelect choice={question} hint={workedRow(draft, preset) && WORKS_ROW} />
         </div>
         {shownMatches && (
           <DeconflictMatches

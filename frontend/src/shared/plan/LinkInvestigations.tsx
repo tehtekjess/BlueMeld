@@ -5,6 +5,7 @@ import type { QuestionDialogProps } from "./AnswerQuestionDialog";
 import { LinkDialog } from "./LinkDialog";
 import { useLinkable, useLinkChanges } from "./linkData";
 import { investigationChoices } from "./links";
+import { UnlinkNote } from "./UnlinkNote";
 import { useInvestigationNoun } from "./useInvestigationNoun";
 import { useLinkPicks } from "./useLinkPicks";
 
@@ -38,6 +39,7 @@ export function LinkInvestigations({ q, source, onClose }: QuestionDialogProps):
           />
         )}
       </QueryView>
+      <UnlinkNote picks={picks} />
     </LinkDialog>
   );
 }

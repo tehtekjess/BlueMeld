@@ -3,13 +3,16 @@ import { Link } from "react-router-dom";
 import { useMe } from "../auth";
 import type { InvestigationPlan, PlanRequirement } from "../types";
 import { AnswerQuestionDialog } from "./AnswerQuestionDialog";
+import { LinkInvestigations } from "./LinkInvestigations";
 import type { PlanSource } from "./listData";
 import { OwnerDialog } from "./OwnerDialog";
 import { useWayBack } from "./planPlace";
 import { QuestionAnswer } from "./QuestionAnswer";
 import { QuestionHead } from "./QuestionHead";
+import { QuestionInvestigations } from "./QuestionInvestigations";
 import { ReopenQuestionDialog } from "./ReopenQuestionDialog";
 import { TechGrid } from "./TechGrid";
+import { useBoardsLive } from "./useBoardsLive";
 import { useFocusKept } from "./useFocusKept";
 
 export interface QuestionPlanProps {
@@ -22,10 +25,10 @@ export interface QuestionPlanProps {
 }
 
 /** Something done with the question, in a dialog. */
-export type QuestionDo = "answer" | "reopen" | "owner";
+export type QuestionDo = "answer" | "reopen" | "owner" | "link";
 
-/** A question, its answer and its technical questions. Once it has left the plan nothing more can be done with it, and
- * what was being typed stays to be copied. */
+/** A question, its answer, the investigations that work it, and its technical questions. Once it has left the plan
+ * nothing more can be done with it, and what was being typed stays to be copied. */
 export function QuestionPlan({ plan, source, requirements, gone }: QuestionPlanProps): ReactElement {
   const [doing, setDoing] = useState<QuestionDo | null>(null);
   const title = useRef<HTMLHeadingElement | null>(null);
@@ -36,6 +39,8 @@ export function QuestionPlan({ plan, source, requirements, gone }: QuestionPlanP
     orders: plan.orders && !gone,
   };
   const q = plan.question;
+  const link = (): void => setDoing("link");
+  useBoardsLive(source.planKey, plan);
   return (
     <div className="plan-question" {...keepsFocus}>
       {gone && <Gone source={source} pqId={q.id} />}
@@ -47,8 +52,11 @@ export function QuestionPlan({ plan, source, requirements, gone }: QuestionPlanP
         onOwner={() => setDoing("owner")}
         titleRef={title}
       />
-      <QuestionAnswer plan={plan} decides={reader.decides} gone={gone} onDo={setDoing} />
-      <TechGrid plan={plan} source={source} gone={gone} />
+      <div className="plan-question-top">
+        <QuestionAnswer plan={plan} decides={reader.decides} gone={gone} onDo={setDoing} />
+        <QuestionInvestigations plan={plan} source={source} gone={gone} onLink={link} />
+      </div>
+      <TechGrid plan={plan} source={source} gone={gone} onLink={link} />
       {doing && <QuestionDialogs doing={doing} plan={plan} source={source} onClose={() => setDoing(null)} />}
     </div>
   );
@@ -77,5 +85,6 @@ interface QuestionDialogsProps {
 function QuestionDialogs({ doing, plan, source, onClose }: QuestionDialogsProps): ReactElement {
   const props = { q: plan.question, source, onClose };
   if (doing === "answer") return <AnswerQuestionDialog {...props} />;
+  if (doing === "link") return <LinkInvestigations {...props} />;
   return doing === "reopen" ? <ReopenQuestionDialog {...props} /> : <OwnerDialog {...props} />;
 }

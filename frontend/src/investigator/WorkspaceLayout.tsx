@@ -116,12 +116,14 @@ function useWorkspaceLive(wsId: string, active: boolean, userId: string): void {
     [qk.requirements, planListKey(qk.plan(wsId)), investigationPlansKey(qk.plan(wsId))],
     { filter: (m) => m.type === "requirements" },
   );
-  // The team's plan: only when it changes; and what it lists, and a board shows of it, which name the team's boards and
-  // count its TTP reports, when one of those does.
+  // The team's plan: only when it changes; and what it lists, its questions' investigation plans, and what a board shows
+  // of it, which name the team's boards and count its TTP reports, when one of those does.
   useLiveInvalidate([active ? `ws:${wsId}` : null], [qk.plan(wsId)], { filter: (m) => m.type === "plan" });
-  useLiveInvalidate([active ? `ws:${wsId}` : null], [planListKey(qk.plan(wsId)), boardPlanKey(qk.plan(wsId))], {
-    filter: isPlanChange,
-  });
+  useLiveInvalidate(
+    [active ? `ws:${wsId}` : null],
+    [planListKey(qk.plan(wsId)), investigationPlansKey(qk.plan(wsId)), boardPlanKey(qk.plan(wsId))],
+    { filter: isPlanChange },
+  );
   // Systems and the map: skip our own position saves (the canvas already shows them).
   useLiveInvalidate(
     [active ? `ws:${wsId}` : null],

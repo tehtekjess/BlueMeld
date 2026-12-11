@@ -7,6 +7,7 @@ import { Button } from "../ui/Button";
 import { useSubmit } from "../ui/useSubmit";
 import { byWhen } from "./bits";
 import { CellForm } from "./CellForm";
+import { CitedCards } from "./CitedCards";
 import { LongText } from "./LongText";
 import type { SentResult } from "./techData";
 import { isLeft, outcomeLook, OUTCOMES } from "./techState";
@@ -42,6 +43,7 @@ export function StepResult({ k, t, whatId }: StepResultProps): ReactElement {
       </div>
       {k.note && <LongText text={k.note} className="plan-tech-said" describedBy={whatId} />}
       {recorded && k.by && <span className="plan-meta">{byWhen(k.by, k.at)}</span>}
+      <CitedCards k={k} t={t} whatId={whatId} />
     </>
   );
 }

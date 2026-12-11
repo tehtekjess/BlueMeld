@@ -14,6 +14,7 @@ import { sameIds, tacticGroups, tacticNameIn } from "./hypotheses";
 import { useHypothesisChanges, usePlanList, type PlanSource } from "./listData";
 import { answeredWords, questionCounts, servingRequirement, servingWords, standingOf } from "./questions";
 import { VerdictBadge } from "./VerdictBadge";
+import { useInvestigationNoun } from "./useInvestigationNoun";
 
 /** How many lines show before Show all. */
 const SHOWN = 5;
@@ -34,6 +35,7 @@ interface SupportingHypothesesProps {
  * questions are answered and what testing has shown; and, for someone who decides, a button to change which they are. */
 export function SupportingHypotheses({ source, requirementId, onChange }: SupportingHypothesesProps): ReactElement {
   const list = usePlanList(source.planKey, source.team.id);
+  const noun = useInvestigationNoun();
   return (
     <QueryView query={list} errorTitle="Could not load the hypotheses">
       {(l) => {
@@ -43,7 +45,7 @@ export function SupportingHypotheses({ source, requirementId, onChange }: Suppor
         const asked = l.questions.filter((q) => q.state === "current" && q.requirement?.id === requirementId);
         return (
           <div className="col plan-support">
-            {serving.questions > 0 && <p className="plan-meta">{servingWords(serving).join(" · ")}</p>}
+            {serving.questions > 0 && <p className="plan-meta">{servingWords(serving, noun).join(" · ")}</p>}
             {supporting.length === 0 ? (
               <p className="plan-none">
                 {all.length ? "No hypothesis would help answer it yet." : "The plan has no hypotheses yet."}

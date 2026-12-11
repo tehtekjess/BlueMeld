@@ -18,13 +18,15 @@ import { TacticStrip } from "./TacticStrip";
 import { useFocusKept } from "./useFocusKept";
 import { useListView } from "./useListView";
 import { UnlinkedInvestigations } from "./UnlinkedInvestigations";
+import { useListedBoardsLive } from "./useBoardsLive";
 import { useRevealed } from "./useRevealed";
 import "./plan-list.css";
 import "./plan-questions.css";
 
 interface PlanListsProps {
   source: PlanSource;
-  /** How often to read the plan again, in an area no live message reaches when a team files a TTP report. */
+  /** How often to read the plan again, in an area no live message reaches when a team files a TTP report. Until then
+   * it follows the investigations that work its questions, one by one. */
   pollMs?: number;
 }
 
@@ -32,6 +34,8 @@ interface PlanListsProps {
 export function PlanLists({ source, pollMs }: PlanListsProps): ReactElement {
   const list = usePlanList(source.planKey, source.team.id, pollMs);
   const requirements = usePlanRequirements(source.listKey, source.team.id);
+  const worked = list.data?.questions.flatMap((q) => q.investigations) ?? [];
+  useListedBoardsLive(source.planKey, pollMs === undefined ? [] : worked);
   if (requirements.isPending && !list.isError) return <Loading />;
   return (
     <QueryView query={list} errorTitle="Could not load the hypotheses and questions">

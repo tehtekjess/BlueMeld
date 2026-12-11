@@ -16,17 +16,20 @@ import { useTechChanges } from "./techData";
 import { outcomeCounts, stepsOf } from "./techState";
 import { shownRows, TechWorkProvider, useOpenPart, type OpenPart } from "./techWork";
 import { useFocusKept } from "./useFocusKept";
+import { WorkedInDialogs } from "./WorkedInDialogs";
 
 export interface TechGridProps {
   plan: InvestigationPlan;
   source: PlanSource;
   /** The question has left the plan: nothing can be saved. */
   gone: boolean;
+  /** Link investigations to the question. */
+  onLink: () => void;
 }
 
 const TITLE_ID = "plan-tech-title";
 
-export function TechGrid({ plan, source, gone }: TechGridProps): ReactElement {
+export function TechGrid({ plan, source, gone, onLink }: TechGridProps): ReactElement {
   const [typing, setTyping] = useState(false);
   const { asking, ...part } = useOpenPart(typing);
   const changes = useTechChanges(source, plan.question.id);
@@ -56,7 +59,9 @@ export function TechGrid({ plan, source, gone }: TechGridProps): ReactElement {
           )}
         </div>
         <div className="panel plan-tech">
-          <TechRows rows={plan.rows} works={works} open={part.open} />
+          <WorkedInDialogs plan={plan} source={source} changes={changes} onLink={onLink}>
+            <TechRows rows={plan.rows} works={works} open={part.open} />
+          </WorkedInDialogs>
           {(works || (plan.works && typing)) && <TechEntry ref={entry} onTyping={setTyping} />}
         </div>
       </section>

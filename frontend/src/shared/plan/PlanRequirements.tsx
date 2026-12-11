@@ -16,6 +16,7 @@ import { fullFor, PlanSuggestions } from "./PlanSuggestions";
 import { servingRequirement, servingWords } from "./questions";
 import { RequirementDetails, type Opened } from "./RequirementDetails";
 import { answeredHere, standingHere } from "./standing";
+import { useInvestigationNoun, type InvestigationNoun } from "./useInvestigationNoun";
 import "./plan-requirements.css";
 
 /** The requirements the list shows before Show all. */
@@ -102,6 +103,7 @@ interface ListsProps {
  * them. While Management's list is full, it says so. */
 function RequirementLists({ d, list, teamName, changes, onOpen }: ListsProps): ReactElement {
   const labels = useLabels();
+  const noun = useInvestigationNoun();
   const [all, setAll] = useState(false);
   const reqs = d.requirements;
   if (!reqs.length && !d.suggestions.length)
@@ -115,7 +117,7 @@ function RequirementLists({ d, list, teamName, changes, onOpen }: ListsProps): R
               key={r.id}
               r={r}
               n={i + 1}
-              meta={[answerMeta(r, teamName), ...servedBy(r, list)]}
+              meta={[answerMeta(r, teamName), ...servedBy(r, list, noun)]}
               onOpen={() => onOpen({ kind: "requirement", id: r.id })}
             />
           ))}
@@ -140,11 +142,11 @@ function answerMeta(r: PlanRequirement, teamName: string): string {
   return a.confidence ? `${whose} · ${confidenceLabel(a.confidence)}` : whose;
 }
 
-/** What on this plan would help answer it: "2 hypotheses" and "1 of 4 questions answered"; nothing until the plan's
- * list has loaded. */
-function servedBy(r: PlanRequirement, list: PlanList | undefined): string[] {
+/** What on this plan would help answer it: "2 hypotheses", "3 questions still open", "1 investigation"; nothing until the
+ * plan's list has loaded. */
+function servedBy(r: PlanRequirement, list: PlanList | undefined, noun: InvestigationNoun): string[] {
   if (!list) return [];
-  const words = servingWords(servingRequirement(list, r.id));
+  const words = servingWords(servingRequirement(list, r.id), noun);
   return words.length ? words : ["Nothing on the plan for it yet"];
 }
 

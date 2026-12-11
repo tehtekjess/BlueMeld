@@ -27,7 +27,15 @@ import {
   standingOf,
   underHypothesis,
   type QuestionDraft,
+  type Serving,
 } from "./questions";
+
+/** What serves a requirement that nothing does. */
+const NOTHING: Serving = { hypotheses: 0, questions: 0, answered: 0, investigations: 0, reports: 0 };
+
+function wordsFor(serving: Serving): string[] {
+  return servingWords(serving, { one: "investigation", many: "investigations" });
+}
 
 describe("Where a question stands", () => {
   const open = worked();
@@ -97,11 +105,34 @@ describe("Counting a plan's questions", () => {
       ],
     });
 
-    expect(servingRequirement(list, first!)).toEqual({ hypotheses: 1, questions: 3, answered: 2 });
-    expect(servingWords(servingRequirement(list, first!))).toEqual(["1 hypothesis", "1 question still open"]);
-    expect(servingWords({ hypotheses: 0, questions: 3, answered: 3 })).toEqual(["3 questions answered"]);
-    expect(servingWords({ hypotheses: 2, questions: 0, answered: 0 })).toEqual(["2 hypotheses"]);
-    expect(servingWords(servingRequirement(list, "req_other"))).toEqual([]);
+    expect(servingRequirement(list, first!)).toEqual({ ...NOTHING, hypotheses: 1, questions: 3, answered: 2 });
+    expect(wordsFor(servingRequirement(list, first!))).toEqual(["1 hypothesis", "1 question still open"]);
+    expect(wordsFor({ ...NOTHING, questions: 3, answered: 3 })).toEqual(["3 questions answered"]);
+    expect(wordsFor({ ...NOTHING, hypotheses: 2 })).toEqual(["2 hypotheses"]);
+    expect(wordsFor(servingRequirement(list, "req_other"))).toEqual([]);
+  });
+
+  it("counts the investigations that work a requirement's questions, each once, and their TTP reports", () => {
+    const [first] = requirementIds(1);
+    const tied = hypothesis({ requirement_ids: requirementIds(1) });
+    const both = worked({ ttp_reports: 2 });
+    const list = planList({
+      hypotheses: [tied],
+      questions: [
+        question({ hypothesis_id: tied.id, investigations: [both, worked({ ttp_reports: 3, status: "closed" })] }),
+        question({ ...underRequirement(1), ...answered(), investigations: [both] }),
+        question({ ...underRequirement(2), investigations: [worked({ ttp_reports: 9 })] }),
+      ],
+    });
+
+    const serving = servingRequirement(list, first!);
+    expect(serving).toMatchObject({ investigations: 2, reports: 5 });
+    expect(wordsFor(serving)).toEqual(["1 hypothesis", "1 question still open", "2 investigations", "5 TTP reports"]);
+    expect(wordsFor({ ...NOTHING, questions: 1, investigations: 1 })).toEqual([
+      "1 question still open",
+      "1 investigation",
+    ]);
+    expect(wordsFor({ ...NOTHING, questions: 1, investigations: 1, reports: 1 }).at(-1)).toBe("1 TTP report");
   });
 
   it("finds what is under a hypothesis: its questions, and the suggestions that would put one there", () => {

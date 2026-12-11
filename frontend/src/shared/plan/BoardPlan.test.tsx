@@ -14,7 +14,7 @@ import { hunter, PLAN, source } from "./planTestKit";
 const INV = { id: "inv_1", number: 1, title: "Beacon from WKS-OPS-11" };
 
 function served(o: Partial<BoardPlanQuestion> = {}): BoardPlanQuestion {
-  return { ...question(), under: { kind: "hypothesis", text: "The actor keeps a way in" }, ...o };
+  return { ...question(), under: { kind: "hypothesis", text: "The actor keeps a way in" }, worked_rows: [], ...o };
 }
 
 function some(n: number): BoardPlanQuestion[] {
@@ -185,7 +185,7 @@ describe("An investigation's Plan section", () => {
   it("links others, starting from the ones it serves", async () => {
     const list = planList();
     const [mine, other] = list.questions.filter((q) => q.state === "current" && q.status === "open");
-    const api = open(plan([{ ...mine!, under: { kind: "hypothesis", text: "" } }]), { [PUT]: plan([]) });
+    const api = open(plan([served(mine)]), { [PUT]: plan([]) });
 
     await userEvent.click(await screen.findByRole("button", { name: "Link a question" }));
     const dialog = within(screen.getByRole("dialog", { name: "Link questions to this investigation" }));

@@ -1,0 +1,125 @@
+/* Where a question's technical questions are worked (SPEC 2.21): on its investigation plan, the investigations beside
+   its answer (QuestionInvestigations), a technical question's own (RowInvestigation) and the cards a result cites
+   (CitedCards); and on an investigation, the technical questions it works (WorkedRows). */
+
+/* ---- the question's answer, and its investigations beside it ---- */
+.plan-question-top {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+}
+
+.plan-question-part {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+/* the headings are level, with a count beside one or not */
+.plan-question-part > .plan-sub {
+  min-height: 22px;
+}
+
+/* the buttons of both at the bottom, however much is over either */
+.plan-question-part > .plan-row-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.plan-question-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-question-links > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  min-width: 0;
+}
+
+/* a long title takes two lines, and is its tooltip */
+.plan-question-links a {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 860px) {
+  .plan-question-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- in the grid: the investigation that works a technical question, and the cards a result cites ---- */
+.plan-tech-worked,
+.plan-tech-cites {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  font-size: 0.93em;
+}
+
+.plan-tech-cites {
+  font-size: inherit;
+}
+
+/* it isn't what there is to do next */
+.plan-tech-worked .btn,
+.plan-tech-cites .btn {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.plan-tech-worked .btn:hover,
+.plan-tech-cites .btn:hover {
+  color: var(--text);
+}
+
+/* a quiet button's words are in line with the words over it */
+.plan-tech-worked > span:first-child .btn,
+.plan-tech-cites > .btn:first-child {
+  margin-left: -10px;
+}
+
+/* ---- on an investigation: the technical questions it works, under their question ---- */
+.plan-served-rows {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 0.93em;
+}
+
+.plan-served-rows ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-served-rows li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.plan-served-rows li > .badge {
+  flex: none;
+}

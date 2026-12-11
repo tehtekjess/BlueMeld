@@ -1,12 +1,14 @@
-// The questions on its team's plan that an investigation serves (SPEC 2.21), each with where it stands and what it sits
-// under; and linking it to others, or unlinking it.
+// The questions on its team's plan that an investigation serves (SPEC 2.21), each with where it stands, what it sits
+// under and the technical questions the investigation works; and linking it to others, or unlinking it.
 import { useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Link2, X } from "lucide-react";
+import { plural } from "../format";
 import { toast } from "../toast";
 import type { BoardPlan as Plan, BoardPlanQuestion, PlanInvestigation } from "../types";
 import { Button } from "../ui/Button";
+import { Confirm } from "../ui/Confirm";
 import { QueryView } from "../ui/QueryView";
 import { useSubmit } from "../ui/useSubmit";
 import { StatusBadge } from "./badges";
@@ -17,8 +19,10 @@ import { questionPath } from "./planPlace";
 import { standingOf } from "./questions";
 import { useFocusKept } from "./useFocusKept";
 import { useInvestigationNoun } from "./useInvestigationNoun";
+import { WorkedRows } from "./WorkedRows";
 import "./plan.css";
 import "./plan-links.css";
+import "./plan-worked.css";
 
 /** Up to this many show; of more, FOLDED of them do until all are asked for, so none is folded away alone. */
 const SHOW_ALL_UP_TO = 4;
@@ -135,6 +139,7 @@ function ServedQuestion({
         <span className="plan-meta plan-served-under" title={under}>
           {under}
         </span>
+        <WorkedRows q={q} source={source} textId={textId} />
       </div>
       <StatusBadge status={standingOf(q)} />
       {links && <UnlinkButton q={q} invId={inv.id} source={source} textId={textId} />}
@@ -150,22 +155,38 @@ interface UnlinkButtonProps {
   textId: string;
 }
 
+/** Unlinks a question. One whose technical questions the investigation works asks first, since it leaves those too. */
 function UnlinkButton({ q, invId, source, textId }: UnlinkButtonProps): ReactElement {
   const changes = useLinkChanges(source.planKey, source.team.id);
-  const unlink = useSubmit(async () => {
+  const [asking, setAsking] = useState(false);
+  const send = async (): Promise<void> => {
     await changes.ofBoard(invId, { add: [], remove: [q.id] });
     toast("Question unlinked");
-  });
+  };
+  const unlink = useSubmit(send);
+  const noun = useInvestigationNoun();
+  const works = q.worked_rows.length;
   return (
-    <Button
-      size="sm"
-      variant="ghost"
-      icon={<X size={13} />}
-      aria-label="Unlink the question"
-      aria-describedby={textId}
-      title="Unlink the question"
-      busy={unlink.busy}
-      onClick={() => void unlink.submit()}
-    />
+    <>
+      <Button
+        size="sm"
+        variant="ghost"
+        icon={<X size={13} />}
+        aria-label="Unlink the question"
+        aria-describedby={textId}
+        title="Unlink the question"
+        busy={unlink.busy}
+        onClick={() => (works > 0 ? setAsking(true) : void unlink.submit())}
+      />
+      {asking && (
+        <Confirm
+          title="Unlink the question?"
+          body={`This ${noun.one} works ${plural(works, "technical question")} under it. Unlinked, it no longer does, and their results no longer cite its cards.`}
+          confirmLabel="Unlink"
+          onConfirm={send}
+          onClose={() => setAsking(false)}
+        />
+      )}
+    </>
   );
 }

@@ -29,6 +29,7 @@ export function techStep(o: Partial<TechStep> = {}): TechStep {
     note: "",
     by: null,
     at: null,
+    cards: [],
     ...o,
   };
 }
@@ -46,6 +47,7 @@ export function techQuestion(o: Partial<TechQuestion> = {}): TechQuestion {
     why: "",
     ttps: [],
     sources: [techSource()],
+    investigation: null,
     answer: null,
     version: 1,
     ...o,

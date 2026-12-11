@@ -3,6 +3,7 @@
 import { plural } from "../format";
 import type { PlanLevel, PlanList, PlanQuestion, PlanQuestionChange, PlanQuestionStatus } from "../types";
 import { mayWriteAgain } from "./suggestForm";
+import type { InvestigationNoun } from "./useInvestigationNoun";
 
 /** The priorities, the questions worked first first. */
 export const LEVELS = ["high", "medium", "low"] as const satisfies readonly PlanLevel[];
@@ -66,10 +67,13 @@ export function countsOf(questions: readonly PlanQuestion[], some: boolean): str
   return counts.questions === 0 ? "" : plural(counts.questions, "question");
 }
 
-/** What serves a requirement on a plan: the hypotheses that would help answer it, and the questions under those and
- * straight under it. What is only suggested doesn't count. */
+/** What serves a requirement on a plan: the hypotheses that would help answer it, the questions under those and straight
+ * under it, and the investigations that work those, each once, with their TTP reports. What is only suggested doesn't
+ * count. */
 export interface Serving extends QuestionCounts {
   hypotheses: number;
+  investigations: number;
+  reports: number;
 }
 
 /** What serves the requirement `id` on this plan. */
@@ -79,17 +83,30 @@ export function servingRequirement(list: Pick<PlanList, "hypotheses" | "question
   const questions = list.questions.filter(
     (q) => q.requirement?.id === id || (q.hypothesis_id !== null && under.has(q.hypothesis_id)),
   );
-  return { hypotheses: tied.length, ...questionCounts(questions) };
+  const reportsOf = new Map(
+    questions.flatMap((q) => q.investigations.map((inv) => [inv.id, inv.ttp_reports] as const)),
+  );
+  return {
+    hypotheses: tied.length,
+    ...questionCounts(questions),
+    investigations: reportsOf.size,
+    reports: [...reportsOf.values()].reduce((sum, n) => sum + n, 0),
+  };
 }
 
-/** "2 hypotheses" and "3 questions still open" (or "4 questions answered", once all are), leaving out what there is
- * none of. Not how many are answered of how many: beside a requirement that is Answered, that would read as a doubt. */
-export function servingWords({ hypotheses, questions, answered }: Serving): string[] {
+/** "2 hypotheses", "3 questions still open" (or "4 questions answered", once all are), "2 investigations" and "5 TTP
+ * reports", leaving out what there is none of. Not how many are answered of how many: beside a requirement that is
+ * Answered, that would read as a doubt. `noun` is what the organization calls an investigation. */
+export function servingWords(serving: Serving, noun: Pick<InvestigationNoun, "one" | "many">): string[] {
+  const { hypotheses, questions, answered, investigations, reports } = serving;
   const open = questions - answered;
   const asked = open > 0 ? `${plural(open, "question")} still open` : `${plural(questions, "question")} answered`;
-  return [hypotheses && plural(hypotheses, "hypothesis", "hypotheses"), questions && asked].filter(
-    (words) => typeof words === "string",
-  );
+  return [
+    hypotheses && plural(hypotheses, "hypothesis", "hypotheses"),
+    questions && asked,
+    investigations && plural(investigations, noun.one, noun.many),
+    reports && plural(reports, "TTP report"),
+  ].filter((words) => typeof words === "string");
 }
 
 /** The questions on the plan that sit under a hypothesis, and the suggestions that would put one there: new ones, and

@@ -20,6 +20,8 @@ export interface NewInvestigationPreset {
   hypothesis?: string;
   /** The question on the team's plan that it is started for. */
   plan_question_id?: string;
+  /** The technical question of that question's that it works. */
+  plan_row_id?: string;
 }
 
 /** What is created: the draft, and the question on the plan it serves, if one was chosen. */
@@ -27,12 +29,19 @@ export interface InvestigationDraft extends DeconflictDraft {
   planQuestionId: string;
 }
 
+/** The technical question that it works, the one it is started from. That goes with its question: with another question
+ * chosen, or none, it works none. */
+export function workedRow(draft: InvestigationDraft, preset?: NewInvestigationPreset): string | undefined {
+  return draft.planQuestionId === preset?.plan_question_id ? preset.plan_row_id : undefined;
+}
+
 /** The POST body for a new investigation, optionally linked as related to `link`. */
 function createBody(
-  { title, origin, note, hypothesis, planQuestionId }: InvestigationDraft,
+  draft: InvestigationDraft,
   preset: NewInvestigationPreset | undefined,
   link: Investigation | undefined,
 ): Record<string, unknown> {
+  const { title, origin, note, hypothesis, planQuestionId } = draft;
   return {
     title: title.trim(),
     origin,
@@ -44,6 +53,7 @@ function createBody(
     link_to: link?.id,
     link_relation: "related",
     plan_question_id: planQuestionId || undefined,
+    plan_row_id: workedRow(draft, preset),
   };
 }
 

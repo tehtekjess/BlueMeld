@@ -20,7 +20,7 @@ export function QuestionAnswer(props: QuestionAnswerProps): ReactElement {
   const { plan, decides } = props;
   const q = plan.question;
   return (
-    <section className="panel plan-question-answer" aria-labelledby="plan-answer-title">
+    <section className="panel plan-question-part" aria-labelledby="plan-answer-title">
       <h2 id="plan-answer-title" className="plan-sub">
         {q.reopened ? "Earlier answer" : "Answer"}
       </h2>

@@ -12,11 +12,11 @@ function cut(text: string): string {
 
 /** The question on the team's plan that an investigation being started serves, if any. Nothing is offered while the
  * plan has none that is still to be answered. */
-export function QuestionSelect({ choice }: { choice: QuestionChoice }): ReactElement | null {
+export function QuestionSelect({ choice, hint }: { choice: QuestionChoice; hint?: string }): ReactElement | null {
   const { options, chosen, choose } = choice;
   if (options?.length === 0) return null;
   return (
-    <Field label="The question on the plan it serves (optional)">
+    <Field label="The question on the plan it serves (optional)" hint={hint}>
       <select className="select" value={chosen} disabled={!options} onChange={(e) => choose(e.target.value)}>
         <option value="">{noneWords(choice)}</option>
         {byHeading(options ?? []).map(([heading, questions]) => (

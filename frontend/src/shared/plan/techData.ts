@@ -1,11 +1,12 @@
-// A question's investigation plan: loading it and changing it (SPEC 2.21). Its query sits under the plan's own key, so
-// the plan's live messages reload it.
+// A question's investigation plan: loading it and changing it (SPEC 2.21). Its queries sit under the plan's own key, so
+// the plan's live messages reload them.
 import { useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { api } from "../api";
-import type { InvestigationPlan, StepOutcome, TechQuestion } from "../types";
+import type { Card, InvestigationPlan, StepOutcome, TechQuestion } from "../types";
 import { useReloading, type PlanKey } from "./data";
 import type { PlanSource } from "./listData";
 import type { SentTech } from "./techDraft";
+import type { LinkChange } from "./useLinkPicks";
 
 /** The query key of every investigation plan on a team's plan, under the plan's own key. */
 export function investigationPlansKey(planKey: PlanKey): PlanKey {
@@ -21,6 +22,14 @@ export function useInvestigationPlan({ planKey, team }: PlanSource, pqId: string
   return useQuery({
     queryKey: investigationPlanKey(planKey, pqId),
     queryFn: () => api.get<InvestigationPlan>(`/workspaces/${team.id}/plan/questions/${pqId}/rows`),
+  });
+}
+
+/** The cards of an investigation, which what came of a query can cite. */
+export function useBoardCards({ planKey }: PlanSource, invId: string): UseQueryResult<Card[]> {
+  return useQuery({
+    queryKey: [...planKey, "cards", invId],
+    queryFn: () => api.get<Card[]>(`/investigations/${invId}/cards`),
   });
 }
 
@@ -41,6 +50,10 @@ export interface TechChanges {
   answer: (id: string, text: string) => Promise<unknown>;
   /** Record what came of a query or an action. */
   record: (stepId: string, result: SentResult) => Promise<unknown>;
+  /** Say which of the question's investigations works it; with null, that none does. */
+  workIn: (id: string, invId: string | null) => Promise<unknown>;
+  /** Cite cards as what came of a query or an action, and leave others out. */
+  cite: (stepId: string, cards: LinkChange) => Promise<unknown>;
   /** A technical question as it was last loaded; undefined once it is gone. */
   latest: (id: string) => TechQuestion | undefined;
 }
@@ -51,12 +64,15 @@ export function useTechChanges({ planKey, team }: PlanSource, pqId: string): Tec
   const reload = useReloading(planKey);
   const base = `/workspaces/${team.id}/plan`;
   const one = (id: string): string => `${base}/rows/${id}`;
+  const step = (id: string): string => `${base}/steps/${id}`;
   return {
     add: (t) => reload(api.post<TechQuestion>(`${base}/questions/${pqId}/rows`, t)),
     save: (id, t) => reload(api.put<TechQuestion>(one(id), t)),
     remove: (id) => reload(api.del(one(id))),
     answer: (id, text) => reload(api.put(`${one(id)}/answer`, { text })),
-    record: (stepId, result) => reload(api.patch(`${base}/steps/${stepId}`, result)),
+    record: (stepId, result) => reload(api.patch(step(stepId), result)),
+    workIn: (id, invId) => reload(api.put(`${one(id)}/investigation`, { investigation_id: invId })),
+    cite: (stepId, cards) => reload(api.put(`${step(stepId)}/cards`, cards)),
     latest: (id) =>
       client.getQueryData<InvestigationPlan>(investigationPlanKey(planKey, pqId))?.rows.find((t) => t.id === id),
   };

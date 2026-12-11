@@ -103,8 +103,10 @@ function Item({ action, group, onPick }: { action: MenuAction; group: string | u
   return (
     <button type="button" aria-pressed={chosen} onClick={onPick}>
       {chosen !== undefined && <span className="menu-mark">{chosen && <Check size={14} aria-hidden />}</span>}
-      {group && <span className="sr-only">{group}: </span>}
-      {label}
+      <span className="menu-words" title={label}>
+        {group && <span className="sr-only">{group}: </span>}
+        {label}
+      </span>
     </button>
   );
 }

@@ -6,6 +6,7 @@ import { Button } from "../ui/Button";
 import { cx } from "../ui/cx";
 import { CellLabel } from "./CellLabel";
 import { LongText } from "./LongText";
+import { RowInvestigation } from "./RowInvestigation";
 import { StepResult } from "./StepResult";
 import { TechAnswer, WriteAnswer } from "./TechAnswer";
 import { hasMany, outcomeCounts, statusLook, stepsOf, techStatus } from "./techState";
@@ -55,6 +56,7 @@ function QuestionCell({ t, n, addressed, textId }: TechRowProps & { textId: stri
             </span>
           )}
         </div>
+        <RowInvestigation t={t} textId={textId} />
         {t.why && <LongText text={`Why: ${t.why}`} className="plan-tech-why" describedBy={textId} />}
         <TechAnswer t={t} textId={textId} />
       </div>

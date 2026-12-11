@@ -20,6 +20,7 @@ import "./plan-questions.css";
 import "./plan-requirements.css";
 import "./plan-grid.css";
 import "./plan-editor.css";
+import "./plan-worked.css";
 
 export interface InvestigationPlanPageProps {
   source: PlanSource;

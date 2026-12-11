@@ -3,7 +3,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { api } from "../api";
 import type { RequirementsKey } from "../requirements/data";
-import type { PlanHypothesis, PlanList, PlanQuestion } from "../types";
+import type { PlanHypothesis, PlanList, PlanQuestion, TechQuestion } from "../types";
 import { useReloading, type PlanKey } from "./data";
 import type { HypothesisDraft, HypothesisPatch } from "./hypotheses";
 
@@ -13,10 +13,12 @@ export interface PlanTeam {
   name: string;
 }
 
-/** Starting an investigation from a question: the question's words, and the hypothesis it sits under, if it does. */
+/** Starting an investigation from a question, or from one of its technical questions: what it is asked in, and the words
+ * of the hypothesis the question sits under, if it does. */
 export interface StartFrom {
   q: PlanQuestion;
   hypothesis: string | undefined;
+  row?: Pick<TechQuestion, "id" | "text">;
 }
 
 /** Where a team's plan is loaded from: its own query key, and the requirements', in the area that shows it; and what
@@ -30,7 +32,7 @@ export interface PlanSource {
   at: string;
   /** An investigation's page there. */
   boardPath: (id: string) => string;
-  /** Start one from a question; none in an area, or for a reader, that doesn't. */
+  /** Start one from a question, or a technical question of its; none in an area, or for a reader, that doesn't. */
   onStart?: (from: StartFrom) => void;
 }
 

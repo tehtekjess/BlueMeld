@@ -380,6 +380,14 @@
   width: 14px;
 }
 
+/* the words of an action, such as the name of a thing to choose: a long one is cut, and is its tooltip (ActionMenu.tsx) */
+.menu-words {
+  overflow: hidden;
+  max-width: min(400px, calc(100vw - 80px));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* A rule between a menu's groups: tighter than a page's (base-elements.css). */
 .menu hr {
   margin: 4px 0;

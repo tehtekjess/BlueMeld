@@ -8,6 +8,11 @@ export function questionPath(plan: string, id: string): string {
   return `${plan}/${id}`;
 }
 
+/** A technical question on its question's investigation plan. */
+export function rowPath(plan: string, questionId: string, rowId: string): string {
+  return `${questionPath(plan, questionId)}#${rowId}`;
+}
+
 /** The question in the plan's list, the plan arranged and narrowed as `search` says. */
 export function questionInList(plan: string, id: string, search = ""): string {
   return `${plan}${search && `?${search}`}#${id}`;

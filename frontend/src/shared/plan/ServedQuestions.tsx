@@ -5,6 +5,7 @@ import { FilterChecklist } from "../ui/FilterChecklist";
 import { Loading } from "../ui/Loading";
 import { queryFailed } from "../ui/QueryState";
 import { questionChoices } from "./links";
+import { UnlinkNote } from "./UnlinkNote";
 import type { LinkPicks } from "./useLinkPicks";
 
 export interface ServedQuestionsProps {
@@ -38,6 +39,7 @@ export function ServedQuestions({ list, plan, picks }: ServedQuestionsProps): Re
         none="The plan has no questions yet."
       />
       <p className="plan-meta">This links it to them, and answers none of them.</p>
+      <UnlinkNote picks={picks} />
     </div>
   );
 }

@@ -1839,14 +1839,26 @@ export interface PlanInvestigation {
   status: "draft" | "open" | "closed";
 }
 
-/** An investigation that works a question, with how many TTP reports it has, the withdrawn ones left out. */
+/** An investigation that works a question or a technical question, with how many TTP reports it has, the withdrawn
+ * ones left out. */
 export interface PlanQuestionInvestigation extends PlanInvestigation {
   ttp_reports: number;
 }
 
-/** A question an investigation serves, with what it sits under in words. */
+/** A technical question that an investigation works. */
+export interface BoardPlanRow {
+  id: string;
+  text: string;
+  /** Its place on the question's investigation plan, from 1. */
+  number: number;
+  answered: boolean;
+}
+
+/** A question an investigation serves, with what it sits under in words, and the technical questions of its
+ * investigation plan that the investigation works. */
 export interface BoardPlanQuestion extends PlanQuestion {
   under: { kind: "hypothesis" | "requirement"; text: string };
+  worked_rows: BoardPlanRow[];
 }
 
 /** What an investigation has to do with its team's plan (GET /investigations/{id}/plan): the questions it serves, in
@@ -1859,6 +1871,13 @@ export interface BoardPlan {
 /** What came of a query or an action on an investigation plan (SPEC 2.21). */
 export type StepOutcome = "todo" | "running" | "done" | "found" | "nothing" | "cant";
 
+/** A card that a result cites. */
+export interface PlanCard {
+  id: string;
+  /** A few words of it. */
+  label: string;
+}
+
 /** A query or an action on a source, and what came of it. */
 export interface TechStep {
   id: string;
@@ -1869,6 +1888,8 @@ export interface TechStep {
   /** Who recorded its result last, and when; null before anyone does. */
   by: PlanPerson | null;
   at: string | null;
+  /** The cards its result cites, on the investigation that works its technical question, of those the reader may see. */
+  cards: PlanCard[];
 }
 
 /** A source a technical question is looked into. */
@@ -1888,6 +1909,8 @@ export interface TechQuestion {
   /** Techniques by their id ("T1059.001"); `name` is null for one the server's catalog doesn't hold. */
   ttps: { id: string; name: string | null }[];
   sources: TechSource[];
+  /** The one that works it; null when none does, or one that the reader may not open. */
+  investigation: PlanQuestionInvestigation | null;
   answer: { text: string; by: PlanPerson; at: string | null } | null;
   /** Raised each time it is saved or a result on it is recorded; saving it sends back the one that was read. */
   version: number;

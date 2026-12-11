@@ -45,7 +45,7 @@ export function FilterChecklist(props: FilterChecklistProps): ReactElement {
   const legendId = useId();
   const radioName = useId();
   const q = query.trim().toLowerCase();
-  const shown = q ? items.filter((i) => i.label.toLowerCase().includes(q)) : items;
+  const shown = q ? items.filter((i) => `${i.label} ${i.hint ?? ""}`.toLowerCase().includes(q)) : items;
   const flip = (id: string): void => {
     const next = new Set(one ? [] : chosen);
     if (!next.delete(id)) next.add(id);
