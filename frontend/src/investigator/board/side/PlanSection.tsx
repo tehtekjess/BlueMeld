@@ -4,6 +4,7 @@ import { BoardPlan } from "@shared/plan/BoardPlan";
 import { useBoardPlan } from "@shared/plan/linkData";
 import { PLAN_SECTION_ID } from "@shared/plan/planSection";
 import { Section } from "@shared/ui/Section";
+import { Term } from "@shared/ui/Term";
 import { teamPlan } from "../../data";
 import { useBoardCtx } from "../ctx";
 
@@ -14,7 +15,7 @@ export function PlanSection(): ReactElement {
   return (
     <BoardPlan inv={b.board.investigation} plan={plan} source={source} locked={!b.perms.can_link}>
       {({ count, action, body }) => (
-        <Section id={PLAN_SECTION_ID} title="Plan" count={count} actions={action}>
+        <Section id={PLAN_SECTION_ID} title={<Term id="plan">Plan</Term>} count={count} actions={action}>
           {body}
         </Section>
       )}

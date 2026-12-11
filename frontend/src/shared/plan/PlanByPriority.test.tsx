@@ -221,6 +221,7 @@ describe("A plan's questions by priority", () => {
     await reload();
 
     expect(await screen.findByText("No questions yet")).toBeInTheDocument();
+    expect(screen.getByText(/something the team has to find out, to test one of its hypotheses/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Add a question" }));
     expect(screen.getByRole("dialog", { name: "Add a question" })).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");

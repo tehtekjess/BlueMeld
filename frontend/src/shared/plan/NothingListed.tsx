@@ -78,6 +78,7 @@ function NoQuestions({ plan }: { plan: PlanRows }): ReactElement {
     <Empty
       icon={<CircleHelp size={28} />}
       title="No questions yet"
+      term="question"
       action={
         <AddButton
           label={addLabel(plan.reader.decides, "a question")}

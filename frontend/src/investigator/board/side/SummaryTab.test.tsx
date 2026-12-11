@@ -129,6 +129,17 @@ describe("Summary tab: the investigation's own texts", () => {
     expect(screen.getByRole("tooltip")).toHaveTextContent("Your judgement of what the adversary is doing");
   });
 
+  it("explains in its title that Plan is the questions on the team's plan that the investigation works", async () => {
+    routes();
+    renderTab();
+
+    await userEvent.click(screen.getByRole("button", { name: "Plan" }));
+
+    expect(screen.getByRole("tooltip")).toHaveTextContent(
+      "On an investigation's Summary, Plan lists the questions it works",
+    );
+  });
+
   it("calls the team's summary the technical summary, and says who reads each summary", () => {
     routes();
     renderTab();

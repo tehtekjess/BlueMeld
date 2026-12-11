@@ -21,6 +21,7 @@ export const TERM_IDS = [
   "plan",
   "working_theory",
   "requirement",
+  "question",
   "investigation_plan",
   "technical_question",
   "technical_summary",
@@ -153,15 +154,16 @@ const ENTRIES: Readonly<Record<TermId, EntryOf>> = {
     short: "The attacker's goal at that step, such as Initial Access or Lateral Movement.",
     long:
       "ATT&CK groups techniques under tactics: the tactic is why, the technique is how. When a technique serves " +
-      "more than one tactic, the TTP report asks which one applied here.",
+      "more than one tactic, the TTP report asks which one applied here. A team's plan sorts its hypotheses by " +
+      "tactic, and marks a tactic not expected when the team expects to find nothing there, with why.",
   }),
   hypothesis: () => ({
     term: "Hypothesis",
     short: "Your best guess at what is happening, written down so the team can test it.",
     long:
-      "Write one early and change it as you learn; the board keeps every earlier hypothesis, so anyone can see how " +
-      "the team's thinking moved. A hypothesis is a working guess: the assessment is your considered judgement, " +
-      "with a confidence.",
+      "On a team's plan, a hypothesis says what the actor did at one stage, under its tactic, and its questions " +
+      "test it until it is supported or refuted. On a board, it is the team's guess for that investigation, and every " +
+      "earlier one is kept. Either is a working guess: the assessment is your considered judgement, with a confidence.",
   }),
   assessment: (n) => ({
     term: "Assessment",
@@ -318,9 +320,9 @@ const ENTRIES: Readonly<Record<TermId, EntryOf>> = {
     term: "Plan",
     short: "Your team's first page: what it thinks is happening, what it knows, and what it is asked to find out.",
     long:
-      "It holds the team's working theory, the requirements with their answers, and the facts and assumptions the " +
-      `team has written down. The ${n.intel} and ${n.management} read every team's plan and decide the changes ` +
-      "a team member suggests to its working theory.",
+      "It holds the team's working theory, what it knows, the requirements, and its hypotheses by tactic with the " +
+      "questions that test them, in the order they are worked. On an investigation's Summary, Plan lists the questions " +
+      `it works. The ${n.intel} and ${n.management} read every team's plan and decide what a team member suggests.`,
   }),
   working_theory: (n) => ({
     term: "Working theory",
@@ -336,6 +338,14 @@ const ENTRIES: Readonly<Record<TermId, EntryOf>> = {
       `${n.management} keeps a short list of them, in order, with why each matters; anyone else suggests one. ` +
       `${n.management} and the ${n.intel} answer each, for the incident or for one team, with how sure they are.`,
   }),
+  question: (n) => ({
+    term: "Question",
+    short: "Something the team has to find out, to test one of its hypotheses or to answer a requirement.",
+    long:
+      "Questions sit on the team's plan in the order they are worked, by priority, each with an owner and an " +
+      `investigation plan. ${n.management} or the ${n.intel} answers it from what the team finds, and anyone can say ` +
+      "it is not actually answered. It is not a question one team asks another on the mind map.",
+  }),
   investigation_plan: () => ({
     term: "Investigation plan",
     short: "How the team sets about answering one question on its plan.",
@@ -348,7 +358,8 @@ const ENTRIES: Readonly<Record<TermId, EntryOf>> = {
     short: "A small question that a search, or a look at a system, can answer.",
     long:
       "It belongs to the investigation plan of a bigger question, and lists the sources to look in and the queries or " +
-      `actions to run on each. ${n.management} or the ${n.intel} answers the bigger question from what the team finds.`,
+      "actions to run on each. An investigation linked to the question can work it, and what came of a query can cite " +
+      `that investigation's cards. ${n.management} or the ${n.intel} answers the bigger question from what the team finds.`,
   }),
   intel_cell: (n) => ({
     term: n.intel,
