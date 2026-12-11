@@ -2171,7 +2171,7 @@ Sessions last 12 hours by default. Any API call that returns 401 anywhere in the
   | **{Management}** | The leaders who read the finished TTP reports and decide on them. |
   | **{Gold}** | The tool specialists who answer platform questions and carry out approved actions. |
 
-  The longer explanations are in `frontend/src/shared/glossary.ts`.
+  The longer explanations are in `frontend/src/shared/glossary.ts` and the modules beside it (`glossaryWork.ts`, `glossaryPlan.ts`, `glossaryPlaces.ts`).
 - **A term in running text** (a section title, a hint line, an empty state) has a dotted underline. It is a button named by its words.
 - **Interactions:**
   - The explanation (the term, its plain meaning, then the longer explanation) opens 300 ms after the mouse rests on the term, at once when the term takes the keyboard focus, and at once on a click. On a touch screen a tap opens it and a second tap closes it; Enter toggles it too.
@@ -2181,7 +2181,7 @@ Sessions last 12 hours by default. Any API call that returns 401 anywhere in the
 - **A control that already does something** (a side pane tab, a quick-bar button, a tag-menu row) explains its term the same way on hover and focus, without the underline or the click: beside it for a quick-bar button or a tag-menu row, under it for a tab. Such a control has no browser tooltip (`title`) beside it; a quick-bar button's label and key head its explanation instead, and its accessible name is unchanged.
 - **Empty states** that name a term open with it and its plain meaning ("Event: one thing that happened…"), then say how the thing fills, then offer the next thing to do, only to someone who can do it.
 
-<!-- src: shared/glossary.ts, shared/ui/Term.tsx, shared/ui/useTermTip.tsx, shared/ui/tipPlacement.ts, shared/ui/Tabs.tsx, shared/ui/Empty.tsx, shared/styles/components-content.css -->
+<!-- src: shared/glossary.ts, shared/glossaryNames.ts, shared/glossaryWork.ts, shared/glossaryPlan.ts, shared/glossaryPlaces.ts, shared/ui/Term.tsx, shared/ui/useTermTip.tsx, shared/ui/tipPlacement.ts, shared/ui/Tabs.tsx, shared/ui/Empty.tsx, shared/styles/components-content.css -->
 
 ### Keyboard shortcuts
 
