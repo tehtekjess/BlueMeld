@@ -1,149 +1,149 @@
 {
   "edges": [
     {
-      "from": "sys_01M9GFQ1YX8KZ96PCMA6DYB325",
-      "id": "edge_01M9GFQ20D42MTRSG2RBJZX7W5",
+      "from": "sys_01M9HMA6JDHPA06B9B3FPAFFDR",
+      "id": "edge_01M9HMA6JX2ZTG7A38A6YCNK1M",
       "kind": "link",
       "label": "",
-      "to": "sys_01M9GFQ1Z5S8JN4ZXZFADT9QXH"
+      "to": "sys_01M9HMA6JHC80D4JBFTR7Z8CYP"
     },
     {
-      "from": "sys_01M9GFQ1Z5S8JN4ZXZFADT9QXH",
-      "id": "edge_01M9GFQ20DCYRHDP3CQSZ91MJP",
+      "from": "sys_01M9HMA6JA3135BBCS4P2JYPAQ",
+      "id": "edge_01M9HMA6JX40QAZZS0X1NE20PT",
       "kind": "link",
       "label": "",
-      "to": "sys_01M9GFQ1YPADT61PFQN3N9AGWZ"
+      "to": "sys_01M9HMA6J2PEJFGYQEYXEDWX3D"
     },
     {
-      "from": "sys_01M9GFQ1ZEANMRWDGTMMSTDZ9J",
-      "id": "edge_01M9GFQ20DGRRVW35XWD47QGEH",
+      "from": "sys_01M9HMA6J513N7Y5VJB114M6BG",
+      "id": "edge_01M9HMA6JXPEEXANY56T698XFD",
       "kind": "link",
       "label": "",
-      "to": "sys_01M9GFQ1ZPKEQ0777P0YPRXK8H"
+      "to": "sys_01M9HMA6JA3135BBCS4P2JYPAQ"
     },
     {
-      "from": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1",
-      "id": "edge_01M9GFQ20DS6PC473PE89V0VHS",
+      "from": "sys_01M9HMA6JA3135BBCS4P2JYPAQ",
+      "id": "edge_01M9HMA6JXQDY53E6TVFGH9KB4",
+      "kind": "link",
+      "label": "",
+      "to": "sys_01M9HMA6JDHPA06B9B3FPAFFDR"
+    },
+    {
+      "from": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD",
+      "id": "edge_01M9HMA6JXRTE5AY17YKWXTSR4",
       "kind": "trust",
       "label": "domain member",
-      "to": "sys_01M9GFQ1VKXDXTDZ08V0SYHBSD"
-    },
-    {
-      "from": "sys_01M9GFQ1Z5S8JN4ZXZFADT9QXH",
-      "id": "edge_01M9GFQ20DZGN03SQY67G9H11B",
-      "kind": "link",
-      "label": "",
-      "to": "sys_01M9GFQ1ZEANMRWDGTMMSTDZ9J"
+      "to": "sys_01M9HMA6GH2C3HDZA2J731CWGA"
     }
   ],
   "lines": [
     {
       "count": 1,
-      "from": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1",
+      "from": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD",
       "investigations": [
-        "inv_01M9GFQ267Y6T9NA06EKN2WH6D"
+        "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ"
       ],
       "kinds": [
         "exfil"
       ],
       "last": "2026-09-21T16:22:29Z",
       "layer": "events",
-      "to": "sys_01M9GFQ25S27S9JAVYHFGTVPG5"
+      "to": "sys_01M9HMA6NM1MFT27MTS2WXHJ8W"
     },
     {
       "count": 1,
-      "from": "sys_01M9GFQ1XMMHXTAZNVAE407ZPB",
+      "from": "sys_01M9HMA6HJDRVP373T9XYK8R81",
       "investigations": [
-        "inv_01M9GFQ267Y6T9NA06EKN2WH6D"
+        "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ"
       ],
       "kinds": [
         "movement"
       ],
       "last": "2026-09-21T15:47:19Z",
       "layer": "events",
-      "to": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1"
+      "to": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD"
     },
     {
       "count": 1,
-      "from": "sys_01M9GFQ1XMMHXTAZNVAE407ZPB",
+      "from": "sys_01M9HMA6HJDRVP373T9XYK8R81",
       "investigations": [
-        "inv_01M9GFQ267Y6T9NA06EKN2WH6D"
+        "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ"
       ],
       "kinds": [
         "connection"
       ],
       "last": "2026-09-21T14:39:59Z",
       "layer": "events",
-      "to": "sys_01M9GFQ25H5QRZ8487VY1J2AT3"
+      "to": "sys_01M9HMA6NHAKY969SWCB39M6WC"
     },
     {
       "count": 1,
-      "from": "sys_01M9GFQ1XMMHXTAZNVAE407ZPB",
+      "from": "sys_01M9HMA6HJDRVP373T9XYK8R81",
       "investigations": [
-        "inv_01M9GFQ267Y6T9NA06EKN2WH6D"
+        "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ"
       ],
       "kinds": [
         "connection"
       ],
       "last": "2026-09-21T14:31:07Z",
       "layer": "events",
-      "to": "sys_01M9GFQ2CCCYSNPTBXH3Z4BJJ7"
+      "to": "sys_01M9HMA6SQ0ZGAKAXEFGZV9SRK"
     },
     {
       "count": 1,
-      "from": "sys_01M9GFQ1XYT64QVX71R1WP85Y9",
+      "from": "sys_01M9HMA6HPZ86V9MK1CEQ64X8M",
       "investigations": [
-        "inv_01M9GFQ341B5SXPQ0TMK4KKTD0"
+        "inv_01M9HMA76RZPGR9Q9WVHDGNWJX"
       ],
       "kinds": [
         "auth"
       ],
       "last": "2026-09-22T11:02:10Z",
       "layer": "events",
-      "to": "sys_01M9GFQ1VKXDXTDZ08V0SYHBSD"
+      "to": "sys_01M9HMA6GH2C3HDZA2J731CWGA"
     },
     {
       "count": 1,
-      "from": "sys_01M9GFQ1YFTKCEVW14PQX70Q5M",
+      "from": "sys_01M9HMA6HYH2Z8CVZ97V1NVBTA",
       "investigations": [
-        "inv_01M9GFQ37PDHYTWBE1WR6FRAK4"
+        "inv_01M9HMA79K8EN1JQ6C02HYDP07"
       ],
       "kinds": [
         "auth"
       ],
       "last": "2026-09-23T08:52:10Z",
       "layer": "events",
-      "to": "sys_01M9GFQ1Y6JJ2FCZ5ENKWXGJWX"
+      "to": "sys_01M9HMA6HT7W0MEFZF1FEB0GFZ"
     },
     {
       "count": 1,
-      "from": "sys_01M9GFQ2B2K6A42WS8M42PEDZJ",
+      "from": "sys_01M9HMA6RYBPW4F4CM9D24JTR3",
       "investigations": [
-        "inv_01M9GFQ267Y6T9NA06EKN2WH6D"
+        "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ"
       ],
       "kinds": [
         "delivery"
       ],
       "last": "2026-09-21T13:58:40Z",
       "layer": "events",
-      "to": "sys_01M9GFQ1WYNVFZ4KY0ZA7AXSPG"
+      "to": "sys_01M9HMA6H61AF497XN0Q0C1R09"
     },
     {
       "count": 2,
-      "from": "sys_01M9GFQ3249YHES76Z0XYE0SRZ",
+      "from": "sys_01M9HMA75S05QAP695WFTTKAYP",
       "investigations": [
-        "inv_01M9GFQ316MC5A6K504742B3XE"
+        "inv_01M9HMA75BCCS66RSKGS3YDJ7F"
       ],
       "kinds": [
         "auth"
       ],
       "last": "2026-09-22T02:14:40Z",
       "layer": "events",
-      "to": "sys_01M9GFQ1YPADT61PFQN3N9AGWZ"
+      "to": "sys_01M9HMA6J2PEJFGYQEYXEDWX3D"
     },
     {
       "actor": {
-        "id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+        "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
         "is_default": false,
         "name": "INVOICE SPIDER"
       },
@@ -151,19 +151,19 @@
       "attack_id": "T1566.001",
       "draft": false,
       "first_seen": "2026-09-21T13:58:40Z",
-      "from": "sys_01M9GFQ2B2K6A42WS8M42PEDZJ",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "from": "sys_01M9HMA6RYBPW4F4CM9D24JTR3",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "key": "BLUE1-T1",
       "layer": "ttp",
       "status": "accepted",
       "tactic": "initial-access",
       "technique_name": "Spearphishing Attachment",
-      "to": "sys_01M9GFQ1WYNVFZ4KY0ZA7AXSPG",
-      "ttp_id": "ttp_01M9GFQ2HKW9RK7XHJZXH4MXSN"
+      "to": "sys_01M9HMA6H61AF497XN0Q0C1R09",
+      "ttp_id": "ttp_01M9HMA6WYY9C3BV94HX5480ZR"
     },
     {
       "actor": {
-        "id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+        "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
         "is_default": false,
         "name": "INVOICE SPIDER"
       },
@@ -172,18 +172,18 @@
       "draft": false,
       "first_seen": "2026-09-21T14:03:11Z",
       "from": null,
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "key": "BLUE1-T2",
       "layer": "ttp",
       "status": "accepted",
       "tactic": "execution",
       "technique_name": "PowerShell",
-      "to": "sys_01M9GFQ1XMMHXTAZNVAE407ZPB",
-      "ttp_id": "ttp_01M9GFQ2JNHHSFQ7735VJ7P4DK"
+      "to": "sys_01M9HMA6HJDRVP373T9XYK8R81",
+      "ttp_id": "ttp_01M9HMA6XFP73MCG50KHC26YGB"
     },
     {
       "actor": {
-        "id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+        "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
         "is_default": false,
         "name": "INVOICE SPIDER"
       },
@@ -191,19 +191,19 @@
       "attack_id": "T1071.001",
       "draft": false,
       "first_seen": "2026-09-21T14:31:07Z",
-      "from": "sys_01M9GFQ1XMMHXTAZNVAE407ZPB",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "from": "sys_01M9HMA6HJDRVP373T9XYK8R81",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "key": "BLUE1-T3",
       "layer": "ttp",
       "status": "accepted",
       "tactic": "command-and-control",
       "technique_name": "Web Protocols",
-      "to": "sys_01M9GFQ25H5QRZ8487VY1J2AT3",
-      "ttp_id": "ttp_01M9GFQ2K3EFTGMXQG03Q4REWS"
+      "to": "sys_01M9HMA6NHAKY969SWCB39M6WC",
+      "ttp_id": "ttp_01M9HMA6XRT98P076A28Z7CXB6"
     },
     {
       "actor": {
-        "id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+        "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
         "is_default": false,
         "name": "INVOICE SPIDER"
       },
@@ -211,19 +211,19 @@
       "attack_id": "T1071.001",
       "draft": false,
       "first_seen": "2026-09-21T14:31:07Z",
-      "from": "sys_01M9GFQ1XMMHXTAZNVAE407ZPB",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "from": "sys_01M9HMA6HJDRVP373T9XYK8R81",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "key": "BLUE1-T3",
       "layer": "ttp",
       "status": "accepted",
       "tactic": "command-and-control",
       "technique_name": "Web Protocols",
-      "to": "sys_01M9GFQ2CCCYSNPTBXH3Z4BJJ7",
-      "ttp_id": "ttp_01M9GFQ2K3EFTGMXQG03Q4REWS"
+      "to": "sys_01M9HMA6SQ0ZGAKAXEFGZV9SRK",
+      "ttp_id": "ttp_01M9HMA6XRT98P076A28Z7CXB6"
     },
     {
       "actor": {
-        "id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+        "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
         "is_default": false,
         "name": "INVOICE SPIDER"
       },
@@ -231,19 +231,19 @@
       "attack_id": "T1021.002",
       "draft": false,
       "first_seen": "2026-09-21T15:47:19Z",
-      "from": "sys_01M9GFQ1XMMHXTAZNVAE407ZPB",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "from": "sys_01M9HMA6HJDRVP373T9XYK8R81",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "key": "BLUE1-T4",
       "layer": "ttp",
       "status": "accepted",
       "tactic": "lateral-movement",
       "technique_name": "SMB/Windows Admin Shares",
-      "to": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1",
-      "ttp_id": "ttp_01M9GFQ2KQQBVYGS3NH95KG8SA"
+      "to": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD",
+      "ttp_id": "ttp_01M9HMA6Y1M0Z9P6JMV282H9A5"
     },
     {
       "actor": {
-        "id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+        "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
         "is_default": false,
         "name": "INVOICE SPIDER"
       },
@@ -252,18 +252,18 @@
       "draft": false,
       "first_seen": "2026-09-21T16:05:02Z",
       "from": null,
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "key": "BLUE1-T5",
       "layer": "ttp",
       "status": "with_management",
       "tactic": "collection",
       "technique_name": "Archive via Utility",
-      "to": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1",
-      "ttp_id": "ttp_01M9GFQ2M4528C4ZXJNXKJDPAP"
+      "to": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD",
+      "ttp_id": "ttp_01M9HMA6Y9TG41Q05HBE2D3AS8"
     },
     {
       "actor": {
-        "id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+        "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
         "is_default": false,
         "name": "INVOICE SPIDER"
       },
@@ -271,19 +271,19 @@
       "attack_id": "T1048",
       "draft": true,
       "first_seen": "2026-09-21T16:22:29Z",
-      "from": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "from": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "key": "BLUE1-T6",
       "layer": "ttp",
       "status": "intel_review",
       "tactic": "exfiltration",
       "technique_name": "Exfiltration Over Alternative Protocol",
-      "to": "sys_01M9GFQ25S27S9JAVYHFGTVPG5",
-      "ttp_id": "ttp_01M9GFQ2MMBPY1GBKPBGX3P74E"
+      "to": "sys_01M9HMA6NM1MFT27MTS2WXHJ8W",
+      "ttp_id": "ttp_01M9HMA6YK9E9Z5BZ0BMTZ7EAC"
     },
     {
       "actor": {
-        "id": "ta_01M9GFQ14TK9YA3KZ9AEFSP5A6",
+        "id": "ta_01M9HMA5YDHQ9X4KTNQDWKGQPN",
         "is_default": true,
         "name": "Unknown actor"
       },
@@ -292,18 +292,18 @@
       "draft": true,
       "first_seen": "2026-09-23T09:14:55Z",
       "from": null,
-      "investigation_id": "inv_01M9GFQ2Z0H0A57JQFD8F0GB9B",
+      "investigation_id": "inv_01M9HMA742A7NA9MSJWE53G51Q",
       "key": "BLUE1-T7",
       "layer": "ttp",
       "status": "draft",
       "tactic": "execution",
       "technique_name": "Scheduled Task",
-      "to": "sys_01M9GFQ1Y6JJ2FCZ5ENKWXGJWX",
-      "ttp_id": "ttp_01M9GFQ30B5PXM0K8V93TSS9ZY"
+      "to": "sys_01M9HMA6HT7W0MEFZF1FEB0GFZ",
+      "ttp_id": "ttp_01M9HMA74SDF8QNRMPRV07W0ZF"
     },
     {
       "actor": {
-        "id": "ta_01M9GFQ315GK1QE2GZ66ZKA0YW",
+        "id": "ta_01M9HMA75AZAN192DSDNDZC4RA",
         "is_default": false,
         "name": "VPN sprayer (192.0.2.x)"
       },
@@ -311,19 +311,19 @@
       "attack_id": "T1110.003",
       "draft": true,
       "first_seen": "2026-09-22T02:10:00Z",
-      "from": "sys_01M9GFQ3249YHES76Z0XYE0SRZ",
-      "investigation_id": "inv_01M9GFQ316MC5A6K504742B3XE",
+      "from": "sys_01M9HMA75S05QAP695WFTTKAYP",
+      "investigation_id": "inv_01M9HMA75BCCS66RSKGS3YDJ7F",
       "key": "BLUE1-T8",
       "layer": "ttp",
       "status": "submitted",
       "tactic": "credential-access",
       "technique_name": "Password Spraying",
-      "to": "sys_01M9GFQ1YPADT61PFQN3N9AGWZ",
-      "ttp_id": "ttp_01M9GFQ339HAV50ZRXVW84SMMW"
+      "to": "sys_01M9HMA6J2PEJFGYQEYXEDWX3D",
+      "ttp_id": "ttp_01M9HMA76B135JTGP6BMWWSGV4"
     },
     {
       "actor": {
-        "id": "ta_01M9GFQ14TK9YA3KZ9AEFSP5A6",
+        "id": "ta_01M9HMA5YDHQ9X4KTNQDWKGQPN",
         "is_default": true,
         "name": "Unknown actor"
       },
@@ -331,15 +331,15 @@
       "attack_id": "T1558.003",
       "draft": false,
       "first_seen": "2026-09-22T11:02:10Z",
-      "from": "sys_01M9GFQ1XYT64QVX71R1WP85Y9",
-      "investigation_id": "inv_01M9GFQ341B5SXPQ0TMK4KKTD0",
+      "from": "sys_01M9HMA6HPZ86V9MK1CEQ64X8M",
+      "investigation_id": "inv_01M9HMA76RZPGR9Q9WVHDGNWJX",
       "key": "BLUE1-T9",
       "layer": "ttp",
       "status": "with_management",
       "tactic": "credential-access",
       "technique_name": "Kerberoasting",
-      "to": "sys_01M9GFQ1VKXDXTDZ08V0SYHBSD",
-      "ttp_id": "ttp_01M9GFQ35552ZYXA6HZMRFC1BA"
+      "to": "sys_01M9HMA6GH2C3HDZA2J731CWGA",
+      "ttp_id": "ttp_01M9HMA77DQSRNE1BGECZWGT0X"
     }
   ],
   "nodes": [
@@ -350,7 +350,7 @@
       "cop_system_id": null,
       "device_type": "",
       "events": 2,
-      "id": "sys_01M9GFQ3249YHES76Z0XYE0SRZ",
+      "id": "sys_01M9HMA75S05QAP695WFTTKAYP",
       "identifiers": [
         "192.0.2.200"
       ],
@@ -372,7 +372,7 @@
       "cop_system_id": null,
       "device_type": "",
       "events": 1,
-      "id": "sys_01M9GFQ25S27S9JAVYHFGTVPG5",
+      "id": "sys_01M9HMA6NM1MFT27MTS2WXHJ8W",
       "identifiers": [
         "198.51.100.23"
       ],
@@ -394,7 +394,7 @@
       "cop_system_id": null,
       "device_type": "",
       "events": 1,
-      "id": "sys_01M9GFQ2B2K6A42WS8M42PEDZJ",
+      "id": "sys_01M9HMA6RYBPW4F4CM9D24JTR3",
       "identifiers": [
         "198.51.100.7"
       ],
@@ -416,7 +416,7 @@
       "cop_system_id": null,
       "device_type": "",
       "events": 2,
-      "id": "sys_01M9GFQ25H5QRZ8487VY1J2AT3",
+      "id": "sys_01M9HMA6NHAKY969SWCB39M6WC",
       "identifiers": [
         "203.0.113.44"
       ],
@@ -435,10 +435,10 @@
       "band": "blue",
       "band_locked": false,
       "contained_via_cop": false,
-      "cop_system_id": "csys_01M9GFQ3BM191K0E494KSA9AQ4",
+      "cop_system_id": "csys_01M9HMA7BPPG78TCD8RCJ71VNV",
       "device_type": "switch",
       "events": 0,
-      "id": "sys_01M9GFQ1ZEANMRWDGTMMSTDZ9J",
+      "id": "sys_01M9HMA6JDHPA06B9B3FPAFFDR",
       "identifiers": [
         "CORE-SW-01",
         "10.4.254.10"
@@ -450,7 +450,7 @@
       "role": "Core switch",
       "runs_on_id": null,
       "state": "untouched",
-      "subnet_id": "sub_01M9GFQ1VHY11RG9PWKY72YG8D",
+      "subnet_id": "sub_01M9HMA6GG4ACSBBXB12F7FJ5J",
       "x": 0.745,
       "y": 0.568
     },
@@ -458,10 +458,10 @@
       "band": "blue",
       "band_locked": false,
       "contained_via_cop": false,
-      "cop_system_id": "csys_01M9GFQ3A5TG8R9XB5FG9SGX4R",
+      "cop_system_id": "csys_01M9HMA7AZP9MYYQADVJEZ67M6",
       "device_type": "",
       "events": 1,
-      "id": "sys_01M9GFQ1VKXDXTDZ08V0SYHBSD",
+      "id": "sys_01M9HMA6GH2C3HDZA2J731CWGA",
       "identifiers": [
         "DC-01",
         "10.4.1.5"
@@ -473,7 +473,7 @@
       "role": "Domain controller",
       "runs_on_id": null,
       "state": "touched",
-      "subnet_id": "sub_01M9GFQ1VFZP1T23ADDAY04WB7",
+      "subnet_id": "sub_01M9HMA6GFBHCRYD72BW4FJ1Y4",
       "x": 0.7675,
       "y": 0.724
     },
@@ -481,10 +481,10 @@
       "band": "blue",
       "band_locked": false,
       "contained_via_cop": false,
-      "cop_system_id": "csys_01M9GFQ3BC0BSXC337XZ0VST5B",
+      "cop_system_id": "csys_01M9HMA7BKTWXW6WMF97TYT27S",
       "device_type": "router",
       "events": 0,
-      "id": "sys_01M9GFQ1YX8KZ96PCMA6DYB325",
+      "id": "sys_01M9HMA6J513N7Y5VJB114M6BG",
       "identifiers": [
         "EDGE-RTR-01",
         "10.4.254.1"
@@ -496,7 +496,7 @@
       "role": "Internet edge router",
       "runs_on_id": null,
       "state": "untouched",
-      "subnet_id": "sub_01M9GFQ1VHY11RG9PWKY72YG8D",
+      "subnet_id": "sub_01M9HMA6GG4ACSBBXB12F7FJ5J",
       "x": 0.835,
       "y": 0.568
     },
@@ -504,10 +504,10 @@
       "band": "blue",
       "band_locked": false,
       "contained_via_cop": false,
-      "cop_system_id": "csys_01M9GFQ3AFV2QR8953SJY3C9VW",
+      "cop_system_id": "csys_01M9HMA7B47D0XT8B6ZECA5N6Q",
       "device_type": "",
       "events": 0,
-      "id": "sys_01M9GFQ1WMF6Z0CRG2T044ZX4A",
+      "id": "sys_01M9HMA6H2M9GGBZFE2H8E1E0R",
       "identifiers": [
         "ESX-01",
         "10.4.0.30"
@@ -519,7 +519,7 @@
       "role": "VMware host (DMZ web tier)",
       "runs_on_id": null,
       "state": "untouched",
-      "subnet_id": "sub_01M9GFQ1VGS5FQEE4DFNYGTEZN",
+      "subnet_id": "sub_01M9HMA6GFHF9692JXNMSEA6BC",
       "x": 0.745,
       "y": 0.152
     },
@@ -527,10 +527,10 @@
       "band": "blue",
       "band_locked": false,
       "contained_via_cop": false,
-      "cop_system_id": "csys_01M9GFQ3ABQGSS6M9SEYXCMNRK",
+      "cop_system_id": "csys_01M9HMA7B201DJKVDCYH3KGASJ",
       "device_type": "",
       "events": 3,
-      "id": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1",
+      "id": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD",
       "identifiers": [
         "FS-01",
         "10.4.1.10"
@@ -542,7 +542,7 @@
       "role": "File server (finance share)",
       "runs_on_id": null,
       "state": "compromised",
-      "subnet_id": "sub_01M9GFQ1VFZP1T23ADDAY04WB7",
+      "subnet_id": "sub_01M9HMA6GFBHCRYD72BW4FJ1Y4",
       "x": 0.9025,
       "y": 0.724
     },
@@ -550,10 +550,10 @@
       "band": "blue",
       "band_locked": false,
       "contained_via_cop": false,
-      "cop_system_id": "csys_01M9GFQ3BH6R09TTM4X3R7FRX9",
+      "cop_system_id": "csys_01M9HMA7BMSHHBD67BAHD494QC",
       "device_type": "firewall",
       "events": 0,
-      "id": "sys_01M9GFQ1Z5S8JN4ZXZFADT9QXH",
+      "id": "sys_01M9HMA6JA3135BBCS4P2JYPAQ",
       "identifiers": [
         "FW-01",
         "10.4.254.2"
@@ -565,7 +565,7 @@
       "role": "Perimeter firewall",
       "runs_on_id": null,
       "state": "untouched",
-      "subnet_id": "sub_01M9GFQ1VHY11RG9PWKY72YG8D",
+      "subnet_id": "sub_01M9HMA6GG4ACSBBXB12F7FJ5J",
       "x": 0.925,
       "y": 0.568
     },
@@ -573,10 +573,10 @@
       "band": "blue",
       "band_locked": false,
       "contained_via_cop": false,
-      "cop_system_id": "csys_01M9GFQ3AJZWP7APSARYVJSZ11",
+      "cop_system_id": "csys_01M9HMA7B6V2NDHFYVSZ9FCTBZ",
       "device_type": "",
       "events": 1,
-      "id": "sys_01M9GFQ1WYNVFZ4KY0ZA7AXSPG",
+      "id": "sys_01M9HMA6H61AF497XN0Q0C1R09",
       "identifiers": [
         "MAIL-01",
         "10.4.0.25"
@@ -588,7 +588,7 @@
       "role": "Mail gateway",
       "runs_on_id": null,
       "state": "touched",
-      "subnet_id": "sub_01M9GFQ1VGS5FQEE4DFNYGTEZN",
+      "subnet_id": "sub_01M9HMA6GFHF9692JXNMSEA6BC",
       "x": 0.745,
       "y": 0.256
     },
@@ -596,10 +596,10 @@
       "band": "blue",
       "band_locked": false,
       "contained_via_cop": false,
-      "cop_system_id": "csys_01M9GFQ3B8BES7SKZVK6G6Q7AE",
+      "cop_system_id": "csys_01M9HMA7BH7GJ18DFYB5BRYTTH",
       "device_type": "vpn",
       "events": 2,
-      "id": "sys_01M9GFQ1YPADT61PFQN3N9AGWZ",
+      "id": "sys_01M9HMA6J2PEJFGYQEYXEDWX3D",
       "identifiers": [
         "VPN-GW",
         "10.4.0.5"
@@ -611,7 +611,7 @@
       "role": "VPN gateway",
       "runs_on_id": null,
       "state": "touched",
-      "subnet_id": "sub_01M9GFQ1VGS5FQEE4DFNYGTEZN",
+      "subnet_id": "sub_01M9HMA6GFHF9692JXNMSEA6BC",
       "x": 0.835,
       "y": 0.256
     },
@@ -619,10 +619,10 @@
       "band": "blue",
       "band_locked": false,
       "contained_via_cop": false,
-      "cop_system_id": "csys_01M9GFQ3BPARZ97P2WNCMFSRMZ",
+      "cop_system_id": "csys_01M9HMA7BRSE93KAEKG27EW509",
       "device_type": "access_point",
       "events": 0,
-      "id": "sys_01M9GFQ1ZPKEQ0777P0YPRXK8H",
+      "id": "sys_01M9HMA6JHC80D4JBFTR7Z8CYP",
       "identifiers": [
         "WAP-FIN-01",
         "10.4.2.250"
@@ -634,7 +634,7 @@
       "role": "Wireless access point (finance floor)",
       "runs_on_id": null,
       "state": "untouched",
-      "subnet_id": "sub_01M9GFQ1VGC0KQC7QHK8M9BWSW",
+      "subnet_id": "sub_01M9HMA6GF0JDYABR3KM4ZDPNA",
       "x": 0.745,
       "y": 0.412
     },
@@ -642,10 +642,10 @@
       "band": "blue",
       "band_locked": false,
       "contained_via_cop": false,
-      "cop_system_id": "csys_01M9GFQ3AP03FV0C2F79FED4XX",
+      "cop_system_id": "csys_01M9HMA7B707NXJR0E55MV13A6",
       "device_type": "",
       "events": 0,
-      "id": "sys_01M9GFQ1X5JR7951MKBN2M3CQC",
+      "id": "sys_01M9HMA6HATPDBQ72441YQJ2YW",
       "identifiers": [
         "WEB-01",
         "10.4.0.20"
@@ -655,9 +655,9 @@
       "label": "WEB-01",
       "last_event_at": null,
       "role": "Public web server",
-      "runs_on_id": "sys_01M9GFQ1WMF6Z0CRG2T044ZX4A",
+      "runs_on_id": "sys_01M9HMA6H2M9GGBZFE2H8E1E0R",
       "state": "untouched",
-      "subnet_id": "sub_01M9GFQ1VGS5FQEE4DFNYGTEZN",
+      "subnet_id": "sub_01M9HMA6GFHF9692JXNMSEA6BC",
       "x": 0.835,
       "y": 0.152
     },
@@ -665,10 +665,10 @@
       "band": "blue",
       "band_locked": false,
       "contained_via_cop": false,
-      "cop_system_id": "csys_01M9GFQ3ARHVY1AQBPEZ9GC6R9",
+      "cop_system_id": "csys_01M9HMA7B957EWMB52ECPPGMZS",
       "device_type": "",
       "events": 0,
-      "id": "sys_01M9GFQ1XC49SAD7D1EWC8Q064",
+      "id": "sys_01M9HMA6HEZY32S53YQ11YCE7B",
       "identifiers": [
         "WEB-02",
         "10.4.0.21"
@@ -678,9 +678,9 @@
       "label": "WEB-02",
       "last_event_at": null,
       "role": "Public web server (standby)",
-      "runs_on_id": "sys_01M9GFQ1WMF6Z0CRG2T044ZX4A",
+      "runs_on_id": "sys_01M9HMA6H2M9GGBZFE2H8E1E0R",
       "state": "untouched",
-      "subnet_id": "sub_01M9GFQ1VGS5FQEE4DFNYGTEZN",
+      "subnet_id": "sub_01M9HMA6GFHF9692JXNMSEA6BC",
       "x": 0.925,
       "y": 0.152
     },
@@ -688,10 +688,10 @@
       "band": "blue",
       "band_locked": false,
       "contained_via_cop": false,
-      "cop_system_id": "csys_01M9GFQ3AYCJXWXKY7P0Y5ZPHD",
+      "cop_system_id": "csys_01M9HMA7BC2SWE1G1ZE459F5P5",
       "device_type": "",
       "events": 1,
-      "id": "sys_01M9GFQ1XYT64QVX71R1WP85Y9",
+      "id": "sys_01M9HMA6HPZ86V9MK1CEQ64X8M",
       "identifiers": [
         "WKS-FIN-03",
         "10.4.2.13"
@@ -703,7 +703,7 @@
       "role": "Finance workstation",
       "runs_on_id": null,
       "state": "touched",
-      "subnet_id": "sub_01M9GFQ1VGC0KQC7QHK8M9BWSW",
+      "subnet_id": "sub_01M9HMA6GF0JDYABR3KM4ZDPNA",
       "x": 0.835,
       "y": 0.412
     },
@@ -711,10 +711,10 @@
       "band": "blue",
       "band_locked": false,
       "contained_via_cop": false,
-      "cop_system_id": "csys_01M9GFQ3AVP69RJ34TZTKAPBEN",
+      "cop_system_id": "csys_01M9HMA7BBT5G1DD3C8GFBAR5Q",
       "device_type": "",
       "events": 6,
-      "id": "sys_01M9GFQ1XMMHXTAZNVAE407ZPB",
+      "id": "sys_01M9HMA6HJDRVP373T9XYK8R81",
       "identifiers": [
         "WKS-FIN-07",
         "10.4.2.17"
@@ -726,7 +726,7 @@
       "role": "Finance workstation (accounts payable)",
       "runs_on_id": null,
       "state": "contained",
-      "subnet_id": "sub_01M9GFQ1VGC0KQC7QHK8M9BWSW",
+      "subnet_id": "sub_01M9HMA6GF0JDYABR3KM4ZDPNA",
       "x": 0.925,
       "y": 0.412
     },
@@ -734,10 +734,10 @@
       "band": "blue",
       "band_locked": false,
       "contained_via_cop": false,
-      "cop_system_id": "csys_01M9GFQ3B28P6QBWBD10GXWWB7",
+      "cop_system_id": "csys_01M9HMA7BEP8YAYBYVBR4FX6YQ",
       "device_type": "",
       "events": 2,
-      "id": "sys_01M9GFQ1Y6JJ2FCZ5ENKWXGJWX",
+      "id": "sys_01M9HMA6HT7W0MEFZF1FEB0GFZ",
       "identifiers": [
         "WKS-HR-02",
         "10.4.3.22"
@@ -749,7 +749,7 @@
       "role": "HR workstation",
       "runs_on_id": null,
       "state": "compromised",
-      "subnet_id": "sub_01M9GFQ1VGHB4TEDA3QQGKNW4C",
+      "subnet_id": "sub_01M9HMA6GFQW3WA0ANZRA0KB7Z",
       "x": 0.7675,
       "y": 0.88
     },
@@ -757,10 +757,10 @@
       "band": "blue",
       "band_locked": false,
       "contained_via_cop": false,
-      "cop_system_id": "csys_01M9GFQ3B5HJT5D5E7AB8761K3",
+      "cop_system_id": "csys_01M9HMA7BFFMF7JSBYDGCTFGPX",
       "device_type": "",
       "events": 1,
-      "id": "sys_01M9GFQ1YFTKCEVW14PQX70Q5M",
+      "id": "sys_01M9HMA6HYH2Z8CVZ97V1NVBTA",
       "identifiers": [
         "WKS-OPS-11",
         "10.4.3.41"
@@ -772,7 +772,7 @@
       "role": "Operations workstation",
       "runs_on_id": null,
       "state": "touched",
-      "subnet_id": "sub_01M9GFQ1VGHB4TEDA3QQGKNW4C",
+      "subnet_id": "sub_01M9HMA6GFQW3WA0ANZRA0KB7Z",
       "x": 0.9025,
       "y": 0.88
     },
@@ -783,7 +783,7 @@
       "cop_system_id": null,
       "device_type": "",
       "events": 1,
-      "id": "sys_01M9GFQ2CCCYSNPTBXH3Z4BJJ7",
+      "id": "sys_01M9HMA6SQ0ZGAKAXEFGZV9SRK",
       "identifiers": [
         "cdn-update-service.net"
       ],
@@ -802,36 +802,36 @@
   "subnets": [
     {
       "band": "blue",
-      "cidr": "10.4.1.0/24",
-      "id": "sub_01M9GFQ1VFZP1T23ADDAY04WB7",
-      "is_blue": true,
-      "name": "Servers"
-    },
-    {
-      "band": "blue",
       "cidr": "10.4.2.0/24",
-      "id": "sub_01M9GFQ1VGC0KQC7QHK8M9BWSW",
+      "id": "sub_01M9HMA6GF0JDYABR3KM4ZDPNA",
       "is_blue": true,
       "name": "Finance workstations"
     },
     {
       "band": "blue",
-      "cidr": "10.4.3.0/24",
-      "id": "sub_01M9GFQ1VGHB4TEDA3QQGKNW4C",
+      "cidr": "10.4.1.0/24",
+      "id": "sub_01M9HMA6GFBHCRYD72BW4FJ1Y4",
       "is_blue": true,
-      "name": "Staff workstations"
+      "name": "Servers"
     },
     {
       "band": "blue",
       "cidr": "10.4.0.0/24",
-      "id": "sub_01M9GFQ1VGS5FQEE4DFNYGTEZN",
+      "id": "sub_01M9HMA6GFHF9692JXNMSEA6BC",
       "is_blue": true,
       "name": "DMZ"
     },
     {
       "band": "blue",
+      "cidr": "10.4.3.0/24",
+      "id": "sub_01M9HMA6GFQW3WA0ANZRA0KB7Z",
+      "is_blue": true,
+      "name": "Staff workstations"
+    },
+    {
+      "band": "blue",
       "cidr": "10.4.254.0/24",
-      "id": "sub_01M9GFQ1VHY11RG9PWKY72YG8D",
+      "id": "sub_01M9HMA6GG4ACSBBXB12F7FJ5J",
       "is_blue": true,
       "name": "Network core"
     }

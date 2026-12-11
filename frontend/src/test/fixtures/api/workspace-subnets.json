@@ -1,52 +1,52 @@
 [
   {
     "band": "blue",
-    "cidr": "10.4.1.0/24",
-    "cop_subnet_id": null,
-    "id": "sub_01M9GFQ1VFZP1T23ADDAY04WB7",
-    "is_blue": true,
-    "name": "Servers",
-    "notes": "",
-    "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
-  },
-  {
-    "band": "blue",
     "cidr": "10.4.2.0/24",
     "cop_subnet_id": null,
-    "id": "sub_01M9GFQ1VGC0KQC7QHK8M9BWSW",
+    "id": "sub_01M9HMA6GF0JDYABR3KM4ZDPNA",
     "is_blue": true,
     "name": "Finance workstations",
     "notes": "",
-    "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+    "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
   },
   {
     "band": "blue",
-    "cidr": "10.4.3.0/24",
+    "cidr": "10.4.1.0/24",
     "cop_subnet_id": null,
-    "id": "sub_01M9GFQ1VGHB4TEDA3QQGKNW4C",
+    "id": "sub_01M9HMA6GFBHCRYD72BW4FJ1Y4",
     "is_blue": true,
-    "name": "Staff workstations",
+    "name": "Servers",
     "notes": "",
-    "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+    "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
   },
   {
     "band": "blue",
     "cidr": "10.4.0.0/24",
     "cop_subnet_id": null,
-    "id": "sub_01M9GFQ1VGS5FQEE4DFNYGTEZN",
+    "id": "sub_01M9HMA6GFHF9692JXNMSEA6BC",
     "is_blue": true,
     "name": "DMZ",
     "notes": "",
-    "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+    "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
+  },
+  {
+    "band": "blue",
+    "cidr": "10.4.3.0/24",
+    "cop_subnet_id": null,
+    "id": "sub_01M9HMA6GFQW3WA0ANZRA0KB7Z",
+    "is_blue": true,
+    "name": "Staff workstations",
+    "notes": "",
+    "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
   },
   {
     "band": "blue",
     "cidr": "10.4.254.0/24",
     "cop_subnet_id": null,
-    "id": "sub_01M9GFQ1VHY11RG9PWKY72YG8D",
+    "id": "sub_01M9HMA6GG4ACSBBXB12F7FJ5J",
     "is_blue": true,
     "name": "Network core",
     "notes": "",
-    "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+    "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
   }
 ]

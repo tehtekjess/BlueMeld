@@ -7,7 +7,7 @@
   "name": "Spearphishing Attachment",
   "own_investigations": [
     {
-      "id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "number": 1,
       "status": "open",
       "title": "Finance workstation beaconing to cdn-update-service[.]net"
@@ -16,17 +16,17 @@
   "own_ttp_reports": [
     {
       "attack_id": "T1566.001",
-      "current_version_id": "ver_01M9GFQ2QBYKZNB51P0E9BDFTS",
+      "current_version_id": "ver_01M9HMA6ZY8H41CXWM645P11AA",
       "first_seen": "2026-09-21T13:58:40Z",
-      "id": "ttp_01M9GFQ2HKW9RK7XHJZXH4MXSN",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "id": "ttp_01M9HMA6WYY9C3BV94HX5480ZR",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "key": "BLUE1-T1",
       "number": 1,
       "status": "accepted",
       "technique_name": "Spearphishing Attachment",
-      "threat_actor_id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+      "threat_actor_id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
       "title": "Spearphishing Attachment on MAIL-01",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     }
   ],
   "parent_id": "T1566",

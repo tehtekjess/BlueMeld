@@ -2,10 +2,10 @@
   "acknowledged": false,
   "brief_text": "INVOICE SPIDER sends invoice-themed macro documents to finance staff. On opening, encoded PowerShell fetches a second stage and beacons every 60 seconds over HTTPS. Within two hours the operators enumerate domain admins, move to the finance file server over SMB with the victim's account, archive the share with a password, and send it out over 443/tcp. Expect the same lure at other finance teams.",
   "change_note": "First brief after the Blue team 1 intrusion.",
-  "id": "abv_01M9GFQ39JB6VEEYC61E3VX0WP",
+  "id": "abv_01M9HMA7AP77NQ3CDTMZDP1KZA",
   "moved": [],
   "number": 1,
-  "published_at": "2026-12-10T17:23:48.143522Z",
+  "published_at": "2026-12-11T04:03:23.605336Z",
   "published_by_name": "Ian Walsh",
   "report_count": 4,
   "shared_with_teams": false,
@@ -17,15 +17,15 @@
     "systems": [
       {
         "label": "FS-01",
-        "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+        "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
       },
       {
         "label": "MAIL-01",
-        "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+        "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
       },
       {
         "label": "WKS-FIN-07",
-        "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+        "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
       }
     ],
     "techniques": [
@@ -64,7 +64,7 @@
     ],
     "workspaces": [
       {
-        "id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV",
+        "id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ",
         "name": "Blue team 1",
         "reports": 4
       }
@@ -77,25 +77,25 @@
     "attack_group_id": null,
     "curation": "curated",
     "description": "Invoice-themed macro lures against finance staff, followed by quick movement to file servers and data theft over HTTPS.",
-    "id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+    "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
     "is_default": false,
     "kind": "cluster",
     "name": "INVOICE SPIDER",
     "proposed_workspace_id": null,
-    "updated_at": "2026-12-10T17:23:47.008702Z"
+    "updated_at": "2026-12-11T04:03:22.936016Z"
   },
-  "threat_actor_id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+  "threat_actor_id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
   "tlp": "AMBER",
   "version_ids": [
-    "ver_01M9GFQ2QBYKZNB51P0E9BDFTS",
-    "ver_01M9GFQ2SK3JQEX8QHTSHBCQF1",
-    "ver_01M9GFQ2V6NWNAVARQTEXBP0KC",
-    "ver_01M9GFQ2WNGYXN2NX66EXVEX5D"
+    "ver_01M9HMA6ZY8H41CXWM645P11AA",
+    "ver_01M9HMA711X7FAZZY1TRAEGRAK",
+    "ver_01M9HMA71YKR7WQVY1206E0Z03",
+    "ver_01M9HMA72ST0SBKMAE89BJ4EYF"
   ],
   "versions": [
     {
-      "accepted_at": "2026-12-10T17:23:47.589045Z",
-      "accepted_by": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+      "accepted_at": "2026-12-11T04:03:23.274851Z",
+      "accepted_by": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
       "accepted_by_name": "Mara Okafor",
       "attack_id": "T1566.001",
       "attribution_confidence": "unknown",
@@ -107,13 +107,13 @@
         "observables": 6,
         "systems": 2
       },
-      "created_at": "2026-12-10T17:23:47.563490Z",
-      "created_by": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+      "created_at": "2026-12-11T04:03:23.262753Z",
+      "created_by": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
       "created_by_name": "Ian Walsh",
       "event_count": 1,
       "first_seen": "2026-09-21T13:58:40Z",
-      "id": "ver_01M9GFQ2QBYKZNB51P0E9BDFTS",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "id": "ver_01M9HMA6ZY8H41CXWM645P11AA",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "key": "BLUE1-T1",
       "last_seen": "2026-09-21T13:58:40Z",
       "management_text": "A finance employee received an invoice-themed email with a macro-enabled attachment.",
@@ -130,13 +130,13 @@
           "band": "grey",
           "label": "198.51.100.7",
           "role": "source",
-          "system_id": "sys_01M9GFQ2B2K6A42WS8M42PEDZJ"
+          "system_id": "sys_01M9HMA6RYBPW4F4CM9D24JTR3"
         },
         {
           "band": "blue",
           "label": "MAIL-01",
           "role": "target",
-          "system_id": "sys_01M9GFQ1WYNVFZ4KY0ZA7AXSPG"
+          "system_id": "sys_01M9HMA6H61AF497XN0Q0C1R09"
         }
       ],
       "technique": {
@@ -149,20 +149,20 @@
       },
       "threat_actor": {
         "curation": "curated",
-        "id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+        "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
         "is_default": false,
         "kind": "cluster",
         "name": "INVOICE SPIDER"
       },
-      "threat_actor_id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+      "threat_actor_id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
       "title": "BLUE1-T1 Spearphishing Attachment on MAIL-01",
       "tlp": "AMBER",
-      "ttp_report_id": "ttp_01M9GFQ2HKW9RK7XHJZXH4MXSN",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "ttp_report_id": "ttp_01M9HMA6WYY9C3BV94HX5480ZR",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     {
-      "accepted_at": "2026-12-10T17:23:47.648561Z",
-      "accepted_by": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+      "accepted_at": "2026-12-11T04:03:23.306010Z",
+      "accepted_by": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
       "accepted_by_name": "Mara Okafor",
       "attack_id": "T1059.001",
       "attribution_confidence": "unknown",
@@ -174,13 +174,13 @@
         "observables": 6,
         "systems": 1
       },
-      "created_at": "2026-12-10T17:23:47.635290Z",
-      "created_by": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+      "created_at": "2026-12-11T04:03:23.297928Z",
+      "created_by": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
       "created_by_name": "Ian Walsh",
       "event_count": 1,
       "first_seen": "2026-09-21T14:03:11Z",
-      "id": "ver_01M9GFQ2SK3JQEX8QHTSHBCQF1",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "id": "ver_01M9HMA711X7FAZZY1TRAEGRAK",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "key": "BLUE1-T2",
       "last_seen": "2026-09-21T14:03:11Z",
       "management_text": "Opening the attachment ran hidden PowerShell on the finance workstation.",
@@ -197,7 +197,7 @@
           "band": "blue",
           "label": "WKS-FIN-07",
           "role": "target",
-          "system_id": "sys_01M9GFQ1XMMHXTAZNVAE407ZPB"
+          "system_id": "sys_01M9HMA6HJDRVP373T9XYK8R81"
         }
       ],
       "technique": {
@@ -210,20 +210,20 @@
       },
       "threat_actor": {
         "curation": "curated",
-        "id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+        "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
         "is_default": false,
         "kind": "cluster",
         "name": "INVOICE SPIDER"
       },
-      "threat_actor_id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+      "threat_actor_id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
       "title": "BLUE1-T2 PowerShell on WKS-FIN-07",
       "tlp": "AMBER",
-      "ttp_report_id": "ttp_01M9GFQ2JNHHSFQ7735VJ7P4DK",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "ttp_report_id": "ttp_01M9HMA6XFP73MCG50KHC26YGB",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     {
-      "accepted_at": "2026-12-10T17:23:47.699088Z",
-      "accepted_by": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+      "accepted_at": "2026-12-11T04:03:23.335080Z",
+      "accepted_by": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
       "accepted_by_name": "Mara Okafor",
       "attack_id": "T1071.001",
       "attribution_confidence": "unknown",
@@ -235,13 +235,13 @@
         "observables": 4,
         "systems": 3
       },
-      "created_at": "2026-12-10T17:23:47.686137Z",
-      "created_by": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+      "created_at": "2026-12-11T04:03:23.326722Z",
+      "created_by": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
       "created_by_name": "Ian Walsh",
       "event_count": 2,
       "first_seen": "2026-09-21T14:31:07Z",
-      "id": "ver_01M9GFQ2V6NWNAVARQTEXBP0KC",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "id": "ver_01M9HMA71YKR7WQVY1206E0Z03",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "key": "BLUE1-T3",
       "last_seen": "2026-09-21T14:39:59Z",
       "management_text": "The workstation downloaded a second stage and checked in with the attacker's server every minute.",
@@ -258,19 +258,19 @@
           "band": "blue",
           "label": "WKS-FIN-07",
           "role": "source",
-          "system_id": "sys_01M9GFQ1XMMHXTAZNVAE407ZPB"
+          "system_id": "sys_01M9HMA6HJDRVP373T9XYK8R81"
         },
         {
           "band": "red",
           "label": "203.0.113.44",
           "role": "target",
-          "system_id": "sys_01M9GFQ25H5QRZ8487VY1J2AT3"
+          "system_id": "sys_01M9HMA6NHAKY969SWCB39M6WC"
         },
         {
           "band": "grey",
           "label": "cdn-update-service.net",
           "role": "target",
-          "system_id": "sys_01M9GFQ2CCCYSNPTBXH3Z4BJJ7"
+          "system_id": "sys_01M9HMA6SQ0ZGAKAXEFGZV9SRK"
         }
       ],
       "technique": {
@@ -283,20 +283,20 @@
       },
       "threat_actor": {
         "curation": "curated",
-        "id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+        "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
         "is_default": false,
         "kind": "cluster",
         "name": "INVOICE SPIDER"
       },
-      "threat_actor_id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+      "threat_actor_id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
       "title": "BLUE1-T3 Web Protocols on 203.0.113.44",
       "tlp": "AMBER",
-      "ttp_report_id": "ttp_01M9GFQ2K3EFTGMXQG03Q4REWS",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "ttp_report_id": "ttp_01M9HMA6XRT98P076A28Z7CXB6",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     {
-      "accepted_at": "2026-12-10T17:23:47.744971Z",
-      "accepted_by": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+      "accepted_at": "2026-12-11T04:03:23.359500Z",
+      "accepted_by": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
       "accepted_by_name": "Mara Okafor",
       "attack_id": "T1021.002",
       "attribution_confidence": "unknown",
@@ -308,13 +308,13 @@
         "observables": 2,
         "systems": 2
       },
-      "created_at": "2026-12-10T17:23:47.733622Z",
-      "created_by": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+      "created_at": "2026-12-11T04:03:23.353304Z",
+      "created_by": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
       "created_by_name": "Ian Walsh",
       "event_count": 1,
       "first_seen": "2026-09-21T15:47:19Z",
-      "id": "ver_01M9GFQ2WNGYXN2NX66EXVEX5D",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "id": "ver_01M9HMA72ST0SBKMAE89BJ4EYF",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "key": "BLUE1-T4",
       "last_seen": "2026-09-21T15:47:19Z",
       "management_text": "With the employee's account the attacker reached the finance file server.",
@@ -331,13 +331,13 @@
           "band": "blue",
           "label": "WKS-FIN-07",
           "role": "source",
-          "system_id": "sys_01M9GFQ1XMMHXTAZNVAE407ZPB"
+          "system_id": "sys_01M9HMA6HJDRVP373T9XYK8R81"
         },
         {
           "band": "blue",
           "label": "FS-01",
           "role": "target",
-          "system_id": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1"
+          "system_id": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD"
         }
       ],
       "technique": {
@@ -350,16 +350,16 @@
       },
       "threat_actor": {
         "curation": "curated",
-        "id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+        "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
         "is_default": false,
         "kind": "cluster",
         "name": "INVOICE SPIDER"
       },
-      "threat_actor_id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+      "threat_actor_id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
       "title": "BLUE1-T4 SMB/Windows Admin Shares on FS-01",
       "tlp": "AMBER",
-      "ttp_report_id": "ttp_01M9GFQ2KQQBVYGS3NH95KG8SA",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "ttp_report_id": "ttp_01M9HMA6Y1M0Z9P6JMV282H9A5",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     }
   ]
 }

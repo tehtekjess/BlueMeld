@@ -2,37 +2,37 @@
   "cluster_window_s": 0,
   "draft": false,
   "first_contact_step": null,
-  "generated_at": "2026-12-10T17:23:47.738913Z",
+  "generated_at": "2026-12-11T04:03:23.355904Z",
   "nodes": [
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1",
+      "id": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD",
       "kind": "host",
       "label": "FS-01",
       "role": "File server (finance share)",
       "runs_on_id": null,
       "subnet": "10.4.1.0/24",
-      "subnet_id": "sub_01M9GFQ1VFZP1T23ADDAY04WB7",
+      "subnet_id": "sub_01M9HMA6GFBHCRYD72BW4FJ1Y4",
       "x": 0.9025,
       "y": 0.724
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9GFQ1XMMHXTAZNVAE407ZPB",
+      "id": "sys_01M9HMA6HJDRVP373T9XYK8R81",
       "kind": "host",
       "label": "WKS-FIN-07",
       "role": "Finance workstation (accounts payable)",
       "runs_on_id": null,
       "subnet": "10.4.2.0/24",
-      "subnet_id": "sub_01M9GFQ1VGC0KQC7QHK8M9BWSW",
+      "subnet_id": "sub_01M9HMA6GF0JDYABR3KM4ZDPNA",
       "x": 0.925,
       "y": 0.412
     }
   ],
   "scope": {
-    "id": "ttp_01M9GFQ2KQQBVYGS3NH95KG8SA",
+    "id": "ttp_01M9HMA6Y1M0Z9P6JMV282H9A5",
     "kind": "ttp_report"
   },
   "static_edges": [],
@@ -40,17 +40,17 @@
     {
       "animations": [
         {
-          "event": "evt_01M9GFQ2DMSFG4BJJHGY09X8ER",
-          "from": "sys_01M9GFQ1XMMHXTAZNVAE407ZPB",
+          "event": "evt_01M9HMA6TGMMRMWQZF1NBG269X",
+          "from": "sys_01M9HMA6HJDRVP373T9XYK8R81",
           "style": "lateral",
-          "to": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1",
+          "to": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD",
           "type": "edge"
         }
       ],
       "camera": {
         "fit": [
-          "sys_01M9GFQ1XMMHXTAZNVAE407ZPB",
-          "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1"
+          "sys_01M9HMA6HJDRVP373T9XYK8R81",
+          "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD"
         ]
       },
       "card": {
@@ -69,19 +69,19 @@
         "title": "Lateral movement: WKS-FIN-07 \u2192 FS-01",
         "ttp": {
           "attack_id": "T1021.002",
-          "id": "ttp_01M9GFQ2KQQBVYGS3NH95KG8SA",
+          "id": "ttp_01M9HMA6Y1M0Z9P6JMV282H9A5",
           "key": "BLUE1-T4",
           "version": 1
         }
       },
       "elapsed_s": 0,
       "events": [
-        "evt_01M9GFQ2DMSFG4BJJHGY09X8ER"
+        "evt_01M9HMA6TGMMRMWQZF1NBG269X"
       ],
       "index": 1,
       "node_states": {
-        "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1": "compromised",
-        "sys_01M9GFQ1XMMHXTAZNVAE407ZPB": "touched"
+        "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD": "compromised",
+        "sys_01M9HMA6HJDRVP373T9XYK8R81": "touched"
       },
       "t": "2026-09-21T15:47:19Z"
     }
@@ -89,23 +89,23 @@
   "subnets": [
     {
       "band": "blue",
-      "cidr": "10.4.1.0/24",
-      "id": "sub_01M9GFQ1VFZP1T23ADDAY04WB7",
+      "cidr": "10.4.2.0/24",
+      "id": "sub_01M9HMA6GF0JDYABR3KM4ZDPNA",
       "is_blue": true,
-      "name": "Servers"
+      "name": "Finance workstations"
     },
     {
       "band": "blue",
-      "cidr": "10.4.2.0/24",
-      "id": "sub_01M9GFQ1VGC0KQC7QHK8M9BWSW",
+      "cidr": "10.4.1.0/24",
+      "id": "sub_01M9HMA6GFBHCRYD72BW4FJ1Y4",
       "is_blue": true,
-      "name": "Finance workstations"
+      "name": "Servers"
     }
   ],
   "tlp": "AMBER",
   "total_elapsed_s": 0,
   "trail_policy": "persist_faded",
-  "version_id": "ver_01M9GFQ2WNGYXN2NX66EXVEX5D",
+  "version_id": "ver_01M9HMA72ST0SBKMAE89BJ4EYF",
   "world": {
     "bands": [
       {

@@ -2,24 +2,24 @@
   "cluster_window_s": 0,
   "draft": false,
   "first_contact_step": null,
-  "generated_at": "2026-12-10T17:23:47.786649Z",
+  "generated_at": "2026-12-11T04:03:23.381957Z",
   "nodes": [
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1",
+      "id": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD",
       "kind": "host",
       "label": "FS-01",
       "role": "File server (finance share)",
       "runs_on_id": null,
       "subnet": "10.4.1.0/24",
-      "subnet_id": "sub_01M9GFQ1VFZP1T23ADDAY04WB7",
+      "subnet_id": "sub_01M9HMA6GFBHCRYD72BW4FJ1Y4",
       "x": 0.9025,
       "y": 0.724
     }
   ],
   "scope": {
-    "id": "ttp_01M9GFQ2M4528C4ZXJNXKJDPAP",
+    "id": "ttp_01M9HMA6Y9TG41Q05HBE2D3AS8",
     "kind": "ttp_report"
   },
   "static_edges": [],
@@ -27,15 +27,15 @@
     {
       "animations": [
         {
-          "event": "evt_01M9GFQ2E15S5MYVHMMYKTVN7W",
-          "node": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1",
+          "event": "evt_01M9HMA6TPDFQ2ZSHEPPYEJ6FQ",
+          "node": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD",
           "style": "execution",
           "type": "pulse"
         }
       ],
       "camera": {
         "fit": [
-          "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1"
+          "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD"
         ]
       },
       "card": {
@@ -54,18 +54,18 @@
         "title": "Code execution on FS-01",
         "ttp": {
           "attack_id": "T1560.001",
-          "id": "ttp_01M9GFQ2M4528C4ZXJNXKJDPAP",
+          "id": "ttp_01M9HMA6Y9TG41Q05HBE2D3AS8",
           "key": "BLUE1-T5",
           "version": 1
         }
       },
       "elapsed_s": 0,
       "events": [
-        "evt_01M9GFQ2E15S5MYVHMMYKTVN7W"
+        "evt_01M9HMA6TPDFQ2ZSHEPPYEJ6FQ"
       ],
       "index": 1,
       "node_states": {
-        "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1": "compromised"
+        "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD": "compromised"
       },
       "t": "2026-09-21T16:05:02Z"
     }
@@ -74,7 +74,7 @@
     {
       "band": "blue",
       "cidr": "10.4.1.0/24",
-      "id": "sub_01M9GFQ1VFZP1T23ADDAY04WB7",
+      "id": "sub_01M9HMA6GFBHCRYD72BW4FJ1Y4",
       "is_blue": true,
       "name": "Servers"
     }
@@ -82,7 +82,7 @@
   "tlp": "AMBER",
   "total_elapsed_s": 0,
   "trail_policy": "persist_faded",
-  "version_id": "ver_01M9GFQ2Y5DBWWV651Y97FMZHD",
+  "version_id": "ver_01M9HMA73J7A8JSTH9ZRY3SYBC",
   "world": {
     "bands": [
       {

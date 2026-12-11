@@ -1,1224 +1,1239 @@
 [
   {
     "action": "version.read",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:52.633710Z",
+    "created_at": "2026-12-11T04:03:27.246574Z",
     "detail": {},
-    "id": 173,
-    "target_id": "ver_01M9GFQ2Y5DBWWV651Y97FMZHD",
+    "id": 174,
+    "target_id": "ver_01M9HMA73J7A8JSTH9ZRY3SYBC",
     "target_type": "version"
   },
   {
     "action": "auth.login",
-    "actor_id": "usr_01M9GFQ1V9XSF2GDAMCHVFKKSR",
+    "actor_id": "usr_01M9HMA6G5WDV78QYPYN0KBBFB",
     "actor_kind": "user",
     "actor_name": "Admin",
-    "created_at": "2026-12-10T17:23:49.264961Z",
+    "created_at": "2026-12-11T04:03:24.358831Z",
+    "detail": {
+      "method": "local"
+    },
+    "id": 173,
+    "target_id": "usr_01M9HMA6G5WDV78QYPYN0KBBFB",
+    "target_type": "user"
+  },
+  {
+    "action": "auth.login",
+    "actor_id": "usr_01M9HMA6CT3BTNNEV1KGEXT37M",
+    "actor_kind": "user",
+    "actor_name": "Gus Adams",
+    "created_at": "2026-12-11T04:03:24.295588Z",
     "detail": {
       "method": "local"
     },
     "id": 172,
-    "target_id": "usr_01M9GFQ1V9XSF2GDAMCHVFKKSR",
+    "target_id": "usr_01M9HMA6CT3BTNNEV1KGEXT37M",
     "target_type": "user"
   },
   {
     "action": "auth.login",
-    "actor_id": "usr_01M9GFQ1Q438RTS4AKRCBQ0V0J",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
-    "actor_name": "Gus Adams",
-    "created_at": "2026-12-10T17:23:49.182288Z",
+    "actor_name": "Mara Okafor",
+    "created_at": "2026-12-11T04:03:24.231894Z",
     "detail": {
       "method": "local"
     },
     "id": 171,
-    "target_id": "usr_01M9GFQ1Q438RTS4AKRCBQ0V0J",
+    "target_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "target_type": "user"
   },
   {
     "action": "auth.login",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
-    "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:49.101495Z",
+    "actor_name": "Ian Walsh",
+    "created_at": "2026-12-11T04:03:24.170607Z",
     "detail": {
       "method": "local"
     },
     "id": 170,
-    "target_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "target_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "target_type": "user"
   },
   {
     "action": "auth.login",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
-    "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:49.016567Z",
+    "actor_name": "Lee Park",
+    "created_at": "2026-12-11T04:03:24.101425Z",
     "detail": {
       "method": "local"
     },
     "id": 169,
-    "target_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
-    "target_type": "user"
-  },
-  {
-    "action": "auth.login",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
-    "actor_kind": "user",
-    "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.923090Z",
-    "detail": {
-      "method": "local"
-    },
-    "id": 168,
-    "target_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "target_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "target_type": "user"
   },
   {
     "action": "plan.question_suggested",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:48.719517Z",
+    "created_at": "2026-12-11T04:03:23.962759Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
-    "id": 167,
-    "target_id": "pqn_01M9GFQ3VEWEQ8WJ8ED5PQ85SR",
+    "id": 168,
+    "target_id": "pqn_01M9HMA7NTGMG18D1AQJ6YD9ME",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_owner_set",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.717280Z",
+    "created_at": "2026-12-11T04:03:23.961734Z",
     "detail": {
-      "owner": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "owner": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
-    "id": 166,
-    "target_id": "pqn_01M9GFQ3V8ZKKJGS6BK49NTC94",
+    "id": 167,
+    "target_id": "pqn_01M9HMA7NQANMMM757F1S8TB87",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_added",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.713214Z",
+    "created_at": "2026-12-11T04:03:23.959886Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
-    "id": 165,
-    "target_id": "pqn_01M9GFQ3V8ZKKJGS6BK49NTC94",
+    "id": 166,
+    "target_id": "pqn_01M9HMA7NQANMMM757F1S8TB87",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_added",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.711999Z",
+    "created_at": "2026-12-11T04:03:23.959173Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
-    "id": 164,
-    "target_id": "pqn_01M9GFQ3V3YQ66JZ4SW4Z4B9H1",
+    "id": 165,
+    "target_id": "pqn_01M9HMA7NM4V2A04C5CJ9K01WA",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_answered",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.707212Z",
+    "created_at": "2026-12-11T04:03:23.956564Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
+    },
+    "id": 164,
+    "target_id": "pqn_01M9HMA7NG0M1KHFSZ7TZXPDYY",
+    "target_type": "plan_question"
+  },
+  {
+    "action": "plan.question_owner_set",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
+    "actor_kind": "user",
+    "actor_name": "Lee Park",
+    "created_at": "2026-12-11T04:03:23.954699Z",
+    "detail": {
+      "owner": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 163,
-    "target_id": "pqn_01M9GFQ3TNH5MNMHNR7V2MQWGS",
-    "target_type": "plan_question"
-  },
-  {
-    "action": "plan.question_owner_set",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
-    "actor_kind": "user",
-    "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.702061Z",
-    "detail": {
-      "owner": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
-    },
-    "id": 162,
-    "target_id": "pqn_01M9GFQ3TNH5MNMHNR7V2MQWGS",
+    "target_id": "pqn_01M9HMA7NG0M1KHFSZ7TZXPDYY",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_added",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.695498Z",
+    "created_at": "2026-12-11T04:03:23.953391Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
-    "id": 161,
-    "target_id": "pqn_01M9GFQ3TNH5MNMHNR7V2MQWGS",
+    "id": 162,
+    "target_id": "pqn_01M9HMA7NG0M1KHFSZ7TZXPDYY",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_owner_set",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.693082Z",
+    "created_at": "2026-12-11T04:03:23.952587Z",
     "detail": {
-      "owner": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "owner": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
-    "id": 160,
-    "target_id": "pqn_01M9GFQ3TBXBRQX6Y044QCZMGW",
+    "id": 161,
+    "target_id": "pqn_01M9HMA7ND4M2AYSE91NFQ8PP8",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_added",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.684478Z",
+    "created_at": "2026-12-11T04:03:23.949607Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
-    "id": 159,
-    "target_id": "pqn_01M9GFQ3TBXBRQX6Y044QCZMGW",
+    "id": 160,
+    "target_id": "pqn_01M9HMA7ND4M2AYSE91NFQ8PP8",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_reopened",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.682135Z",
+    "created_at": "2026-12-11T04:03:23.944230Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
-    "id": 158,
-    "target_id": "pqn_01M9GFQ3T10JDJ2NTTVW8BMTWD",
+    "id": 159,
+    "target_id": "pqn_01M9HMA7N4XH74VCNN6JMH1E58",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_answered",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.678774Z",
+    "created_at": "2026-12-11T04:03:23.942538Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
+    },
+    "id": 158,
+    "target_id": "pqn_01M9HMA7N4XH74VCNN6JMH1E58",
+    "target_type": "plan_question"
+  },
+  {
+    "action": "plan.question_owner_set",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
+    "actor_kind": "user",
+    "actor_name": "Lee Park",
+    "created_at": "2026-12-11T04:03:23.941699Z",
+    "detail": {
+      "owner": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 157,
-    "target_id": "pqn_01M9GFQ3T10JDJ2NTTVW8BMTWD",
+    "target_id": "pqn_01M9HMA7N4XH74VCNN6JMH1E58",
     "target_type": "plan_question"
   },
   {
-    "action": "plan.question_owner_set",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "action": "plan.question_added",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
-    "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.676706Z",
+    "actor_name": "Ian Walsh",
+    "created_at": "2026-12-11T04:03:23.940472Z",
     "detail": {
-      "owner": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 156,
-    "target_id": "pqn_01M9GFQ3T10JDJ2NTTVW8BMTWD",
+    "target_id": "pqn_01M9HMA7N4XH74VCNN6JMH1E58",
     "target_type": "plan_question"
   },
   {
-    "action": "plan.question_added",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "action": "plan.question_owner_set",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
-    "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.674419Z",
+    "actor_name": "Lee Park",
+    "created_at": "2026-12-11T04:03:23.939860Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "owner": "usr_01M9HMA60XZKG880PBHN5G4RG9",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 155,
-    "target_id": "pqn_01M9GFQ3T10JDJ2NTTVW8BMTWD",
-    "target_type": "plan_question"
-  },
-  {
-    "action": "plan.question_owner_set",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
-    "actor_kind": "user",
-    "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.672524Z",
-    "detail": {
-      "owner": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
-    },
-    "id": 154,
-    "target_id": "pqn_01M9GFQ3STAMPJENBHMSB0QAFS",
+    "target_id": "pqn_01M9HMA7N17J3R9J338MRQ3R20",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_added",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.667421Z",
+    "created_at": "2026-12-11T04:03:23.937777Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
-    "id": 153,
-    "target_id": "pqn_01M9GFQ3STAMPJENBHMSB0QAFS",
+    "id": 154,
+    "target_id": "pqn_01M9HMA7N17J3R9J338MRQ3R20",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_owner_set",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.665771Z",
+    "created_at": "2026-12-11T04:03:23.937120Z",
     "detail": {
-      "owner": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "owner": "usr_01M9HMA60XZKG880PBHN5G4RG9",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
+    },
+    "id": 153,
+    "target_id": "pqn_01M9HMA7MYBND94T55Q94ZN7HH",
+    "target_type": "plan_question"
+  },
+  {
+    "action": "plan.question_added",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
+    "actor_kind": "user",
+    "actor_name": "Mara Okafor",
+    "created_at": "2026-12-11T04:03:23.934793Z",
+    "detail": {
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 152,
-    "target_id": "pqn_01M9GFQ3SJHYXSXM4ETVMSW44S",
+    "target_id": "pqn_01M9HMA7MYBND94T55Q94ZN7HH",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_added",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.659866Z",
+    "created_at": "2026-12-11T04:03:23.932440Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "assumption": "pkn_01M9HMA7HNBAEGF4W8ZP9W9W6Y",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 151,
-    "target_id": "pqn_01M9GFQ3SJHYXSXM4ETVMSW44S",
-    "target_type": "plan_question"
-  },
-  {
-    "action": "plan.question_added",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
-    "actor_kind": "user",
-    "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.657854Z",
-    "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
-    },
-    "id": 150,
-    "target_id": "pqn_01M9GFQ3SFDWBYV6QCQP2JP15W",
+    "target_id": "pqn_01M9HMA7MWHG11FDA9WBPXNHXP",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_change_suggested",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.654745Z",
+    "created_at": "2026-12-11T04:03:23.930949Z",
     "detail": {
-      "change": "pqn_01M9GFQ3SBA2FMFGF8S36GE549",
+      "change": "pqn_01M9HMA7MSMB4ARPE9BHZKMR8Q",
       "fields": [
         "text"
       ],
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
+    },
+    "id": 150,
+    "target_id": "pqn_01M9HMA7MN8QK75T6X1CQG83CV",
+    "target_type": "plan_question"
+  },
+  {
+    "action": "plan.question_owner_set",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
+    "actor_kind": "user",
+    "actor_name": "Lee Park",
+    "created_at": "2026-12-11T04:03:23.927519Z",
+    "detail": {
+      "owner": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 149,
-    "target_id": "pqn_01M9GFQ3S03GZ9KVWVPJ8TNNMZ",
-    "target_type": "plan_question"
-  },
-  {
-    "action": "plan.question_owner_set",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
-    "actor_kind": "user",
-    "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.645392Z",
-    "detail": {
-      "owner": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
-    },
-    "id": 148,
-    "target_id": "pqn_01M9GFQ3S03GZ9KVWVPJ8TNNMZ",
+    "target_id": "pqn_01M9HMA7MN8QK75T6X1CQG83CV",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_added",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.641625Z",
+    "created_at": "2026-12-11T04:03:23.926195Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
+    },
+    "id": 148,
+    "target_id": "pqn_01M9HMA7MN8QK75T6X1CQG83CV",
+    "target_type": "plan_question"
+  },
+  {
+    "action": "plan.question_answered",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
+    "actor_kind": "user",
+    "actor_name": "Ian Walsh",
+    "created_at": "2026-12-11T04:03:23.925335Z",
+    "detail": {
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 147,
-    "target_id": "pqn_01M9GFQ3S03GZ9KVWVPJ8TNNMZ",
+    "target_id": "pqn_01M9HMA7MHX7PZ1V4VGQ1G0Q46",
     "target_type": "plan_question"
   },
   {
-    "action": "plan.question_answered",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "action": "plan.question_owner_set",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
-    "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.639570Z",
+    "actor_name": "Lee Park",
+    "created_at": "2026-12-11T04:03:23.923667Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "owner": "usr_01M9HMA60XZKG880PBHN5G4RG9",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 146,
-    "target_id": "pqn_01M9GFQ3RMW5D83YNZ3J44GG66",
+    "target_id": "pqn_01M9HMA7MHX7PZ1V4VGQ1G0Q46",
     "target_type": "plan_question"
   },
   {
-    "action": "plan.question_owner_set",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "action": "plan.question_added",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
-    "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.634245Z",
+    "actor_name": "Ian Walsh",
+    "created_at": "2026-12-11T04:03:23.922424Z",
     "detail": {
-      "owner": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 145,
-    "target_id": "pqn_01M9GFQ3RMW5D83YNZ3J44GG66",
+    "target_id": "pqn_01M9HMA7MHX7PZ1V4VGQ1G0Q46",
     "target_type": "plan_question"
   },
   {
-    "action": "plan.question_added",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "action": "plan.question_answered",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.630420Z",
+    "created_at": "2026-12-11T04:03:23.921601Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 144,
-    "target_id": "pqn_01M9GFQ3RMW5D83YNZ3J44GG66",
+    "target_id": "pqn_01M9HMA7MDE1SFD6HQ1DTE1RQW",
     "target_type": "plan_question"
   },
   {
-    "action": "plan.question_answered",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "action": "plan.question_owner_set",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
-    "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.628321Z",
+    "actor_name": "Lee Park",
+    "created_at": "2026-12-11T04:03:23.919670Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "owner": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 143,
-    "target_id": "pqn_01M9GFQ3RBHQA1NFSV6KRAAS86",
+    "target_id": "pqn_01M9HMA7MDE1SFD6HQ1DTE1RQW",
     "target_type": "plan_question"
   },
   {
-    "action": "plan.question_owner_set",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "action": "plan.question_added",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
-    "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.624289Z",
+    "actor_name": "Ian Walsh",
+    "created_at": "2026-12-11T04:03:23.918068Z",
     "detail": {
-      "owner": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 142,
-    "target_id": "pqn_01M9GFQ3RBHQA1NFSV6KRAAS86",
-    "target_type": "plan_question"
-  },
-  {
-    "action": "plan.question_added",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
-    "actor_kind": "user",
-    "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.621260Z",
-    "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
-    },
-    "id": 141,
-    "target_id": "pqn_01M9GFQ3RBHQA1NFSV6KRAAS86",
+    "target_id": "pqn_01M9HMA7MDE1SFD6HQ1DTE1RQW",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_owner_set",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.618347Z",
+    "created_at": "2026-12-11T04:03:23.917013Z",
     "detail": {
-      "owner": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "owner": "usr_01M9HMA60XZKG880PBHN5G4RG9",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
-    "id": 140,
-    "target_id": "pqn_01M9GFQ3R1MXWN7M0SKK6EB68T",
+    "id": 141,
+    "target_id": "pqn_01M9HMA7M9QR9AVYR0RDQGFHHE",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_added",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.612223Z",
+    "created_at": "2026-12-11T04:03:23.914341Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
-    "id": 139,
-    "target_id": "pqn_01M9GFQ3R1MXWN7M0SKK6EB68T",
+    "id": 140,
+    "target_id": "pqn_01M9HMA7M9QR9AVYR0RDQGFHHE",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_answered",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.608266Z",
+    "created_at": "2026-12-11T04:03:23.912526Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
-    "id": 138,
-    "target_id": "pqn_01M9GFQ3QJ2TY4Z0N4RN654JHW",
+    "id": 139,
+    "target_id": "pqn_01M9HMA7M13VVVZPT6WWRPTET0",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_owner_set",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.602585Z",
+    "created_at": "2026-12-11T04:03:23.910123Z",
     "detail": {
-      "owner": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "owner": "usr_01M9HMA60XZKG880PBHN5G4RG9",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
-    "id": 137,
-    "target_id": "pqn_01M9GFQ3QJ2TY4Z0N4RN654JHW",
+    "id": 138,
+    "target_id": "pqn_01M9HMA7M13VVVZPT6WWRPTET0",
     "target_type": "plan_question"
   },
   {
     "action": "plan.question_added",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.595341Z",
+    "created_at": "2026-12-11T04:03:23.907073Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
+    },
+    "id": 137,
+    "target_id": "pqn_01M9HMA7M13VVVZPT6WWRPTET0",
+    "target_type": "plan_question"
+  },
+  {
+    "action": "plan.tactic_not_expected",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
+    "actor_kind": "user",
+    "actor_name": "Ian Walsh",
+    "created_at": "2026-12-11T04:03:23.904757Z",
+    "detail": {
+      "reason": "The actor set up its servers and tools outside our network, where we have no logs.",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 136,
-    "target_id": "pqn_01M9GFQ3QJ2TY4Z0N4RN654JHW",
-    "target_type": "plan_question"
+    "target_id": "resource-development",
+    "target_type": "plan_tactic"
   },
   {
     "action": "plan.hypothesis_suggested",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.592510Z",
+    "created_at": "2026-12-11T04:03:23.897489Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 135,
-    "target_id": "phy_01M9GFQ3Q8QFZ33E8N4F77EZKE",
+    "target_id": "phy_01M9HMA7KPS4QENN7WP8NQMWYZ",
     "target_type": "plan_hypothesis"
   },
   {
     "action": "plan.hypothesis_added",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.582906Z",
+    "created_at": "2026-12-11T04:03:23.892516Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 134,
-    "target_id": "phy_01M9GFQ3Q5DFW2CPGH3CGBXY50",
+    "target_id": "phy_01M9HMA7KJM560YJ0JXPJ83FQ6",
     "target_type": "plan_hypothesis"
   },
   {
     "action": "plan.hypothesis_changed",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.580597Z",
+    "created_at": "2026-12-11T04:03:23.889478Z",
     "detail": {
       "fields": [
         "verdict"
       ],
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 133,
-    "target_id": "phy_01M9GFQ3Q0RDANVD38X2773J1W",
+    "target_id": "phy_01M9HMA7KCCZDCTS5G9Y9PZA1V",
     "target_type": "plan_hypothesis"
   },
   {
     "action": "plan.hypothesis_added",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.577715Z",
+    "created_at": "2026-12-11T04:03:23.885815Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 132,
-    "target_id": "phy_01M9GFQ3Q0RDANVD38X2773J1W",
+    "target_id": "phy_01M9HMA7KCCZDCTS5G9Y9PZA1V",
     "target_type": "plan_hypothesis"
   },
   {
     "action": "plan.hypothesis_changed",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.575941Z",
+    "created_at": "2026-12-11T04:03:23.884132Z",
     "detail": {
       "fields": [
         "verdict"
       ],
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 131,
-    "target_id": "phy_01M9GFQ3PVBWSS2H6EBXD4KZ6F",
+    "target_id": "phy_01M9HMA7K6HND1TTVM13CPT2C3",
     "target_type": "plan_hypothesis"
   },
   {
     "action": "plan.hypothesis_added",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.572811Z",
+    "created_at": "2026-12-11T04:03:23.880705Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 130,
-    "target_id": "phy_01M9GFQ3PVBWSS2H6EBXD4KZ6F",
+    "target_id": "phy_01M9HMA7K6HND1TTVM13CPT2C3",
     "target_type": "plan_hypothesis"
   },
   {
     "action": "plan.hypothesis_changed",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.570903Z",
+    "created_at": "2026-12-11T04:03:23.878398Z",
     "detail": {
       "fields": [
         "verdict"
       ],
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 129,
-    "target_id": "phy_01M9GFQ3PQXY6WFGRZV7FW28MA",
+    "target_id": "phy_01M9HMA7K18A48KJN9SJMP7WR6",
     "target_type": "plan_hypothesis"
   },
   {
     "action": "plan.hypothesis_added",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.568551Z",
+    "created_at": "2026-12-11T04:03:23.875439Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 128,
-    "target_id": "phy_01M9GFQ3PQXY6WFGRZV7FW28MA",
+    "target_id": "phy_01M9HMA7K18A48KJN9SJMP7WR6",
     "target_type": "plan_hypothesis"
   },
   {
     "action": "plan.hypothesis_change_suggested",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:48.566631Z",
+    "created_at": "2026-12-11T04:03:23.872847Z",
     "detail": {
-      "change": "phy_01M9GFQ3PMXED5Y83TSKJAXTY3",
+      "change": "phy_01M9HMA7JXAGTEZ4ZTP5BDP0P6",
       "fields": [
         "text"
       ],
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 127,
-    "target_id": "phy_01M9GFQ3PDHYT5EAW5PM39GXA8",
+    "target_id": "phy_01M9HMA7JPBGP4B7QV7RNW9R7P",
     "target_type": "plan_hypothesis"
   },
   {
     "action": "plan.hypothesis_added",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.558695Z",
+    "created_at": "2026-12-11T04:03:23.864355Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 126,
-    "target_id": "phy_01M9GFQ3PDHYT5EAW5PM39GXA8",
+    "target_id": "phy_01M9HMA7JPBGP4B7QV7RNW9R7P",
     "target_type": "plan_hypothesis"
   },
   {
     "action": "plan.hypothesis_added",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.557156Z",
+    "created_at": "2026-12-11T04:03:23.861664Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 125,
-    "target_id": "phy_01M9GFQ3PAD9JVGBAR4CJV3BFB",
+    "target_id": "phy_01M9HMA7JJTDYEGEG0E2GBJXDV",
     "target_type": "plan_hypothesis"
   },
   {
     "action": "plan.hypothesis_changed",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.554073Z",
+    "created_at": "2026-12-11T04:03:23.857638Z",
     "detail": {
       "fields": [
         "verdict"
       ],
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 124,
-    "target_id": "phy_01M9GFQ3P53H05G4E5EC03J849",
+    "target_id": "phy_01M9HMA7JCF2K9Y7R344KPRQAA",
     "target_type": "plan_hypothesis"
   },
   {
     "action": "plan.hypothesis_added",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.550999Z",
+    "created_at": "2026-12-11T04:03:23.853911Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 123,
-    "target_id": "phy_01M9GFQ3P53H05G4E5EC03J849",
+    "target_id": "phy_01M9HMA7JCF2K9Y7R344KPRQAA",
     "target_type": "plan_hypothesis"
   },
   {
     "action": "plan.hypothesis_changed",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.548793Z",
+    "created_at": "2026-12-11T04:03:23.851338Z",
     "detail": {
       "fields": [
         "verdict"
       ],
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 122,
-    "target_id": "phy_01M9GFQ3NVR1M0HVMT5TFC1JNZ",
+    "target_id": "phy_01M9HMA7HZKJS5DVY97139J3E6",
     "target_type": "plan_hypothesis"
   },
   {
     "action": "plan.hypothesis_added",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.542636Z",
+    "created_at": "2026-12-11T04:03:23.844412Z",
     "detail": {
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 121,
-    "target_id": "phy_01M9GFQ3NVR1M0HVMT5TFC1JNZ",
+    "target_id": "phy_01M9HMA7HZKJS5DVY97139J3E6",
     "target_type": "plan_hypothesis"
   },
   {
     "action": "plan.known_added",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.537690Z",
+    "created_at": "2026-12-11T04:03:23.838717Z",
     "detail": {
       "kind": "fact"
     },
     "id": 120,
-    "target_id": "pkn_01M9GFQ3NJJHMK8HK78P517QBZ",
+    "target_id": "pkn_01M9HMA7HRCK7RGHVE9HEKKDMW",
     "target_type": "plan_known"
   },
   {
     "action": "plan.known_added",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.530484Z",
+    "created_at": "2026-12-11T04:03:23.832669Z",
     "detail": {
       "kind": "assumption"
     },
     "id": 119,
-    "target_id": "pkn_01M9GFQ3NHEKTKGSK2Q276RF82",
+    "target_id": "pkn_01M9HMA7HR8JFZ1CY9SV0Q5FXP",
     "target_type": "plan_known"
   },
   {
     "action": "plan.known_added",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:48.528961Z",
+    "created_at": "2026-12-11T04:03:23.832033Z",
     "detail": {
       "kind": "fact"
     },
     "id": 118,
-    "target_id": "pkn_01M9GFQ3NGKD2Z7JXJ60F34WJV",
+    "target_id": "pkn_01M9HMA7HQWXFF9NFDQZMW4H8Y",
     "target_type": "plan_known"
   },
   {
     "action": "plan.known_added",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.528133Z",
+    "created_at": "2026-12-11T04:03:23.831372Z",
     "detail": {
       "kind": "fact"
     },
     "id": 117,
-    "target_id": "pkn_01M9GFQ3NF70Z64A1JPSR3PRF8",
+    "target_id": "pkn_01M9HMA7HP76XHK20F5X5PYDJS",
     "target_type": "plan_known"
   },
   {
     "action": "plan.known_added",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.527384Z",
+    "created_at": "2026-12-11T04:03:23.830563Z",
     "detail": {
       "kind": "assumption"
     },
     "id": 116,
-    "target_id": "pkn_01M9GFQ3NEC5BAC24MYWFNE06E",
+    "target_id": "pkn_01M9HMA7HPEJ9W1R6BFH5J5X6B",
     "target_type": "plan_known"
   },
   {
     "action": "plan.known_added",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.526585Z",
+    "created_at": "2026-12-11T04:03:23.829834Z",
     "detail": {
       "kind": "assumption"
     },
     "id": 115,
-    "target_id": "pkn_01M9GFQ3NE93W4H6GQR13W8EWC",
+    "target_id": "pkn_01M9HMA7HNBAEGF4W8ZP9W9W6Y",
     "target_type": "plan_known"
   },
   {
     "action": "plan.known_changed",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.524398Z",
+    "created_at": "2026-12-11T04:03:23.828465Z",
     "detail": {},
     "id": 114,
-    "target_id": "pkn_01M9GFQ3NBXVG5CKA34Y8Q3QDF",
+    "target_id": "pkn_01M9HMA7HFE8C8ZTBMN7YJKDK9",
     "target_type": "plan_known"
   },
   {
     "action": "plan.known_added",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.524395Z",
+    "created_at": "2026-12-11T04:03:23.824960Z",
     "detail": {
       "kind": "assumption"
     },
     "id": 113,
-    "target_id": "pkn_01M9GFQ3NBXVG5CKA34Y8Q3QDF",
+    "target_id": "pkn_01M9HMA7HFE8C8ZTBMN7YJKDK9",
     "target_type": "plan_known"
   },
   {
     "action": "plan.known_added",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.523216Z",
+    "created_at": "2026-12-11T04:03:23.823571Z",
     "detail": {
       "kind": "assumption"
     },
     "id": 112,
-    "target_id": "pkn_01M9GFQ3NAM9HZ0JRMDNMFW15C",
+    "target_id": "pkn_01M9HMA7HEZXKCT3QPB2K2HYTJ",
     "target_type": "plan_known"
   },
   {
     "action": "plan.known_added",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:48.522271Z",
+    "created_at": "2026-12-11T04:03:23.822533Z",
     "detail": {
       "kind": "fact"
     },
     "id": 111,
-    "target_id": "pkn_01M9GFQ3N9FE6MP8JDB7D26CXW",
+    "target_id": "pkn_01M9HMA7HEJAH7XR0DPC773868",
     "target_type": "plan_known"
   },
   {
     "action": "plan.known_added",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:48.521409Z",
+    "created_at": "2026-12-11T04:03:23.821680Z",
     "detail": {
       "kind": "fact"
     },
     "id": 110,
-    "target_id": "pkn_01M9GFQ3N8XJV3M2X4QMNPGBTC",
+    "target_id": "pkn_01M9HMA7HDD2YD0SZKMJD6EAZA",
     "target_type": "plan_known"
   },
   {
     "action": "plan.known_added",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.519982Z",
+    "created_at": "2026-12-11T04:03:23.820289Z",
     "detail": {
       "kind": "fact"
     },
     "id": 109,
-    "target_id": "pkn_01M9GFQ3N6EN121TB1R1YEQ3D1",
+    "target_id": "pkn_01M9HMA7HBJHAF0KVF4D6TJVVV",
     "target_type": "plan_known"
   },
   {
     "action": "plan.theory_suggested",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.516520Z",
+    "created_at": "2026-12-11T04:03:23.817054Z",
     "detail": {},
     "id": 108,
-    "target_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV",
+    "target_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ",
     "target_type": "workspace"
   },
   {
     "action": "plan.theory_changed",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.514254Z",
+    "created_at": "2026-12-11T04:03:23.814985Z",
     "detail": {},
     "id": 107,
-    "target_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV",
+    "target_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ",
     "target_type": "workspace"
   },
   {
     "action": "plan.theory_changed",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.511980Z",
+    "created_at": "2026-12-11T04:03:23.812488Z",
     "detail": {},
     "id": 106,
-    "target_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV",
+    "target_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ",
     "target_type": "workspace"
   },
   {
     "action": "plan.theory_changed",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.508997Z",
+    "created_at": "2026-12-11T04:03:23.809626Z",
     "detail": {},
     "id": 105,
-    "target_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV",
+    "target_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ",
     "target_type": "workspace"
   },
   {
     "action": "requirement.suggested",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.508995Z",
+    "created_at": "2026-12-11T04:03:23.809623Z",
     "detail": {},
     "id": 104,
-    "target_id": "req_01M9GFQ3MSPT4GN6SCB0EG263W",
+    "target_id": "req_01M9HMA7GXVF7BD4QW0C9N2RRG",
     "target_type": "requirement"
   },
   {
     "action": "requirement.answered",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.503784Z",
+    "created_at": "2026-12-11T04:03:23.804784Z",
     "detail": {
       "confidence": "medium",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 103,
-    "target_id": "req_01M9GFQ3MC5XTHSVTJ0A9CSCQ9",
+    "target_id": "req_01M9HMA7GH25KJYT42HNHN9TYF",
     "target_type": "requirement"
   },
   {
     "action": "requirement.created",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.501516Z",
+    "created_at": "2026-12-11T04:03:23.801695Z",
     "detail": {},
     "id": 102,
-    "target_id": "req_01M9GFQ3MM36V80SN8CY3CHM5N",
+    "target_id": "req_01M9HMA7GRGPHSH94FKFWDKE01",
     "target_type": "requirement"
   },
   {
     "action": "requirement.answered",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.500411Z",
+    "created_at": "2026-12-11T04:03:23.799911Z",
     "detail": {
       "confidence": "high",
       "workspace_id": null
     },
     "id": 101,
-    "target_id": "req_01M9GFQ3MH363724JG1KT9KCFA",
+    "target_id": "req_01M9HMA7GM9QC0VD73VPY2ER8H",
     "target_type": "requirement"
   },
   {
     "action": "requirement.created",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.497904Z",
+    "created_at": "2026-12-11T04:03:23.797699Z",
     "detail": {},
     "id": 100,
-    "target_id": "req_01M9GFQ3MH363724JG1KT9KCFA",
+    "target_id": "req_01M9HMA7GM9QC0VD73VPY2ER8H",
     "target_type": "requirement"
   },
   {
     "action": "requirement.created",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.496893Z",
+    "created_at": "2026-12-11T04:03:23.796684Z",
     "detail": {},
     "id": 99,
-    "target_id": "req_01M9GFQ3MC5XTHSVTJ0A9CSCQ9",
+    "target_id": "req_01M9HMA7GH25KJYT42HNHN9TYF",
     "target_type": "requirement"
   },
   {
     "action": "requirement.answered",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.491397Z",
+    "created_at": "2026-12-11T04:03:23.792599Z",
     "detail": {
       "confidence": "high",
       "workspace_id": null
     },
     "id": 98,
-    "target_id": "req_01M9GFQ3M6VWH6982VPP48RSQM",
+    "target_id": "req_01M9HMA7GDVJ68MCRFVDG70QK6",
     "target_type": "requirement"
   },
   {
     "action": "requirement.created",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:48.487550Z",
+    "created_at": "2026-12-11T04:03:23.789902Z",
     "detail": {},
     "id": 97,
-    "target_id": "req_01M9GFQ3M6VWH6982VPP48RSQM",
+    "target_id": "req_01M9HMA7GDVJ68MCRFVDG70QK6",
     "target_type": "requirement"
   },
   {
     "action": "investigation.created",
-    "actor_id": "usr_01M9GFQ1CN3X82BCRGYVXTHVT2",
+    "actor_id": "usr_01M9HMA64EDS1TWVFY9R4C3KH9",
     "actor_kind": "user",
     "actor_name": "Bob Reyes",
-    "created_at": "2026-12-10T17:23:48.475963Z",
+    "created_at": "2026-12-11T04:03:23.784797Z",
     "detail": {
       "title": "Unusual outbound DNS volume from WEB-01"
     },
     "id": 96,
-    "target_id": "inv_01M9GFQ3KR65X9YD50WTJNEV40",
+    "target_id": "inv_01M9HMA7G6BVDPSMAAXZZ1C4NB",
     "target_type": "investigation"
   },
   {
     "action": "question.answered",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:48.472718Z",
+    "created_at": "2026-12-11T04:03:23.783124Z",
     "detail": {},
     "id": 95,
-    "target_id": "qst_01M9GFQ3KPSKT06FCRDYASFS19",
+    "target_id": "qst_01M9HMA7G6J93XJYDH5H90HMXM",
     "target_type": "question"
   },
   {
     "action": "question.asked",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.472716Z",
+    "created_at": "2026-12-11T04:03:23.783123Z",
     "detail": {
       "for_kind": "intel",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 94,
-    "target_id": "qst_01M9GFQ3KPSKT06FCRDYASFS19",
+    "target_id": "qst_01M9HMA7G6J93XJYDH5H90HMXM",
     "target_type": "question"
   },
   {
     "action": "question.asked",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.470266Z",
+    "created_at": "2026-12-11T04:03:23.781986Z",
     "detail": {
       "for_kind": "team",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 93,
-    "target_id": "qst_01M9GFQ3KNXG6F251X64V2TZK6",
+    "target_id": "qst_01M9HMA7G507BP486ANQMNT6V1",
     "target_type": "question"
   },
   {
     "action": "question.asked",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.469488Z",
+    "created_at": "2026-12-11T04:03:23.781595Z",
     "detail": {
       "for_kind": "user",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 92,
-    "target_id": "qst_01M9GFQ3KM7PSNC4V15GE786EX",
+    "target_id": "qst_01M9HMA7G54VRXCQRWFB0WJ927",
     "target_type": "question"
   },
   {
     "action": "question.asked",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:48.468434Z",
+    "created_at": "2026-12-11T04:03:23.781100Z",
     "detail": {
       "for_kind": "team",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 91,
-    "target_id": "qst_01M9GFQ3KF1X9525672H2YCTNJ",
+    "target_id": "qst_01M9HMA7G2BW0NW82ZXF1JZ73Z",
     "target_type": "question"
   },
   {
     "action": "campaign.draft_requested",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.460801Z",
+    "created_at": "2026-12-11T04:03:23.777303Z",
     "detail": {},
     "id": 90,
-    "target_id": "cmp_01M9GFQ3HHNM38HS711JSFA147",
+    "target_id": "cmp_01M9HMA7EYJQZ4HGCA1RRH9KT3",
     "target_type": "campaign"
   },
   {
     "action": "campaign.created",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.460796Z",
+    "created_at": "2026-12-11T04:03:23.777301Z",
     "detail": {
       "boards": 3,
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 89,
-    "target_id": "cmp_01M9GFQ3HHNM38HS711JSFA147",
+    "target_id": "cmp_01M9HMA7EYJQZ4HGCA1RRH9KT3",
     "target_type": "campaign"
   },
   {
     "action": "link.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:48.395035Z",
+    "created_at": "2026-12-11T04:03:23.740042Z",
     "detail": {
       "relation": "same_campaign",
-      "to": "inv_01M9GFQ37PDHYTWBE1WR6FRAK4"
+      "to": "inv_01M9HMA79K8EN1JQ6C02HYDP07"
     },
     "id": 88,
-    "target_id": "inv_01M9GFQ2Z0H0A57JQFD8F0GB9B",
+    "target_id": "inv_01M9HMA742A7NA9MSJWE53G51Q",
     "target_type": "investigation"
   },
   {
     "action": "evidence.created",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.390720Z",
+    "created_at": "2026-12-11T04:03:23.736796Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ341B5SXPQ0TMK4KKTD0",
+      "investigation_id": "inv_01M9HMA76RZPGR9Q9WVHDGNWJX",
       "sha256": "55c0993b10902694fa22e1d54b7fba1f062cd0168c91e804b71033ec2b0b4a03",
       "size": 89
     },
     "id": 87,
-    "target_id": "ev_01M9GFQ3H4B733C0DQCAQ22AX6",
+    "target_id": "ev_01M9HMA7EQEMH8MNKPQB21DAP9",
     "target_type": "evidence"
   },
   {
     "action": "evidence.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:48.383115Z",
+    "created_at": "2026-12-11T04:03:23.731543Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ37PDHYTWBE1WR6FRAK4",
+      "investigation_id": "inv_01M9HMA79K8EN1JQ6C02HYDP07",
       "sha256": "2d505a5820308d65ea7085f60293e947d8436b83cccc37bed64f215d740603b1",
       "size": 91
     },
     "id": 86,
-    "target_id": "ev_01M9GFQ3GWHDX53GF5ZJ9SP5K2",
+    "target_id": "ev_01M9HMA7EHCKSAD4S9RJQA5PBR",
     "target_type": "evidence"
   },
   {
     "action": "evidence.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:48.373681Z",
+    "created_at": "2026-12-11T04:03:23.725474Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ2Z0H0A57JQFD8F0GB9B",
+      "investigation_id": "inv_01M9HMA742A7NA9MSJWE53G51Q",
       "sha256": "3458f4001b8154cc9815403a7306a1ec0e6018216cd53577ad61f59c80224295",
       "size": 86
     },
     "id": 85,
-    "target_id": "ev_01M9GFQ3GJFXWJ4YBHNR2ZCM5H",
+    "target_id": "ev_01M9HMA7EB57ACSVAA0R9XAS6M",
     "target_type": "evidence"
   },
   {
     "action": "cop.imported",
-    "actor_id": "usr_01M9GFQ1CN3X82BCRGYVXTHVT2",
+    "actor_id": "usr_01M9HMA64EDS1TWVFY9R4C3KH9",
     "actor_kind": "user",
     "actor_name": "Bob Reyes",
-    "created_at": "2026-12-10T17:23:48.363436Z",
+    "created_at": "2026-12-11T04:03:23.719296Z",
     "detail": {
       "created": 0,
       "kept_local": 0,
       "linked": 15,
       "updated": 0,
-      "workspace_id": "ws_01M9GFQ165P8466ADN8JJA76R5"
+      "workspace_id": "ws_01M9HMA5Z3QH5KWWDR6C4063XT"
     },
     "id": 84,
-    "target_id": "copr_01M9GFQ3CK9RM8DT8RJD0754B5",
+    "target_id": "copr_01M9HMA7CAHC5WAYCT3686TGE3",
     "target_type": "cop_release"
   },
   {
     "action": "cop.imported",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.347176Z",
+    "created_at": "2026-12-11T04:03:23.710128Z",
     "detail": {
       "created": 0,
       "kept_local": 0,
       "linked": 15,
       "updated": 0,
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     },
     "id": 83,
-    "target_id": "copr_01M9GFQ3CK9RM8DT8RJD0754B5",
+    "target_id": "copr_01M9HMA7CAHC5WAYCT3686TGE3",
     "target_type": "cop_release"
   },
   {
     "action": "cop.released",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.291059Z",
+    "created_at": "2026-12-11T04:03:23.681670Z",
     "detail": {
       "layers": [
         "baseline"
@@ -1227,1092 +1242,1092 @@
       "workspaces": 2
     },
     "id": 82,
-    "target_id": "copr_01M9GFQ3CK9RM8DT8RJD0754B5",
+    "target_id": "copr_01M9HMA7CAHC5WAYCT3686TGE3",
     "target_type": "cop_release"
   },
   {
     "action": "cop.built",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.231105Z",
+    "created_at": "2026-12-11T04:03:23.648423Z",
     "detail": {
       "links": 0,
       "subnets": 5,
       "systems": 15
     },
     "id": 81,
-    "target_id": "org_01M9GFQ13R0021023F7HWGEGEJ",
+    "target_id": "org_01M9HMA5XXHTXHBMF033X60TZM",
     "target_type": "organization"
   },
   {
     "action": "actor_brief.published",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.155433Z",
+    "created_at": "2026-12-11T04:03:23.611494Z",
     "detail": {
       "number": 1,
       "shared_with_teams": false,
       "tlp": "AMBER"
     },
     "id": 80,
-    "target_id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+    "target_id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
     "target_type": "threat_actor"
   },
   {
     "action": "evidence.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:48.100475Z",
+    "created_at": "2026-12-11T04:03:23.580286Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ37PDHYTWBE1WR6FRAK4",
+      "investigation_id": "inv_01M9HMA79K8EN1JQ6C02HYDP07",
       "sha256": "9a326c4058d5f12f8850585a8b6d83220a5051b076425e75f61f30a74482382d",
       "size": 87
     },
     "id": 79,
-    "target_id": "ev_01M9GFQ3802T0N6SM9ARZ8M7WA",
+    "target_id": "ev_01M9HMA79SWGZ04FP2ZK0TB5R8",
     "target_type": "evidence"
   },
   {
     "action": "investigation.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:48.089955Z",
+    "created_at": "2026-12-11T04:03:23.573383Z",
     "detail": {
       "title": "RDP from an operations workstation to WKS-HR-02"
     },
     "id": 78,
-    "target_id": "inv_01M9GFQ37PDHYTWBE1WR6FRAK4",
+    "target_id": "inv_01M9HMA79K8EN1JQ6C02HYDP07",
     "target_type": "investigation"
   },
   {
     "action": "ttp_report.forwarded",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.087044Z",
+    "created_at": "2026-12-11T04:03:23.571971Z",
     "detail": {
       "to": "management",
       "version": 1
     },
     "id": 77,
-    "target_id": "ttp_01M9GFQ35552ZYXA6HZMRFC1BA",
+    "target_id": "ttp_01M9HMA77DQSRNE1BGECZWGT0X",
     "target_type": "ttp_report"
   },
   {
     "action": "version.created",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:48.082558Z",
+    "created_at": "2026-12-11T04:03:23.569469Z",
     "detail": {
       "number": 1,
       "tlp": "RED",
-      "ttp_report_id": "ttp_01M9GFQ35552ZYXA6HZMRFC1BA"
+      "ttp_report_id": "ttp_01M9HMA77DQSRNE1BGECZWGT0X"
     },
     "id": 76,
-    "target_id": "ver_01M9GFQ37B9PAS3N1FCZ08GNKV",
+    "target_id": "ver_01M9HMA79DE4AQA4V2C6JM1VPB",
     "target_type": "version"
   },
   {
     "action": "ttp_report.claimed",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:48.054638Z",
+    "created_at": "2026-12-11T04:03:23.548078Z",
     "detail": {},
     "id": 75,
-    "target_id": "ttp_01M9GFQ35552ZYXA6HZMRFC1BA",
+    "target_id": "ttp_01M9HMA77DQSRNE1BGECZWGT0X",
     "target_type": "ttp_report"
   },
   {
     "action": "ttp_report.submitted",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.052720Z",
+    "created_at": "2026-12-11T04:03:23.544823Z",
     "detail": {},
     "id": 74,
-    "target_id": "ttp_01M9GFQ35552ZYXA6HZMRFC1BA",
+    "target_id": "ttp_01M9HMA77DQSRNE1BGECZWGT0X",
     "target_type": "ttp_report"
   },
   {
     "action": "action_request.endorsed",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:48.040690Z",
+    "created_at": "2026-12-11T04:03:23.527280Z",
     "detail": {},
     "id": 73,
-    "target_id": "ar_01M9GFQ360JDK8TP5Y0F518P53",
+    "target_id": "ar_01M9HMA77ZBPZ1HKTF1R909GZP",
     "target_type": "action_request"
   },
   {
     "action": "action_request.raised",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.036179Z",
+    "created_at": "2026-12-11T04:03:23.522647Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ341B5SXPQ0TMK4KKTD0",
+      "investigation_id": "inv_01M9HMA76RZPGR9Q9WVHDGNWJX",
       "urgency": "routine"
     },
     "id": 72,
-    "target_id": "ar_01M9GFQ360JDK8TP5Y0F518P53",
+    "target_id": "ar_01M9HMA77ZBPZ1HKTF1R909GZP",
     "target_type": "action_request"
   },
   {
     "action": "ttp_report.created",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:48.013118Z",
+    "created_at": "2026-12-11T04:03:23.506300Z",
     "detail": {
       "attack_id": "T1558.003",
-      "investigation_id": "inv_01M9GFQ341B5SXPQ0TMK4KKTD0"
+      "investigation_id": "inv_01M9HMA76RZPGR9Q9WVHDGNWJX"
     },
     "id": 71,
-    "target_id": "ttp_01M9GFQ35552ZYXA6HZMRFC1BA",
+    "target_id": "ttp_01M9HMA77DQSRNE1BGECZWGT0X",
     "target_type": "ttp_report"
   },
   {
     "action": "evidence.created",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:47.982472Z",
+    "created_at": "2026-12-11T04:03:23.488559Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ341B5SXPQ0TMK4KKTD0",
+      "investigation_id": "inv_01M9HMA76RZPGR9Q9WVHDGNWJX",
       "sha256": "7dcb722e8b908569a991357890155254976ffb9140e29a1e17dfa6a59d74b3c6",
       "size": 232
     },
     "id": 70,
-    "target_id": "ev_01M9GFQ34BY53S906FFN0EVNRC",
+    "target_id": "ev_01M9HMA76Y3XCFE84BZ84TRM6W",
     "target_type": "evidence"
   },
   {
     "action": "investigation.created",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:47.972774Z",
+    "created_at": "2026-12-11T04:03:23.481878Z",
     "detail": {
       "title": "Kerberoasting from WKS-FIN-03"
     },
     "id": 69,
-    "target_id": "inv_01M9GFQ341B5SXPQ0TMK4KKTD0",
+    "target_id": "inv_01M9HMA76RZPGR9Q9WVHDGNWJX",
     "target_type": "investigation"
   },
   {
     "action": "ttp_report.submitted",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:47.970196Z",
+    "created_at": "2026-12-11T04:03:23.480691Z",
     "detail": {},
     "id": 68,
-    "target_id": "ttp_01M9GFQ339HAV50ZRXVW84SMMW",
+    "target_id": "ttp_01M9HMA76B135JTGP6BMWWSGV4",
     "target_type": "ttp_report"
   },
   {
     "action": "ttp_report.created",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:47.953956Z",
+    "created_at": "2026-12-11T04:03:23.472210Z",
     "detail": {
       "attack_id": "T1110.003",
-      "investigation_id": "inv_01M9GFQ316MC5A6K504742B3XE"
+      "investigation_id": "inv_01M9HMA75BCCS66RSKGS3YDJ7F"
     },
     "id": 67,
-    "target_id": "ttp_01M9GFQ339HAV50ZRXVW84SMMW",
+    "target_id": "ttp_01M9HMA76B135JTGP6BMWWSGV4",
     "target_type": "ttp_report"
   },
   {
     "action": "evidence.created",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:47.892914Z",
+    "created_at": "2026-12-11T04:03:23.444226Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ316MC5A6K504742B3XE",
+      "investigation_id": "inv_01M9HMA75BCCS66RSKGS3YDJ7F",
       "sha256": "de45e79ae5ea4f5b481dbf751bd97185043e6c433d7fbcc00d889c79fe603bc7",
       "size": 276
     },
     "id": 66,
-    "target_id": "ev_01M9GFQ31HBJFBX9KA4F891VDM",
+    "target_id": "ev_01M9HMA75H8QR1V1DF0S1CCGJC",
     "target_type": "evidence"
   },
   {
     "action": "investigation.created",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:47.880493Z",
+    "created_at": "2026-12-11T04:03:23.436234Z",
     "detail": {
       "title": "Password spraying against the VPN gateway"
     },
     "id": 65,
-    "target_id": "inv_01M9GFQ316MC5A6K504742B3XE",
+    "target_id": "inv_01M9HMA75BCCS66RSKGS3YDJ7F",
     "target_type": "investigation"
   },
   {
     "action": "threat_actor.created",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:47.879093Z",
+    "created_at": "2026-12-11T04:03:23.435148Z",
     "detail": {
       "curation": "proposed"
     },
     "id": 64,
-    "target_id": "ta_01M9GFQ315GK1QE2GZ66ZKA0YW",
+    "target_id": "ta_01M9HMA75AZAN192DSDNDZC4RA",
     "target_type": "threat_actor"
   },
   {
     "action": "assistance.opened",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.877515Z",
+    "created_at": "2026-12-11T04:03:23.433930Z",
     "detail": {},
     "id": 63,
-    "target_id": "asr_01M9GFQ312R41V9NJTM0SZYDK1",
+    "target_id": "asr_01M9HMA7575JA7BBXE4H63Q6RJ",
     "target_type": "assistance_request"
   },
   {
     "action": "action_request.raised",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.871804Z",
+    "created_at": "2026-12-11T04:03:23.429208Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ2Z0H0A57JQFD8F0GB9B",
+      "investigation_id": "inv_01M9HMA742A7NA9MSJWE53G51Q",
       "urgency": "urgent"
     },
     "id": 62,
-    "target_id": "ar_01M9GFQ30WTB2GRBXR86Q9K1P7",
+    "target_id": "ar_01M9HMA753185KXBBDE2KR3WN4",
     "target_type": "action_request"
   },
   {
     "action": "ttp_report.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.858173Z",
+    "created_at": "2026-12-11T04:03:23.420763Z",
     "detail": {
       "attack_id": "T1053.005",
-      "investigation_id": "inv_01M9GFQ2Z0H0A57JQFD8F0GB9B"
+      "investigation_id": "inv_01M9HMA742A7NA9MSJWE53G51Q"
     },
     "id": 61,
-    "target_id": "ttp_01M9GFQ30B5PXM0K8V93TSS9ZY",
+    "target_id": "ttp_01M9HMA74SDF8QNRMPRV07W0ZF",
     "target_type": "ttp_report"
   },
   {
     "action": "evidence.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.821181Z",
+    "created_at": "2026-12-11T04:03:23.401854Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ2Z0H0A57JQFD8F0GB9B",
+      "investigation_id": "inv_01M9HMA742A7NA9MSJWE53G51Q",
       "sha256": "6ed4fe7096225e096e5986d5e5a1c610fc21ef34abe37fd98ca0dbddb85cb469",
       "size": 203
     },
     "id": 60,
-    "target_id": "ev_01M9GFQ2Z9N99K7Q1C7YBWZ037",
+    "target_id": "ev_01M9HMA747A90E1N1V8D8X4X4T",
     "target_type": "evidence"
   },
   {
     "action": "investigation.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.811362Z",
+    "created_at": "2026-12-11T04:03:23.395636Z",
     "detail": {
       "title": "Suspicious scheduled task on WKS-HR-02"
     },
     "id": 59,
-    "target_id": "inv_01M9GFQ2Z0H0A57JQFD8F0GB9B",
+    "target_id": "inv_01M9HMA742A7NA9MSJWE53G51Q",
     "target_type": "investigation"
   },
   {
     "action": "ttp_report.claimed",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.804834Z",
+    "created_at": "2026-12-11T04:03:23.391610Z",
     "detail": {},
     "id": 58,
-    "target_id": "ttp_01M9GFQ2MMBPY1GBKPBGX3P74E",
+    "target_id": "ttp_01M9HMA6YK9E9Z5BZ0BMTZ7EAC",
     "target_type": "ttp_report"
   },
   {
     "action": "ttp_report.submitted",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:47.802090Z",
+    "created_at": "2026-12-11T04:03:23.389845Z",
     "detail": {},
     "id": 57,
-    "target_id": "ttp_01M9GFQ2MMBPY1GBKPBGX3P74E",
+    "target_id": "ttp_01M9HMA6YK9E9Z5BZ0BMTZ7EAC",
     "target_type": "ttp_report"
   },
   {
     "action": "ttp_report.forwarded",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:47.791365Z",
+    "created_at": "2026-12-11T04:03:23.384000Z",
     "detail": {
       "to": "management",
       "version": 1
     },
     "id": 56,
-    "target_id": "ttp_01M9GFQ2M4528C4ZXJNXKJDPAP",
+    "target_id": "ttp_01M9HMA6Y9TG41Q05HBE2D3AS8",
     "target_type": "ttp_report"
   },
   {
     "action": "version.created",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:47.787686Z",
+    "created_at": "2026-12-11T04:03:23.382525Z",
     "detail": {
       "number": 1,
       "tlp": "AMBER",
-      "ttp_report_id": "ttp_01M9GFQ2M4528C4ZXJNXKJDPAP"
+      "ttp_report_id": "ttp_01M9HMA6Y9TG41Q05HBE2D3AS8"
     },
     "id": 55,
-    "target_id": "ver_01M9GFQ2Y5DBWWV651Y97FMZHD",
+    "target_id": "ver_01M9HMA73J7A8JSTH9ZRY3SYBC",
     "target_type": "version"
   },
   {
     "action": "ttp_report.claimed",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.761850Z",
+    "created_at": "2026-12-11T04:03:23.368696Z",
     "detail": {},
     "id": 54,
-    "target_id": "ttp_01M9GFQ2M4528C4ZXJNXKJDPAP",
+    "target_id": "ttp_01M9HMA6Y9TG41Q05HBE2D3AS8",
     "target_type": "ttp_report"
   },
   {
     "action": "ttp_report.submitted",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:47.759744Z",
+    "created_at": "2026-12-11T04:03:23.367582Z",
     "detail": {},
     "id": 53,
-    "target_id": "ttp_01M9GFQ2M4528C4ZXJNXKJDPAP",
+    "target_id": "ttp_01M9HMA6Y9TG41Q05HBE2D3AS8",
     "target_type": "ttp_report"
   },
   {
     "action": "version.accepted",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:47.748127Z",
+    "created_at": "2026-12-11T04:03:23.361511Z",
     "detail": {
       "number": 1,
-      "ttp_report_id": "ttp_01M9GFQ2KQQBVYGS3NH95KG8SA"
+      "ttp_report_id": "ttp_01M9HMA6Y1M0Z9P6JMV282H9A5"
     },
     "id": 52,
-    "target_id": "ver_01M9GFQ2WNGYXN2NX66EXVEX5D",
+    "target_id": "ver_01M9HMA72ST0SBKMAE89BJ4EYF",
     "target_type": "version"
   },
   {
     "action": "ttp_report.forwarded",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:47.742647Z",
+    "created_at": "2026-12-11T04:03:23.357893Z",
     "detail": {
       "to": "management",
       "version": 1
     },
     "id": 51,
-    "target_id": "ttp_01M9GFQ2KQQBVYGS3NH95KG8SA",
+    "target_id": "ttp_01M9HMA6Y1M0Z9P6JMV282H9A5",
     "target_type": "ttp_report"
   },
   {
     "action": "version.created",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:47.740007Z",
+    "created_at": "2026-12-11T04:03:23.356488Z",
     "detail": {
       "number": 1,
       "tlp": "AMBER",
-      "ttp_report_id": "ttp_01M9GFQ2KQQBVYGS3NH95KG8SA"
+      "ttp_report_id": "ttp_01M9HMA6Y1M0Z9P6JMV282H9A5"
     },
     "id": 50,
-    "target_id": "ver_01M9GFQ2WNGYXN2NX66EXVEX5D",
+    "target_id": "ver_01M9HMA72ST0SBKMAE89BJ4EYF",
     "target_type": "version"
   },
   {
     "action": "ttp_report.claimed",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.715011Z",
+    "created_at": "2026-12-11T04:03:23.343780Z",
     "detail": {},
     "id": 49,
-    "target_id": "ttp_01M9GFQ2KQQBVYGS3NH95KG8SA",
+    "target_id": "ttp_01M9HMA6Y1M0Z9P6JMV282H9A5",
     "target_type": "ttp_report"
   },
   {
     "action": "ttp_report.submitted",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:47.713329Z",
+    "created_at": "2026-12-11T04:03:23.342553Z",
     "detail": {},
     "id": 48,
-    "target_id": "ttp_01M9GFQ2KQQBVYGS3NH95KG8SA",
+    "target_id": "ttp_01M9HMA6Y1M0Z9P6JMV282H9A5",
     "target_type": "ttp_report"
   },
   {
     "action": "version.accepted",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:47.703019Z",
+    "created_at": "2026-12-11T04:03:23.336783Z",
     "detail": {
       "number": 1,
-      "ttp_report_id": "ttp_01M9GFQ2K3EFTGMXQG03Q4REWS"
+      "ttp_report_id": "ttp_01M9HMA6XRT98P076A28Z7CXB6"
     },
     "id": 47,
-    "target_id": "ver_01M9GFQ2V6NWNAVARQTEXBP0KC",
+    "target_id": "ver_01M9HMA71YKR7WQVY1206E0Z03",
     "target_type": "version"
   },
   {
     "action": "ttp_report.forwarded",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:47.696377Z",
+    "created_at": "2026-12-11T04:03:23.333691Z",
     "detail": {
       "to": "management",
       "version": 1
     },
     "id": 46,
-    "target_id": "ttp_01M9GFQ2K3EFTGMXQG03Q4REWS",
+    "target_id": "ttp_01M9HMA6XRT98P076A28Z7CXB6",
     "target_type": "ttp_report"
   },
   {
     "action": "version.created",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:47.693517Z",
+    "created_at": "2026-12-11T04:03:23.331987Z",
     "detail": {
       "number": 1,
       "tlp": "AMBER",
-      "ttp_report_id": "ttp_01M9GFQ2K3EFTGMXQG03Q4REWS"
+      "ttp_report_id": "ttp_01M9HMA6XRT98P076A28Z7CXB6"
     },
     "id": 45,
-    "target_id": "ver_01M9GFQ2V6NWNAVARQTEXBP0KC",
+    "target_id": "ver_01M9HMA71YKR7WQVY1206E0Z03",
     "target_type": "version"
   },
   {
     "action": "ttp_report.claimed",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.664990Z",
+    "created_at": "2026-12-11T04:03:23.316395Z",
     "detail": {},
     "id": 44,
-    "target_id": "ttp_01M9GFQ2K3EFTGMXQG03Q4REWS",
+    "target_id": "ttp_01M9HMA6XRT98P076A28Z7CXB6",
     "target_type": "ttp_report"
   },
   {
     "action": "ttp_report.submitted",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:47.663158Z",
+    "created_at": "2026-12-11T04:03:23.315152Z",
     "detail": {},
     "id": 43,
-    "target_id": "ttp_01M9GFQ2K3EFTGMXQG03Q4REWS",
+    "target_id": "ttp_01M9HMA6XRT98P076A28Z7CXB6",
     "target_type": "ttp_report"
   },
   {
     "action": "version.accepted",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:47.651707Z",
+    "created_at": "2026-12-11T04:03:23.307646Z",
     "detail": {
       "number": 1,
-      "ttp_report_id": "ttp_01M9GFQ2JNHHSFQ7735VJ7P4DK"
+      "ttp_report_id": "ttp_01M9HMA6XFP73MCG50KHC26YGB"
     },
     "id": 42,
-    "target_id": "ver_01M9GFQ2SK3JQEX8QHTSHBCQF1",
+    "target_id": "ver_01M9HMA711X7FAZZY1TRAEGRAK",
     "target_type": "version"
   },
   {
     "action": "ttp_report.forwarded",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:47.646330Z",
+    "created_at": "2026-12-11T04:03:23.304685Z",
     "detail": {
       "to": "management",
       "version": 1
     },
     "id": 41,
-    "target_id": "ttp_01M9GFQ2JNHHSFQ7735VJ7P4DK",
+    "target_id": "ttp_01M9HMA6XFP73MCG50KHC26YGB",
     "target_type": "ttp_report"
   },
   {
     "action": "version.created",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:47.643409Z",
+    "created_at": "2026-12-11T04:03:23.303024Z",
     "detail": {
       "number": 1,
       "tlp": "AMBER",
-      "ttp_report_id": "ttp_01M9GFQ2JNHHSFQ7735VJ7P4DK"
+      "ttp_report_id": "ttp_01M9HMA6XFP73MCG50KHC26YGB"
     },
     "id": 40,
-    "target_id": "ver_01M9GFQ2SK3JQEX8QHTSHBCQF1",
+    "target_id": "ver_01M9HMA711X7FAZZY1TRAEGRAK",
     "target_type": "version"
   },
   {
     "action": "ttp_report.claimed",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.610386Z",
+    "created_at": "2026-12-11T04:03:23.286674Z",
     "detail": {},
     "id": 39,
-    "target_id": "ttp_01M9GFQ2JNHHSFQ7735VJ7P4DK",
+    "target_id": "ttp_01M9HMA6XFP73MCG50KHC26YGB",
     "target_type": "ttp_report"
   },
   {
     "action": "ttp_report.submitted",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:47.607016Z",
+    "created_at": "2026-12-11T04:03:23.285382Z",
     "detail": {},
     "id": 38,
-    "target_id": "ttp_01M9GFQ2JNHHSFQ7735VJ7P4DK",
+    "target_id": "ttp_01M9HMA6XFP73MCG50KHC26YGB",
     "target_type": "ttp_report"
   },
   {
     "action": "version.accepted",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:47.593685Z",
+    "created_at": "2026-12-11T04:03:23.277101Z",
     "detail": {
       "number": 1,
-      "ttp_report_id": "ttp_01M9GFQ2HKW9RK7XHJZXH4MXSN"
+      "ttp_report_id": "ttp_01M9HMA6WYY9C3BV94HX5480ZR"
     },
     "id": 37,
-    "target_id": "ver_01M9GFQ2QBYKZNB51P0E9BDFTS",
+    "target_id": "ver_01M9HMA6ZY8H41CXWM645P11AA",
     "target_type": "version"
   },
   {
     "action": "ttp_report.forwarded",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:47.584190Z",
+    "created_at": "2026-12-11T04:03:23.272579Z",
     "detail": {
       "to": "management",
       "version": 1
     },
     "id": 36,
-    "target_id": "ttp_01M9GFQ2HKW9RK7XHJZXH4MXSN",
+    "target_id": "ttp_01M9HMA6WYY9C3BV94HX5480ZR",
     "target_type": "ttp_report"
   },
   {
     "action": "version.created",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:47.577767Z",
+    "created_at": "2026-12-11T04:03:23.269792Z",
     "detail": {
       "number": 1,
       "tlp": "AMBER",
-      "ttp_report_id": "ttp_01M9GFQ2HKW9RK7XHJZXH4MXSN"
+      "ttp_report_id": "ttp_01M9HMA6WYY9C3BV94HX5480ZR"
     },
     "id": 35,
-    "target_id": "ver_01M9GFQ2QBYKZNB51P0E9BDFTS",
+    "target_id": "ver_01M9HMA6ZY8H41CXWM645P11AA",
     "target_type": "version"
   },
   {
     "action": "ttp_report.claimed",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.521489Z",
+    "created_at": "2026-12-11T04:03:23.246025Z",
     "detail": {},
     "id": 34,
-    "target_id": "ttp_01M9GFQ2HKW9RK7XHJZXH4MXSN",
+    "target_id": "ttp_01M9HMA6WYY9C3BV94HX5480ZR",
     "target_type": "ttp_report"
   },
   {
     "action": "ttp_report.submitted",
-    "actor_id": "usr_01M9GFQ1AJ3HK5SK6DY7P7MCAM",
+    "actor_id": "usr_01M9HMA62QBWXQFT1JJ3JGN7EE",
     "actor_kind": "user",
     "actor_name": "Lee Park",
-    "created_at": "2026-12-10T17:23:47.517067Z",
+    "created_at": "2026-12-11T04:03:23.243810Z",
     "detail": {},
     "id": 33,
-    "target_id": "ttp_01M9GFQ2HKW9RK7XHJZXH4MXSN",
+    "target_id": "ttp_01M9HMA6WYY9C3BV94HX5480ZR",
     "target_type": "ttp_report"
   },
   {
     "action": "ttp_report.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.486005Z",
+    "created_at": "2026-12-11T04:03:23.224074Z",
     "detail": {
       "attack_id": "T1048",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D"
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ"
     },
     "id": 32,
-    "target_id": "ttp_01M9GFQ2MMBPY1GBKPBGX3P74E",
+    "target_id": "ttp_01M9HMA6YK9E9Z5BZ0BMTZ7EAC",
     "target_type": "ttp_report"
   },
   {
     "action": "ttp_report.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.465905Z",
+    "created_at": "2026-12-11T04:03:23.212679Z",
     "detail": {
       "attack_id": "T1560.001",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D"
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ"
     },
     "id": 31,
-    "target_id": "ttp_01M9GFQ2M4528C4ZXJNXKJDPAP",
+    "target_id": "ttp_01M9HMA6Y9TG41Q05HBE2D3AS8",
     "target_type": "ttp_report"
   },
   {
     "action": "ttp_report.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.456099Z",
+    "created_at": "2026-12-11T04:03:23.206038Z",
     "detail": {
       "attack_id": "T1021.002",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D"
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ"
     },
     "id": 30,
-    "target_id": "ttp_01M9GFQ2KQQBVYGS3NH95KG8SA",
+    "target_id": "ttp_01M9HMA6Y1M0Z9P6JMV282H9A5",
     "target_type": "ttp_report"
   },
   {
     "action": "ttp_report.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.440862Z",
+    "created_at": "2026-12-11T04:03:23.197992Z",
     "detail": {
       "attack_id": "T1071.001",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D"
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ"
     },
     "id": 29,
-    "target_id": "ttp_01M9GFQ2K3EFTGMXQG03Q4REWS",
+    "target_id": "ttp_01M9HMA6XRT98P076A28Z7CXB6",
     "target_type": "ttp_report"
   },
   {
     "action": "ttp_report.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.422080Z",
+    "created_at": "2026-12-11T04:03:23.189297Z",
     "detail": {
       "attack_id": "T1059.001",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D"
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ"
     },
     "id": 28,
-    "target_id": "ttp_01M9GFQ2JNHHSFQ7735VJ7P4DK",
+    "target_id": "ttp_01M9HMA6XFP73MCG50KHC26YGB",
     "target_type": "ttp_report"
   },
   {
     "action": "ttp_report.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.402593Z",
+    "created_at": "2026-12-11T04:03:23.178611Z",
     "detail": {
       "attack_id": "T1566.001",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D"
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ"
     },
     "id": 27,
-    "target_id": "ttp_01M9GFQ2HKW9RK7XHJZXH4MXSN",
+    "target_id": "ttp_01M9HMA6WYY9C3BV94HX5480ZR",
     "target_type": "ttp_report"
   },
   {
     "action": "observable.ioc",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.378229Z",
+    "created_at": "2026-12-11T04:03:23.165329Z",
     "detail": {
       "decision": "yes",
       "state": "yes"
     },
     "id": 26,
-    "target_id": "obs_01M9GFQ29XTD1R8RVTDTH6103J",
+    "target_id": "obs_01M9HMA6R8DBD3NSF2YAE68YDX",
     "target_type": "observable"
   },
   {
     "action": "observable.ioc",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.371839Z",
+    "created_at": "2026-12-11T04:03:23.162421Z",
     "detail": {
       "decision": "yes",
       "state": "yes"
     },
     "id": 25,
-    "target_id": "obs_01M9GFQ29TYP9XS03HG6B3PXJJ",
+    "target_id": "obs_01M9HMA6R6S2KGYT2RZ35X33XY",
     "target_type": "observable"
   },
   {
     "action": "observable.ioc",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.370034Z",
+    "created_at": "2026-12-11T04:03:23.161559Z",
     "detail": {
       "decision": "yes",
       "state": "yes"
     },
     "id": 24,
-    "target_id": "obs_01M9GFQ29EK27JCJXPTAJ28SFE",
+    "target_id": "obs_01M9HMA6R0HTW45QSFFDNW3AFA",
     "target_type": "observable"
   },
   {
     "action": "observable.ioc",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.368285Z",
+    "created_at": "2026-12-11T04:03:23.160620Z",
     "detail": {
       "decision": "yes",
       "state": "yes"
     },
     "id": 23,
-    "target_id": "obs_01M9GFQ296DHBDHD0ETM50D96Y",
+    "target_id": "obs_01M9HMA6QXGRH70DEEGMWKHM2T",
     "target_type": "observable"
   },
   {
     "action": "observable.ioc",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.366492Z",
+    "created_at": "2026-12-11T04:03:23.159738Z",
     "detail": {
       "decision": "yes",
       "state": "yes"
     },
     "id": 22,
-    "target_id": "obs_01M9GFQ29HXZ4NJ1RVAF1AFEST",
+    "target_id": "obs_01M9HMA6R2T3PNXRT4AD1S71V5",
     "target_type": "observable"
   },
   {
     "action": "observable.ioc",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.364643Z",
+    "created_at": "2026-12-11T04:03:23.158862Z",
     "detail": {
       "decision": "yes",
       "state": "yes"
     },
     "id": 21,
-    "target_id": "obs_01M9GFQ2A214HYQ9NAN1RFZCQJ",
+    "target_id": "obs_01M9HMA6RABETXVQZMC020EZBS",
     "target_type": "observable"
   },
   {
     "action": "observable.ioc",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.362448Z",
+    "created_at": "2026-12-11T04:03:23.157971Z",
     "detail": {
       "decision": "yes",
       "state": "yes"
     },
     "id": 20,
-    "target_id": "obs_01M9GFQ25PTBB53PJX27MCV035",
+    "target_id": "obs_01M9HMA6NK3V2T9BVSYK743Y5P",
     "target_type": "observable"
   },
   {
     "action": "observable.ioc",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.360777Z",
+    "created_at": "2026-12-11T04:03:23.156997Z",
     "detail": {
       "decision": "yes",
       "state": "yes"
     },
     "id": 19,
-    "target_id": "obs_01M9GFQ29QP13GCKK2YKXGQ2ZZ",
+    "target_id": "obs_01M9HMA6R4C7BTP07TKCB9CDVX",
     "target_type": "observable"
   },
   {
     "action": "observable.ioc",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.358087Z",
+    "created_at": "2026-12-11T04:03:23.155523Z",
     "detail": {
       "decision": "yes",
       "state": "yes"
     },
     "id": 18,
-    "target_id": "obs_01M9GFQ25ENT19EZRB2XB8ABXR",
+    "target_id": "obs_01M9HMA6NFQZ1MV3SYDS1N018G",
     "target_type": "observable"
   },
   {
     "action": "action_request.executed",
-    "actor_id": "usr_01M9GFQ1Q438RTS4AKRCBQ0V0J",
+    "actor_id": "usr_01M9HMA6CT3BTNNEV1KGEXT37M",
     "actor_kind": "user",
     "actor_name": "Gus Adams",
-    "created_at": "2026-12-10T17:23:47.354433Z",
+    "created_at": "2026-12-11T04:03:23.153316Z",
     "detail": {},
     "id": 17,
-    "target_id": "ar_01M9GFQ2G4NQ1YZ8GA690WH5DZ",
+    "target_id": "ar_01M9HMA6W1YH5YKC85TADM37WE",
     "target_type": "action_request"
   },
   {
     "action": "action_request.approved",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:47.342525Z",
+    "created_at": "2026-12-11T04:03:23.146591Z",
     "detail": {
       "authority": "delegated",
       "by_intel_lead": false,
       "narrowed": true
     },
     "id": 16,
-    "target_id": "ar_01M9GFQ2G4NQ1YZ8GA690WH5DZ",
+    "target_id": "ar_01M9HMA6W1YH5YKC85TADM37WE",
     "target_type": "action_request"
   },
   {
     "action": "action_request.endorsed",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.339522Z",
+    "created_at": "2026-12-11T04:03:23.143570Z",
     "detail": {},
     "id": 15,
-    "target_id": "ar_01M9GFQ2G4NQ1YZ8GA690WH5DZ",
+    "target_id": "ar_01M9HMA6W1YH5YKC85TADM37WE",
     "target_type": "action_request"
   },
   {
     "action": "action_request.raised",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.336134Z",
+    "created_at": "2026-12-11T04:03:23.139934Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "urgency": "urgent"
     },
     "id": 14,
-    "target_id": "ar_01M9GFQ2G4NQ1YZ8GA690WH5DZ",
+    "target_id": "ar_01M9HMA6W1YH5YKC85TADM37WE",
     "target_type": "action_request"
   },
   {
     "action": "action_request.executed",
-    "actor_id": "usr_01M9GFQ1Q438RTS4AKRCBQ0V0J",
+    "actor_id": "usr_01M9HMA6CT3BTNNEV1KGEXT37M",
     "actor_kind": "user",
     "actor_name": "Gus Adams",
-    "created_at": "2026-12-10T17:23:47.333257Z",
+    "created_at": "2026-12-11T04:03:23.137456Z",
     "detail": {},
     "id": 13,
-    "target_id": "ar_01M9GFQ2EY6QB8P3QDHSWN9NRT",
+    "target_id": "ar_01M9HMA6V8Y1ZQY21MZZG0HZ9K",
     "target_type": "action_request"
   },
   {
     "action": "action_request.approved",
-    "actor_id": "usr_01M9GFQ1JY6AMTRKHV218FWXVX",
+    "actor_id": "usr_01M9HMA69D3JQNFMHVX39CWNKY",
     "actor_kind": "user",
     "actor_name": "Mara Okafor",
-    "created_at": "2026-12-10T17:23:47.314801Z",
+    "created_at": "2026-12-11T04:03:23.126073Z",
     "detail": {
       "authority": "delegated",
       "by_intel_lead": false,
       "narrowed": false
     },
     "id": 12,
-    "target_id": "ar_01M9GFQ2EY6QB8P3QDHSWN9NRT",
+    "target_id": "ar_01M9HMA6V8Y1ZQY21MZZG0HZ9K",
     "target_type": "action_request"
   },
   {
     "action": "action_request.endorsed",
-    "actor_id": "usr_01M9GFQ1EPFSZ37B4HSQHX3TC7",
+    "actor_id": "usr_01M9HMA662WREZNXNT8470YSZW",
     "actor_kind": "user",
     "actor_name": "Ivy Chen",
-    "created_at": "2026-12-10T17:23:47.309003Z",
+    "created_at": "2026-12-11T04:03:23.122696Z",
     "detail": {},
     "id": 11,
-    "target_id": "ar_01M9GFQ2EY6QB8P3QDHSWN9NRT",
+    "target_id": "ar_01M9HMA6V8Y1ZQY21MZZG0HZ9K",
     "target_type": "action_request"
   },
   {
     "action": "action_request.raised",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.301590Z",
+    "created_at": "2026-12-11T04:03:23.116835Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "urgency": "urgent"
     },
     "id": 10,
-    "target_id": "ar_01M9GFQ2EY6QB8P3QDHSWN9NRT",
+    "target_id": "ar_01M9HMA6V8Y1ZQY21MZZG0HZ9K",
     "target_type": "action_request"
   },
   {
     "action": "evidence.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.102915Z",
+    "created_at": "2026-12-11T04:03:22.999812Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "sha256": "d3e3ce2e3adde3458d424760a64cbeacc9c1acacfa9310b3487e1e87905631a9",
       "size": 104
     },
     "id": 9,
-    "target_id": "ev_01M9GFQ28WK43DCZ28YNY735S8",
+    "target_id": "ev_01M9HMA6QMD1N0Y1FPP452BVZH",
     "target_type": "evidence"
   },
   {
     "action": "evidence.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.095547Z",
+    "created_at": "2026-12-11T04:03:22.993558Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "sha256": "adc10d6814ca43c62adbdbea130ed2c06d16032d84387c4373470cc323865dfa",
       "size": 152
     },
     "id": 8,
-    "target_id": "ev_01M9GFQ28N0B1DW8T39CE2JXP0",
+    "target_id": "ev_01M9HMA6QGJYM43845W7DYACRB",
     "target_type": "evidence"
   },
   {
     "action": "evidence.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.090187Z",
+    "created_at": "2026-12-11T04:03:22.988892Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "sha256": "fa8f857ff579712b52fed3a19fc59be951d46e6d944caa3d5f789f99063a42fa",
       "size": 118
     },
     "id": 7,
-    "target_id": "ev_01M9GFQ28G29QEAEKSEF8MTYRA",
+    "target_id": "ev_01M9HMA6QBBJ4F0KEAJ96X6RZS",
     "target_type": "evidence"
   },
   {
     "action": "evidence.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.084272Z",
+    "created_at": "2026-12-11T04:03:22.983663Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "sha256": "148e34eb817f4e4c14e5e3b559a8e9732a205fe21329893e0ea0110486f217f9",
       "size": 183
     },
     "id": 6,
-    "target_id": "ev_01M9GFQ28A19PA90RZKSKCQB54",
+    "target_id": "ev_01M9HMA6Q57MXEK2HM3HVEWHBB",
     "target_type": "evidence"
   },
   {
     "action": "evidence.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.078225Z",
+    "created_at": "2026-12-11T04:03:22.978204Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "sha256": "fe1ced3b581775b257faebc71faedace81953ec28a3d89188b2930420455414f",
       "size": 304
     },
     "id": 5,
-    "target_id": "ev_01M9GFQ283EAMNTFQQB0ZM7HTS",
+    "target_id": "ev_01M9HMA6Q05CPYC679X9VY1DHM",
     "target_type": "evidence"
   },
   {
     "action": "evidence.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.067027Z",
+    "created_at": "2026-12-11T04:03:22.971691Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "sha256": "8e7a3058b8ad0afa863fbff85d05c52955deb36e1f2c835c8cab47395fbc3bb5",
       "size": 311
     },
     "id": 4,
-    "target_id": "ev_01M9GFQ27R14A6D61QJE56CSB8",
+    "target_id": "ev_01M9HMA6PSQJS797914VC9PE8S",
     "target_type": "evidence"
   },
   {
     "action": "evidence.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.057544Z",
+    "created_at": "2026-12-11T04:03:22.965106Z",
     "detail": {
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "sha256": "8b30ee87e7dffad23ba28d3aeb2cc8a486bd93f33c44991e6d2a1f124a7f125b",
       "size": 190
     },
     "id": 3,
-    "target_id": "ev_01M9GFQ27EJH7BGK3PXZ9ZC2C7",
+    "target_id": "ev_01M9HMA6PJF1Q1CS74Z3H00K66",
     "target_type": "evidence"
   },
   {
     "action": "investigation.created",
-    "actor_id": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+    "actor_id": "usr_01M9HMA60XZKG880PBHN5G4RG9",
     "actor_kind": "user",
     "actor_name": "Alice Hunter",
-    "created_at": "2026-12-10T17:23:47.024687Z",
+    "created_at": "2026-12-11T04:03:22.942723Z",
     "detail": {
       "title": "Finance workstation beaconing to cdn-update-service[.]net"
     },
     "id": 2,
-    "target_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+    "target_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
     "target_type": "investigation"
   },
   {
     "action": "threat_actor.created",
-    "actor_id": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+    "actor_id": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
     "actor_kind": "user",
     "actor_name": "Ian Walsh",
-    "created_at": "2026-12-10T17:23:47.017448Z",
+    "created_at": "2026-12-11T04:03:22.939854Z",
     "detail": {
       "curation": "curated"
     },
     "id": 1,
-    "target_id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+    "target_id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
     "target_type": "threat_actor"
   }
 ]

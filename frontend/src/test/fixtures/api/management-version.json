@@ -16,8 +16,8 @@
     "observables": 4,
     "systems": 1
   },
-  "created_at": "2026-12-10T17:23:47.781656Z",
-  "created_by": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+  "created_at": "2026-12-11T04:03:23.378591Z",
+  "created_by": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
   "created_by_name": "Ian Walsh",
   "event_count": 1,
   "first_seen": "2026-09-21T16:05:02Z",
@@ -36,13 +36,13 @@
         "observables": 4,
         "systems": 1
       },
-      "created_at": "2026-12-10T17:23:47.781656Z",
-      "created_by": "usr_01M9GFQ1GSF3R7C8DKZFTE9JWB",
+      "created_at": "2026-12-11T04:03:23.378591Z",
+      "created_by": "usr_01M9HMA67QH1Z9CH0H95GAK58M",
       "created_by_name": "Ian Walsh",
       "event_count": 1,
       "first_seen": "2026-09-21T16:05:02Z",
-      "id": "ver_01M9GFQ2Y5DBWWV651Y97FMZHD",
-      "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "id": "ver_01M9HMA73J7A8JSTH9ZRY3SYBC",
+      "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "key": "BLUE1-T5",
       "last_seen": "2026-09-21T16:05:02Z",
       "management_text": "The attacker packed the finance share into a password-protected archive.",
@@ -59,7 +59,7 @@
           "band": "blue",
           "label": "FS-01",
           "role": "target",
-          "system_id": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1"
+          "system_id": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD"
         }
       ],
       "technique": {
@@ -72,23 +72,23 @@
       },
       "threat_actor": {
         "curation": "curated",
-        "id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+        "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
         "is_default": false,
         "kind": "cluster",
         "name": "INVOICE SPIDER"
       },
-      "threat_actor_id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+      "threat_actor_id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
       "title": "BLUE1-T5 Archive via Utility on FS-01",
       "tlp": "AMBER",
-      "ttp_report_id": "ttp_01M9GFQ2M4528C4ZXJNXKJDPAP",
-      "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV"
+      "ttp_report_id": "ttp_01M9HMA6Y9TG41Q05HBE2D3AS8",
+      "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ"
     }
   ],
-  "id": "ver_01M9GFQ2Y5DBWWV651Y97FMZHD",
-  "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+  "id": "ver_01M9HMA73J7A8JSTH9ZRY3SYBC",
+  "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
   "investigations": [
     {
-      "id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "number": 1,
       "status": "open",
       "title": "Finance workstation beaconing to cdn-update-service[.]net"
@@ -123,17 +123,17 @@
         "action_request_id": null,
         "card_id": null,
         "confidence": "high",
-        "created_at": "2026-12-10T17:23:47.265201Z",
-        "created_by": "usr_01M9GFQ18C1QQRBF3HANE7SCK3",
+        "created_at": "2026-12-11T04:03:23.094737Z",
+        "created_by": "usr_01M9HMA60XZKG880PBHN5G4RG9",
         "created_by_name": null,
         "created_via": "seed",
         "description_analyst": "7z.exe archived D:\\Shares\\Finance into c:\\programdata\\f.7z with a password.",
         "description_management": "The attacker packed the finance share into a password-protected archive.",
         "evidence_ids": [
-          "ev_01M9GFQ28N0B1DW8T39CE2JXP0"
+          "ev_01M9HMA6QGJYM43845W7DYACRB"
         ],
-        "id": "evt_01M9GFQ2E15S5MYVHMMYKTVN7W",
-        "investigation_id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+        "id": "evt_01M9HMA6TPDFQ2ZSHEPPYEJ6FQ",
+        "investigation_id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
         "kind": "execution",
         "observables": [],
         "occurred_at": "2026-09-21T16:05:02Z",
@@ -141,7 +141,7 @@
         "principal": {
           "ioc": "unassessed",
           "label": "DOMAIN\\user",
-          "observable_id": "obs_01M9GFQ294Q0E2HX3593SS20KP",
+          "observable_id": "obs_01M9HMA6QW0ARH2TY3DVMYWCF7",
           "subtype": "domain_account",
           "type": "user",
           "value": "CORP\\j.moreno"
@@ -152,10 +152,10 @@
           "band": "blue",
           "kind": "host",
           "label": "FS-01",
-          "system_id": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1"
+          "system_id": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD"
         },
-        "target_system_id": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1",
-        "updated_at": "2026-12-10T17:23:47.264766Z"
+        "target_system_id": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD",
+        "updated_at": "2026-12-11T04:03:23.094513Z"
       }
     ],
     "evidence": [],
@@ -173,7 +173,7 @@
             "kind": "host",
             "label": "FS-01",
             "role": "target",
-            "system_id": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1"
+            "system_id": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD"
           }
         ]
       },
@@ -196,7 +196,7 @@
         "values": [
           {
             "ioc": "unassessed",
-            "observable_id": "obs_01M9GFQ2ABGE23NY1QC5G3Z4A3",
+            "observable_id": "obs_01M9HMA6RFDQHD7E77EJWAN6AW",
             "subtype": "image",
             "type": "process",
             "value": "7z.exe"
@@ -213,7 +213,7 @@
         "values": [
           {
             "ioc": "unassessed",
-            "observable_id": "obs_01M9GFQ2ADMVNYFPRX4AX75Q8Q",
+            "observable_id": "obs_01M9HMA6RH2NM8YP0RCCY01M4N",
             "subtype": "filename",
             "type": "file",
             "value": "f.7z"
@@ -260,16 +260,16 @@
       }
     ],
     "first_seen": "2026-09-21T16:05:02Z",
-    "id": "ttp_01M9GFQ2M4528C4ZXJNXKJDPAP",
+    "id": "ttp_01M9HMA6Y9TG41Q05HBE2D3AS8",
     "intel_assessment": "",
     "investigation": {
-      "id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+      "id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
       "number": 1,
       "title": "Finance workstation beaconing to cdn-update-service[.]net"
     },
     "investigations": [
       {
-        "id": "inv_01M9GFQ267Y6T9NA06EKN2WH6D",
+        "id": "inv_01M9HMA6NVN9KW7YFW2X9ZSZMJ",
         "number": 1,
         "status": "open",
         "title": "Finance workstation beaconing to cdn-update-service[.]net"
@@ -285,7 +285,7 @@
         "field_label": "Supporting observable",
         "ioc": "unassessed",
         "label": "Hostname",
-        "observable_id": "obs_01M9GFQ1WC8W2868YX0AY7A9D2",
+        "observable_id": "obs_01M9HMA6GYB2W5KVW912NM029H",
         "subtype": "hostname",
         "type": "host",
         "value": "FS-01"
@@ -295,7 +295,7 @@
         "field_label": "Supporting observable",
         "ioc": "unassessed",
         "label": "DOMAIN\\user",
-        "observable_id": "obs_01M9GFQ294Q0E2HX3593SS20KP",
+        "observable_id": "obs_01M9HMA6QW0ARH2TY3DVMYWCF7",
         "subtype": "domain_account",
         "type": "user",
         "value": "CORP\\j.moreno"
@@ -305,7 +305,7 @@
         "field_label": "Archive file",
         "ioc": "unassessed",
         "label": "File name",
-        "observable_id": "obs_01M9GFQ2ADMVNYFPRX4AX75Q8Q",
+        "observable_id": "obs_01M9HMA6RH2NM8YP0RCCY01M4N",
         "subtype": "filename",
         "type": "file",
         "value": "f.7z"
@@ -315,7 +315,7 @@
         "field_label": "Archiver",
         "ioc": "unassessed",
         "label": "Process image",
-        "observable_id": "obs_01M9GFQ2ABGE23NY1QC5G3Z4A3",
+        "observable_id": "obs_01M9HMA6RFDQHD7E77EJWAN6AW",
         "subtype": "image",
         "type": "process",
         "value": "7z.exe"
@@ -329,7 +329,7 @@
         "label": "FS-01",
         "role": "target",
         "role_label": "Where the archive was made",
-        "system_id": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1"
+        "system_id": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD"
       }
     ],
     "tactic": "collection",
@@ -346,7 +346,7 @@
     },
     "threat_actor": {
       "curation": "curated",
-      "id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+      "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
       "is_default": false,
       "kind": "cluster",
       "name": "INVOICE SPIDER"
@@ -354,7 +354,7 @@
     "title": "Archive via Utility on FS-01",
     "waived_gaps": [],
     "workspace": {
-      "id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV",
+      "id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ",
       "name": "Blue team 1"
     }
   },
@@ -364,7 +364,7 @@
       "band": "blue",
       "label": "FS-01",
       "role": "target",
-      "system_id": "sys_01M9GFQ1WA4EP7F8GFYC0T2BF1"
+      "system_id": "sys_01M9HMA6GX4BBXAQ44DDJ7GDZD"
     }
   ],
   "technique": {
@@ -377,16 +377,16 @@
   },
   "threat_actor": {
     "curation": "curated",
-    "id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+    "id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
     "is_default": false,
     "kind": "cluster",
     "name": "INVOICE SPIDER"
   },
-  "threat_actor_id": "ta_01M9GFQ260KZNSW1E5MDSM3S7J",
+  "threat_actor_id": "ta_01M9HMA6NQQ4GQK59FYD7VYEXF",
   "title": "BLUE1-T5 Archive via Utility on FS-01",
   "tlp": "AMBER",
-  "ttp_report_id": "ttp_01M9GFQ2M4528C4ZXJNXKJDPAP",
+  "ttp_report_id": "ttp_01M9HMA6Y9TG41Q05HBE2D3AS8",
   "ttp_status": "with_management",
-  "workspace_id": "ws_01M9GFQ165ZFPJR1G4MAPFA6XV",
+  "workspace_id": "ws_01M9HMA5Z30DCKN9SNDRC2NCHZ",
   "workspace_name": "Blue team 1"
 }
