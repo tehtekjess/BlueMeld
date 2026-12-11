@@ -24,6 +24,7 @@ from ..boards.models import Technique
 from ..core.models import CoachMode, Organization, Workspace
 from . import guard
 from .adapter import Adapter, ChatMessage, ModelDisabled, ModelError, Result
+from .coach_asking import EMPTY_ANSWER, broken_rules
 from .coach_runs import count_only_if_answered, record_model
 from .guard import PLAN_REF, REMOVED_LINE, WITHHELD, GuardHit, GuardResult
 from .models import AgentMessage, AgentStatus, CoachTrigger
@@ -34,8 +35,6 @@ from .plan_records import CoachObservation, PlanReviewRecord
 from .redaction import Redactor
 from .routing import MODELS_SETTING
 
-MAX_BROKEN_RULES_NAMED: Final = 6
-EMPTY_ANSWER: Final = "the model's answer was empty"
 NO_MODEL: Final = "no model could be asked under the organization's model policy"
 
 
@@ -161,7 +160,7 @@ def _ask(db: Session, run: AgentMessage, *, org: Organization, guarded: _Guarded
     retry: list[ChatMessage] = [
         *msgs,
         {"role": "assistant", "content": asker.red.redact(_as_text(asker.kind, texts))},
-        {"role": "user", "content": _broken_rules(guarded.hits)},
+        {"role": "user", "content": broken_rules(guarded.hits, asker.red)},
     ]
     texts, run.model = asker.answer(retry)  # the answer kept is this one's
     results = guarded.caught(texts)
@@ -169,14 +168,6 @@ def _ask(db: Session, run: AgentMessage, *, org: Organization, guarded: _Guarded
         return texts
     guarded.redacted = True
     return [guard.redact(guarded.mode, text, result) for text, result in zip(texts, results)]
-
-
-def _broken_rules(hits: Sequence[GuardHit]) -> str:
-    return (
-        "Your previous answer broke these rules: "
-        + "; ".join(f"{h['rule']} ({h['match']})" for h in hits[:MAX_BROKEN_RULES_NAMED])
-        + ". Answer again without breaking them."
-    )
 
 
 def _as_text(kind: _Kind, texts: Sequence[str]) -> str:

@@ -30,13 +30,13 @@ from ..plan.rows import Parts, parts_of
 from ..plan.suggested import ItemState
 from ..requirements import service as requirements
 from ..requirements.models import Requirement
+from .coach_asking import MAX_QUESTION_CHARS
 from .context import CoachContext
 from .plan_records import CheckKind, PlanCheck
 from .wrapping import question, untrusted
 
 MAX_PLAN_CHARS: Final = 40_000
 MAX_TECH_FIELD_CHARS: Final = 300
-MAX_QUESTION_CHARS: Final = 4000
 ELLIPSIS: Final = "…"
 # The checks about a tactic, which name it and its count of TTP reports.
 TACTIC_CHECKS: Final = frozenset({CheckKind.TACTIC_REPORTS, CheckKind.TACTIC_NOT_EXPECTED_REPORTS})

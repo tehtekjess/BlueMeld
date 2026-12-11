@@ -29,6 +29,7 @@ from ..integrations.outbox import enqueue
 from .adapter import models_usable
 from .allowance import limit, used_up, used_up_message
 from .coach import RATE_LIMIT_PER_10_MIN, RATE_LIMIT_WINDOW, team_coach_mode
+from .coach_asking import MAX_QUESTION_CHARS
 from .coach_status import BUSY, CoachSource, busy_run, source_of
 from .models import AgentMessage, AgentName, AgentStatus, CoachTrigger
 from .plan_checks import plan_checks
@@ -37,7 +38,6 @@ from .plan_records import PlanReviewRecord
 # The job that asks a model about a team's plan.
 PLAN_COACH_JOB: Final = "plan_coach"
 PLAN_TRIGGERS: Final = (CoachTrigger.PLAN_REVIEW, CoachTrigger.PLAN_ASK)
-MAX_QUESTION_CHARS: Final = 4000
 ONLY_PEOPLE: Final = "Only a person asks the coach"
 RATE_LIMITED: Final = "The coach is rate limited on this plan; try again in a few minutes"
 NEEDS_MODEL: Final = "Asking the coach needs a model, and none is available under this organization's model policy"

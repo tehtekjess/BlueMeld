@@ -354,3 +354,22 @@ def test_personal_data_is_redacted_on_the_way_to_the_model_and_put_back(org, cla
 
     assert "cfo@example.com" not in _prompt(claude) and "<EMAIL_1>" in _prompt(claude)
     assert run["answer"] == "- Who else did cfo@example.com write to?"
+
+
+def test_the_rules_named_for_the_second_answer_keep_personal_data_redacted(org, claude):
+    """Regression: the guard reads the answer with personal data put back, and the rules named for the second answer
+    quoted what it caught as it read it, so the retry sent the model the personal data redaction kept from it."""
+    set_org(org, coach_mode="operational", pii_redaction=True)
+    org.mgmt.ok("put", plan_url(org, "/theory"), json={"text": "It began with mail to cfo@example.com"})
+    h = added(org.mgmt, org)
+
+    _answered(
+        org,
+        claude,
+        "- The attacker used <EMAIL_1> to send the lure.",
+        f"- The attacker used <EMAIL_1> to send the lure [{h['id']}].",
+    )
+
+    retry = claude.bodies[1]["messages"]
+    assert "unevidenced_finding (- The attacker used <EMAIL_1> to send the lure.)" in retry[2]["content"]
+    assert "cfo@example.com" not in str(claude.bodies[1])

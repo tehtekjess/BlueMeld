@@ -8,7 +8,7 @@ allowance only if a model was asked (`coach_runs.record_model`, `count_only_if_a
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from datetime import timedelta
 from http import HTTPStatus
@@ -29,6 +29,7 @@ from ..ttp.models import TTPReport
 from . import guard
 from .adapter import Adapter, ChatMessage, ModelDisabled, ModelError, models_usable
 from .allowance import limit, used_up, used_up_message
+from .coach_asking import EMPTY_ANSWER, MAX_QUESTION_CHARS, broken_rules
 from .coach_runs import Answer, CoachJob, Exchange, count_only_if_answered, log_exchange, record_model
 from .coach_status import BUSY, CoachSource, busy_run, source_of
 from .context import coach_context
@@ -46,9 +47,6 @@ RATE_LIMIT_WINDOW: Final = timedelta(minutes=10)
 TRIGGERS: Final = tuple(CoachTrigger)
 # A person asked for these; when the coach can't run, they are told why. Other triggers are skipped quietly.
 EXPLICIT_TRIGGERS: Final = frozenset({CoachTrigger.ON_DEMAND, CoachTrigger.REWRITE})
-MAX_QUESTION_CHARS: Final = 4000
-MAX_BROKEN_RULES_NAMED: Final = 6
-EMPTY_ANSWER: Final = "the model's answer was empty"
 GAVE_UP: Final = "The coach's job failed for good, so the coach never answered"
 # The organization setting that shows the team why the question bank asked each question (SPEC 5).
 SHOW_REASONS_SETTING: Final = "coach_show_reasons"
@@ -349,7 +347,7 @@ def _ask_model(db: Session, job: CoachJob, run: _CoachRun, prompt: str) -> Answe
     retry: list[ChatMessage] = [
         *msgs,
         {"role": "assistant", "content": red.redact(text)},
-        {"role": "user", "content": _broken_rules(first.hits)},
+        {"role": "user", "content": broken_rules(first.hits, red)},
     ]
     res = adapter.complete(task, system, retry)
     run.model = res.model  # the answer posted is this one's
@@ -359,14 +357,6 @@ def _ask_model(db: Session, job: CoachJob, run: _CoachRun, prompt: str) -> Answe
         return run.answer(text, AgentStatus.OK)
     run.hits += second.hits
     return run.answer(guard.redact(job.mode, text, second), AgentStatus.REDACTED)
-
-
-def _broken_rules(hits: Sequence[GuardHit]) -> str:
-    return (
-        "Your previous answer broke these rules: "
-        + "; ".join(f"{h['rule']} ({h['match']})" for h in hits[:MAX_BROKEN_RULES_NAMED])
-        + ". Answer again without breaking them."
-    )
 
 
 def detect_mention(body: str) -> bool:

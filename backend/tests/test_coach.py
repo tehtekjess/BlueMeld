@@ -408,6 +408,20 @@ def test_regeneration_names_the_broken_rules(team, board, claude):
     assert retry[2]["content"].startswith("Your previous answer broke these rules: query_fingerprint (index=m")
 
 
+def test_regeneration_names_the_broken_rules_with_personal_data_redacted(team, board, claude):
+    """Regression: the guard reads the answer with personal data put back, and the rules named for the second answer
+    quoted what it caught as it read it, so the retry sent the model the personal data redaction kept from it."""
+    team.set_policy(model_policy="cloud", coach_mode="operational", pii_redaction=True)
+    claude.answer("- The attacker used <EMAIL_1> to send the lure.")
+    claude.answer("- Which account ran it?")
+
+    _ask(team, board["id"], "Did h.ali@corp.example send it?")
+
+    retry = claude.bodies[-1]["messages"]
+    assert "unevidenced_finding (- The attacker used <EMAIL_1> to send the lure.)" in retry[2]["content"]
+    assert "h.ali@corp.example" not in str(claude.bodies[-1])
+
+
 def test_model_failure_answers_from_the_question_bank(team, board, claude, db):
     team.set_policy(model_policy="cloud")
     claude.fail(500)
