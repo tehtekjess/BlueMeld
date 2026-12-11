@@ -176,6 +176,31 @@ def test_a_teams_plan_runs_the_same_queries_for_more_questions(demo, client_for)
         lee.ok("post", f"{url}/questions/{asked[0]}/reopen", json={"why": "Not all of it was searched"})
         lee.ok("post", f"{url}/questions", json={"text": f"Suggested {n}?", "requirement_id": req})
         lee.ok("patch", f"{url}/questions/{asked[1]}", json={"hypothesis_id": hyp})
+        lee.ok("post", f"{url}/questions/{asked[0]}/rows", json={"text": f"Technical question {n}?"})
+
+    assert_same_queries(reads, add)
+
+
+def test_an_investigation_plan_runs_the_same_queries_for_more_technical_questions(app, demo, client_for):
+    lee, ian, mara, admin = client_for("lee"), client_for("ian"), client_for("mara"), client_for("admin")
+    ws = demo["ws"]["blue-1"].id
+    url = f"/v1/workspaces/{ws}/plan"
+    hyp = ian.ok("post", f"{url}/hypotheses", json={"tactic": "impact", "text": "Hypothesis"})["id"]
+    question = ian.ok("post", f"{url}/questions", json={"text": "Question?", "hypothesis_id": hyp})["id"]
+    readers = {"the team's": lee, "the Intel cell's": ian, "Management's": mara}
+    reads = {who: get(c, f"{url}/questions/{question}/rows") for who, c in readers.items()}
+
+    def add(n: int) -> None:
+        person = {"display_name": f"Hunter {n}", "email": f"hunter{n}@demo.test", "password": f"a-long-password-{n}"}
+        roles = [{"role": "investigator", "workspace_id": ws}]
+        admin.ok("post", "/v1/admin/users", json={**person, "roles": roles})
+        steps = [{"what": f"Query {n}"}, {"what": f"Action {n}"}]
+        sources = [{"name": f"Source {n}", "steps": steps}, {"name": f"Another {n}", "steps": steps}]
+        body = {"text": f"Technical question {n}?", "ttps": [f"T{1000 + n}", "T1059"], "sources": sources}
+        row = lee.ok("post", f"{url}/questions/{question}/rows", json=body)
+        hunter = UserClient(app, person["email"], person["password"])
+        hunter.ok("put", f"{url}/rows/{row['id']}/answer", json={"text": "Yes"})
+        hunter.ok("patch", f"{url}/steps/{row['sources'][0]['steps'][0]['id']}", json={"outcome": "found"})
 
     assert_same_queries(reads, add)
 

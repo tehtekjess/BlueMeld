@@ -50,6 +50,7 @@ BLUE1_MARKERS = [
     "Blue one hypothesis",
     "Blue one plan question",
     "Blue one reason",
+    "Blue one technical question",
 ]
 
 SKIP = {
@@ -71,8 +72,9 @@ ORG_WIDE = {
 
 
 def _plan_ids(client_for: Callable[[str], UserClient], ws_id: str) -> dict[str, str]:
-    """A fact Lee adds to Blue team 1's plan, a hypothesis and a question under it that Mara does, so they are on the
-    plan and not waiting, and a tactic she marks as not expected."""
+    """A fact Lee adds to Blue team 1's plan; a hypothesis and a question under it that Mara does, so they are on the
+    plan and not waiting; a tactic she marks as not expected; and a technical question Lee adds under the question, with
+    a query."""
     url = f"/v1/workspaces/{ws_id}/plan"
     fact = client_for("lee").ok("post", f"{url}/known", json={"kind": "fact", "text": "Blue one fact"})
     hypothesis = client_for("mara").ok(
@@ -83,7 +85,14 @@ def _plan_ids(client_for: Callable[[str], UserClient], ws_id: str) -> dict[str, 
     )
     tactic = "reconnaissance"
     client_for("mara").ok("put", f"{url}/tactics/{tactic}/not-expected", json={"reason": "Blue one reason"})
-    return {"known_id": fact["id"], "hyp_id": hypothesis["id"], "pq_id": question["id"], "tactic": tactic}
+    row = client_for("lee").ok(
+        "post",
+        f"{url}/questions/{question['id']}/rows",
+        json={"text": "Blue one technical question?", "sources": [{"name": "EDR", "steps": [{"what": "x"}]}]},
+    )
+    step = row["sources"][0]["steps"][0]
+    ids = {"known_id": fact["id"], "hyp_id": hypothesis["id"], "pq_id": question["id"], "tactic": tactic}
+    return {**ids, "row_id": row["id"], "step_id": step["id"]}
 
 
 def blue1_ids(demo, db, client_for) -> dict[str, Any]:
@@ -196,6 +205,10 @@ BODIES: dict[tuple[str, str], dict[str, object]] = {
     ("PUT", "/v1/workspaces/{ws_id}/plan/questions/{pq_id}/owner"): {"user_id": None},
     ("POST", "/v1/workspaces/{ws_id}/plan/questions/{pq_id}/answer"): {"text": "cross-workspace write"},
     ("POST", "/v1/workspaces/{ws_id}/plan/questions/{pq_id}/reopen"): {"why": "cross-workspace write"},
+    ("POST", "/v1/workspaces/{ws_id}/plan/questions/{pq_id}/rows"): {"text": "cross-workspace write"},
+    ("PUT", "/v1/workspaces/{ws_id}/plan/rows/{row_id}"): {"text": "cross-workspace write", "version": 1},
+    ("PUT", "/v1/workspaces/{ws_id}/plan/rows/{row_id}/answer"): {"text": "cross-workspace write"},
+    ("PATCH", "/v1/workspaces/{ws_id}/plan/steps/{step_id}"): {"note": "cross-workspace write"},
     ("POST", "/v1/investigations/{inv_id}/observables"): {"type": "ip", "value": "10.9.9.9"},
     ("PATCH", "/v1/investigations/{inv_id}/observables/{obs_id}"): {"note": "overwritten"},
     ("PATCH", "/v1/observables/{obs_id}"): {"common": True},
@@ -315,6 +328,8 @@ def leaks(text: str, ids: Mapping[str, Any]) -> list[str]:
         "actor_id",
         "hyp_id",
         "pq_id",
+        "row_id",
+        "step_id",
     ):
         if ids.get(k) and ids[k] in text:
             found.append(f"{k}={ids[k]}")

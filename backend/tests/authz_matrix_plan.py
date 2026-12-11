@@ -47,5 +47,11 @@ POST   /v1/workspaces/{ws_id}/plan/questions/{pq_id}/withdraw     F F F F + N N 
 POST   /v1/workspaces/{ws_id}/plan/questions/{pq_id}/approve #suggestion     F F + + + N N N N N N N U
 POST   /v1/workspaces/{ws_id}/plan/questions/{pq_id}/decline #suggestion     F F + + + N N N N N N N U
 POST   /v1/workspaces/{ws_id}/plan/questions/{pq_id}/withdraw #suggestion    F + F F F N N N N N N N U
+GET    /v1/workspaces/{ws_id}/plan/questions/{pq_id}/rows         + + + + + N N N N N N N U
+POST   /v1/workspaces/{ws_id}/plan/questions/{pq_id}/rows         + + + + F N N N N N N N U
+PUT    /v1/workspaces/{ws_id}/plan/rows/{row_id}                  + + + + F N N N N N N N U
+PUT    /v1/workspaces/{ws_id}/plan/rows/{row_id}/answer           + + + + F N N N N N N N U
+PATCH  /v1/workspaces/{ws_id}/plan/steps/{step_id}                + + + + F N N N N N N N U
+DELETE /v1/workspaces/{ws_id}/plan/rows/{row_id}                  + + + + F N N N N N N N U
 DELETE /v1/workspaces/{ws_id}/plan/questions/{pq_id}              F F + + + N N N N N N N U
 """

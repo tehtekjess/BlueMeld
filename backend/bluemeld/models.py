@@ -24,6 +24,7 @@ from .integrations import models as integrations_models
 from .linkchart import models as linkchart_models
 from .observables import models as observables_models
 from .plan import models as plan_models
+from .plan import row_models as plan_row_models
 from .reports import models as reports_models
 from .requirements import models as requirements_models
 from .ttp import models as ttp_models
@@ -41,6 +42,7 @@ MODEL_MODULES: Final[tuple[ModuleType, ...]] = (
     linkchart_models,
     observables_models,
     plan_models,
+    plan_row_models,
     reports_models,
     requirements_models,
     ttp_models,

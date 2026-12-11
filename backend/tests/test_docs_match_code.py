@@ -112,6 +112,7 @@ WORKED_OUT: Final[dict[tuple[str, str], frozenset[str]]] = {
         {"campaign.updated", "campaign.closed", "campaign.reopened"}
     ),
     ("linkchart/questions.py", "action"): frozenset({"question.answered", "question.cant_answer"}),
+    ("plan/rows.py", "action"): frozenset({"plan.row_added", "plan.row_changed", "plan.row_removed"}),
     ("plan/suggested.py", "f'plan.{row.noun}_{act}'"): frozenset(
         f"plan.{kind.noun}_{act}" for kind in (PlanHypothesis, PlanQuestion) for act in Act
     ),

@@ -24,6 +24,7 @@ from .fast_lane import seed_fast_lane
 from .hypotheses import seed_hypotheses
 from .intel import create_invoice_spider, publish_spider_brief, seed_advisory, vet_iocs
 from .intrusion import seed_intrusion
+from .investigation_plans import seed_investigation_plans
 from .investigations import (
     seed_blue_team_2,
     seed_kerberoasting,
@@ -69,5 +70,6 @@ def seed_demo(db: Session) -> Organization | None:
     seed_plan(db, demo)
     seed_hypotheses(db, demo)
     seed_questions(db, demo)
+    seed_investigation_plans(db, demo)
     db.commit()
     return org

@@ -13,6 +13,7 @@ from typing_extensions import TypedDict
 
 from ..requirements.models import LIVE_STATUSES, Requirement
 from ..serialize import iso, names_for
+from . import rows as plan_rows
 from . import suggested
 from .models import PlanQuestion, PlanQuestionStatus
 from .questions import QuestionField
@@ -67,22 +68,30 @@ class PlanQuestionOut(PlanItemOut):
     owner: PlanPerson | None
     answer: PlanQuestionAnswerOut | None
     reopened: PlanQuestionReopenedOut | None
+    rows: int  # the technical questions on its investigation plan
+    rows_answered: int  # how many of them are answered
     change: PlanQuestionChangeOut | None
 
 
 @dataclass(frozen=True)
 class _Beside:
-    """What is read for several questions at once: who they name, and the requirements they sit under."""
+    """What is read for several questions at once: who they name, the requirements they sit under, and how many
+    technical questions each has, and has answered."""
 
     names: Mapping[str, str]
     requirements: Mapping[str, Requirement]
+    rows: Mapping[str, tuple[int, int]]
 
 
 def _beside(db: Session, rows: Sequence[PlanQuestion]) -> _Beside:
     people = [who for q in rows for who in (q.created_by, q.decided_by, q.owner_id, q.answered_by, q.reopened_by)]
     under = {q.requirement_id for q in rows if q.requirement_id}
     requirements = db.scalars(select(Requirement).where(Requirement.id.in_(under))).all()
-    return _Beside(names=names_for(db, people), requirements={r.id: r for r in requirements})
+    return _Beside(
+        names=names_for(db, people),
+        requirements={r.id: r for r in requirements},
+        rows=plan_rows.counts(db, [q.id for q in rows]),
+    )
 
 
 def _ser_change(change: PlanQuestion, beside: _Beside) -> PlanQuestionChangeOut:
@@ -114,6 +123,7 @@ def _ser_reopened(q: PlanQuestion, beside: _Beside) -> PlanQuestionReopenedOut |
 
 
 def _ser_question(q: PlanQuestion, change: PlanQuestion | None, beside: _Beside) -> PlanQuestionOut:
+    rows, rows_answered = beside.rows.get(q.id, (0, 0))
     return {
         **ser_item(beside.names, q),
         "text": q.text,
@@ -124,6 +134,8 @@ def _ser_question(q: PlanQuestion, change: PlanQuestion | None, beside: _Beside)
         "owner": person(beside.names, q.owner_id) if q.owner_id else None,
         "answer": _ser_answer(q, beside),
         "reopened": _ser_reopened(q, beside),
+        "rows": rows,
+        "rows_answered": rows_answered,
         "change": _ser_change(change, beside) if change else None,
     }
 

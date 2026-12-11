@@ -58,6 +58,19 @@ def require_orderer(db: Session, p: Principal, ws: Workspace, what: str) -> None
         require(False, f"Only {labels['management']}, the {labels['intel_cell']} and the team's lead {what}")
 
 
+def works(p: Principal, ws: Workspace) -> bool:
+    """Whether the person works on the team's investigation plans: the team does, and the Intel cell. Management reads
+    them."""
+    return p.is_intel or p.in_workspace(ws.id)
+
+
+def require_worker(db: Session, p: Principal, ws: Workspace) -> None:
+    """403 "Only the team and the {Intel cell} work on an investigation plan" for anyone else."""
+    if not works(p, ws):
+        intel_cell = org_of(db, p).labels()["intel_cell"]
+        require(False, f"Only the team and the {intel_cell} work on an investigation plan")
+
+
 # ---- the working theory ----------------------------------------------------------------------------------
 
 

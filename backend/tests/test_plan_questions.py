@@ -97,6 +97,8 @@ def test_management_and_the_intel_cell_add_a_question_to_the_plan(org, hyp):
         "owner": None,
         "answer": None,
         "reopened": None,
+        "rows": 0,
+        "rows_answered": 0,
         "change": None,
         "by": person(org.mgmt),
         "at": "",

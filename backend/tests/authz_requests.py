@@ -302,6 +302,11 @@ REQUESTS: Final[Mapping[str, Req]] = {
     "PUT /v1/workspaces/{ws_id}/plan/questions/{pq_id}/owner": Req(json={"user_id": "{user_id}"}),
     "POST /v1/workspaces/{ws_id}/plan/questions/{pq_id}/answer": Req(json={"text": "Authz answer"}),
     "POST /v1/workspaces/{ws_id}/plan/questions/{pq_id}/reopen": Req(json={"why": "Authz reason"}),
+    "POST /v1/workspaces/{ws_id}/plan/questions/{pq_id}/rows": Req(json={"text": "Authz technical question?"}),
+    # an older version, which is refused (409): saving it without its query would leave nothing for {step_id}
+    "PUT /v1/workspaces/{ws_id}/plan/rows/{row_id}": Req(json={"text": "Authz, edited?", "version": 0}),
+    "PUT /v1/workspaces/{ws_id}/plan/rows/{row_id}/answer": Req(json={"text": "Authz answer"}),
+    "PATCH /v1/workspaces/{ws_id}/plan/steps/{step_id}": Req(json={"outcome": "found"}),
     # {pq_id} is a question on the plan that Mara added; these act on one Lee suggested
     **{
         f"POST /v1/workspaces/{{ws_id}}/plan/questions/{{pq_id}}/{decision} #suggestion": Req(

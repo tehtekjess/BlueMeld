@@ -35,6 +35,7 @@ from bluemeld.environment.models import EnvBaseline, EnvSubnet, System
 from bluemeld.linkchart.models import Question
 from bluemeld.observables.models import Observable
 from bluemeld.plan.models import PlanHypothesis, PlanKnown, PlanQuestion
+from bluemeld.plan.row_models import PlanRow, PlanStep
 from bluemeld.reports.models import ReviewGap, Version
 from bluemeld.requirements.models import Requirement
 from bluemeld.ttp.models import ThreatActor, TTPReport
@@ -270,6 +271,8 @@ def _demo_ids(db: Session, demo: Demo) -> dict[str, list[str]]:
         ),
         "pq_id": ids(PlanQuestion.id, PlanQuestion.workspace_id == ws1, order=[PlanQuestion.state, PlanQuestion.text]),
         "tactic": ids(Tactic.shortname, order=[Tactic.order]),
+        "row_id": ids(PlanRow.id, order=[PlanRow.text]),
+        "step_id": ids(PlanStep.id, order=[PlanStep.what, PlanStep.looking_for]),
         "gap_id": ids(ReviewGap.id, order=[ReviewGap.created_at]),
         "cop_id": ids(CopSystem.id, order=[CopSystem.label]),
         "attack_id": ids(Technique.attack_id, order=[Technique.attack_id]),

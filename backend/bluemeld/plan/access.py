@@ -5,13 +5,15 @@ from __future__ import annotations
 
 from typing import TypeVar
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..core.models import Workspace
 from ..core.principal import Principal
 from ..core.scoping import not_found
 from .models import PlanHypothesis, PlanQuestion
-from .suggested import SET_ASIDE_STATES, SuggestedRow
+from .row_models import PlanRow, PlanSource, PlanStep
+from .suggested import SET_ASIDE_STATES, ItemState, SuggestedRow
 
 RowT = TypeVar("RowT", bound=SuggestedRow)
 
@@ -50,3 +52,36 @@ def _get(db: Session, ws: Workspace, kind: type[RowT], row_id: str) -> RowT:
     if row is None or row.workspace_id != ws.id or row.state in SET_ASIDE_STATES:
         raise not_found(f"The {kind.noun} was not found")
     return row
+
+
+def get_row(db: Session, ws: Workspace, row_id: str) -> PlanRow:
+    """A technical question of one of the questions on this team's plan: 404 for another team's, and for one whose
+    question is no longer on the plan."""
+    row = db.get(PlanRow, row_id)
+    if row is None or not _is_worked(db, ws, row):
+        raise not_found("The technical question was not found")
+    return row
+
+
+def get_step(db: Session, ws: Workspace, step_id: str) -> PlanStep:
+    """A query or an action on one of this team's technical questions (see `get_row`)."""
+    found = db.execute(
+        select(PlanStep, PlanRow)
+        .join(PlanSource, PlanSource.id == PlanStep.source_id)
+        .join(PlanRow, PlanRow.id == PlanSource.row_id)
+        .where(PlanStep.id == step_id)
+    ).first()
+    if found is None or not _is_worked(db, ws, found.PlanRow):
+        raise not_found("The query or action was not found")
+    step: PlanStep = found.PlanStep
+    return step
+
+
+def _is_worked(db: Session, ws: Workspace, row: PlanRow) -> bool:
+    """Whether a row's question is on this team's plan, as the database has it now."""
+    on_plan = select(PlanQuestion.id).where(
+        PlanQuestion.id == row.question_id,
+        PlanQuestion.workspace_id == ws.id,
+        PlanQuestion.state == ItemState.CURRENT,
+    )
+    return db.scalar(on_plan) is not None

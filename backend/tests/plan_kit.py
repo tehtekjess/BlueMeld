@@ -1,5 +1,6 @@
 """What the tests of a team's plan share (test_plan_*.py, test_races_plan*.py): asking its routes about a small
-organization's team. The first functions are about its hypotheses; those about anything else say so."""
+organization's team. The first functions are about its hypotheses; those about its questions, and about a question's
+investigation plan, say so."""
 
 from __future__ import annotations
 
@@ -23,6 +24,7 @@ from small_org import PASSWORD, SmallOrg, another_org
 TACTIC: Final = "initial-access"
 TEXT: Final = "The actor got in through a phishing attachment"
 QUESTION: Final = "Did anyone else open the attachment?"
+ROW: Final = "Which accounts opened it?"
 ASSUMPTION: Final = "Only one mailbox was written to."
 UNEXPECTED: Final = "Nothing points there."
 # How long a request under way waits for another one to get going, and then to finish, which it can't when it needs a
@@ -221,6 +223,63 @@ def listed_question(c: UserClient, org: SmallOrg, pq_id: str) -> dict[str, Any]:
 def order_of_work(c: UserClient, org: SmallOrg) -> list[tuple[str, str]]:
     """The questions on the team's plan as they are listed: each one's level and words."""
     return [(q["level"], q["text"]) for q in plan_list(c, org)["questions"] if q["state"] == "current"]
+
+
+# ---- a question's investigation plan ----------------------------------------------------------------------
+
+
+def investigation_plan(c: UserClient, org: SmallOrg, pq_id: str) -> dict[str, Any]:
+    """A question's investigation plan, as `c` reads it."""
+    return dict(c.ok("get", question_url(org, pq_id, "/rows")))
+
+
+def add_row(c: UserClient, org: SmallOrg, pq_id: str, text: str = ROW, **fields: Any) -> Any:
+    """`c`'s request to add a technical question to a question's investigation plan: its response."""
+    return c.post(question_url(org, pq_id, "/rows"), json={"text": text, **fields})
+
+
+def source(name: str, *steps: str | dict[str, Any], **fields: Any) -> dict[str, Any]:
+    """A source to send, with these queries or actions (each its words, or whole)."""
+    whole = [{"what": step} if isinstance(step, str) else step for step in steps]
+    return {"name": name, "steps": whole, **fields}
+
+
+def as_sent(row: dict[str, Any]) -> dict[str, Any]:
+    """What saving a technical question sends, when nothing in it is changed."""
+    kept = {name: row[name] for name in ("text", "why", "version")}
+    sources = [
+        {
+            **{name: s[name] for name in ("id", "name", "gap")},
+            "steps": [{name: k[name] for name in ("id", "what", "looking_for")} for k in s["steps"]],
+        }
+        for s in row["sources"]
+    ]
+    return {**kept, "ttps": [ttp["id"] for ttp in row["ttps"]], "sources": sources}
+
+
+def save_row(c: UserClient, org: SmallOrg, row: dict[str, Any], **changes: Any) -> Any:
+    """`c`'s request to save a technical question as it read it, but for `changes`: its response."""
+    return c.put(plan_url(org, f"/rows/{row['id']}"), json={**as_sent(row), **changes})
+
+
+def remove_row(c: UserClient, org: SmallOrg, row_id: str) -> Any:
+    """`c`'s request to remove a technical question: its response."""
+    return c.delete(plan_url(org, f"/rows/{row_id}"))
+
+
+def answer_row(c: UserClient, org: SmallOrg, row_id: str, text: str = "Only j.moreno.") -> Any:
+    """`c`'s request to answer a technical question: its response."""
+    return c.put(plan_url(org, f"/rows/{row_id}/answer"), json={"text": text})
+
+
+def record_step(c: UserClient, org: SmallOrg, step_id: str, **result: Any) -> Any:
+    """`c`'s request to record what came of a query or an action: its response."""
+    return c.patch(plan_url(org, f"/steps/{step_id}"), json=result)
+
+
+def steps_of(row: dict[str, Any]) -> list[dict[str, Any]]:
+    """The queries and actions of a technical question, whatever source they are on."""
+    return [step for s in row["sources"] for step in s["steps"]]
 
 
 # ---- either ------------------------------------------------------------------------------------------------

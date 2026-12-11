@@ -54,6 +54,9 @@ SAMPLES: list[tuple[str, str, str]] = [
     ("management-workspace-plan-list", "mara", "/v1/workspaces/{ws}/plan/list"),
     ("intel-workspace-plan-list", "ian", "/v1/workspaces/{ws}/plan/list"),
     ("workspace-plan-people", "mara", "/v1/workspaces/{ws}/plan/people"),
+    ("workspace-plan-rows", "lee", "/v1/workspaces/{ws}/plan/questions/{plan_question}/rows"),
+    ("management-workspace-plan-rows", "mara", "/v1/workspaces/{ws}/plan/questions/{plan_question}/rows"),
+    ("intel-workspace-plan-rows", "ian", "/v1/workspaces/{ws}/plan/questions/{plan_question}/rows"),
     ("intel-workspace-plan-requirements", "ian", "/v1/workspaces/{ws}/plan/requirements"),
     ("workspace-environment", "lee", "/v1/workspaces/{ws}/environment"),
     ("workspace-cop-releases", "lee", "/v1/workspaces/{ws}/cop/releases"),
@@ -184,6 +187,7 @@ def discover(clients: Mapping[str, UserClient]) -> dict[str, str]:
         "inv_adjacent": lee.ok("get", f"/v1/investigations/{inv}/adjacent")[0]["investigation"]["id"],
         "bulletin": ian.ok("get", "/v1/intel/bulletins")[0]["id"],
         "requirement": _a_requirement(clients),
+        "plan_question": _a_planned_question(clients, ws),
     }
 
 
@@ -193,6 +197,20 @@ def _a_requirement(clients: Mapping[str, UserClient]) -> str:
     rows = clients["ian"].ok("get", "/v1/requirements")
     first = rows[0] if rows else clients["mara"].ok("post", "/v1/requirements", json={"text": "A sample requirement"})
     return str(first["id"])
+
+
+def _a_planned_question(clients: Mapping[str, UserClient], ws: str) -> str:
+    """The question with the most technical questions on its investigation plan; one Ian adds, under a requirement,
+    with a technical question, when an older release seeded the demo before there were any."""
+    questions = [q for q in clients["ian"].ok("get", f"/v1/workspaces/{ws}/plan/list")["questions"] if q["rows"]]
+    if questions:
+        return str(max(questions, key=lambda q: int(q["rows"]))["id"])
+    url = f"/v1/workspaces/{ws}/plan/questions"
+    body = {"text": "A sample question?", "requirement_id": _a_requirement(clients)}
+    question = clients["ian"].ok("post", url, json=body)["id"]
+    sources = [{"name": "EDR", "steps": [{"what": "A sample query"}]}]
+    clients["ian"].ok("post", f"{url}/{question}/rows", json={"text": "A sample?", "sources": sources})
+    return str(question)
 
 
 def _edited_card(lee: UserClient, inv: str) -> str:
