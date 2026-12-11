@@ -13,6 +13,7 @@ export function Confirm({
   title,
   body,
   confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
   danger,
   onConfirm,
   onClose,
@@ -22,6 +23,8 @@ export function Confirm({
   title: string;
   body: ReactNode;
   confirmLabel?: string;
+  /** What the button that closes it says, where "Cancel" could mean either choice ("Keep editing"). */
+  cancelLabel?: string;
   danger?: boolean;
   onConfirm: (text: string) => Promise<void> | void;
   onClose: () => void;
@@ -38,7 +41,7 @@ export function Confirm({
       onClose={onClose}
       footer={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{cancelLabel}</Button>
           <Button
             variant={danger ? "danger" : "primary"}
             busy={busy}
