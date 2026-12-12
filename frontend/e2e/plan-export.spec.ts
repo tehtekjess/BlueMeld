@@ -35,7 +35,7 @@ const FILES = {
   "Queries and actions (CSV)": {
     file: "queries",
     header:
-      "question,technical_question,technical_question_text,why,ttps,source,source_gap,query_or_action,looking_for," +
+      "place,question,technical_question,technical_question_text,why,ttps,source,source_gap,query_or_action,looking_for," +
       "outcome,note,cited_cards,worked_in,technical_answer",
   },
 } as const;
