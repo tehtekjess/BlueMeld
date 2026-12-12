@@ -86,7 +86,7 @@ def test_a_tactic_outside_the_catalog_raises_nothing(org):
     inv = new_board(org.lead, org.ws_id, complete=False)["id"]
     org.lead.ok("post", f"/v1/investigations/{inv}/ttp-reports", json={"tactic": "not-a-tactic"})
 
-    assert _checks(org) == []
+    assert not _checks(org)
 
 
 def test_only_the_teams_own_reports_count(org, db):
