@@ -155,8 +155,11 @@ test("a hunter says where a technical question is worked, changes it and takes i
 
   // and Work it in #A goes through: its cards are no longer cited, for the other page too
   await chooseWhere(pat.page, mine, atBoard(a));
-  await leaving.getByRole("button", { name: `Work it in #${a.number}` }).click();
-  await toastSays(pat.page, `Worked in #${a.number}`);
+  await clickForToast(
+    leaving.getByRole("button", { name: `Work it in #${a.number}` }),
+    pat.page,
+    `Worked in #${a.number}`,
+  );
   for (const { there } of readers) {
     await expect(workedLink(there)).toContainText(a.name);
     await expect(citedLink(there)).toHaveCount(0);
@@ -171,8 +174,11 @@ test("a hunter says where a technical question is worked, changes it and takes i
   await expect(citedLink(mine, a)).toBeVisible();
   await chooseWhere(pat.page, mine, "Worked in: None");
   await expect(leavingDialog(pat.page, a).getByRole("button", { name: "Take it out" })).toBeVisible();
-  await leavingDialog(pat.page, a).getByRole("button", { name: "Take it out" }).click();
-  await toastSays(pat.page, "Worked in none now");
+  await clickForToast(
+    leavingDialog(pat.page, a).getByRole("button", { name: "Take it out" }),
+    pat.page,
+    "Worked in none now",
+  );
   for (const { who, there } of readers) {
     await expect(workedLink(there)).toHaveCount(0);
     await expect(citedLink(there)).toHaveCount(0);
@@ -276,8 +282,7 @@ test("Link an investigation in that menu links one more to the question, and wha
   await expect(item(dialog, a.name)).toBeChecked();
   await expect(item(dialog, c.name)).not.toBeChecked();
   await item(dialog, c.name).check();
-  await dialog.getByRole("button", { name: "Save", exact: true }).click();
-  await toastSays(page, "Links saved");
+  await clickForToast(dialog.getByRole("button", { name: "Save", exact: true }), page, "Links saved");
   await expect(dialog).toHaveCount(0);
   await expect(workedLink(second)).toContainText(a.name); // linking another changes nothing it works
   await pressed(page, second, atBoard(c), false);
@@ -291,8 +296,7 @@ test("Link an investigation in that menu links one more to the question, and wha
       "An investigation that is unlinked no longer works the question's technical questions, and their results no longer cite its cards.",
     ),
   ).toBeVisible();
-  await dialog.getByRole("button", { name: "Save", exact: true }).click();
-  await toastSays(page, "Links saved");
+  await clickForToast(dialog.getByRole("button", { name: "Save", exact: true }), page, "Links saved");
   for (const there of [first, second]) {
     await expect(workedLink(there)).toHaveCount(0);
     await expect(citedLink(there)).toHaveCount(0);
@@ -318,8 +322,7 @@ test("Link an investigation in that menu links one more to the question, and wha
   await unlink.getByRole("button", { name: "Cancel" }).click();
   expect((await worked(pat, team, asked.id, rowOne.id)).board).toBe(b.id);
   await section.getByRole("button", { name: "Unlink the question" }).click();
-  await unlink.getByRole("button", { name: "Unlink", exact: true }).click();
-  await toastSays(page, "Question unlinked");
+  await clickForToast(unlink.getByRole("button", { name: "Unlink", exact: true }), page, "Question unlinked");
   await expect(section.getByRole("link", { name: asked.words })).toHaveCount(0);
   expect(await worked(pat, team, asked.id, rowOne.id)).toMatchObject({ board: null });
   expect((await worked(pat, team, asked.id, rowOne.id)).queries[0]!.cards).toEqual([]);
@@ -754,8 +757,7 @@ test("the Intel cell works a technical question's investigation and cited cards 
   const dialog = boardsDialog(page);
   await item(dialog, a.name).check();
   await item(dialog, b.name).check();
-  await dialog.getByRole("button", { name: "Save", exact: true }).click();
-  await toastSays(page, "Links saved");
+  await clickForToast(dialog.getByRole("button", { name: "Save", exact: true }), page, "Links saved");
 
   // says where it is worked, and cites a card
   await chooseWhere(page, mine, atBoard(a));
@@ -769,10 +771,11 @@ test("the Intel cell works a technical question's investigation and cited cards 
 
   // moving it asks first, as for the team; then it is taken out
   await chooseWhere(page, mine, atBoard(b));
-  await leavingDialog(page, a)
-    .getByRole("button", { name: `Work it in #${b.number}` })
-    .click();
-  await toastSays(page, `Worked in #${b.number}`);
+  await clickForToast(
+    leavingDialog(page, a).getByRole("button", { name: `Work it in #${b.number}` }),
+    page,
+    `Worked in #${b.number}`,
+  );
   expect((await worked(pat, team, asked.id, row.id)).queries[0]!.cards).toEqual([]);
 
   // the board's page in its console: the Summary lists the row, and the link opens it on the plan, marked
