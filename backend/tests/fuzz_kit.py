@@ -302,19 +302,21 @@ def id_pools(demo: Demo, db: Session, client_for: Callable[[str], UserClient]) -
 
 def _ids_like(pool: Sequence[str], value: Any) -> list[Any] | None:
     """The pool's IDs, and last one that doesn't exist, as the JSON type of `value`: text, or whole
-    numbers for rows numbered by the database. None when `value` is of neither type: then it is an
-    invalid value made on purpose, and stays."""
+    numbers for rows numbered by the database. None when `value` is of neither type, or is empty
+    text, which an ID field's least length refuses: then it is an invalid value made on purpose, and
+    stays (drawn from the pool, the request would be valid and its success read as invalid input
+    accepted)."""
     if pool[0].isdigit():
         is_number = isinstance(value, int) and not isinstance(value, bool)
         return [*(int(i) for i in pool), UNKNOWN_NUMBER] if is_number else None
-    return [*pool, pool[0][:-UNKNOWN_TAIL] + "0" * UNKNOWN_TAIL] if isinstance(value, str) else None
+    return [*pool, pool[0][:-UNKNOWN_TAIL] + "0" * UNKNOWN_TAIL] if isinstance(value, str) and value else None
 
 
-def _pick(pool: Sequence[str], value: Any) -> st.SearchStrategy[Any]:
+def pick_id(pool: Sequence[str], value: Any) -> st.SearchStrategy[Any]:
     """An ID field's value (or each value of a list): mostly a demo ID; else one that doesn't
     exist, or the value Schemathesis generated."""
     if isinstance(value, list) and value:
-        return st.tuples(*(_pick(pool, v) for v in value)).map(list)
+        return st.tuples(*(pick_id(pool, v) for v in value)).map(list)
     ids = _ids_like(pool, value)
     if ids is None:
         return st.just(value)
@@ -335,7 +337,7 @@ def _with_ids(values: Any, names: Mapping[str, str], pools: Mapping[str, Sequenc
     if not isinstance(values, dict) or not values:
         return st.just(values)
     return st.fixed_dictionaries(
-        {k: _pick(pools[names[k]], v) if names.get(k) in pools else st.just(v) for k, v in values.items()}
+        {k: pick_id(pools[names[k]], v) if names.get(k) in pools else st.just(v) for k, v in values.items()}
     )
 
 
