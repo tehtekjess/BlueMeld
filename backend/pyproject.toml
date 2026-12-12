@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bluemeld"
-version = "0.2.0"
+version = "0.3.0"
 description = "BlueMeld: investigation and reporting service (board, Intel cell, Management, Gold)"
 # PolyForm Shield 1.0.0 with BlueMeld's additional permission for paid services: LICENSE.md at the repository root
 license = "LicenseRef-PolyForm-Shield-1.0.0"
