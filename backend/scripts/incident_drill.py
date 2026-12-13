@@ -132,7 +132,9 @@ def documented(_: Drill) -> None:
 def stand_up(d: Drill, build: bool) -> None:
     """1. A stack from nothing."""
     d.stack.run("down", "-v", "--remove-orphans")
-    d.run(guide.START if build else guide.Step(("up", "-d", "--wait")), timeout=BUILD_TIMEOUT_SECONDS, quiet=False)
+    if build:
+        d.stack.run("build", timeout=BUILD_TIMEOUT_SECONDS, quiet=False)  # the image the guide pulls
+    d.run(guide.START, timeout=BUILD_TIMEOUT_SECONDS, quiet=False)  # builds it if no image of that name is here
     wait_until("the app's health check", lambda: healthy(d.base), START_TIMEOUT_SECONDS)
 
 

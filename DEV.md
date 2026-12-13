@@ -721,7 +721,7 @@ backend/.venv/Scripts/python backend/scripts/incident_drill.py --no-build --keep
 
 **What it proves.** The operator's guide (`docs/user-guide.md`) works as written, from an empty server to a destroyed incident and the customer's restored copy. `incident_steps.py` holds every command the drill runs, as the guide shows it, with the kit, teams and users files it prepares. The drill builds the image from the working tree and runs Compose project `bluemeld-incident` on port 8014 with no demo organization (the drill adds `-p bluemeld-incident` to each command). Its phases:
 0. The guide still shows every command the drill runs, as a shell reads it (a `\` line continuation joined).
-1. **Stand up:** `down -v`, then `up -d --build --wait`, showing the build's output.
+1. **Stand up:** `down -v`, then `build` (the drill's own: the image the guide pulls isn't published until the release is tagged) and the guide's `up -d --wait`, showing the build's output.
 2. **The one command:** the three files copied in through `cat`, `create-org` with `--kit`, `--teams` and `--users` and the admin's password on standard input, and the files removed; the summary says what each step did, and the admin and the lead sign in.
 3. **The browser route:** a second organization from a bare `create-org`, then the kit, teams CSV and users CSV through the routes Admin's buttons call. Its kit (without `source`), teams, and people (email, name, clearance, roles) match the first's.
 4. **Work:** a board with a note, and 64 KB of random bytes as evidence, with its SHA-256 checked.
@@ -773,15 +773,17 @@ docker compose -p bluemeld-load down -v
 
 `.github/workflows/ci.yml` runs the `full` profile as three jobs at once, one for each of the profiles `python`, `web` and `security` (together, every step of `full`; one job would take about an hour on a 4-core runner). Each installs what its profile needs and runs `python scripts/check.py --profile <profile> --junit .check/junit.xml`, then uploads `.check/` and the Playwright report as artifacts (`check-logs-<profile>`).
 
+It runs on every push and pull request on GitHub, with read-only access to the repository (`permissions: contents: read`), so a pull request from a fork gets no more. Each action is pinned to a commit, with its version in a comment; Dependabot proposes updates to them (`.github/dependabot.yml`). The Python and npm packages are pinned in `backend/constraints.txt` and `frontend/package-lock.json`, and updated by hand once the checks pass on the new versions.
+
 CI runs on Linux, and development here is on Windows, so a local run can pass where CI fails: a path that only Windows reads as a separator or a drive, say. Before relying on a change of that kind, run the pipeline in a Linux container.
 
-It runs on every push and pull request on GitHub, with read-only access to the repository (`permissions: contents: read`), so a pull request from a fork gets no more. Each action is pinned to a commit, with its version in a comment; Dependabot proposes updates to them (`.github/dependabot.yml`). The Python and npm packages are pinned in `backend/constraints.txt` and `frontend/package-lock.json`, and updated by hand once the checks pass on the new versions.
+`.github/workflows/release.yml` publishes a release's image. A pushed tag `v<version>` that matches the code's version builds the image from that commit (`docker build --pull`), stops if Trivy finds a known vulnerability of high or critical severity that has a fix, and pushes it to `ghcr.io/tehtekjess/bluemeld` as `<version>`, `<major>.<minor>` and `latest` (a pre-release only as `<version>`). On a public repository it also attests the build (`gh attestation verify`). It may push packages; nothing else does. Docker and Trivy run as commands, Trivy from its image pinned to a digest, so every action CI uses is GitHub's.
 
 ### Making a release
 
-1. **The version and the documents that name it.** Set the version in `backend/bluemeld/__init__.py`, `backend/pyproject.toml` and `frontend/package.json` (with the two lines of `frontend/package-lock.json` that repeat it). Then name it where people read which release to use: the top entry of `CHANGELOG.md` (`## Unreleased`, where changes collect as they merge, becomes `## <version> — <date>`: what the release adds and fixes, and what upgrading to it does), the README's `git checkout` lines, the operator's guide's `git clone --branch`, and the supported version in `SECURITY.md`. `tests/test_release_docs.py` fails until they all agree.
+1. **The version and the documents that name it.** Set the version in `backend/bluemeld/__init__.py`, `backend/pyproject.toml` and `frontend/package.json` (with the two lines of `frontend/package-lock.json` that repeat it). Then name it where people read which release to use: the top entry of `CHANGELOG.md` (`## Unreleased`, where changes collect as they merge, becomes `## <version> — <date>`: what the release adds and fixes, and what upgrading to it does), the README's `git checkout` lines, the operator's guide's `git clone --branch`, the image `docker-compose.yml` runs by default, and the supported version in `SECURITY.md`. `tests/test_release_docs.py` fails until they all agree.
 2. **The release profile:** `python scripts/check.py -p release`.
-3. **The tag,** when the maintainer says so: push `dev`, then a lightweight tag `v<version>` on the same commit, pushed by name (`git push upstream refs/tags/v<version>`). Never `--tags`.
+3. **The tag,** when the maintainer says so: push `dev`, then a lightweight tag `v<version>` on the same commit, pushed by name (`git push upstream refs/tags/v<version>`). Never `--tags`. The tag starts the release workflow, which publishes the image: check that it passed (the **Actions** tab). Until it has, `docker compose pull` fails on the release. The first release's package starts private: the maintainer makes it public once, in the package's settings.
 4. **The upgrade checks then start from the new tag:** `BLUEMELD_TEST_DEMO_FROM` in check.toml's `python-upgrade` and `python-upgrade-sqlite` steps, and the release named under "Upgraded data" in Testing.
 
 ## Adding a feature
@@ -1013,7 +1015,7 @@ Moving between bundles is a full page load.
 
 **First deploy**
 1. Run `cp .env.example .env` and set the secrets.
-2. Run `docker compose up -d --build`.
+2. Run `docker compose pull`, then `docker compose up -d`: the release's image (`.github/workflows/release.yml` publishes it). `up -d --build` builds the working tree under the same name instead.
 3. Run `docker compose exec app bluemeld create-org …` (or set `BLUEMELD_SEED_DEMO=true`).
 4. Put TLS in front and set `BLUEMELD_COOKIE_SECURE=true`.
 

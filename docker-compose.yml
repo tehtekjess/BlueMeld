@@ -5,7 +5,8 @@
 # the BLUEMELD_S3_* variables in .env.
 #
 #   cp .env.example .env   # set secrets
-#   docker compose up -d --build
+#   docker compose pull    # the release's image (below), and PostgreSQL
+#   docker compose up -d   # (or `up -d --build` to build the image from this folder instead)
 #   docker compose exec app bluemeld create-org --name "Acme" --slug acme --admin-email you@acme.test --admin-password -
 #   (`-` asks for the password without showing it; docs/user-guide.md loads a kit, teams and people too)
 #   (or BLUEMELD_SEED_DEMO=true for the demo organization)
@@ -14,6 +15,9 @@
 
 services:
   app:
+    # The release's image, built and published by .github/workflows/release.yml when it was tagged.
+    # BLUEMELD_VERSION in .env picks another release; `--build` builds this folder under the same name.
+    image: ghcr.io/tehtekjess/bluemeld:${BLUEMELD_VERSION:-0.3.0}
     build: .
     restart: unless-stopped
     depends_on:

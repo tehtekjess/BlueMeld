@@ -52,10 +52,11 @@ Then, in `.env`:
 ### Start it
 
 ```bash
-docker compose up -d --build --wait
+docker compose pull
+docker compose up -d --wait
 ```
 
-This builds the image, starts the database and the app, and returns once both answer their health checks. The app brings the database up to date as it starts. Check it from the host:
+This downloads the release's image from GitHub's registry, starts the database and the app, and returns once both answer their health checks. With no internet access on the host, copy the two images across with `docker save` and `docker load`, or build the image there with `docker compose up -d --build --wait`. The app brings the database up to date as it starts. Check it from the host:
 
 ```bash
 curl -fsS http://localhost:8000/v1/health

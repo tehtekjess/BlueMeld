@@ -23,7 +23,7 @@ Test only against a deployment you run yourself, such as the demo ([README, "Try
 
 ## Supported versions
 
-Until 1.0, security fixes go into the newest release only, now **0.3**. A fix comes out as a new release (0.3.1, say), listed in [CHANGELOG.md](CHANGELOG.md) with what it fixes. Upgrade to it as soon as you can: back up, check out its tag (`v0.3.1`), and rebuild the image. Code on `dev` that is not yet in a release is not supported.
+Until 1.0, security fixes go into the newest release only, now **0.3**. A fix comes out as a new release (0.3.1, say), listed in [CHANGELOG.md](CHANGELOG.md) with what it fixes. Upgrade to it as soon as you can: back up, check out its tag (`v0.3.1`), and run `docker compose pull` and `docker compose up -d`. Code on `dev` that is not yet in a release is not supported.
 
 ## Securing your deployment
 
@@ -33,4 +33,5 @@ The [README](README.md#set-up-your-organization) and the operator's guide ([docs
 - **Keep the app's port off the network,** so people reach it only through the proxy. Docker publishes a port on every interface, past host firewalls such as ufw. With the proxy on the same machine, set `BLUEMELD_PORT=127.0.0.1:8000` and `FORWARDED_ALLOW_IPS=*`. With the proxy elsewhere, set `FORWARDED_ALLOW_IPS` to the address the app sees it connect from.
 - **Change every secret in `.env`** that `.env.example` sets, and keep `.env` out of version control.
 - **Never seed the demo on a real deployment.** Every demo account has the same published password, so leave `BLUEMELD_SEED_DEMO` set to `false`.
-- **Rebuild the image regularly** to pick up fixes in BlueMeld and its dependencies.
+- **Check the image came from this repository:** `gh attestation verify oci://ghcr.io/tehtekjess/bluemeld:<version> --repo tehtekjess/BlueMeld` checks GitHub's signed record of the commit and workflow that built it.
+- **Upgrade to each release.** Its image is checked for known vulnerabilities when it is built. Between releases, `docker compose build --pull --no-cache` and `docker compose up -d` rebuild it from the release's source with the newest fixes in its base image.

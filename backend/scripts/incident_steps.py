@@ -96,7 +96,10 @@ def _built_inside(command: str, file: str) -> tuple[Step, Step, Step]:
 
 # ---- part 1: stand up ----------------------------------------------------------------------------
 
-START: Final = Step(("up", "-d", "--build", "--wait"))
+# The guide pulls the release's image, then starts it. The drill builds that image from the working tree
+# instead (a release is published only once it is tagged), so it runs START but not PULL.
+PULL: Final = Step(("pull",))
+START: Final = Step(("up", "-d", "--wait"))
 DOWN: Final = Step(("down", "-v"))
 
 # ---- part 2: the one command, and the browser route ----------------------------------------------
@@ -141,9 +144,9 @@ PURGE: Final = _built_inside(
 
 
 def documented() -> list[str]:
-    """Every command the drill runs (or, for the bare `create-org`, stands for), as the guide must
-    show it. The restore's are the README's, which the deployment drill checks."""
-    steps: list[Step | Pipe] = [START, *COPY_IN, CREATE_ORG, CLEAN_INPUTS, CREATE_BARE, EXPORT_KIT, ARCHIVE]
+    """Every command the drill runs (or, for `pull` and the bare `create-org`, stands for), as the
+    guide must show it. The restore's are the README's, which the deployment drill checks."""
+    steps: list[Step | Pipe] = [PULL, START, *COPY_IN, CREATE_ORG, CLEAN_INPUTS, CREATE_BARE, EXPORT_KIT, ARCHIVE]
     steps += [*CLOSE_OUT, *HANDOVER, *DUMP, *OBJECTS, RESET_PASSWORD, *PURGE, DOWN]
     return [s.shown() for s in steps]
 
