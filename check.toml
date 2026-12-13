@@ -415,7 +415,9 @@ name = "web-coverage"
 stage = "coverage"
 description = "frontend coverage against the thresholds in vitest.config.ts"
 cwd = "frontend"
-cmd = ["{npx}", "vitest", "run", "--coverage"]
+# Measuring coverage with every test running makes a test 1.5 to 3 times slower, so this run allows 10 s a
+# test rather than Vitest's 5 s. The test steps above keep 5 s.
+cmd = ["{npx}", "vitest", "run", "--coverage", "--testTimeout=10000"]
 paths = ["frontend/**"]
 
 # ---- build and end to end ---------------------------------------------------------------------

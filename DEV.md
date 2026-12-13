@@ -489,7 +489,7 @@ BlueMeld has four layers of tests. Run the first three before you share a change
 
 **Slow tests.** The deep walks (the full authorization matrix, the deep lifecycle and fuzzing runs) carry the `slow` marker as well as their kind. The kind steps leave them out (`-m "unit and not slow"`, and so on), and the `python-slow` step runs them; it is off by default and part of the `release` profile.
 
-`conftest.py` gives every backend test exactly one kind. Coverage is collected per kind and combined by the `python-coverage` step; the floor is 85% (`fail_under`). The frontend floors are 80% lines and 75% branches (`vitest.config.ts`).
+`conftest.py` gives every backend test exactly one kind. Coverage is collected per kind and combined by the `python-coverage` step; the floor is 85% (`fail_under`). The frontend floors are 80% lines and 75% branches (`vitest.config.ts`). The `web-coverage` step allows each test 10 s rather than Vitest's 5 s, since measuring coverage with every test running makes a test 1.5 to 3 times slower; the other test steps keep 5 s.
 
 ### Backend (pytest)
 
