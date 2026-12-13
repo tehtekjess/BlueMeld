@@ -24,6 +24,9 @@ from .db import utcnow
 S3_BACKEND: Final = "s3"
 DEFAULT_MIME: Final = "application/octet-stream"
 SECONDS_PER_DAY: Final = 86400
+# Characters a Windows path reads as a separator, a drive or a file's second stream. Local storage
+# refuses a key holding one on every system, so a store accepts the same keys wherever it runs.
+WINDOWS_PATH_CHARS: Final = ("\\", ":")
 # S3 error codes that mean object lock refused a delete, and the words of MinIO's own refusal
 # (its code, InvalidRequest, is also used for other mistakes).
 S3_LOCK_ERRORS: Final = ("AccessDenied", "ObjectLocked")
@@ -91,7 +94,10 @@ class LocalStorage:
         self.lock_days = lock_days
 
     def _path(self, key: str) -> Path:
-        """The file for `key`; a `ValueError` unless it lies inside the store (not the store itself)."""
+        """The file for `key`; a `ValueError` unless it lies inside the store (not the store itself)
+        and holds none of `WINDOWS_PATH_CHARS`."""
+        if any(c in key for c in WINDOWS_PATH_CHARS):
+            raise ValueError("bad key")
         root = self.root.resolve()
         p = (root / key).resolve()
         # Compare whole path components: a string prefix would let `../objects-old/x` through.
