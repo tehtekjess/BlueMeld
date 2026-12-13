@@ -773,7 +773,7 @@ docker compose -p bluemeld-load down -v
 
 `.github/workflows/ci.yml` installs the backend and frontend, then runs `python scripts/check.py --profile ci --junit .check/junit.xml`: the same pipeline as a local run, stopping at the first failing stage. It uploads `.check/` and the Playwright report as artifacts.
 
-The repository has no remote yet, so the workflow runs once the code is pushed to GitHub. Until then, `python scripts/check.py` is the pipeline.
+It runs on every push and pull request on GitHub, with read-only access to the repository (`permissions: contents: read`), so a pull request from a fork gets no more. Each action is pinned to a commit, with its version in a comment; Dependabot proposes updates to them (`.github/dependabot.yml`). The Python and npm packages are pinned in `backend/constraints.txt` and `frontend/package-lock.json`, and updated by hand once the checks pass on the new versions.
 
 ## Adding a feature
 

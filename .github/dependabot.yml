@@ -1,0 +1,9 @@
+# Dependabot proposes updates to the actions CI uses, which ci.yml pins to commits. The Python and npm
+# packages are pinned in backend/constraints.txt and frontend/package-lock.json and updated by hand, after
+# the checks pass on the new versions.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
