@@ -10,12 +10,15 @@ RUN mkdir -p ../backend/bluemeld/static/replay && npm run build
 
 FROM python:3.13-slim AS app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+# Debian's security fixes reach the base image only when it is next rebuilt, so the build takes them itself.
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY backend/pyproject.toml backend/constraints.txt ./backend/
 COPY backend/bluemeld ./backend/bluemeld
 COPY --from=web /src/backend/bluemeld/static/replay ./backend/bluemeld/static/replay
-# The versions the tests ran on (backend/constraints.txt)
-RUN pip install -c backend/constraints.txt "./backend[postgres,s3]"
+# The versions the tests ran on (backend/constraints.txt). Then pip goes: BlueMeld doesn't need it to run,
+# and it carries its own older copies of other packages (pip/_vendor), which a vulnerability scan reports.
+RUN pip install -c backend/constraints.txt "./backend[postgres,s3]" && pip uninstall -y pip
 COPY --from=web /src/frontend/dist ./frontend/dist
 # The license travels with every copy of the image (LICENSE.md, "Notices"). So do the bundled npm packages'
 # licenses (frontend/dist/third-party-licenses.txt and the replay player's first comment) and the Python
