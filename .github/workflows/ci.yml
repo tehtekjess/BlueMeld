@@ -1,5 +1,6 @@
-# CI runs the same pipeline as `python scripts/check.py` does locally (check.toml, profile "ci"),
-# so a green local run means a green CI run.
+# CI runs the same pipeline as `python scripts/check.py -p full` does locally (check.toml), on Linux.
+# It runs as three jobs at once, one per profile; together they are every step of "full". One job
+# would take about an hour on a 4-core runner.
 name: CI
 
 on:
@@ -14,6 +15,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false # a failure in one profile still lets the others finish
+      matrix:
+        profile: [python, web, security]
     steps:
       # Each action is pinned to a commit, so a moved tag can't change what runs here; Dependabot proposes
       # updates (.github/dependabot.yml).
@@ -24,6 +29,7 @@ jobs:
         with:
           python-version: "3.13"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: matrix.profile == 'web'
         with:
           node-version: "22"
           cache: npm
@@ -32,15 +38,16 @@ jobs:
         working-directory: backend
         run: python -m venv .venv && .venv/bin/python -m pip install -c constraints.txt -e ".[dev,postgres,s3]"
       - name: Install frontend
+        if: matrix.profile == 'web' # npm audit reads only package-lock.json
         working-directory: frontend
         run: npm ci && npx playwright install --with-deps chromium
       - name: Run the pipeline
-        run: python scripts/check.py --profile ci --junit .check/junit.xml
+        run: python scripts/check.py --profile ${{ matrix.profile }} --junit .check/junit.xml
       - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: check-logs
+          name: check-logs-${{ matrix.profile }}
           path: |
             .check/
             frontend/e2e-report/

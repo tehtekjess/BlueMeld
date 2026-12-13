@@ -771,7 +771,9 @@ docker compose -p bluemeld-load down -v
 
 ### Continuous integration
 
-`.github/workflows/ci.yml` installs the backend and frontend, then runs `python scripts/check.py --profile ci --junit .check/junit.xml`: the same pipeline as a local run, stopping at the first failing stage. It uploads `.check/` and the Playwright report as artifacts.
+`.github/workflows/ci.yml` runs the `full` profile as three jobs at once, one for each of the profiles `python`, `web` and `security` (together, every step of `full`; one job would take about an hour on a 4-core runner). Each installs what its profile needs and runs `python scripts/check.py --profile <profile> --junit .check/junit.xml`, then uploads `.check/` and the Playwright report as artifacts (`check-logs-<profile>`).
+
+CI runs on Linux, and development here is on Windows, so a local run can pass where CI fails: a path that only Windows reads as a separator or a drive, say. Before relying on a change of that kind, run the pipeline in a Linux container.
 
 It runs on every push and pull request on GitHub, with read-only access to the repository (`permissions: contents: read`), so a pull request from a fork gets no more. Each action is pinned to a commit, with its version in a comment; Dependabot proposes updates to them (`.github/dependabot.yml`). The Python and npm packages are pinned in `backend/constraints.txt` and `frontend/package-lock.json`, and updated by hand once the checks pass on the new versions.
 
