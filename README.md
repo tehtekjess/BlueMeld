@@ -247,6 +247,13 @@ To start over, remove the stack and its volumes with `docker compose down -v`. T
 For a standing deployment, such as an in-house team's or an exercise:
 
 1. **Deploy.** Copy `.env.example` to `.env`, change every secret, then run `docker compose up -d --build`. Put TLS in front of port 8000 (Caddy, nginx, or a load balancer) and set `BLUEMELD_COOKIE_SECURE=true`. Sign-in is throttled per address, so set `FORWARDED_ALLOW_IPS` to the proxy's address, and uvicorn takes each person's address from the proxy.
+   - **Start with no data.** Leave `BLUEMELD_SEED_DEMO=false`, as `.env.example` has it. The server then starts with no organization, and nobody can sign in until step 2 creates one.
+   - **If you tried the demo from this folder,** its data is still in Docker's volumes, and `up` keeps it. Remove the demo first with `docker compose down -v`, which deletes all of that stack's data.
+   - **To run it beside another BlueMeld on the same machine,** give it its own project name, settings file and port, so it gets its own containers and volumes. Put its settings in a second file, say `acme.env`, with `BLUEMELD_PORT=8001` and `BLUEMELD_BASE_URL=http://localhost:8001`, then run:
+     ```bash
+     docker compose -p acme --env-file acme.env up -d --build
+     ```
+     Add `-p acme --env-file acme.env` to every `docker compose` command for that stack, step 2's included.
 2. **Create the organization and its first admin:**
    ```bash
    IFS= read -rsp 'Admin password: ' ADMIN_PASSWORD; echo
