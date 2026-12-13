@@ -12,10 +12,12 @@ import { destination, go } from "./destination";
 export interface AuthConfig {
   oidc: boolean;
   multi_org: boolean;
+  /** Demo mode: the page lists the demo accounts. */
+  demo: boolean;
 }
 
-/** What the page assumes when the server does not say: password sign-in, one organization. */
-const PASSWORD_ONLY: AuthConfig = { oidc: false, multi_org: false };
+/** What the page assumes when the server does not say: password sign-in, one organization, no demo. */
+const PASSWORD_ONLY: AuthConfig = { oidc: false, multi_org: false, demo: false };
 
 /** Load the sign-in options. When that fails, the page falls back to password sign-in and keeps the
  * error, so it can say single sign-on may be missing and offer Try again. */

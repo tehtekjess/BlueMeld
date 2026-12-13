@@ -326,7 +326,7 @@ def run(base: str, concurrency: int) -> None:
         org.ws = {w["slug"]: w["id"] for w in expect(org.as_(ADMIN).get("/v1/admin/workspaces"))}
         missing = [t for t in TEAMS if t not in org.ws]
         if missing:
-            raise DrillFailed(f"the demo workspaces {missing} are missing: is BLUEMELD_SEED_DEMO=true set?")
+            raise DrillFailed(f"the demo workspaces {missing} are missing: is BLUEMELD_DEMO_MODE=true set?")
         started = time.monotonic()
         _say("people", add_people(org), started)
         _say("systems", add_systems(org), started)

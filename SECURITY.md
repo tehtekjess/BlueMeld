@@ -32,6 +32,6 @@ The [README](README.md#set-up-your-organization) and the operator's guide ([docs
 - **Put TLS in front of the app** (Caddy, nginx or a load balancer), and set `BLUEMELD_COOKIE_SECURE=true`.
 - **Keep the app's port off the network,** so people reach it only through the proxy. Docker publishes a port on every interface, past host firewalls such as ufw. With the proxy on the same machine, set `BLUEMELD_PORT=127.0.0.1:8000` and `FORWARDED_ALLOW_IPS=*`. With the proxy elsewhere, set `FORWARDED_ALLOW_IPS` to the address the app sees it connect from.
 - **Change every secret in `.env`** that `.env.example` sets, and keep `.env` out of version control.
-- **Never seed the demo on a real deployment.** Every demo account has the same published password, so leave `BLUEMELD_SEED_DEMO` set to `false`.
+- **Never seed the demo on a real deployment.** Every demo account has the same published password, so leave `BLUEMELD_DEMO_MODE` set to `false`.
 - **Check the image came from this repository:** `gh attestation verify oci://ghcr.io/tehtekjess/bluemeld:<version> --repo tehtekjess/BlueMeld` checks GitHub's signed record of the commit and workflow that built it.
 - **Upgrade to each release.** Its image is checked for known vulnerabilities when it is built. Between releases, `docker compose build --pull --no-cache` and `docker compose up -d` rebuild it from the release's source with the newest fixes in its base image.

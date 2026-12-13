@@ -175,7 +175,23 @@ def test_me_without_a_session_is_not_signed_in(app):
 def test_the_login_page_does_not_ask_for_an_organization_when_there_is_one(app, org):
     config = TestClient(app).get("/v1/auth/config").json()
 
-    assert config == {"oidc": False, "local": True, "multi_org": False}
+    assert config == {"oidc": False, "local": True, "multi_org": False, "demo": False}
+
+
+def test_the_login_page_lists_the_demo_accounts_in_demo_mode(app, demo, monkeypatch):
+    monkeypatch.setattr(get_settings(), "demo_mode", True)
+
+    config = TestClient(app).get("/v1/auth/config").json()
+
+    assert config["demo"] is True
+
+
+def test_the_login_page_lists_no_demo_accounts_out_of_demo_mode(app, demo):
+    """The demo organization alone (seeded by an earlier start, or with `bluemeld seed-demo`) doesn't
+    put its accounts on the page: only demo mode does."""
+    config = TestClient(app).get("/v1/auth/config").json()
+
+    assert config["demo"] is False
 
 
 def test_the_login_page_asks_for_an_organization_when_there_are_several(app, db, org):

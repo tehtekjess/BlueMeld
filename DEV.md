@@ -148,7 +148,7 @@ The Docker image runs exactly one uvicorn process.
 
 | Bundle (URL) | HTML entry | Source | Notes |
 |---|---|---|---|
-| Login (`/`) | `index.html` | `login/main.tsx` | Not wrapped in `AppRoot`. Lists the demo accounts on localhost only. |
+| Login (`/`) | `index.html` | `login/main.tsx` | Not wrapped in `AppRoot`. Lists the demo accounts in demo mode only. |
 | Investigator (`/app/`) | `app/index.html` | `investigator/` | The URL is `/app`, the folder is `investigator`, and the app key is `"investigator"`. The board is in `board/` (`page/`, `stream/`, `side/`, `tag/`, `ttp/`, `forms/`, `modals/`, `adjacency/`); the list, mind map and network map views are in `space/`. |
 | Intel (`/intel/`) | `intel/index.html` | `intel/` | One file per page; a page's parts are in a folder for its area (`review/`, `version/`, `cop/`, …). `common/` and `common/stream/` are shared by several pages. |
 | Management (`/management/`) | `management/index.html` | `management/` | Sets `--scale: 1.1`. Imports no board-editing UI. One file per page; parts in `dashboard/`, `version/`, `live/`, `actors/`, `cop/` and `actions/`. |
@@ -178,7 +178,7 @@ The project is developed on Windows. The examples use Git Bash; PowerShell and L
 cd backend
 python -m venv .venv
 .venv/Scripts/python -m pip install -c constraints.txt -e ".[dev,postgres,s3]"
-BLUEMELD_SEED_DEMO=true .venv/Scripts/python -m uvicorn bluemeld.main:app --reload --reload-dir bluemeld --port 8000
+BLUEMELD_DEMO_MODE=true .venv/Scripts/python -m uvicorn bluemeld.main:app --reload --reload-dir bluemeld --port 8000
 ```
 
 **PowerShell (Windows):**
@@ -186,7 +186,7 @@ BLUEMELD_SEED_DEMO=true .venv/Scripts/python -m uvicorn bluemeld.main:app --relo
 cd backend
 py -3.13 -m venv .venv
 .venv\Scripts\python -m pip install -c constraints.txt -e ".[dev,postgres,s3]"
-$env:BLUEMELD_SEED_DEMO='true'; .venv\Scripts\python -m uvicorn bluemeld.main:app --reload --reload-dir bluemeld --port 8000
+$env:BLUEMELD_DEMO_MODE='true'; .venv\Scripts\python -m uvicorn bluemeld.main:app --reload --reload-dir bluemeld --port 8000
 ```
 
 **Linux or macOS:** the same as Git Bash, with `.venv/bin/` in place of `.venv/Scripts/`.
@@ -196,7 +196,7 @@ $env:BLUEMELD_SEED_DEMO='true'; .venv\Scripts\python -m uvicorn bluemeld.main:ap
 - **A throwaway setup.** To keep the database and objects under the git-ignored `.dev/` folder instead, run this from `backend/`:
   ```bash
   BLUEMELD_DATABASE_URL="sqlite:///../.dev/bluemeld.db" BLUEMELD_STORAGE_DIR="../.dev/objects" \
-  BLUEMELD_SEED_DEMO=true BLUEMELD_BASE_URL="http://localhost:5173" \
+  BLUEMELD_DEMO_MODE=true BLUEMELD_BASE_URL="http://localhost:5173" \
   .venv/Scripts/python -m uvicorn bluemeld.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir bluemeld
   ```
   A local copy of this command may exist as `.dev/run-backend.sh`. It isn't in the repository, and it hard-codes the Windows venv path.
@@ -212,7 +212,7 @@ npm run dev       # http://localhost:5173
 
 - **Proxy.** Vite proxies `/v1` (including SSE) to `http://127.0.0.1:8000`. The target is hard-coded in `vite.config.ts`.
 - **Deep links.** A dev middleware serves each bundle's `index.html` for deep links such as `/intel/queue`.
-- **Signing in.** Sign in at `http://localhost:5173/`. With the demo seeded, the login page lists the demo accounts; every password is `bluemeld`.
+- **Signing in.** Sign in at `http://localhost:5173/`. In demo mode, the login page lists the demo accounts; every password is `bluemeld`.
 
 ### Resetting dev data
 
@@ -268,7 +268,7 @@ The Compose `db` service publishes no port, so a backend running on the host can
 | `BLUEMELD_LOCAL_MODEL_BASE_URL` | none | An OpenAI-compatible base URL; `/chat/completions` is appended. `local/*` routes are skipped when it's unset. |
 | `BLUEMELD_LOCAL_MODEL_API_KEY` | none | The bearer token for the local endpoint. |
 | `BLUEMELD_ROUTING_FILE` | none | A JSON or YAML file that overrides the model routes (see below). A missing file silently means the defaults. |
-| `BLUEMELD_SEED_DEMO` | `false` | Creates the `demo` organization at startup if it's absent. |
+| `BLUEMELD_DEMO_MODE` | `false` | Demo mode: creates the `demo` organization at startup if it's absent, and the sign-in page lists its accounts (`/v1/auth/config` `demo`). |
 
 **Compose-only variables.** `POSTGRES_PASSWORD` and `BLUEMELD_PORT` are read by Compose, not by the app. `FORWARDED_ALLOW_IPS` is read by uvicorn, not by BlueMeld's settings. `ANTHROPIC_API_KEY` in `.env` is mapped to `BLUEMELD_ANTHROPIC_API_KEY` by `docker-compose.yml`.
 
@@ -319,7 +319,7 @@ The Compose `db` service publishes no port, so a backend running on the host can
 | `bluemeld scrub-sql` | — | Prints the PostgreSQL statements that remove every credential from a copy of the database and turn its local accounts on (SPEC 4.17), in one transaction, for `scripts/handover_dump.sh`. |
 | `bluemeld reset-password` | `--org`, `--email` (both required), `--password` (`-`, the default, reads it from standard input), `--activate` | Sets the person's password, checked against the policy, and signs them out everywhere; for signing in to a restored handover dump. `--activate` reactivates someone deactivated. Audited `admin.user.updated` as a system action. Refused with exit status 1, changing nothing, when the organization's local accounts are off, the person is deactivated without `--activate`, the slug or email is unknown, nothing comes on standard input, or the policy refuses the password. |
 
-Every command except `serve` and `worker` first migrates the database, seeds the bundled ATT&CK catalog and each organization's defaults, and seeds the demo organization if `BLUEMELD_SEED_DEMO=true`.
+Every command except `serve` and `worker` first migrates the database, seeds the bundled ATT&CK catalog and each organization's defaults, and seeds the demo organization if `BLUEMELD_DEMO_MODE=true`.
 
 ## Building
 
@@ -505,7 +505,7 @@ cd backend && .venv/Scripts/python -m pytest -q
 - The application is built once per worker too. FastAPI builds a route's validators the first time a request reaches it, which took about two thirds of a test's time while every test built an app of its own.
 
 **Fixtures** (`tests/conftest.py`)
-- **Environment.** The module sets `BLUEMELD_RUN_WORKER=false` and `BLUEMELD_SEED_DEMO=false` before any `bluemeld` import.
+- **Environment.** The module sets `BLUEMELD_RUN_WORKER=false` and `BLUEMELD_DEMO_MODE=false` before any `bluemeld` import.
 - **`tmp_env`, `app`, `db`.**
   - `tmp_env` gives each test its own SQLite file (or PostgreSQL database; see below), copied from `blank_template` (a database migrated and bootstrapped once per session), and its own `LocalStorage` folder.
   - `app` is the worker's one application (`build_app(run_worker=False)`, built once), pointed at the test's database with `prepare_database` and given a fresh `app.state` (where the sign-in throttle lives); its engine is disposed after the test. A test that needs an app built under other settings calls `create_app` itself, as `test_security_headers.py` does for CORS.
@@ -633,7 +633,7 @@ A test fails with the list of problems and where each happened.
 ### End-to-end smoke against PostgreSQL (`backend/scripts/smoke.py`)
 
 ```bash
-BLUEMELD_PORT=8010 BLUEMELD_SEED_DEMO=true docker compose -p bluemeld-smoke up -d --build
+BLUEMELD_PORT=8010 BLUEMELD_DEMO_MODE=true docker compose -p bluemeld-smoke up -d --build
 backend/.venv/Scripts/python backend/scripts/smoke.py http://127.0.0.1:8010
 ```
 
@@ -649,7 +649,7 @@ It changes the demo data, so use a throwaway project (`-p bluemeld-smoke`). Remo
 A guided walk through the coach in a browser you watch, not a test the pipeline runs. It needs a running demo stack with a model key in `.env`, by default the review stack on port 9023 (`TOUR_BASE` for another):
 
 ```bash
-BLUEMELD_PORT=9023 BLUEMELD_BASE_URL=http://localhost:9023 BLUEMELD_SEED_DEMO=true docker compose -p bluemeld-review up -d --build --wait
+BLUEMELD_PORT=9023 BLUEMELD_BASE_URL=http://localhost:9023 BLUEMELD_DEMO_MODE=true docker compose -p bluemeld-review up -d --build --wait
 cd frontend && npm run tour:coach                 # all seventeen tests
 TOUR_ONLY=1-6 npm run tour:coach                  # some of them, by number
 ```
@@ -740,7 +740,7 @@ A failure that isn't a check (an exception) is reported the same way, with its t
 ### Load test (`backend/scripts/load_test.py`)
 
 ```bash
-BLUEMELD_PORT=8013 BLUEMELD_SEED_DEMO=true docker compose -p bluemeld-load up -d --build --wait
+BLUEMELD_PORT=8013 BLUEMELD_DEMO_MODE=true docker compose -p bluemeld-load up -d --build --wait
 backend/.venv/Scripts/python backend/scripts/load_data.py http://127.0.0.1:8013            # about 8 minutes
 backend/.venv/Scripts/python backend/scripts/load_test.py http://127.0.0.1:8013 --project bluemeld-load   # 10 minutes
 docker compose -p bluemeld-load down -v
@@ -1016,7 +1016,7 @@ Moving between bundles is a full page load.
 **First deploy**
 1. Run `cp .env.example .env` and set the secrets.
 2. Run `docker compose pull`, then `docker compose up -d`: the release's image (`.github/workflows/release.yml` publishes it). `up -d --build` builds the working tree under the same name instead.
-3. Run `docker compose exec app bluemeld create-org …` (or set `BLUEMELD_SEED_DEMO=true`).
+3. Run `docker compose exec app bluemeld create-org …` (or set `BLUEMELD_DEMO_MODE=true`).
 4. Put TLS in front and set `BLUEMELD_COOKIE_SECURE=true`.
 
 The [README](README.md#getting-started) has the details.
@@ -1092,7 +1092,7 @@ The README's [Backups](README.md#backups) section gives operators the commands. 
   3. `docker compose run --rm --no-deps -T app tar -C /data -xf - < objects.tar`. This uses a one-off app container, which creates the `objects` volume with the image's ownership and doesn't start the server.
   4. `docker compose up -d --wait`.
 
-  The app must not start before the database is restored. On an empty database it would create the schema, and the demo organization when `BLUEMELD_SEED_DEMO=true` is set, and `pg_restore` would then fail on the existing tables.
+  The app must not start before the database is restored. On an empty database it would create the schema, and the demo organization when `BLUEMELD_DEMO_MODE=true` is set, and `pg_restore` would then fail on the existing tables.
 - **Upgrades.** An older dump restores into a newer image: the app runs the migrations when it starts. A newer dump into an older image is not supported.
 - **Sessions** are rows in `auth_sessions`, so a restore brings back the ones the dump holds. Sign-ins from before the backup work again until they expire; later ones are refused (SPEC 1.1). To sign everyone out (after a restore that followed a compromise, say), delete the rows: `docker compose exec -T db psql -U bluemeld -d bluemeld -c "DELETE FROM auth_sessions"`.
 - **Not in the backup:** `.env`, which holds the secrets. Keep a copy of it apart from the backup.

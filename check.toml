@@ -477,7 +477,7 @@ cmd = [
   ["{python}", "backend/scripts/smoke.py", "http://127.0.0.1:8011"],
 ]
 cleanup = ["{docker}", "compose", "-p", "bluemeld-smoke-check", "down", "-v"]
-env = { BLUEMELD_PORT = "8011", BLUEMELD_SEED_DEMO = "true" }
+env = { BLUEMELD_PORT = "8011", BLUEMELD_DEMO_MODE = "true" }
 timeout = 1800
 paths = ["Dockerfile", ".dockerignore", "docker-compose.yml", "docker-compose.test.yml", "backend/pyproject.toml", "backend/constraints.txt", "backend/scripts/smoke.py", "backend/bluemeld/config.py", "backend/bluemeld/main.py", "backend/bluemeld/app.py", "backend/bluemeld/migrations/*", "frontend/package.json", "frontend/package-lock.json", "frontend/vite.config.ts"]
 
@@ -519,7 +519,7 @@ cmd = [
   ["{python}", "backend/scripts/load_test.py", "http://127.0.0.1:8013", "--minutes", "3", "--project", "bluemeld-load"],
 ]
 cleanup = ["{docker}", "compose", "-p", "bluemeld-load", "down", "-v"]
-env = { BLUEMELD_PORT = "8013", BLUEMELD_SEED_DEMO = "true" }
+env = { BLUEMELD_PORT = "8013", BLUEMELD_DEMO_MODE = "true" }
 timeout = 3600
 
 # ---- audit ------------------------------------------------------------------------------------

@@ -204,14 +204,14 @@ You need Docker with Compose v2 and git. Clone the repository (GitHub's **Code**
 ```bash
 git checkout v0.3.0
 cp .env.example .env
-# In .env: set POSTGRES_PASSWORD, and set BLUEMELD_SEED_DEMO=true
+# In .env: set POSTGRES_PASSWORD, and set BLUEMELD_DEMO_MODE=true
 docker compose pull
 docker compose up -d
 ```
 
 `pull` downloads the release's image from GitHub's registry; `docker compose up -d --build` builds it from the folder instead.
 
-Open <http://localhost:8000> and sign in with any demo account. The password for all of them is `bluemeld`. On `localhost`, the sign-in page lists the demo accounts and fills them in for you.
+Open <http://localhost:8000> and sign in with any demo account. The password for all of them is `bluemeld`. In demo mode the sign-in page lists the demo accounts, and a click fills one in.
 
 | Account | Role |
 |---|---|
@@ -251,7 +251,7 @@ To start over, remove the stack and its volumes with `docker compose down -v`. T
 For a standing deployment, such as an in-house team's or an exercise:
 
 1. **Deploy.** Check out the newest release (`git checkout v0.3.0`), copy `.env.example` to `.env`, change every secret, then run `docker compose pull` and `docker compose up -d`: they start the release's published image (`up -d --build` builds it from the folder instead). Put TLS in front of port 8000 (Caddy, nginx, or a load balancer) and set `BLUEMELD_COOKIE_SECURE=true`. Sign-in is throttled per address, so set `FORWARDED_ALLOW_IPS` to the proxy's address, and uvicorn takes each person's address from the proxy.
-   - **Start with no data.** Leave `BLUEMELD_SEED_DEMO=false`, as `.env.example` has it. The server then starts with no organization, and nobody can sign in until step 2 creates one.
+   - **Start with no data.** Leave `BLUEMELD_DEMO_MODE=false`, as `.env.example` has it. The server then starts with no organization, and nobody can sign in until step 2 creates one.
    - **If you tried the demo from this folder,** its data is still in Docker's volumes, and `up` keeps it. Remove the demo first with `docker compose down -v`, which deletes all of that stack's data.
    - **To run it beside another BlueMeld on the same machine,** give it its own project name, settings file and port, so it gets its own containers and volumes. Put its settings in a second file, say `acme.env`, with `BLUEMELD_PORT=8001` and `BLUEMELD_BASE_URL=http://localhost:8001`, then run:
      ```bash
@@ -325,7 +325,7 @@ BlueMeld reads its settings from environment variables. With Docker Compose, put
 | `BLUEMELD_PORT` | `8000` | Host port for the app. |
 | `BLUEMELD_BASE_URL` | `http://localhost:8000` | The public URL. Used for the OIDC redirect and the link in Slack and Teams messages. |
 | `BLUEMELD_COOKIE_SECURE` | `false` | Set to `true` behind TLS. |
-| `BLUEMELD_SEED_DEMO` | `false` | `true` creates the demo organization on first start. |
+| `BLUEMELD_DEMO_MODE` | `false` | `true` creates the demo organization at start, and the sign-in page lists its accounts. |
 | `BLUEMELD_STORAGE_BACKEND` | `local` | `local` (a volume) or `s3`. |
 | `BLUEMELD_S3_ENDPOINT`, `BLUEMELD_S3_BUCKET`, `BLUEMELD_S3_ACCESS_KEY`, `BLUEMELD_S3_SECRET_KEY` | bucket `bluemeld-evidence` | The S3-compatible store for evidence. |
 | `BLUEMELD_OBJECT_LOCK_DAYS` | `0` | Object-lock retention in days (0 = none). Tombstoned evidence stays in storage until the lock ends, but BlueMeld never serves it again. |

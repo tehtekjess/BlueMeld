@@ -112,7 +112,7 @@ def _frontend_dist() -> Path | None:
 def bootstrap() -> None:
     """Migrate the database, seed the bundled ATT&CK data and each live organization's defaults (an
     archived one is read-only, SPEC 2.20), load custom observable types, and seed the demo
-    organization when BLUEMELD_SEED_DEMO is set."""
+    organization in demo mode (BLUEMELD_DEMO_MODE)."""
     migrate()
     db = new_session()
     try:
@@ -121,7 +121,7 @@ def bootstrap() -> None:
             seed_org_defaults(db, org)
         db.commit()
         custom_types.load(db)
-        if get_settings().seed_demo and seed_demo(db):
+        if get_settings().demo_mode and seed_demo(db):
             log.info("Seeded the demo organization (password: bluemeld)")
     finally:
         db.close()

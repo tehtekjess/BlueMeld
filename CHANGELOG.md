@@ -5,6 +5,7 @@ Each release of BlueMeld, newest first. A release is the git tag `v<version>`: c
 ## Unreleased
 
 - **Third-party notices.** The license of every npm package in the browser app is at `/third-party-licenses.txt`, and the d3 packages' licenses are at the top of every exported replay.
+- **Demo mode.** `BLUEMELD_DEMO_MODE` replaces `BLUEMELD_SEED_DEMO`: in demo mode the demo organization is created at start, and the sign-in page lists its accounts, on any address. Out of demo mode the list is gone, where before it showed on `localhost` even with no demo. **Upgrading:** rename `BLUEMELD_SEED_DEMO` to `BLUEMELD_DEMO_MODE` in your `.env`; the old name is no longer read.
 - **A published Docker image.** Each release's image is built on GitHub when the release is tagged, checked for known vulnerabilities, and published as `ghcr.io/tehtekjess/bluemeld:<version>`. `docker-compose.yml` names it, so `docker compose pull` and `docker compose up -d` deploy a release without building it; `up -d --build` still builds from the source.
 - **Storage keys.** Local storage refuses a key with a backslash or a colon on every system. Before, Linux took `..\outside.bin` and `C:/Windows/win.ini` as names inside the store. BlueMeld makes its keys itself, and none has either.
 - **Releases in the guides.** The README and the operator's guide check out a release's tag rather than `dev`, and say how to upgrade. SECURITY.md says which release gets security fixes.

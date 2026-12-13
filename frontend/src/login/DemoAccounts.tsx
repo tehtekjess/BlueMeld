@@ -16,7 +16,7 @@ const DEMO: [string, string][] = [
 
 const DEMO_PASSWORD = "bluemeld";
 
-/** A fold-out list of demo accounts (local development only); picking one fills the form. */
+/** A fold-out list of demo accounts, shown in demo mode; picking one fills the form. */
 export function DemoAccounts({ onPick }: { onPick: (email: string, password: string) => void }): ReactElement {
   return (
     <details className="demo">

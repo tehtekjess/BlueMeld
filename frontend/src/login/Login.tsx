@@ -8,7 +8,6 @@ import { useSignIn } from "./useSignIn";
 /** The sign-in page at `/`: the form, or, once signed in with no single destination, the area picker. */
 export function Login(): ReactElement {
   const form = useSignIn();
-  const showDemo = location.hostname === "localhost" || location.hostname === "127.0.0.1";
 
   if (form.me) return <AreaPicker me={form.me} onSignOut={form.signOut} />;
 
@@ -23,7 +22,7 @@ export function Login(): ReactElement {
           Investigations, reviews, and reports in one place.
         </p>
         <SignInForm form={form} />
-        {showDemo && (
+        {form.config?.demo && (
           <DemoAccounts
             onPick={(email, password) => {
               form.setEmail(email);

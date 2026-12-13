@@ -97,7 +97,7 @@ SCHEDULE_AHEAD_SECONDS: Final = 5
 SCHEDULE_TIMEOUT_SECONDS: Final = 60
 SMOKE_TIMEOUT_SECONDS: Final = 900
 # The stack's settings, whatever this shell's environment holds (Compose reads them from it).
-STACK_SETTINGS: Final = {"BLUEMELD_SEED_DEMO": "true", "BLUEMELD_STORAGE_BACKEND": "local"}
+STACK_SETTINGS: Final = {"BLUEMELD_DEMO_MODE": "true", "BLUEMELD_STORAGE_BACKEND": "local"}
 # The S3 phase: MinIO beside the app (docker-compose.s3.yml), its host port clear of the python-s3
 # step's store, and evidence written under a day of object lock.
 S3_FILES: Final = ("docker-compose.yml", "docker-compose.s3.yml")

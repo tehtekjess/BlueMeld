@@ -144,8 +144,8 @@ def test_seed_demo_again_leaves_the_demo_alone(database, capsys):
     assert (status, capsys.readouterr().out) == (0, "Demo organization already exists\n")
 
 
-def test_seed_demo_setting_seeds_the_demo_at_startup(app, tmp_env, monkeypatch):
-    monkeypatch.setattr(get_settings(), "seed_demo", True)
+def test_demo_mode_seeds_the_demo_at_startup(app, tmp_env, monkeypatch):
+    monkeypatch.setattr(get_settings(), "demo_mode", True)
 
     restarted = create_app(database_url=tmp_env["db_url"], run_worker=False)
 

@@ -142,9 +142,10 @@ def oidc_configured() -> bool:
 
 @router.get("/auth/config")
 def auth_config(db: Session = Depends(get_db)) -> dict[str, bool]:
-    """Which sign-in methods the login page offers, and whether it must ask for an organization."""
+    """Which sign-in methods the login page offers, whether it must ask for an organization, and
+    whether it lists the demo accounts (in demo mode, which creates them at every start)."""
     orgs = db.scalar(select(func.count()).select_from(Organization)) or 0
-    return {"oidc": oidc_configured(), "local": True, "multi_org": orgs > 1}
+    return {"oidc": oidc_configured(), "local": True, "multi_org": orgs > 1, "demo": get_settings().demo_mode}
 
 
 class LoginIn(BaseModel):

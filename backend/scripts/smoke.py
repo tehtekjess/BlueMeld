@@ -1,7 +1,7 @@
 """End-to-end smoke test against a running stack started with the demo organization
-(BLUEMELD_SEED_DEMO=true), e.g. the PostgreSQL image from docker-compose.yml:
+(BLUEMELD_DEMO_MODE=true), e.g. the PostgreSQL image from docker-compose.yml:
 
-    BLUEMELD_PORT=8010 BLUEMELD_SEED_DEMO=true docker compose -p bluemeld-smoke up -d --build
+    BLUEMELD_PORT=8010 BLUEMELD_DEMO_MODE=true docker compose -p bluemeld-smoke up -d --build
     python backend/scripts/smoke.py http://127.0.0.1:8010
 
 It exercises what differs from the SQLite test suite (pg_trgm similarity, JSON/JSONB columns,

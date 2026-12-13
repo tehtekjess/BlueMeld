@@ -4,7 +4,7 @@ Do these in order. All values are exact; where a control is a toggle or a radio,
 
 ## 1. Create the organization and its admin
 
-From the repository root, with the dev stack running (see the README's "Try the demo" for the compose command, but do **not** set `BLUEMELD_SEED_DEMO`):
+From the repository root, with the dev stack running (see the README's "Try the demo" for the compose command, but do **not** set `BLUEMELD_DEMO_MODE`):
 
 ```bash
 docker compose exec app bluemeld create-org \

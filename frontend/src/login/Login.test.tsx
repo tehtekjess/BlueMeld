@@ -14,7 +14,7 @@ vi.mock("./destination", async (importOriginal) => ({
 }));
 
 const twoAreas = makeMe({ apps: ["investigator", "intel"], org_roles: ["intel"] });
-const passwordOnly = { oidc: false, multi_org: false };
+const passwordOnly = { oidc: false, multi_org: false, demo: false };
 const signedOut = reply(401, { detail: "Not signed in" });
 /** A request that never settles. */
 const pending = (): Promise<never> => new Promise<never>(() => undefined);
@@ -242,14 +242,24 @@ describe("sign-in page: signing in", () => {
     expect(go).not.toHaveBeenCalled();
   });
 
-  it("fills the form from a demo account on a local server", async () => {
-    mockApi({ "GET /auth/config": passwordOnly, "GET /me": signedOut });
+  it("fills the form from a demo account when the server is in demo mode", async () => {
+    mockApi({ "GET /auth/config": { ...passwordOnly, demo: true }, "GET /me": signedOut });
     render(<Login />);
 
-    await userEvent.click(screen.getByRole("button", { name: /mara@demo\.test/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /mara@demo\.test/ }));
 
     expect(screen.getByLabelText("Email")).toHaveValue("mara@demo.test");
     expect(screen.getByLabelText("Password")).toHaveValue("bluemeld");
+  });
+
+  it("lists no demo accounts when the server is not in demo mode, even on localhost", async () => {
+    mockApi({ "GET /auth/config": { ...passwordOnly, multi_org: true }, "GET /me": signedOut });
+    render(<Login />);
+
+    await screen.findByLabelText("Organization"); // the sign-in options have loaded
+
+    expect(location.hostname).toBe("localhost");
+    expect(screen.queryByText(/Demo accounts/)).not.toBeInTheDocument();
   });
 });
 

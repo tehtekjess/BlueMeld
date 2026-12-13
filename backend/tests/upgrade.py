@@ -81,7 +81,8 @@ def seed_demo_with(revision: str, database_url: str, objects: Path, work: Path) 
         f"{prefix}DATABASE_URL": database_url,
         f"{prefix}STORAGE_DIR": str(objects),
         f"{prefix}RUN_WORKER": "false",
-        f"{prefix}SEED_DEMO": "false",
+        f"{prefix}SEED_DEMO": "false",  # demo mode's name in releases up to 0.3.0
+        f"{prefix}DEMO_MODE": "false",
         "PYTHONPATH": str(backend),
     }
     # The older release's own command line seeds the demo (and migrates its schema first). One from before the

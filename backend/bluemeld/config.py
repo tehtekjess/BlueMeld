@@ -67,8 +67,8 @@ class Settings(BaseSettings):
     local_model_api_key: str | None = None
     routing_file: Path | None = None  # YAML/JSON routing override
 
-    # Demo data on first start
-    seed_demo: bool = False
+    # Demo mode: the demo organization at start, and its accounts listed on the sign-in page
+    demo_mode: bool = False
 
 
 @lru_cache

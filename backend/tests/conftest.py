@@ -56,7 +56,7 @@ if TYPE_CHECKING:
 
 # Settings are read when the first app is created, so these apply to every test.
 os.environ.setdefault("BLUEMELD_RUN_WORKER", "false")
-os.environ.setdefault("BLUEMELD_SEED_DEMO", "false")
+os.environ.setdefault("BLUEMELD_DEMO_MODE", "false")
 
 TEST_KINDS = ("unit", "functional", "regression")
 DEFAULT_TEST_KIND = "functional"

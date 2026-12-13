@@ -9,7 +9,7 @@
 #   docker compose up -d   # (or `up -d --build` to build the image from this folder instead)
 #   docker compose exec app bluemeld create-org --name "Acme" --slug acme --admin-email you@acme.test --admin-password -
 #   (`-` asks for the password without showing it; docs/user-guide.md loads a kit, teams and people too)
-#   (or BLUEMELD_SEED_DEMO=true for the demo organization)
+#   (or BLUEMELD_DEMO_MODE=true for the demo organization and its accounts on the sign-in page)
 #
 # Put TLS in front (Caddy, nginx, or the platform's load balancer) and set BLUEMELD_COOKIE_SECURE=true.
 
@@ -39,7 +39,7 @@ services:
       BLUEMELD_OBJECT_LOCK_DAYS: ${BLUEMELD_OBJECT_LOCK_DAYS:-0}
       BLUEMELD_BASE_URL: ${BLUEMELD_BASE_URL:-http://localhost:8000}
       BLUEMELD_COOKIE_SECURE: ${BLUEMELD_COOKIE_SECURE:-false}
-      BLUEMELD_SEED_DEMO: ${BLUEMELD_SEED_DEMO:-false}
+      BLUEMELD_DEMO_MODE: ${BLUEMELD_DEMO_MODE:-false}
       # Each setting below is passed as given in .env; an empty one keeps BlueMeld's default.
       BLUEMELD_SESSION_HOURS: ${BLUEMELD_SESSION_HOURS:-}
       BLUEMELD_SIGN_IN_FAILURE_LIMIT: ${BLUEMELD_SIGN_IN_FAILURE_LIMIT:-}

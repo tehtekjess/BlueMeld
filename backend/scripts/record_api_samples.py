@@ -33,7 +33,7 @@ def _test_module(name: str) -> ModuleType:
 def main() -> int:
     """Seed the demo organization into a throwaway database and write every sample's response."""
     os.environ["BLUEMELD_RUN_WORKER"] = "false"
-    os.environ["BLUEMELD_SEED_DEMO"] = "false"
+    os.environ["BLUEMELD_DEMO_MODE"] = "false"
     api_samples, conftest = _test_module("api_samples"), _test_module("conftest")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         (Path(tmp) / "objects").mkdir()

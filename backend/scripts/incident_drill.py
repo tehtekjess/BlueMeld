@@ -66,7 +66,7 @@ START_TIMEOUT_SECONDS: Final = 300
 EVIDENCE_BYTES: Final = 64 * 1024
 PASSWORD_BYTES: Final = 18
 # The stack's settings, whatever this shell's environment holds: no demo, files on the local volume.
-STACK_SETTINGS: Final = {"BLUEMELD_SEED_DEMO": "false", "BLUEMELD_STORAGE_BACKEND": "local"}
+STACK_SETTINGS: Final = {"BLUEMELD_DEMO_MODE": "false", "BLUEMELD_STORAGE_BACKEND": "local"}
 SUMS: Final = "SHA256SUMS"
 README: Final = "README.txt"
 ARCHIVED_LINE: Final = "Archived:"

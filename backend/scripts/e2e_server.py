@@ -50,7 +50,7 @@ def main() -> int:
         {
             "BLUEMELD_DATABASE_URL": f"sqlite:///{(tmp / 'e2e.db').as_posix()}",
             "BLUEMELD_STORAGE_DIR": str(tmp / "objects"),
-            "BLUEMELD_SEED_DEMO": "true",
+            "BLUEMELD_DEMO_MODE": "true",
             "BLUEMELD_RUN_WORKER": "true",
             "BLUEMELD_WORKER_POLL_SECONDS": "0.2",
             "BLUEMELD_FRONTEND_DIST": str(dist),

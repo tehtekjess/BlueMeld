@@ -42,7 +42,7 @@ Then, in `.env`:
 - **`POSTGRES_PASSWORD`:** a long random value (`openssl rand -hex 24` makes one).
 - **`BLUEMELD_BASE_URL`:** the address analysts open, such as `https://acme-ir.yourfirm.example`. Behind TLS, also set **`BLUEMELD_COOKIE_SECURE=true`**.
 - **`BLUEMELD_PORT`:** the host port, if 8000 is taken. Keep it off the network, so analysts reach the app only through the proxy, over TLS: Docker publishes a port on every interface, and its own firewall rules let traffic past host firewalls such as ufw. With the proxy on the same host, set `BLUEMELD_PORT=127.0.0.1:8000`, and then **`FORWARDED_ALLOW_IPS=*`**, since nothing but the host can reach the port; with the proxy elsewhere, set `FORWARDED_ALLOW_IPS` to the address the app sees it connect from. Without it, every sign-in counts against the proxy's one address, and the sign-in throttle locks everyone out together.
-- **`BLUEMELD_SEED_DEMO`:** leave it `false`. The demo organization has no place on a customer's deployment.
+- **`BLUEMELD_DEMO_MODE`:** leave it `false`. The demo organization has no place on a customer's deployment.
 - **For S3:** `BLUEMELD_STORAGE_BACKEND=s3`, the bucket's `BLUEMELD_S3_*` settings, and `BLUEMELD_OBJECT_LOCK_DAYS` when the bucket has object lock. DEV.md lists the permissions the account needs, including those the purge uses.
 - **For single sign-on:** the `BLUEMELD_OIDC_*` settings, with `BLUEMELD_OIDC_ORG_SLUG` set to the slug you will give the organization in part 2.
 - **Models:** leave `ANTHROPIC_API_KEY` and `BLUEMELD_LOCAL_MODEL_BASE_URL` empty unless the customer has agreed to their data going to that model. The organization's model policy starts **Off**, unless your kit sets it (part 2).

@@ -124,7 +124,7 @@ def test_create_org_refuses_text_a_column_cant_hold_on_its_own_server(tmp_path):
     env = {
         **os.environ,
         "BLUEMELD_DATABASE_URL": f"sqlite:///{(tmp_path / 'cli.db').as_posix()}",
-        "BLUEMELD_SEED_DEMO": "false",
+        "BLUEMELD_DEMO_MODE": "false",
     }
 
     done = subprocess.run(  # nosec B603  # this interpreter, with a fixed command
