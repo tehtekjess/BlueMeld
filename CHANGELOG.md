@@ -1,0 +1,35 @@
+# Changes
+
+Each release of BlueMeld, newest first. A release is the git tag `v<version>`: check it out to deploy it ([README](README.md#set-up-your-organization)). BlueMeld brings its database up to date when it starts, so an upgrade is a backup ([README](README.md#backups)), the new release's tag checked out, and `docker compose up -d --build`.
+
+## 0.3.0 — 2026-12-12
+
+The rest of each team's plan: its hypotheses, the questions that test them, how each question is worked, and the coach.
+
+- **Hypotheses by ATT&CK tactic.** A team's hypotheses, each under a tactic and tied to the requirements it supports, with a verdict: testing, supported or refuted. A strip of the tactics shows how many TTP reports fall under each. Management and the Intel cell can mark a tactic as not expected in this incident, with the reason.
+- **Questions.** The questions that test a hypothesis or answer a requirement, by tactic or by priority (high, medium and low, then in the team's order), with an owner and an answer. Team members suggest hypotheses and questions; Management and the Intel cell add them and approve suggestions. The filters stay in the address, and answered questions fold away.
+- **Investigation plans.** Each question has its own plan of technical questions: why each is asked, where to look, the queries or actions, what the team is looking for, and the result.
+- **Investigations on the plan.** An investigation says which questions it serves, from the moment it starts. The plan names the investigations working each question, and lists the investigations linked to none. Technical questions are worked in investigations, and their results cite the cards there.
+- **The coach on a plan.** On request, the coach reviews a team's plan. Its checks need no model: tactics with TTP reports but no hypothesis, assumptions no question tests, hypotheses with no question, and requirements nothing on the plan answers. Each finding opens the right dialog, already filled in. Where the model policy allows, the coach adds its own observations and another way to read the facts, and you can ask it about the plan.
+- **Download.** A plan downloads as two CSV files: its questions, and its queries and actions.
+- **Pinned packages.** Every Python package is pinned (`backend/constraints.txt`). The image, CI and new development setups install those versions.
+- **Third-party notices.** The license of every npm package in the browser app is at `/third-party-licenses.txt`, and the d3 packages' are at the top of every exported replay.
+- **Fixed:** when the coach tried an answer on a board a second time, its request to the model could hold personal data that redaction had removed.
+
+**Upgrading from 0.2.0:** seven migrations (0025 to 0031) add the plan's tables when BlueMeld starts.
+
+## 0.2.0 — 2026-12-10
+
+The top of each team's plan, which becomes the team's first page.
+
+- **The plan.** A team's **working theory** (what it thinks is happening, with its earlier versions kept) and **what we know** (facts and assumptions, each with a source). Team members suggest changes; Management or the Intel cell approves them.
+- **Requirements on the plan.** The incident's requirements, with why each matters and where it stands for the team. Management adds requirements; the Intel cell and team members suggest them, and Management approves. A requirement has an answer for each team as well as the incident's.
+- **Every team's plan** in the Intel console and Management, under **Plans**, with a count of the plans that have changes waiting.
+- **Side pane tabs** that don't fit go under **More**.
+- **Fixed:** reordering requirements could deadlock with another change made at the same moment; a growing text box kept its old size when its width changed; react-router 7.18.5, for two high-severity advisories.
+
+**Upgrading from 0.1.0:** two migrations (0023 and 0024) when BlueMeld starts.
+
+## 0.1.0 — 2026-11-17
+
+The first release: investigation boards; TTP reports and their review by the Intel cell and Management; urgent action requests and the Gold cell; the common operating picture; the mind map and the network map, with replays; exports; the coach; and one deployment per incident, from a firm's kit to the close-out, the customer's handover and the purge. The [README](README.md) describes it all.

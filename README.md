@@ -199,9 +199,10 @@ External systems use API clients with scopes (`reports:read`, `events:read`, `ob
 
 ### Try the demo
 
-You need Docker with Compose v2 and git. Clone the repository (GitHub's **Code** button gives its URL), then run these from its root folder:
+You need Docker with Compose v2 and git. Clone the repository (GitHub's **Code** button gives its URL), then run these from its root folder. The first line picks the newest release; without it you get `dev`, which has the work since ([CHANGELOG.md](CHANGELOG.md) lists the releases):
 
 ```bash
+git checkout v0.3.0
 cp .env.example .env
 # In .env: set POSTGRES_PASSWORD, and set BLUEMELD_SEED_DEMO=true
 docker compose up -d --build
@@ -246,7 +247,7 @@ To start over, remove the stack and its volumes with `docker compose down -v`. T
 
 For a standing deployment, such as an in-house team's or an exercise:
 
-1. **Deploy.** Copy `.env.example` to `.env`, change every secret, then run `docker compose up -d --build`. Put TLS in front of port 8000 (Caddy, nginx, or a load balancer) and set `BLUEMELD_COOKIE_SECURE=true`. Sign-in is throttled per address, so set `FORWARDED_ALLOW_IPS` to the proxy's address, and uvicorn takes each person's address from the proxy.
+1. **Deploy.** Check out the newest release (`git checkout v0.3.0`), copy `.env.example` to `.env`, change every secret, then run `docker compose up -d --build`. Put TLS in front of port 8000 (Caddy, nginx, or a load balancer) and set `BLUEMELD_COOKIE_SECURE=true`. Sign-in is throttled per address, so set `FORWARDED_ALLOW_IPS` to the proxy's address, and uvicorn takes each person's address from the proxy.
    - **Start with no data.** Leave `BLUEMELD_SEED_DEMO=false`, as `.env.example` has it. The server then starts with no organization, and nobody can sign in until step 2 creates one.
    - **If you tried the demo from this folder,** its data is still in Docker's volumes, and `up` keeps it. Remove the demo first with `docker compose down -v`, which deletes all of that stack's data.
    - **To run it beside another BlueMeld on the same machine,** give it its own project name, settings file and port, so it gets its own containers and volumes. Put its settings in a second file, say `acme.env`, with `BLUEMELD_PORT=8001` and `BLUEMELD_BASE_URL=http://localhost:8001`, then run:
@@ -254,6 +255,7 @@ For a standing deployment, such as an in-house team's or an exercise:
      docker compose -p acme --env-file acme.env up -d --build
      ```
      Add `-p acme --env-file acme.env` to every `docker compose` command for that stack, step 2's included.
+   - **To upgrade later,** read the new release's notes in [CHANGELOG.md](CHANGELOG.md), take a backup ([Backups](#backups)), check out the new release's tag, and run `docker compose up -d --build` again. BlueMeld brings the database up to date when it starts.
 2. **Create the organization and its first admin:**
    ```bash
    IFS= read -rsp 'Admin password: ' ADMIN_PASSWORD; echo
@@ -458,6 +460,7 @@ Of the hardening work, these are done: PII redaction, retention with legal hold,
 | [docs/user-guide.md](docs/user-guide.md) | IR firms' operators | One deployment per incident, start to finish: standing it up from the firm's kit, closing out, the customer's handover, and sanitizing, with the checklist to sign. |
 | [SPEC.md](SPEC.md) | Product, QA, trainers, developers | The detailed product specification, as built: the rules, every screen, every interaction and keyboard shortcut, and known defects. |
 | [DEV.md](DEV.md) | Developers | Architecture, local setup, configuration, tests, migrations, conventions, and the quirks to know. |
+| [CHANGELOG.md](CHANGELOG.md) | Everyone | What each release added and fixed, and what upgrading to it does. |
 | [SECURITY.md](SECURITY.md) | Everyone | How to report a vulnerability privately, and the essentials of a secure deployment. |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Contributors | How to report a bug or propose a change, the checks a pull request passes, and the Contributor Agreement. |
 | [docs/style/](docs/style/README.md) | Developers, reviewers | The engineering standards: Python, TypeScript and CSS style, design principles, size and complexity limits, and how we test. `python scripts/check.py` checks them. |

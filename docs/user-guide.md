@@ -29,7 +29,7 @@ Each incident gets a deployment of its own: one host, one database, one store of
 - **A host for this incident only:** a VM with Docker Engine and Docker Compose v2. Size it as the README's Requirements section says; an incident's evidence usually needs more disk than its people need CPU.
 - **A name and TLS,** when analysts reach it over a network: a DNS name, a certificate, and a TLS-terminating reverse proxy in front of the app's port.
 - **Where evidence goes:** the `objects` volume on the host (the default), or an S3-compatible bucket. For evidence nobody can change, create the bucket with object lock. Choose the lock's length with part 5 in mind: nobody can delete a locked file before its lock ends, the firm included, so the deployment can't be fully sanitized before then.
-- **The BlueMeld release,** copied onto the host. Work in its folder from here on.
+- **The BlueMeld release,** copied onto the host: `git clone --branch v0.3.0 <the repository's URL>` gives the newest. Work in its folder from here on.
 
 ### Configure it
 

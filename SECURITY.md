@@ -23,7 +23,7 @@ Test only against a deployment you run yourself, such as the demo ([README, "Try
 
 ## Supported versions
 
-BlueMeld has no numbered releases yet. Security fixes go into the latest code on the default branch, so keep your deployment up to date: pull the latest code and rebuild the image.
+Until 1.0, security fixes go into the newest release only, now **0.3**. A fix comes out as a new release (0.3.1, say), listed in [CHANGELOG.md](CHANGELOG.md) with what it fixes. Upgrade to it as soon as you can: back up, check out its tag (`v0.3.1`), and rebuild the image. Code on `dev` that is not yet in a release is not supported.
 
 ## Securing your deployment
 
