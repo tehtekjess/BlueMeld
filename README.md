@@ -255,7 +255,7 @@ For a standing deployment, such as an in-house team's or an exercise:
      docker compose -p acme --env-file acme.env up -d --build
      ```
      Add `-p acme --env-file acme.env` to every `docker compose` command for that stack, step 2's included.
-   - **To upgrade later,** read the new release's notes in [CHANGELOG.md](CHANGELOG.md), take a backup ([Backups](#backups)), check out the new release's tag, and run `docker compose up -d --build` again. BlueMeld brings the database up to date when it starts.
+   - **To upgrade later,** read the new release's notes in [CHANGELOG.md](CHANGELOG.md), take a backup ([Backups](#backups)), fetch the new release (`git fetch --tags`), check out its tag, and run `docker compose up -d --build` again. BlueMeld brings the database up to date when it starts.
 2. **Create the organization and its first admin:**
    ```bash
    IFS= read -rsp 'Admin password: ' ADMIN_PASSWORD; echo

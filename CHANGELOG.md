@@ -2,6 +2,11 @@
 
 Each release of BlueMeld, newest first. A release is the git tag `v<version>`: check it out to deploy it ([README](README.md#set-up-your-organization)). BlueMeld brings its database up to date when it starts, so an upgrade is a backup ([README](README.md#backups)), the new release's tag checked out, and `docker compose up -d --build`.
 
+## Unreleased
+
+- **Third-party notices.** The license of every npm package in the browser app is at `/third-party-licenses.txt`, and the d3 packages' licenses are at the top of every exported replay.
+- **Releases in the guides.** The README and the operator's guide check out a release's tag rather than `dev`, and say how to upgrade. SECURITY.md says which release gets security fixes.
+
 ## 0.3.0 — 2026-12-12
 
 The rest of each team's plan: its hypotheses, the questions that test them, how each question is worked, and the coach.
@@ -13,7 +18,6 @@ The rest of each team's plan: its hypotheses, the questions that test them, how 
 - **The coach on a plan.** On request, the coach reviews a team's plan. Its checks need no model: tactics with TTP reports but no hypothesis, assumptions no question tests, hypotheses with no question, and requirements nothing on the plan answers. Each finding opens the right dialog, already filled in. Where the model policy allows, the coach adds its own observations and another way to read the facts, and you can ask it about the plan.
 - **Download.** A plan downloads as two CSV files: its questions, and its queries and actions.
 - **Pinned packages.** Every Python package is pinned (`backend/constraints.txt`). The image, CI and new development setups install those versions.
-- **Third-party notices.** The license of every npm package in the browser app is at `/third-party-licenses.txt`, and the d3 packages' are at the top of every exported replay.
 - **Fixed:** when the coach tried an answer on a board a second time, its request to the model could hold personal data that redaction had removed.
 
 **Upgrading from 0.2.0:** seven migrations (0025 to 0031) add the plan's tables when BlueMeld starts.

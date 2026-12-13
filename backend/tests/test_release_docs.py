@@ -1,6 +1,6 @@
 """The documents that name the current release stay in step with the version: the tag the README and the
-operator's guide check out, the version SECURITY.md supports, and the newest entry in CHANGELOG.md. A version
-bump that misses one of them fails here, naming the file."""
+operator's guide check out, the version SECURITY.md supports, and the newest release in CHANGELOG.md (below
+any `## Unreleased`). A version bump that misses one of them fails here, naming the file."""
 
 from __future__ import annotations
 
@@ -42,4 +42,4 @@ def test_security_supports_the_current_minor_version():
 def test_the_changelog_starts_with_the_current_version():
     entries = CHANGELOG_ENTRY.findall(_text("CHANGELOG.md"))
     assert entries, "CHANGELOG.md has no entry headed `## <version> — <date>`"
-    assert entries[0] == __version__, f"CHANGELOG.md's newest entry is {entries[0]}, not {__version__}"
+    assert entries[0] == __version__, f"CHANGELOG.md's newest release is {entries[0]}, not {__version__}"
