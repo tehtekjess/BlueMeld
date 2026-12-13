@@ -1,5 +1,6 @@
 {
-  // Code that runs in Node rather than the browser: the end-to-end suite and the tool configs.
+  // Code that runs in Node rather than the browser: the end-to-end suite, the tool configs and the build's own
+  // plugins (tools/).
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "types": ["node"],
@@ -7,6 +8,7 @@
   },
   "include": [
     "e2e",
+    "tools",
     "vite.config.ts",
     "vite.replay.config.ts",
     "vitest.config.ts",

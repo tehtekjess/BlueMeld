@@ -1,10 +1,13 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
+import { thirdPartyNotices } from "./tools/thirdPartyNotices";
 
 const BUNDLES = ["app", "intel", "management", "gold", "admin"];
 /** Paths the dev server serves as they are: the API, the sources and the packages. */
 const PASS_THROUGH_PREFIXES = ["/v1", "/src", "/node_modules"];
+/** The bundled packages' notices, beside the pages, so the server serves them as /third-party-licenses.txt. */
+const NOTICES_FILE = "third-party-licenses.txt";
 
 /** The page that answers a dev-server path: its bundle's index.html, the sign-in page, or null for the path itself. */
 function fallbackPage(path: string): string | null {
@@ -32,7 +35,7 @@ function bundleFallback(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), bundleFallback()],
+  plugins: [react(), bundleFallback(), thirdPartyNotices({ file: NOTICES_FILE })],
   resolve: { alias: { "@shared": resolve(__dirname, "src/shared") } },
   server: {
     port: 5173,

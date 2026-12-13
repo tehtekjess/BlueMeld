@@ -7,7 +7,7 @@ import globals from "globals";
 import { complexityRules, componentRules, testComplexityRules } from "./eslint.complexity.js";
 
 const TEST_FILES = ["**/*.test.ts", "**/*.test.tsx", "src/test/**", "e2e/**"];
-const NODE_FILES = ["e2e/**", "*.config.ts", "*.config.js", "eslint.*.js"];
+const NODE_FILES = ["e2e/**", "tools/**", "*.config.ts", "*.config.js", "eslint.*.js"];
 
 export default tseslint.config(
   {

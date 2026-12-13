@@ -1,6 +1,6 @@
 # BlueMeld product specification
 
-**Status:** As built, 2026-12-11. This document describes the code in `backend/` and `frontend/`. Where it disagrees with the code, the code wins; fix this document.
+**Status:** As built, 2026-12-12. This document describes the code in `backend/` and `frontend/`. Where it disagrees with the code, the code wins; fix this document.
 
 It is for anyone who needs to know exactly what BlueMeld does: product owners, testers, trainers, support, and developers. For an overview, read [README.md](README.md). For how the code is built and run, read [DEV.md](DEV.md).
 
@@ -1954,6 +1954,10 @@ Every error body is `{"detail": …}`: a sentence, an object with a `message` an
 
 Every area (investigator, Intel, Management, Gold, Admin) shares the sign-in page, the access check, the header, toasts, live updates and the dialog behaviour described here. Each area's own navigation is in its part.
 
+**Third-party notices.** `/third-party-licenses.txt`, served to anyone without signing in, is plain text: a heading, then each package the browser app bundles, in name order, with its version, its license's name and the text of its license file. The build writes it, and stops when a bundled package has no license file ("The package {name} {version} has no license file, so the build can't carry its notice. Check its license before bundling it.").
+
+<!-- src: frontend tools/thirdPartyNotices.ts, frontend vite.config.ts -->
+
 ### Login and app picker — `/` and `/?next=<path>`
 
 **Who:** Anyone. The page is served for `/` and for any path that does not belong to a bundle.
@@ -2921,7 +2925,9 @@ Under the blocks, once the working theory has loaded (or failed to):
 
 **States:** Not available here, compared with the in-app player: time-proportional mode, card position, zoom and fit buttons, the state legend, the draft watermark, evidence images, analyst text, and close.
 
-<!-- src: replay-standalone/main.ts, replay-standalone/layout.ts, replay-standalone/controls.ts, replay-standalone/card.ts, shared/replay/engine.ts, shared/format.ts (fmtUtc, elapsed), frontend vite.replay.config.ts, shared/map/canvasModel.ts (mapWorld), backend reports/exports/replay.py (replay_html), integrations/routes/exports.py (export_version) -->
+**Notices:** the player's script begins with a comment holding the notices of the packages it bundles (the d3 modules), in the form of `/third-party-licenses.txt` (part 7), so they travel with every exported file. Inside the comment, `*/` is written `* /` and `</` is written `<\/`, so no text in it can end the comment or the script element.
+
+<!-- src: replay-standalone/main.ts, replay-standalone/layout.ts, replay-standalone/controls.ts, replay-standalone/card.ts, shared/replay/engine.ts, shared/format.ts (fmtUtc, elapsed), frontend vite.replay.config.ts, frontend tools/thirdPartyNotices.ts, shared/map/canvasModel.ts (mapWorld), backend reports/exports/replay.py (replay_html), integrations/routes/exports.py (export_version) -->
 
 ### Dialogs and drawers
 

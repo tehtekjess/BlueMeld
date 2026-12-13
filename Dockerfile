@@ -17,7 +17,9 @@ COPY --from=web /src/backend/bluemeld/static/replay ./backend/bluemeld/static/re
 # The versions the tests ran on (backend/constraints.txt)
 RUN pip install -c backend/constraints.txt "./backend[postgres,s3]"
 COPY --from=web /src/frontend/dist ./frontend/dist
-# The license travels with every copy of the image (LICENSE.md, "Notices")
+# The license travels with every copy of the image (LICENSE.md, "Notices"). So do the bundled npm packages'
+# licenses (frontend/dist/third-party-licenses.txt and the replay player's first comment) and the Python
+# packages' (installed with each).
 COPY LICENSE.md NOTICE.md ./
 RUN useradd --system --uid 10001 bluemeld && mkdir -p /data && chown bluemeld /data
 USER bluemeld

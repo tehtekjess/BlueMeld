@@ -2,7 +2,7 @@ import { defineConfig, mergeConfig } from "vitest/config";
 import viteConfig from "./vite.config";
 
 // Unit and component tests run in jsdom with Testing Library (docs/style/testing.md):
-//   unit       src/**/*.test.ts    one module's logic: no rendering, no API
+//   unit       src/**/*.test.ts    one module's logic: no rendering, no API (and tools/, the build's plugins)
 //   component  src/**/*.test.tsx   a screen rendered with a mocked API
 // Run one kind with `vitest run --project unit`. The browser end-to-end suite lives in e2e/
 // and runs with Playwright, not here.
@@ -23,15 +23,16 @@ export default mergeConfig(
       // the theme's tokens from base.css that way).
       css: { include: [/\.css\?raw$/] },
       projects: [
-        { extends: true, test: { name: "unit", include: ["src/**/*.test.ts"] } },
+        { extends: true, test: { name: "unit", include: ["src/**/*.test.ts", "tools/**/*.test.ts"] } },
         { extends: true, test: { name: "component", include: ["src/**/*.test.tsx"] } },
       ],
       coverage: {
         provider: "v8",
-        include: ["src/**/*.{ts,tsx}"],
+        include: ["src/**/*.{ts,tsx}", "tools/**/*.ts"],
         // Test code is not measured: the tests, the shared harness, and each area's `*TestKit` helpers.
         exclude: [
           "src/**/*.test.{ts,tsx}",
+          "tools/**/*.test.ts",
           "src/**/*TestKit.{ts,tsx}",
           "src/test/**",
           "src/**/main.tsx",
