@@ -1,12 +1,12 @@
 import { defineConfig } from "@playwright/test";
 import { ENGINES, SLOWDOWN } from "./e2e/engines";
+import { E2E_PORT } from "./e2e/ports";
 
 // Browser end-to-end suite (e2e/). It runs the real app: backend/scripts/e2e_server.py starts
 // the API with a fresh demo database and serves the built front end, so build first:
 //   npm run e2e          (build, then test)
 //   npm run e2e:only     (test the existing build)
-const DEFAULT_PORT = 8765;
-const PORT = Number(process.env.E2E_PORT || DEFAULT_PORT);
+const PORT = E2E_PORT;
 const TEST_TIMEOUT = 90_000;
 const EXPECT_TIMEOUT = 10_000;
 const python = process.platform === "win32" ? ".venv\\Scripts\\python" : ".venv/bin/python"; // cmd.exe needs backslashes
