@@ -76,13 +76,3 @@ export const REASONS_HINT =
 export const MODELS_HINT =
   "The Claude model each task asks when the model policy allows cloud models. A larger model answers better and " +
   "costs more per answer; the default suits most organizations.";
-
-/** The "Exercise labels" preset: the names an exercise usually gives its teams and releases. */
-export const EXERCISE_LABELS: Record<string, string> = {
-  workspace: "Blue team",
-  workspaces: "Blue teams",
-  intel_cell: "Fusion cell",
-  bulletin: "Advisory",
-  bulletins: "Advisories",
-  gold: "Gold cell",
-};

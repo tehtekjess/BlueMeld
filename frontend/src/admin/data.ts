@@ -171,22 +171,6 @@ export interface AgentLogRow {
   reasons?: string[];
 }
 
-// Mirrors DEFAULT_LABELS in backend/bluemeld/core/models.py; used to show what a blank
-// override falls back to and to send only real overrides.
-export const DEFAULT_LABELS: Record<string, string> = {
-  workspace: "Workspace",
-  workspaces: "Workspaces",
-  investigator: "Investigator",
-  intel_cell: "Intel cell",
-  management: "Management",
-  gold: "Gold team",
-  bulletin: "Bulletin",
-  bulletins: "Bulletins",
-  investigation: "Investigation",
-  investigations: "Investigations",
-  external_stage: "External stage",
-};
-
 export const LABEL_CONCEPTS: { key: string; hint: string }[] = [
   { key: "workspace", hint: "A team's private board space" },
   { key: "workspaces", hint: "Plural of the above" },

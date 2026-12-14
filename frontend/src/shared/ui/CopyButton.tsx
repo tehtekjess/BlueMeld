@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from "react";
 import { Check, Copy } from "lucide-react";
-import { Button } from "@shared/ui/Button";
-import { toast } from "@shared/toast";
+import { toast } from "../toast";
+import { Button } from "./Button";
 
 /** How long the tick stays after a successful copy. */
 const COPIED_FEEDBACK_MS = 1500;

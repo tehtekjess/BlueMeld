@@ -81,15 +81,6 @@ export function userBody(form: UserForm, isExisting: boolean): Record<string, un
   return body;
 }
 
-/** A new password's least length, for when the organization's options haven't loaded (the server's
- * `options.password_min_chars`, which it enforces). */
-export const PASSWORD_MIN_CHARS = 12;
-
-/** The rule a new password must meet, shown next to the password field. */
-export function passwordRule(minChars: number): string {
-  return `At least ${minChars} characters, and not a common password.`;
-}
-
 /** The hint under the password field. A new password signs the person out everywhere (the admin
  * changing their own, everywhere but here). */
 export function passwordHint(user: AdminUser | null, isSelf = false): string {

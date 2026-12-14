@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { Button } from "@shared/ui/Button";
 import { Modal } from "@shared/ui/Modal";
-import { CopyButton } from "./CopyButton";
+import { CopyLine } from "@shared/ui/CopyLine";
 
 interface SecretOnceProps {
   title: string;
@@ -39,10 +39,7 @@ function SecretValue({ label, value }: { label: string; value: string }): ReactE
   return (
     <div className="field">
       <label>{label}</label>
-      <div className="secret-box">
-        <code>{value}</code>
-        <CopyButton text={value} />
-      </div>
+      <CopyLine text={value} />
     </div>
   );
 }

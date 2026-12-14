@@ -180,6 +180,25 @@
   color: var(--muted);
 }
 
+/* What is wrong with a field's value (ui/Field.tsx `error`): in the danger colour, with an icon, so colour is not the
+   only signal; the control's border says it too. */
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 0.8em;
+  color: var(--danger);
+}
+
+.field-error-icon {
+  flex: none;
+  margin-top: 0.2em;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
 .check {
   display: inline-flex;
   align-items: center;

@@ -7,7 +7,7 @@ import orgFixture from "../test/fixtures/api/admin-organization.json";
 import meAdmin from "../test/fixtures/api/me-admin.json";
 import type { Me } from "@shared/types";
 import type { AdminOrg } from "./data";
-import { EXERCISE_LABELS } from "./organization/hints";
+import { EXERCISE_LABELS } from "@shared/labelSets";
 import { bodyOf, control, findToast } from "./adminTestKit";
 
 const me = meAdmin as unknown as Me;

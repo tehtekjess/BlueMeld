@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { Button } from "@shared/ui/Button";
-import { DEFAULT_LABELS, LABEL_CONCEPTS } from "../data";
-import { EXERCISE_LABELS } from "./hints";
+import { DEFAULT_LABELS, EXERCISE_LABELS } from "@shared/labelSets";
+import { LABEL_CONCEPTS } from "../data";
 import type { OrgPanelProps } from "./orgDraft";
 
 /** The organization's display labels, one per concept; blank uses the default. */

@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { Toggle } from "../common/Toggle";
-import { ChoiceList } from "./ChoiceList";
+import { ChoiceList } from "@shared/ui/ChoiceList";
 import { MANAGEMENT_VIEWS } from "./hints";
 import type { OrgPanelProps } from "./orgDraft";
 

@@ -1,0 +1,287 @@
+/* Shared components, after components-drawer.css: the parts of forms that guide someone through a task: choice
+   lists, a line to copy, and guided steps (ui/StepList.tsx, StepPanel.tsx, StepButtons.tsx). Breakpoints are the
+   app's: 860px folds the side list of steps into one line (docs/style/css.md §5). */
+
+/* ---- radio choices, each with a plain-language explanation (ui/ChoiceList.tsx) ---- */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: var(--border-strong);
+}
+
+.choice:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface));
+}
+
+.choice input[type="radio"] {
+  margin-top: 3px;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.choice > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.choice .t-label {
+  font-weight: 600;
+}
+
+.choice .t-hint {
+  font-size: 0.86em;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* ---- a line to copy whole: a command, a secret shown once (ui/CopyLine.tsx) ---- */
+.copy-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 0.88em;
+  word-break: break-all;
+}
+
+.copy-line code {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---- the steps of a guided task (ui/StepList.tsx) ---- */
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  text-align: left;
+}
+
+button.step-btn {
+  cursor: pointer;
+}
+
+button.step-btn:hover {
+  background: var(--surface-2);
+}
+
+.step-current .step-btn {
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* the step's number, or a tick once it is done */
+.step-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.78em;
+  font-weight: 700;
+}
+
+.step-current .step-mark {
+  border-color: var(--accent-solid);
+  background: var(--accent-solid);
+  color: var(--on-solid);
+}
+
+.step-done .step-mark {
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.step-skipped .step-mark {
+  border-style: dashed;
+}
+
+.step-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.step-note {
+  color: var(--muted);
+  font-size: 0.8em;
+  font-weight: 400;
+}
+
+/* The fold at narrow widths: one line naming the current step, which opens the list. Hidden on wide screens, where
+   the list is always shown. */
+.steps-toggle {
+  display: none;
+}
+
+/* a short row of steps across a card */
+.steps-bar .steps-list {
+  flex-flow: row wrap;
+  gap: 4px 6px;
+}
+
+.steps-bar .step {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.steps-bar .step-btn {
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  font-size: 0.86em;
+}
+
+@media (width <= 860px) {
+  .steps-side .steps-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .steps-side .steps-list:not(.open) {
+    display: none;
+  }
+
+  .steps-side .steps-list.open {
+    margin-top: 6px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+}
+
+.steps-toggle-count {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.86em;
+}
+
+.steps-toggle-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.steps-toggle-icon {
+  flex: none;
+  color: var(--muted);
+}
+
+.steps-toggle[aria-expanded="true"] .steps-toggle-icon {
+  transform: rotate(180deg);
+}
+
+/* ---- one step: its number, title and what it decides, its fields, its buttons (ui/StepPanel.tsx) ---- */
+.step-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.step-panel-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.step-count {
+  color: var(--muted);
+  font-size: 0.82em;
+  font-weight: 600;
+}
+
+.step-panel-head h2 {
+  font-size: 1.25em;
+}
+
+.step-panel-head h2:focus {
+  outline: none;
+}
+
+.step-panel-head h2:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.step-intro {
+  color: var(--text-2);
+  line-height: 1.5;
+  max-width: 68ch;
+}
+
+.step-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.step-panel-foot {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---- a step's buttons: Back at the left, Skip and the primary action at the right (ui/StepButtons.tsx) ---- */
+.step-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { ShieldAlert } from "lucide-react";
 import { Field } from "@shared/ui/Field";
-import { ChoiceList } from "./ChoiceList";
+import { ChoiceList } from "@shared/ui/ChoiceList";
 import { IOC_MODES, NETWORK_MODELS } from "./hints";
 import { toDraft, type OrgPanelProps } from "./orgDraft";
 

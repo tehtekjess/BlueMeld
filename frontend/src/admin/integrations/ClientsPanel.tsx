@@ -11,7 +11,7 @@ import { Loading } from "@shared/ui/Loading";
 import { useSubmit } from "@shared/ui/useSubmit";
 import { toast } from "@shared/toast";
 import { keys, useClients, useWorkspaces, type ApiClientRow } from "../data";
-import { CopyButton } from "../common/CopyButton";
+import { CopyButton } from "@shared/ui/CopyButton";
 import { SecretOnce } from "../common/SecretOnce";
 import { ClientModal, type ClientCredentials } from "./ClientModal";
 
@@ -206,7 +206,7 @@ function CredentialsOnce({ secret, onClose }: { secret: ClientCredentials; onClo
     >
       <div className="field">
         <label>Get a token</label>
-        <pre className="secret-box" style={{ display: "block" }}>
+        <pre className="copy-line" style={{ display: "block" }}>
           {`curl -X POST ${window.location.origin}/v1/oauth/token \\\n  -d grant_type=client_credentials \\\n  -d client_id=${secret.client_id} \\\n  -d client_secret=<secret>`}
         </pre>
       </div>

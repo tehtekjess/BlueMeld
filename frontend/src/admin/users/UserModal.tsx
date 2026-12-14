@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { api } from "@shared/api";
 import { useMe, useRefreshMe } from "@shared/auth";
+import { PASSWORD_MIN_CHARS, passwordRule } from "@shared/passwords";
 import { Button } from "@shared/ui/Button";
 import { Field } from "@shared/ui/Field";
 import { Modal } from "@shared/ui/Modal";
@@ -12,15 +13,7 @@ import { keys, TLP_LEVELS, useOrg, type AdminUser, type AdminWorkspace } from ".
 import { Toggle } from "../common/Toggle";
 import { PictureField } from "./PictureField";
 import { RoleEditor } from "./RoleEditor";
-import {
-  initialUserForm,
-  PASSWORD_MIN_CHARS,
-  passwordHint,
-  passwordRule,
-  userBody,
-  userFormProblem,
-  type UserForm,
-} from "./userForm";
+import { initialUserForm, passwordHint, userBody, userFormProblem, type UserForm } from "./userForm";
 
 interface UserModalProps {
   /** The user to edit, or null to create one. */

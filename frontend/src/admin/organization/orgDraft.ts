@@ -1,6 +1,7 @@
 // The organization settings form as a draft: built from the server's row, checked, and turned
 // into the PUT /admin/organization body.
-import { DEFAULT_LABELS, LABEL_CONCEPTS, type AdminOrg } from "../data";
+import { DEFAULT_LABELS } from "@shared/labelSets";
+import { LABEL_CONCEPTS, type AdminOrg } from "../data";
 
 /** The form's values; numbers are kept as typed so a half-typed value can be shown and refused. */
 export interface OrgDraft {

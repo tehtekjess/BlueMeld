@@ -7,6 +7,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { CircleAlert } from "lucide-react";
 import { AutoTextarea } from "./AutoTextarea";
 
 /** The children a Field passes its control id to: the native controls, and AutoTextarea (a textarea). */
@@ -30,6 +31,9 @@ export interface FieldProps {
   htmlFor?: string;
   /** A control beside the label but outside it, such as a "Draft it with the coach" button. */
   action?: ReactNode;
+  /** What is wrong with the value, as a sentence; shown under the hint, and the control is marked invalid and
+   * described by it. */
+  error?: ReactNode;
 }
 
 interface Tied {
@@ -37,23 +41,28 @@ interface Tied {
   controlId?: string;
 }
 
-/** Tie the label to a lone native control (or AutoTextarea): use its id, or give it `id`. */
-function tie(children: ReactNode, id: string): Tied {
+/** Tie the label to a lone native control (or AutoTextarea): use its id, or give it `id`; with `errorId`, mark it
+ * invalid and described by the error. */
+function tie(children: ReactNode, id: string, errorId?: string): Tied {
   if (!isValidElement<{ id?: unknown }>(children) || !TAKES_ID.has(children.type)) return { control: children };
   const own = children.props.id;
-  if (typeof own === "string" && own) return { control: children, controlId: own };
-  return { control: cloneElement(children, { id }), controlId: id };
+  const controlId = typeof own === "string" && own ? own : id;
+  const invalid = errorId ? { "aria-invalid": true, "aria-describedby": errorId } : {};
+  if (controlId === own && !errorId) return { control: children, controlId };
+  return { control: cloneElement(children, { id: controlId, ...invalid }), controlId };
 }
 
 /**
  * A form field: its label, the control, and an optional hint below. The label names the control:
  * the one given by `htmlFor`, or a lone native control or AutoTextarea child (given an id if it has
- * none). Any other child can name itself from the label through `useFieldLabelId`.
+ * none). Any other child can name itself from the label through `useFieldLabelId`. An `error` shows under
+ * the hint, and marks a tied control invalid.
  */
-export function Field({ label, hint, children, htmlFor, action }: FieldProps): ReactElement {
+export function Field({ label, hint, children, htmlFor, action, error }: FieldProps): ReactElement {
   const id = useId();
   const labelId = `${id}label`;
-  const tied = htmlFor ? { control: children, controlId: htmlFor } : tie(children, `${id}control`);
+  const errorId = error ? `${id}error` : undefined;
+  const tied = htmlFor ? { control: children, controlId: htmlFor } : tie(children, `${id}control`, errorId);
   const head = (
     <label id={labelId} htmlFor={tied.controlId}>
       {label}
@@ -73,6 +82,12 @@ export function Field({ label, hint, children, htmlFor, action }: FieldProps): R
         {tied.control}
       </FieldLabelContext.Provider>
       {hint && <div className="hint">{hint}</div>}
+      {error && (
+        <div className="field-error" id={errorId}>
+          <CircleAlert size={13} aria-hidden className="field-error-icon" />
+          <span>{error}</span>
+        </div>
+      )}
     </div>
   );
 }

@@ -6301,7 +6301,7 @@ Settings that exist in the API but are not on this page: `attack_version` (set b
 - **States:** Loading: a spinner with "Loading…". A failed load shows "Could not load the organization settings" with the error and **Try again**.
 - **Live updates:** none.
 
-<!-- src: admin/OrganizationPage.tsx, admin/organization/ (hints.ts, orgDraft.ts and the panels), admin/data.ts (LABEL_CONCEPTS), admin/common/Toggle.tsx, admin/common/PageHead.tsx, shared/auth.tsx (queryClient); backend core/me.py (apps_for), admin/access.py (admin), admin/routes/organization.py (get_org, put_org), admin/settings.py (apply_changes), admin/organization/KitPanel.tsx, admin/routes/kit.py, admin/organization/ArchivePanel.tsx, admin/routes/archive.py, core/models.py (DEFAULT_LABELS, Organization), core/router_auth.py (login, oidc_configured), observables/internal_names.py (clean_internal_domains), observables/service.py (set_ioc), actions/decisions.py (_decides_own), actions/access.py, agents/coach.py (coach_mode), agents/redaction.py, agents/router.py (rewrite), reports/keyframes.py (default_cluster_window), integrations/routes/exports.py (export_version, _check_replay_export), worker.py (retention_sweep, _remove_investigation), retention.py, boards/evidence.py (tombstone_evidence), boards/history.py, seed/defaults.py (EXERCISE_LABELS), incident/stand_up.py (create_organization) -->
+<!-- src: admin/OrganizationPage.tsx, admin/organization/ (hints.ts, orgDraft.ts and the panels), admin/data.ts (LABEL_CONCEPTS), shared/labelSets.ts, shared/ui/ChoiceList.tsx, admin/common/Toggle.tsx, admin/common/PageHead.tsx, shared/auth.tsx (queryClient); backend core/me.py (apps_for), admin/access.py (admin), admin/routes/organization.py (get_org, put_org), admin/settings.py (apply_changes), admin/organization/KitPanel.tsx, admin/routes/kit.py, admin/organization/ArchivePanel.tsx, admin/routes/archive.py, core/models.py (DEFAULT_LABELS, Organization), core/router_auth.py (login, oidc_configured), observables/internal_names.py (clean_internal_domains), observables/service.py (set_ioc), actions/decisions.py (_decides_own), actions/access.py, agents/coach.py (coach_mode), agents/redaction.py, agents/router.py (rewrite), reports/keyframes.py (default_cluster_window), integrations/routes/exports.py (export_version, _check_replay_export), worker.py (retention_sweep, _remove_investigation), retention.py, boards/evidence.py (tombstone_evidence), boards/history.py, seed/defaults.py (EXERCISE_LABELS), incident/stand_up.py (create_organization) -->
 
 ### Pipeline — `/admin/pipeline`
 
@@ -6422,7 +6422,7 @@ Settings that exist in the API but are not on this page: `attack_version` (set b
 - **States:** Loading: a spinner. A failed load shows "Could not load the users" with **Try again**. Users are listed by name. Empty search: "No users match".
 - **Live updates:** none.
 
-<!-- src: admin/UsersPage.tsx, admin/users/UserModal.tsx, admin/users/PictureField.tsx, admin/users/RoleEditor.tsx, admin/users/userForm.ts, admin/data.ts, shared/ui/FileButton.tsx, admin/common/Toggle.tsx, admin/common/PageHead.tsx; backend admin/routes/users.py (users, create_user, update_user, _update_profile, _update_access, import_users, _import_row, _import_user, _import_roles, _set_roles), admin/access.py (csv_rows), core/security.py (password_problem), core/principal.py (resolve_principal), integrations/routes/live.py (still_entitled), core/pictures.py (remove_picture) -->
+<!-- src: admin/UsersPage.tsx, admin/users/UserModal.tsx, admin/users/PictureField.tsx, admin/users/RoleEditor.tsx, admin/users/userForm.ts, shared/passwords.ts, admin/data.ts, shared/ui/FileButton.tsx, admin/common/Toggle.tsx, admin/common/PageHead.tsx; backend admin/routes/users.py (users, create_user, update_user, _update_profile, _update_access, import_users, _import_row, _import_user, _import_roles, _set_roles), admin/access.py (csv_rows), core/security.py (password_problem), core/principal.py (resolve_principal), integrations/routes/live.py (still_entitled), core/pictures.py (remove_picture) -->
 
 ### Workspaces — `/admin/workspaces`
 
@@ -6557,7 +6557,7 @@ Settings that exist in the API but are not on this page: `attack_version` (set b
   - "No webhooks".
 - **Live updates:** none; both lists reload when the window regains focus. Use **Refresh** for delivery status.
 
-<!-- src: admin/IntegrationsPage.tsx, admin/integrations/, admin/common/CopyButton.tsx, admin/common/SecretOnce.tsx, admin/common/Toggle.tsx; backend admin/routes/api_clients.py (clients, create_client, update_client, rotate_client), admin/routes/webhooks.py (webhooks, create_webhook, update_webhook, delete_webhook, test_webhook), admin/routes/organization.py (options: scopes, webhook_events), core/models.py (ApiScope), integrations/models.py (WEBHOOK_EVENTS), integrations/webhooks.py (_backoff), core/router_auth.py (token), core/principal.py (_session_principal) -->
+<!-- src: admin/IntegrationsPage.tsx, admin/integrations/, shared/ui/CopyButton.tsx, shared/ui/CopyLine.tsx, admin/common/SecretOnce.tsx, admin/common/Toggle.tsx; backend admin/routes/api_clients.py (clients, create_client, update_client, rotate_client), admin/routes/webhooks.py (webhooks, create_webhook, update_webhook, delete_webhook, test_webhook), admin/routes/organization.py (options: scopes, webhook_events), core/models.py (ApiScope), integrations/models.py (WEBHOOK_EVENTS), integrations/webhooks.py (_backoff), core/router_auth.py (token), core/principal.py (_session_principal) -->
 
 ### Action catalog — `/admin/actions`
 
@@ -6762,7 +6762,7 @@ Settings that exist in the API but are not on this page: `attack_version` (set b
 - **Edit dialogs**: User, Workspace, API client, and Webhook dialogs are described with their pages. All close with Escape, X, a backdrop click, or **Cancel**. None warns about unsaved input.
 - **File pickers**: **Import CSV** (users, workspaces) and **Upload Enterprise STIX bundle**. The picker resets after each choice, so the same file can be chosen again.
 
-<!-- src: admin/common/SecretOnce.tsx, admin/common/CopyButton.tsx, shared/ui/FileButton.tsx, shared/ui/Modal.tsx, shared/ui/Confirm.tsx, admin/users/UserModal.tsx, admin/workspaces/WorkspaceModal.tsx, admin/integrations/, admin/AttackPage.tsx -->
+<!-- src: admin/common/SecretOnce.tsx, shared/ui/CopyLine.tsx, shared/ui/CopyButton.tsx, shared/ui/FileButton.tsx, shared/ui/Modal.tsx, shared/ui/Confirm.tsx, admin/users/UserModal.tsx, admin/workspaces/WorkspaceModal.tsx, admin/integrations/, admin/AttackPage.tsx -->
 
 ### Keyboard shortcuts
 
