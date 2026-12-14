@@ -44,7 +44,7 @@ test("a server with no organization is set up from the keyboard alone, and its a
   await expect(page.getByRole("heading", { name: "Set up BlueMeld" })).toBeVisible();
 
   // Step 1: the code as the log shows it, typed in lower case and without its hyphens.
-  await expect(page.getByLabel("Setup code")).toBeFocused();
+  await expect(page.getByRole("textbox", { name: "Setup code" })).toBeFocused();
   await typeThen(page, server.code.replaceAll("-", "").toLowerCase(), "Enter");
 
   // Step 2: the focus starts at the step's title; Tab reaches each field and the buttons, and the arrow keys pick
@@ -117,11 +117,11 @@ test("each step of the setup passes axe in both themes and keeps to the window a
   await page.goto(`${server.baseURL}/`);
   await expect(page.getByRole("heading", { name: "Set up BlueMeld" })).toBeVisible();
   await check(); // the code, empty
-  await page.getByLabel("Setup code").fill("2222-2222-2222");
+  await page.getByRole("textbox", { name: "Setup code" }).fill("2222-2222-2222");
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page.getByRole("alert")).toContainText("That setup code is wrong");
   await check(); // a wrong code refused
-  await page.getByLabel("Setup code").fill(server.code);
+  await page.getByRole("textbox", { name: "Setup code" }).fill(server.code);
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByLabel("Organization name").fill(ORGANIZATION);
   await check(); // the organization
