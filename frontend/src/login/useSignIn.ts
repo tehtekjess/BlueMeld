@@ -14,10 +14,14 @@ export interface AuthConfig {
   multi_org: boolean;
   /** Demo mode: the page lists the demo accounts. */
   demo: boolean;
+  /** The server has no organization yet: the page shows "Set up BlueMeld" instead of the form (SPEC 7, "First-run
+   * setup"). */
+  setup: boolean;
 }
 
-/** What the page assumes when the server does not say: password sign-in, one organization, no demo. */
-const PASSWORD_ONLY: AuthConfig = { oidc: false, multi_org: false, demo: false };
+/** What the page assumes when the server does not say: password sign-in, one organization, no demo, nothing to set
+ * up. */
+const PASSWORD_ONLY: AuthConfig = { oidc: false, multi_org: false, demo: false, setup: false };
 
 /** Load the sign-in options. When that fails, the page falls back to password sign-in and keeps the
  * error, so it can say single sign-on may be missing and offer Try again. */

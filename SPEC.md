@@ -1966,7 +1966,7 @@ Every area (investigator, Intel, Management, Gold, Admin) shares the sign-in pag
 
 **Purpose:** Sign in with a local account or SSO, then pick an area (app) to open.
 
-**Layout:** One centred card. Before sign-in: logo, **BlueMeld**, the tagline "Investigations, reviews, and reports in one place.", the form, and (on localhost only) a demo-accounts disclosure. After sign-in, when the user has more than one area: a picker card.
+**Layout:** One centred card. Before sign-in: logo, **BlueMeld**, the tagline "Investigations, reviews, and reports in one place.", the form, and (on localhost only) a demo-accounts disclosure. After sign-in, when the user has more than one area: a picker card. While the server has no organization (`/v1/auth/config` `setup`), the page shows the first-run setup instead of the form (the next section); until the options load, it shows the form.
 
 **Interactions:**
 - **Organization** text field (placeholder "organization slug"). Shown only when the server has more than one organization (`/v1/auth/config` `multi_org`). Optional. A slug that does not exist gives "The email or password is wrong".
@@ -1997,13 +1997,23 @@ Every area (investigator, Intel, Management, Gold, Admin) shares the sign-in pag
 
 Sessions last 12 hours by default. Any API call that returns 401 anywhere in the app sends the browser to `/?next=<current path and query>` (not the sign-in call itself, and not on the sign-in page).
 
-<!-- src: login/Login.tsx, login/SignInForm.tsx, login/useSignIn.ts, login/AreaPicker.tsx, login/DemoAccounts.tsx, login/destination.ts, shared/api.ts, shared/auth.tsx, backend core/router_auth.py, core/principal.py, app.py -->
+<!-- src: login/Login.tsx (and login/setup/, the next section), login/SignInForm.tsx, login/useSignIn.ts, login/AreaPicker.tsx, login/DemoAccounts.tsx, login/destination.ts, shared/api.ts, shared/auth.tsx, backend core/router_auth.py, core/principal.py, app.py -->
 
 ### First-run setup — `/` while the server has no organization
 
 **Who:** Anyone who can read the server's log, before anyone can sign in. A fresh install that isn't in demo mode has no organization; demo mode makes its organization at start, so it never offers the setup.
 
 **Purpose:** Make the first organization and its first admin in the browser, instead of `bluemeld create-org` on the host, proved by a one-time code the server writes to its log.
+
+**Layout:** One centred card, wider than the sign-in form's: the logo, **Set up BlueMeld** and "Three steps make your organization and its first administrator.", a row of the three steps (**Setup code**, **Organization**, **First admin**; the ones before the open step ticked, each saying where it stands in words for a screen reader), then the open step: "Step <n> of 3", its title and what it decides, its fields, and its buttons (**Back** from step 2; **Next**, or **Create organization** on step 3). When the step changes, the focus moves to its title. Enter in a field presses the step's button.
+
+1. **The setup code.** "BlueMeld wrote a one-time code to its log when it started. Typing it here shows that you run this server." Where to find it: "On the server, in the folder that holds BlueMeld's docker-compose.yml, show its log:", the command `docker compose logs app` with a **Copy** button, and "Look for the line with **Setup code**. The code works once, for 24 hours after it was made; `docker compose exec app bluemeld setup-code` prints a new one." One field, **Setup code** (focused; "Three groups of four letters and digits; the hyphens are optional."), which shows what is typed in capitals and digits, in groups of four joined by hyphens. **Next** is off until the code has its 12 characters; it asks the server (`POST /setup/code`) and moves on only when the code is right. A page opened over plain HTTP from another machine (not `localhost`, `127.0.0.1` or `::1`) warns, before the field, that the password typed in step 3 would cross the network unencrypted, and how to avoid it (HTTPS, or an SSH tunnel to `localhost`).
+2. **Your organization.** **Organization name**; **Short name** (the slug), suggested from the name until it is typed by hand ("People type it when they sign in, if this server holds more than one organization, and BlueMeld's command-line tools name the organization by it. It can't be changed later."); and **What it's for**: **Real incidents** (the standard words, the operational coach) or **An exercise** (the exercise's words, the training coach), with the review pipeline either way. **Next** checks the fields here: "Give the organization a name.", "Give the organization a short name.", and a slug that isn't lower-case letters and digits joined by single hyphens gets "A short name uses only lower-case letters and digits, joined by single hyphens, like <a suggestion>." (at most 80 characters).
+3. **You, the first administrator.** **Your name**, **Email**, **Password** ("At least 12 characters, and not a common password.") and **Password again**. **Create organization** checks them here first ("Type your name, as your teams know you.", "Type the email address you will sign in with.", a password under 12 characters, "The two passwords are different. Type the same password in both boxes."), then sends the setup (`POST /setup`); while it runs the button reads **Creating the organization** and the fields and **Back** wait.
+
+**Done:** a card "BlueMeld is set up", "<name> is ready, and you are signed in as its administrator.", what to do next in Admin, and **Continue to Admin** (`/admin/`).
+
+**States:** A field's problem shows under it, in words with an icon, and marks the field invalid. The server's refusal shows in a red callout above the buttons, as a sentence, and the step stays as typed: a wrong or expired code, too many wrong codes (with the wait), a refused field. When the server says BlueMeld is set up already (409, or 404 from a setup route), the callout says "BlueMeld is already set up. Someone finished the setup while this page was open: sign in with the account they made, or ask them for one. Nothing you typed here was saved." with **Go to sign-in**, which reloads `/`.
 
 **The setup code.**
 - Twelve characters from an alphabet without look-alikes (digits and capitals, but not 0, 1, I, L or O; about 59 bits), drawn with Python's `secrets`, shown and typed as three groups of four (`K7QM-4TXR-9WHC`). What is typed is compared without regard to case, spaces or hyphens, in constant time.
@@ -2026,7 +2036,7 @@ Sessions last 12 hours by default. Any API call that returns 401 anywhere in the
 - **Audit** (4.21): the new organization's log starts with `organization.set_up`, as the admin's own action (actor the admin, kind `user`), with the slug, the admin's email and `exercise` (true or false); then `auth.login` with `method: "setup"`. A setup in the browser has no `organization.created`, which is the command line's entry (a system action).
 - **Live updates:** none. Nobody can be listening, and no webhook can exist, before the first organization does.
 
-<!-- src: backend/bluemeld/firstrun/ (models.py, codes.py, start.py, service.py, router.py), backend/bluemeld/core/auth_sessions.py, backend/bluemeld/core/router_auth.py (auth_config), backend/bluemeld/app.py (prepare_database), backend/bluemeld/incident/setup_commands.py (setup-code), backend/bluemeld/incident/stand_up.py (make_organization), backend/bluemeld/migrations/versions/0032_setup_codes.py -->
+<!-- src: login/Login.tsx, login/useSignIn.ts, login/setup/ (SetupPage.tsx, CodeStep.tsx, OrgStep.tsx, AdminStep.tsx, RefusalNotice.tsx, SetupDone.tsx, useSetup.ts, setupForm.ts, setupServer.ts, setup.css), shared/ui/StepList.tsx, shared/ui/StepPanel.tsx, shared/ui/StepButtons.tsx, shared/ui/CopyLine.tsx, shared/ui/ChoiceList.tsx, shared/ui/Field.tsx, shared/labelSets.ts, shared/passwords.ts; backend/bluemeld/firstrun/ (models.py, codes.py, start.py, service.py, router.py), backend/bluemeld/core/auth_sessions.py, backend/bluemeld/core/router_auth.py (auth_config), backend/bluemeld/app.py (prepare_database), backend/bluemeld/incident/setup_commands.py (setup-code), backend/bluemeld/incident/stand_up.py (make_organization), backend/bluemeld/migrations/versions/0032_setup_codes.py -->
 
 ### Access check and loading — every bundle root (`/app/`, `/intel/`, `/management/`, `/gold/`, `/admin/`)
 

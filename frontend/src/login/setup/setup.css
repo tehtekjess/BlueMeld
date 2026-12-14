@@ -1,0 +1,54 @@
+/* The first-run setup on the sign-in page (login/setup): a wider card than the sign-in form's, its head and row of
+   steps, the code box, and the card once the organization is made. */
+
+.setup-card {
+  width: min(600px, 100%);
+}
+
+.setup-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.setup-head h1 {
+  font-size: 1.45em;
+}
+
+.setup-card .steps-bar {
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.setup-how {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* the one-time code: large, spaced characters, so it reads back easily against the log */
+.setup-code {
+  max-width: 280px;
+  height: 40px;
+  font-size: 1.15em;
+  letter-spacing: 0.12em;
+}
+
+.setup-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.setup-done {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  line-height: 1.5;
+}
+
+.setup-go {
+  align-self: flex-start;
+}
