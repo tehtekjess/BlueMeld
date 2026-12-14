@@ -175,7 +175,7 @@ def test_me_without_a_session_is_not_signed_in(app):
 def test_the_login_page_does_not_ask_for_an_organization_when_there_is_one(app, org):
     config = TestClient(app).get("/v1/auth/config").json()
 
-    assert config == {"oidc": False, "local": True, "multi_org": False, "demo": False}
+    assert config == {"oidc": False, "local": True, "multi_org": False, "demo": False, "setup": False}
 
 
 def test_the_login_page_lists_the_demo_accounts_in_demo_mode(app, demo, monkeypatch):

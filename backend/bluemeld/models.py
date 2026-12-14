@@ -20,6 +20,7 @@ from .cop import models as cop_models
 from .core import models as core_models
 from .db import Base
 from .environment import models as environment_models
+from .firstrun import models as firstrun_models
 from .integrations import models as integrations_models
 from .linkchart import models as linkchart_models
 from .observables import models as observables_models
@@ -38,6 +39,7 @@ MODEL_MODULES: Final[tuple[ModuleType, ...]] = (
     cop_models,
     core_models,
     environment_models,
+    firstrun_models,
     integrations_models,
     linkchart_models,
     observables_models,

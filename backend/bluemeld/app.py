@@ -41,6 +41,8 @@ from .core.stored_text import register as check_stored_text
 from .core.unique import SAVED_MEANWHILE, concurrency_failure, unique_violation
 from .db import configure, database_unavailable, new_session
 from .environment.router import router as env_router
+from .firstrun.router import router as setup_router
+from .firstrun.start import offer_setup
 from .integrations.router import router as integrations_router
 from .linkchart.router import router as chart_router
 from .observables import custom as custom_types
@@ -61,6 +63,7 @@ BUNDLES = ("app", "intel", "management", "gold", "admin")
 # Every module's API, in the order its routes are registered (and listed in the API description).
 ROUTERS: Final[tuple[APIRouter, ...]] = (
     auth_router,
+    setup_router,
     me_router,
     pictures_router,
     boards_router,
@@ -299,10 +302,15 @@ def create_app(database_url: str | None = None, run_worker: bool | None = None) 
 
 def prepare_database(database_url: str | None = None) -> None:
     """Point the process at `database_url` (default: the settings') and bootstrap it. The database
-    is the process's, not an app's, so an app built before serves it too (the tests do that)."""
+    is the process's, not an app's, so an app built before serves it too (the tests do that).
+
+    While the server has no organization, the start also makes a new setup code and writes it to the
+    log (`firstrun.start.offer_setup`; SPEC 7). The command line bootstraps without it, so a command
+    run beside the server never replaces the code its log shows."""
     configure(database_url)
     check_stored_text()
     bootstrap()
+    offer_setup()
 
 
 def build_app(run_worker: bool | None = None) -> FastAPI:

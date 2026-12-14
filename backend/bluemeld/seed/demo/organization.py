@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from ...core.models import Membership, Organization, User, Workspace
 from ...core.principal import load_user_principal
 from ...core.security import hash_password
+from ...firstrun.codes import end_setup
 from ..defaults import EXERCISE_LABELS, seed_org_defaults
 from .common import Demo
 
@@ -39,7 +40,8 @@ SIMPLER_VIEW: Final = frozenset({"alice"})
 
 
 def create_organization(db: Session) -> Organization:
-    """The organization, as an exercise configures it, with the starter content every one gets."""
+    """The organization, as an exercise configures it, with the starter content every one gets.
+    Making it ends the first-run setup, as making any organization does."""
     org = Organization(
         name="BlueMeld Demo (exercise configuration)",
         slug=DEMO_SLUG,
@@ -51,6 +53,7 @@ def create_organization(db: Session) -> Organization:
     db.add(org)
     db.flush()
     seed_org_defaults(db, org)
+    end_setup(db)
     return org
 
 

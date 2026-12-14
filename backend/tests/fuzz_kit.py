@@ -46,6 +46,7 @@ from tenancy_walk import blue1_ids
 # The API's areas (its OpenAPI tags): one test each, so that each starts from a fresh demo.
 AREAS: Final = (
     "auth",
+    "setup",
     "meta",
     "boards",
     "observables",

@@ -79,6 +79,9 @@ GET    /v1/users/{user_id}/picture                                + + + + + + + 
 POST   /v1/oauth/token                                            + + + + + + + + + + + + +
 GET    /v1/auth/oidc/start                                        N N N N N N N N N N N N N
 GET    /v1/auth/oidc/callback                                     N N N N N N N N N N N N N
+GET    /v1/setup                                                  N N N N N N N N N N N N N
+POST   /v1/setup/code                                             N N N N N N N N N N N N N
+POST   /v1/setup                                                  N N N N N N N N N N N N N
 
 ## Workspaces and boards: cards, evidence, events, links, members
 GET    /v1/workspaces                                             + + + + + + + + + + + + U

@@ -21,7 +21,7 @@ from conftest import UserClient
 from helpers import new_board
 from small_org import SmallOrg
 
-LEFT_OUT = {"auth_sessions", "oidc_states", "jobs", "user_pictures", "techniques", "tactics"}
+LEFT_OUT = {"auth_sessions", "oidc_states", "jobs", "user_pictures", "setup_codes", "techniques", "tactics"}
 
 
 @pytest.fixture

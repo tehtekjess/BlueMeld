@@ -16,9 +16,10 @@ from ..models import METADATA
 # Tables a copy never holds: sessions and service accounts' tokens (credentials), sign-ins in progress
 # (their PKCE verifiers), the job queue (an organization's jobs are the server's work in progress, a
 # webhook to send, a diagram to read, not the incident's record, and a restored copy must not run them
-# again), and people's profile pictures (SPEC 4.26): photos of whoever worked the incident are theirs,
-# not part of its record.
-LEFT_OUT_TABLES: Final = ("auth_sessions", "oidc_states", "jobs", "user_pictures")
+# again), people's profile pictures (SPEC 4.26): photos of whoever worked the incident are theirs,
+# not part of its record, and the first-run setup's code (a credential's hash; empty anyway once the
+# server has an organization).
+LEFT_OUT_TABLES: Final = ("auth_sessions", "oidc_states", "jobs", "user_pictures", "setup_codes")
 # Columns that are credentials: a password's hash, a service account's secret's hash, a webhook's
 # signing secret and URL (a Slack or Teams URL lets whoever holds it post to the channel), and a
 # delivery's last error, which may quote what the delivery was sent to.

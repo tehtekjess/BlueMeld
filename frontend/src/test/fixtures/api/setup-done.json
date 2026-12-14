@@ -1,0 +1,50 @@
+{
+  "apps": [
+    "admin"
+  ],
+  "csrf_token": "h71z8yLLayjO5JCVVpETBbKFS0F9H8It",
+  "executor_groups": [],
+  "observable_types": [],
+  "org": {
+    "allow_self_approval": false,
+    "archived_at": null,
+    "coach_mode": "training",
+    "coach_paused": false,
+    "id": "org_01M9S961H568NV3073927V2HPJ",
+    "intel_lead_approves_urgent": true,
+    "internal_domains": [],
+    "labels": {
+      "bulletin": "Advisory",
+      "bulletins": "Advisories",
+      "external_stage": "External stage",
+      "gold": "Gold cell",
+      "intel_cell": "Fusion cell",
+      "investigation": "Investigation",
+      "investigations": "Investigations",
+      "investigator": "Investigator",
+      "management": "Management",
+      "workspace": "Blue team",
+      "workspaces": "Blue teams"
+    },
+    "management_view": "reviewed",
+    "model_policy": "off",
+    "name": "Halcyon Health",
+    "slug": "halcyon-health"
+  },
+  "org_roles": [
+    "admin"
+  ],
+  "pictures": {},
+  "roles": [
+    "admin"
+  ],
+  "user": {
+    "email": "dana@halcyon.example",
+    "id": "usr_01M9S961MPH25GZ44G3866H0DY",
+    "kind": "user",
+    "name": "Dana Whitfield",
+    "show_advanced_tools": false,
+    "tlp_clearance": "RED"
+  },
+  "workspaces": []
+}

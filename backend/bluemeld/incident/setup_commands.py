@@ -1,6 +1,7 @@
 """The operator's commands that set an incident up (docs/user-guide.md, part 2): `create-org`, which
-creates the organization and its admin and loads a kit, teams and people into it, and `export-kit`,
-which writes an organization's setup for the next incident."""
+creates the organization and its admin and loads a kit, teams and people into it, `export-kit`,
+which writes an organization's setup for the next incident, and `setup-code`, which prints a new
+code for the first-run setup in the browser (SPEC 7) while the server has no organization."""
 
 from __future__ import annotations
 
@@ -10,15 +11,14 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Final
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..admin.access import MAX_SLUG_CHARS, decoded_csv, slugify
+from ..admin.access import MAX_SLUG_CHARS, decoded_csv
 from ..admin.csv_imports import TEAMS_COLUMNS, USERS_COLUMNS, TeamsImported, UsersImported, require_column
 from ..core.audit import audit
-from ..core.models import Organization
 from ..core.principal import system_principal
 from ..core.security import password_problem
+from ..firstrun.codes import issue_code, setup_address, setup_message, setup_open
 from .command_line import (
     OperatorCommand,
     binary_stdout,
@@ -31,11 +31,19 @@ from .command_line import (
 )
 from .kit import KIT_EXPORTED, Kit, build_kit, kit_text, read_kit
 from .kit_import import KitResult, import_kit
-from .stand_up import NewOrganization, create_organization, load_people, load_teams
+from .stand_up import (
+    MAX_NAME_CHARS,
+    NewOrganization,
+    create_organization,
+    load_people,
+    load_teams,
+    name_fits,
+    slug_fits,
+    slug_taken,
+)
 
 CREATE_ORG: Final = "create-org"
-# The organization's name, as its column holds it.
-MAX_NAME_CHARS: Final = 200
+SETUP_CODE: Final = "setup-code"
 
 
 def kit_summary(result: KitResult) -> list[str]:
@@ -111,14 +119,14 @@ def _read_loads(a: argparse.Namespace) -> _Loads:
 
 def _check_names(db: Session, a: argparse.Namespace) -> None:
     """The organization's name and slug, as the columns hold them; a slug no other organization has."""
-    if not a.name.strip() or len(a.name) > MAX_NAME_CHARS:
+    if not name_fits(a.name):
         refuse(CREATE_ORG, f"the name must have 1 to {MAX_NAME_CHARS} characters (--name).")
-    if slugify(a.slug) != a.slug:
+    if not slug_fits(a.slug):
         refuse(
             CREATE_ORG,
             f"the slug must be lower-case letters and digits joined by hyphens, at most {MAX_SLUG_CHARS} (--slug).",
         )
-    if db.scalar(select(Organization.id).where(Organization.slug == a.slug)) is not None:
+    if slug_taken(db, a.slug):
         refuse(CREATE_ORG, f"an organization with the slug {a.slug} already exists; pick another slug.")
 
 
@@ -165,6 +173,27 @@ def _export_kit(db: Session, a: argparse.Namespace) -> None:
     print(f"Exported the kit of {org.slug}", file=sys.stderr)
 
 
+# ---- setup-code ---------------------------------------------------------------------------
+
+
+def _no_arguments(_parser: argparse.ArgumentParser) -> None:
+    """setup-code takes no arguments."""
+
+
+def _setup_code(db: Session, _a: argparse.Namespace) -> None:
+    """Print a new code for the first-run setup; the one before it stops working. Refused once the
+    server has an organization, when there is nothing left to set up."""
+    if not setup_open(db):
+        refuse(
+            SETUP_CODE,
+            f"BlueMeld is already set up, so there is no setup for a code to open; sign in at {setup_address()}, "
+            f"or add another organization with bluemeld {CREATE_ORG}.",
+        )
+    code = issue_code(db)
+    db.commit()
+    print(setup_message(code))
+
+
 COMMANDS: Final[Mapping[str, OperatorCommand]] = {
     CREATE_ORG: OperatorCommand(
         "create an organization with an admin account, and load a kit, teams and people into it",
@@ -173,5 +202,10 @@ COMMANDS: Final[Mapping[str, OperatorCommand]] = {
     ),
     "export-kit": OperatorCommand(
         "write an organization's setup as a firm kit (JSON) to standard output", org_argument, _export_kit
+    ),
+    SETUP_CODE: OperatorCommand(
+        "print a new code for setting BlueMeld up in the browser, while it has no organization",
+        _no_arguments,
+        _setup_code,
     ),
 }

@@ -2,7 +2,9 @@
 
 `python scripts/record_api_samples.py` (run from backend/) seeds the demo organization into a throwaway
 database and writes each response in SAMPLES to frontend/src/test/fixtures/api/<name>.json.
-Frontend tests render pages from these recordings instead of hand-written guesses.
+Frontend tests render pages from these recordings instead of hand-written guesses. Before that, on a
+database of its own with no organization, it records the first-run setup (SETUP_SAMPLES, `record_setup`):
+its answers, refusals included, through to the admin it signs in.
 
 tests/test_api_samples.py replays the same requests and checks that every field a recording has
 still comes back from the live API (`missing_fields`). So when the API drops or renames a field a
@@ -17,10 +19,18 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterable, Mapping
+from http import HTTPStatus
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Final
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from bluemeld.config import get_settings
 
 if TYPE_CHECKING:
+    from httpx2 import Response  # starlette's TestClient is built on httpx2, not httpx
+
     from conftest import UserClient
 
 FIXTURES = Path(__file__).resolve().parents[2] / "frontend" / "src" / "test" / "fixtures" / "api"
@@ -156,6 +166,58 @@ SAMPLES: list[tuple[str, str, str]] = [
     ("management-version-replay", "mara", "/v1/management/versions/{version_pending}/replay"),
     ("management-brief-version-replay", "mara", "/v1/actor-brief-versions/{brief_version}/replay"),
 ]
+
+
+# The first-run setup's samples, each the body of one answer `record_setup` gets.
+SETUP_SAMPLES: Final = (
+    "auth-config-setup",  # the sign-in page's options while there is no organization: the setup shows
+    "setup-open",  # GET /v1/setup
+    "setup-code-wrong",  # 422
+    "setup-code-throttled",  # 429, after too many wrong codes from one address
+    "setup-code-right",  # step 1's check
+    "setup-refused",  # 422: a field the server refuses (a common password)
+    "setup-done",  # the organization made and its admin signed in: a sign-in's answer
+    "setup-closed",  # 404 from every setup route once it is done (and the race's 409 says the same)
+)
+SETUP_ORGANIZATION: Final = {"name": "Halcyon Health", "slug": "halcyon-health", "purpose": "exercise"}
+SETUP_ADMIN: Final = {"name": "Dana Whitfield", "email": "dana@halcyon.example", "password": "copper kettle harbor"}
+COMMON_PASSWORD: Final = "1qaz2wsx3edc"
+WRONG_CODE: Final = "2222-2222-2222"
+# The throttle counts failures per address: the right code comes from another one.
+OTHER_ADDRESS: Final = ("192.0.2.10", 50000)
+
+
+def _body(r: Response, status: int) -> Any:
+    """The answer's JSON body, once it has the status expected."""
+    assert r.status_code == status, f"{r.request.method} {r.request.url} -> {r.status_code} {r.text}"
+    return r.json()
+
+
+def _throttled(client: TestClient) -> Any:
+    """Wrong codes from one address that has sent one already, until the throttle refuses the next:
+    its 429's body."""
+    for _ in range(get_settings().sign_in_failure_limit - 1):
+        _body(client.post("/v1/setup/code", json={"code": WRONG_CODE}), HTTPStatus.UNPROCESSABLE_ENTITY)
+    return _body(client.post("/v1/setup/code", json={"code": WRONG_CODE}), HTTPStatus.TOO_MANY_REQUESTS)
+
+
+def record_setup(app: FastAPI, code: str) -> dict[str, Any]:
+    """The first-run setup's answers, keyed by sample name, on a server with no organization whose
+    setup code is `code`: it ends set up, with Dana Whitfield its admin."""
+    first, other = TestClient(app), TestClient(app, client=OTHER_ADDRESS)
+    out = {
+        "auth-config-setup": _body(first.get("/v1/auth/config"), HTTPStatus.OK),
+        "setup-open": _body(first.get("/v1/setup"), HTTPStatus.OK),
+        "setup-code-wrong": _body(first.post("/v1/setup/code", json={"code": WRONG_CODE}), 422),
+        "setup-code-throttled": _throttled(first),
+        "setup-code-right": _body(other.post("/v1/setup/code", json={"code": code}), HTTPStatus.OK),
+    }
+    common = {"code": code, "organization": SETUP_ORGANIZATION, "admin": {**SETUP_ADMIN, "password": COMMON_PASSWORD}}
+    out["setup-refused"] = _body(other.post("/v1/setup", json=common), HTTPStatus.UNPROCESSABLE_ENTITY)
+    body = {"code": code, "organization": SETUP_ORGANIZATION, "admin": SETUP_ADMIN}
+    out["setup-done"] = _body(other.post("/v1/setup", json=body), HTTPStatus.OK)
+    out["setup-closed"] = _body(other.get("/v1/setup"), HTTPStatus.NOT_FOUND)
+    return out
 
 
 def discover(clients: Mapping[str, UserClient]) -> dict[str, str]:

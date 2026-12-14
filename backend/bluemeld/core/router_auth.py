@@ -7,7 +7,6 @@ import binascii
 import hashlib
 import logging
 import secrets
-from datetime import timedelta
 from functools import lru_cache
 from http import HTTPStatus
 from typing import Any, Final
@@ -30,15 +29,15 @@ from ..config import Settings, get_settings
 from ..db import get_db, utcnow
 from . import throttle
 from .audit import audit
+from .auth_sessions import SECONDS_PER_HOUR, open_session, secure_cookies, set_session_cookie
 from .me import MeOut, me_dict
 from .models import OIDC_STATE_LIFETIME, ApiClient, AuthSession, OidcState, Organization, User
 from .principal import SESSION_COOKIE, Principal, current_principal, load_user_principal, writable_when_archived
-from .security import constant_eq, new_session_token, token_hash, verify_password
+from .security import constant_eq, verify_password
 
 router = APIRouter(prefix="/v1", tags=["auth"])
 log = logging.getLogger(__name__)
 
-SECONDS_PER_HOUR: Final = 3600
 # A client-credentials access token lasts this long.
 CLIENT_TOKEN_HOURS: Final = 1
 CLIENT_CREDENTIALS_GRANT: Final = "client_credentials"
@@ -73,10 +72,6 @@ INVALID_CLIENT: Final = {"error": "invalid_client"}
 # may finish it (no login CSRF). It is sent only to the SSO routes.
 OIDC_STATE_COOKIE: Final = "bluemeld_oidc_state"
 OIDC_COOKIE_PATH: Final = "/v1/auth/oidc"
-HTTPS: Final = "https"
-# Session kinds: a browser's cookie, or a service account's bearer token.
-BROWSER_SESSION: Final = "browser"
-TOKEN_SESSION: Final = "token"
 # Every refused local sign-in gets this one answer, whatever was wrong.
 WRONG_SIGN_IN: Final = "The email or password is wrong"
 # What the sign-in throttle counts failures under (core/throttle.py): the account (its email) and
@@ -89,40 +84,6 @@ CLIENT_KEY: Final = "client:"
 CLIENT_ADDRESS_KEY: Final = "client-address:"
 SIGN_IN_THROTTLED: Final = "Too many failed sign-ins; try again in {wait}"
 TOKEN_THROTTLED: Final = "Too many failed attempts with these credentials; try again in {wait}"
-
-
-def _new_session(
-    db: Session, user: User | None = None, client: ApiClient | None = None, hours: float | None = None
-) -> tuple[str, AuthSession]:
-    session_token = new_session_token()
-    sess = AuthSession(
-        id=token_hash(session_token),
-        user_id=user.id if user else None,
-        api_client_id=client.id if client else None,
-        kind=BROWSER_SESSION if user else TOKEN_SESSION,
-        csrf_token=secrets.token_urlsafe(24),
-        expires_at=utcnow() + timedelta(hours=hours or get_settings().session_hours),
-    )
-    db.add(sess)
-    return session_token, sess
-
-
-def _secure_cookies(request: Request) -> bool:
-    """Cookies are Secure when the deployment says so, and always when the request came over HTTPS."""
-    return get_settings().cookie_secure or request.url.scheme == HTTPS
-
-
-def _set_cookie(resp: Response, session_token: str, request: Request) -> None:
-    s = get_settings()
-    resp.set_cookie(
-        SESSION_COOKIE,
-        session_token,
-        httponly=True,
-        samesite="lax",
-        secure=_secure_cookies(request),
-        max_age=s.session_hours * SECONDS_PER_HOUR,
-        path="/",
-    )
 
 
 class TokenOut(TypedDict):
@@ -142,10 +103,17 @@ def oidc_configured() -> bool:
 
 @router.get("/auth/config")
 def auth_config(db: Session = Depends(get_db)) -> dict[str, bool]:
-    """Which sign-in methods the login page offers, whether it must ask for an organization, and
-    whether it lists the demo accounts (in demo mode, which creates them at every start)."""
+    """Which sign-in methods the login page offers, whether it must ask for an organization, whether
+    it lists the demo accounts (in demo mode, which creates them at every start), and whether it
+    shows the first-run setup instead of the form (`setup`: the server has no organization yet)."""
     orgs = db.scalar(select(func.count()).select_from(Organization)) or 0
-    return {"oidc": oidc_configured(), "local": True, "multi_org": orgs > 1, "demo": get_settings().demo_mode}
+    return {
+        "oidc": oidc_configured(),
+        "local": True,
+        "multi_org": orgs > 1,
+        "demo": get_settings().demo_mode,
+        "setup": orgs == 0,
+    }
 
 
 class LoginIn(BaseModel):
@@ -170,12 +138,12 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
     if user is None:
         raise HTTPException(HTTPStatus.UNAUTHORIZED, WRONG_SIGN_IN)
     throttle.succeeded(request, attempt, forget=[account])
-    session_token, sess = _new_session(db, user=user)
+    session_token, sess = open_session(db, user=user)
     user.last_login_at = utcnow()
     p = load_user_principal(db, user, sess)
     audit(db, p, "auth.login", target_type="user", target_id=user.id, method="local")
     db.commit()
-    _set_cookie(response, session_token, request)
+    set_session_cookie(response, session_token, request)
     return me_dict(db, p)
 
 
@@ -292,7 +260,7 @@ def _issue_token(db: Session, data: dict[str, Any], request: Request) -> TokenOu
     if not client or not client.active or not secret_ok:
         raise HTTPException(401, INVALID_CLIENT)
     throttle.succeeded(request, attempt, forget=[client_key])
-    access_token, _ = _new_session(db, client=client, hours=CLIENT_TOKEN_HOURS)
+    access_token, _ = open_session(db, client=client, hours=CLIENT_TOKEN_HOURS)
     db.commit()
     return {
         "access_token": access_token,
@@ -373,7 +341,7 @@ def oidc_start(request: Request, db: Session = Depends(get_db)) -> RedirectRespo
         max_age=int(OIDC_STATE_LIFETIME.total_seconds()),
         httponly=True,
         samesite="lax",  # sent on the provider's redirect back, a top-level GET
-        secure=_secure_cookies(request),
+        secure=secure_cookies(request),
         path=OIDC_COOKIE_PATH,
     )
     return resp
@@ -483,12 +451,12 @@ def oidc_callback(code: str, state: str, request: Request, db: Session = Depends
     db.delete(st)
     claims = _claims(conf, s, _id_token(conf, s, code, st), st.nonce)
     user = _provisioned_user(db, s, claims)
-    session_token, sess = _new_session(db, user=user)
+    session_token, sess = open_session(db, user=user)
     user.last_login_at = utcnow()
     audit(db, load_user_principal(db, user, sess), "auth.login", target_type="user", target_id=user.id, method="oidc")
     db.commit()
     resp = RedirectResponse("/")
-    _set_cookie(resp, session_token, request)
+    set_session_cookie(resp, session_token, request)
     resp.delete_cookie(OIDC_STATE_COOKIE, path=OIDC_COOKIE_PATH)
     return resp
 

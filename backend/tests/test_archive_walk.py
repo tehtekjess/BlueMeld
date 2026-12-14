@@ -1,9 +1,10 @@
 """Every route that changes something answers 409 "The incident is archived, so it is read-only" while
 the organization is archived, to every caller the authorization matrix has a column for (SPEC 2.20),
 apart from the routes still allowed (`STILL_ALLOWED`, which `test_archive.py` tests) and, to the admin,
-the routes still allowed to them alone (`ADMIN_ONLY`). The walk sends the matrix's requests
-(`authz_walk.py`), so a new route is walked as soon as it has its row, and the routes marked
-`writable_when_archived` must be exactly the allowed ones."""
+the routes still allowed to them alone (`ADMIN_ONLY`). The first-run setup's routes change no
+organization: they answer 404 while the server has any, archived or not (`NO_ORGANIZATION`, SPEC 7).
+The walk sends the matrix's requests (`authz_walk.py`), so a new route is walked as soon as it has its
+row, and the routes marked `writable_when_archived` must be exactly the allowed ones."""
 
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ import pytest
 from fastapi.routing import APIRoute, iter_route_contexts
 
 from bluemeld.core.principal import ARCHIVED_MESSAGE, SAFE_METHODS, is_writable_when_archived
+from bluemeld.firstrun.service import ALREADY_SET_UP
 
 from authz_matrix import MATRIX
 from authz_requests import NOT_WALKED, route_of
@@ -47,6 +49,9 @@ STILL_ALLOWED = frozenset(
 # The routes still allowed to the admin alone (SPEC 2.20): a board's legal hold, which the purge needs lifted.
 # Everyone else is refused as archived, which the walk checks.
 ADMIN_ONLY = frozenset({"PUT /v1/investigations/{inv_id}/legal-hold"})
+# The first-run setup's routes, which act on no organization: once the server has one, archived or
+# not, they are gone (404 "BlueMeld is already set up"), which the walk checks instead.
+NO_ORGANIZATION = frozenset({"POST /v1/setup/code", "POST /v1/setup"})
 ADMIN: Final = "A"
 # Every matrix row that changes something, apart from those.
 CHANGES = [
@@ -56,8 +61,10 @@ CHANGES = [
     and route_of(key) not in NOT_WALKED
     and route_of(key) not in STILL_ALLOWED
     and route_of(key) not in ADMIN_ONLY
+    and route_of(key) not in NO_ORGANIZATION
 ]
 ADMIN_ONLY_CHANGES = [key for key in MATRIX if route_of(key) in ADMIN_ONLY]
+SETUP_CHANGES = [key for key in MATRIX if route_of(key) in NO_ORGANIZATION]
 SIGNED_IN = [column for column in COLUMNS if column != SIGNED_OUT]
 # The callers the quick walk sends as: the admin, who may change the most, and a service account
 # holding every scope.
@@ -117,6 +124,17 @@ def test_every_change_is_refused_to_every_caller(app, demo, db, client_for, colu
     wrong = _not_refused(world, column)
 
     assert not wrong, "\n".join(wrong)
+
+
+def test_the_setup_is_gone_whoever_asks_while_the_incident_is_archived(app, demo, db, client_for):
+    world = _archived_world(app, demo, db, client_for, [*QUICK_COLUMNS, SIGNED_OUT])
+
+    callers = (*QUICK_COLUMNS, SIGNED_OUT)
+    responses = [send(world, world.caller(column), key) for column in callers for key in SETUP_CHANGES]
+
+    assert len(SETUP_CHANGES) == len(NO_ORGANIZATION)
+    assert {(r.status_code, r.json()["detail"]) for r in responses} == {(404, ALREADY_SET_UP)}
+    assert len(responses) == len(callers) * len(NO_ORGANIZATION)
 
 
 def test_signed_out_callers_are_still_told_to_sign_in(app, demo, db, client_for):
