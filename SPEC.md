@@ -1966,7 +1966,7 @@ Every area (investigator, Intel, Management, Gold, Admin) shares the sign-in pag
 
 **Purpose:** Sign in with a local account or SSO, then pick an area (app) to open.
 
-**Layout:** One centred card. Before sign-in: logo, **BlueMeld**, the tagline "Investigations, reviews, and reports in one place.", the form, and (on localhost only) a demo-accounts disclosure. After sign-in, when the user has more than one area: a picker card. While the server has no organization (`/v1/auth/config` `setup`), the page shows the first-run setup instead of the form (the next section); until the options load, it shows the form.
+**Layout:** One centred card. Before sign-in: logo, **BlueMeld**, the tagline "Investigations, reviews, and reports in one place.", the form, and (in demo mode) a demo-accounts disclosure. After sign-in, when the user has more than one area: a picker card. While the server has no organization (`/v1/auth/config` `setup`), the page shows the first-run setup instead of the form (the next section); until the options load, it shows the form.
 
 **Interactions:**
 - **Organization** text field (placeholder "organization slug"). Shown only when the server has more than one organization (`/v1/auth/config` `multi_org`). Optional. A slug that does not exist gives "The email or password is wrong".
