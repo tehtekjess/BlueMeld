@@ -113,6 +113,15 @@ describe("Set up BlueMeld: the organization and its admin", () => {
     expect(screen.getByRole("heading", { name: "Your organization" })).toBeInTheDocument();
   });
 
+  it("names the review cell in the words of what the organization is for", async () => {
+    const { user } = renderSetup();
+    await sendCode(user);
+    await screen.findByLabelText("Organization name");
+    expect(screen.getByText(/a team's report goes to the Intel cell, then to Management/)).toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: /An exercise/ }));
+    expect(screen.getByText(/a team's report goes to the Fusion cell, then to Management/)).toBeInTheDocument();
+  });
+
   it("says when the passwords differ, and creates nothing", async () => {
     const { api, user } = renderSetup();
     await toAdminStep(user);

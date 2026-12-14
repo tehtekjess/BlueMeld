@@ -10,23 +10,29 @@ function wordsOf(labels: Readonly<Record<string, string | undefined>>): string {
   return [labels.workspaces, labels.intel_cell, labels.bulletins, labels.gold].filter(Boolean).join(", ");
 }
 
+/** The words an organization starts with for `purpose`: the exercise's over the standard ones for an exercise. */
+function labelsFor(purpose: Purpose): Readonly<Record<string, string | undefined>> {
+  return purpose === "exercise" ? { ...DEFAULT_LABELS, ...EXERCISE_LABELS } : DEFAULT_LABELS;
+}
+
 /** What each purpose changes: the words, and the coach. */
 const PURPOSES: readonly Choice<Purpose>[] = [
   {
     value: "incidents",
     label: "Real incidents",
-    hint: `The standard words (${wordsOf(DEFAULT_LABELS)}). The coach is operational: it may draft labelled queries, name techniques and propose containment.`,
+    hint: `The standard words (${wordsOf(labelsFor("incidents"))}). The coach is operational: it may draft labelled queries, name techniques and propose containment.`,
   },
   {
     value: "exercise",
     label: "An exercise",
-    hint: `The words exercises use (${wordsOf({ ...DEFAULT_LABELS, ...EXERCISE_LABELS })}). The coach trains: it asks questions and never names a technique or writes a query, so the teams find the answers themselves.`,
+    hint: `The words exercises use (${wordsOf(labelsFor("exercise"))}). The coach trains: it asks questions and never names a technique or writes a query, so the teams find the answers themselves.`,
   },
 ];
 
 /** Step 2: the organization's name, its short name (slug), and whether it runs real incidents or an exercise. */
 export function OrgStep({ flow }: { flow: SetupFlow }): ReactElement {
   const { draft: d, problems } = flow;
+  const labels = labelsFor(d.purpose);
   return (
     <>
       <Field label="Organization name" error={problems.name}>
@@ -64,8 +70,8 @@ export function OrgStep({ flow }: { flow: SetupFlow }): ReactElement {
           onChange={(p) => flow.set("purpose", p)}
         />
         <div className="hint">
-          Either way, a team&apos;s report goes to the {DEFAULT_LABELS.intel_cell}, then to {DEFAULT_LABELS.management},
-          who decides. The words, the coach and this review pipeline can all be changed later in Admin.
+          Either way, a team&apos;s report goes to the {labels.intel_cell}, then to {labels.management}, who decides.
+          The words, the coach and this review pipeline can all be changed later in Admin.
         </div>
       </div>
     </>
