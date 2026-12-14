@@ -18,8 +18,15 @@ from bluemeld.core.principal import SAFE_METHODS, SESSION_COOKIE
 from small_org import PASSWORD, SmallOrg
 
 CSRF_REFUSED = "The request's CSRF token is missing or out of date; reload the page and try again"
-# Routes that change something without a session: they create one, or trade credentials for a token.
-NO_SESSION_ROUTES = {("POST", "/v1/auth/login"), ("POST", "/v1/oauth/token")}
+# Routes that change something without a session: they create one (a sign-in, and the first-run setup, whose
+# routes answer only while the server has no organization, so before any session can exist), or trade
+# credentials for a token.
+NO_SESSION_ROUTES = {
+    ("POST", "/v1/auth/login"),
+    ("POST", "/v1/setup/code"),
+    ("POST", "/v1/setup"),
+    ("POST", "/v1/oauth/token"),
+}
 
 
 @pytest.fixture
