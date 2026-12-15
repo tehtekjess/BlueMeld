@@ -1,20 +1,19 @@
 // The first-run setup's state: which step is open, what was typed, the server's last refusal, and moving on.
 import { useState } from "react";
 import { ApiError, errorText } from "@shared/api";
-import { codeComplete, passwordProblems, slugProblem, suggestSlug, type Purpose } from "./setupForm";
-import { checkSetupCode, setUp, type SetupRequest } from "./setupServer";
+import { passwordProblems, slugProblem, suggestSlug, type Purpose } from "./setupForm";
+import { setUp, type SetupRequest } from "./setupServer";
 
 /** The open step, or `done` once the organization is made. */
-export type SetupStage = "code" | "org" | "admin" | "done";
+export type SetupStage = "org" | "admin" | "done";
 
 /** The steps in order; `done` follows the last. */
-export const SETUP_STEPS = ["code", "org", "admin"] as const;
-/** One of the three steps. */
+export const SETUP_STEPS = ["org", "admin"] as const;
+/** One of the steps. */
 export type SetupStep = (typeof SETUP_STEPS)[number];
 
-/** What the person typed, across the three steps. */
+/** What the person typed, across the steps. */
 export interface SetupDraft {
-  code: string;
   name: string;
   slug: string;
   /** The slug was typed by hand, so it no longer follows the name. */
@@ -26,14 +25,13 @@ export interface SetupDraft {
   confirm: string;
 }
 
-/** The server's refusal: its status (422, 429, 409, 404) and its sentence. */
+/** The server's refusal: its status (422, 403, 409, 404) and its sentence. */
 export interface Refusal {
   status: number;
   text: string;
 }
 
 const EMPTY_DRAFT: SetupDraft = {
-  code: "",
   name: "",
   slug: "",
   slugTyped: false,
@@ -64,14 +62,13 @@ export function problemsOf(stage: SetupStage, d: SetupDraft): FieldProblems {
 }
 
 /** The refusal an error carries, as the page shows it. */
-function refusalOf(e: unknown): Refusal {
+export function refusalOf(e: unknown): Refusal {
   return { status: e instanceof ApiError ? e.status : 0, text: errorText(e) };
 }
 
 /** What Create sends, from the draft. */
 function requestOf(d: SetupDraft): SetupRequest {
   return {
-    code: d.code,
     organization: { name: d.name.trim(), slug: d.slug, purpose: d.purpose },
     admin: { name: d.adminName.trim(), email: d.email.trim(), password: d.password },
   };
@@ -87,15 +84,13 @@ export interface SetupFlow {
   refusal: Refusal | null;
   /** The open step's field problems, once the person has tried to move on; none before. */
   problems: FieldProblems;
-  /** Whether the open step can move on: the code is whole (the other steps say what is missing when tried). */
-  ready: boolean;
   next: () => Promise<void>;
   back: () => void;
 }
 
 /** The setup's state, from the first step with nothing typed. */
 export function useSetup(): SetupFlow {
-  const [stage, setStage] = useState<SetupStage>("code");
+  const [stage, setStage] = useState<SetupStage>("org");
   const [draft, setDraft] = useState<SetupDraft>(EMPTY_DRAFT);
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<Refusal | null>(null);
@@ -108,12 +103,12 @@ export function useSetup(): SetupFlow {
     setTried(false);
     setRefusal(null);
   };
-  const ask = async (call: () => Promise<unknown>, then: SetupStage): Promise<void> => {
+  const create = async (): Promise<void> => {
     setBusy(true);
     setRefusal(null);
     try {
-      await call();
-      go(then);
+      await setUp(requestOf(draft));
+      go("done");
     } catch (e) {
       setRefusal(refusalOf(e));
     } finally {
@@ -124,12 +119,10 @@ export function useSetup(): SetupFlow {
     if (busy) return;
     setTried(true);
     if (Object.keys(problemsOf(stage, draft)).length) return;
-    if (stage === "code") await ask(() => checkSetupCode(draft.code), "org");
-    else if (stage === "org") go("admin");
-    else if (stage === "admin") await ask(() => setUp(requestOf(draft)), "done");
+    if (stage === "org") go("admin");
+    else if (stage === "admin") await create();
   };
-  const back = (): void => go(SETUP_STEPS[SETUP_STEPS.findIndex((s) => s === stage) - 1] ?? "code");
+  const back = (): void => go(SETUP_STEPS[SETUP_STEPS.findIndex((s) => s === stage) - 1] ?? "org");
   const problems = tried ? problemsOf(stage, draft) : {};
-  const ready = stage !== "code" || codeComplete(draft.code);
-  return { stage, draft, set, setName, busy, refusal, problems, ready, next, back };
+  return { stage, draft, set, setName, busy, refusal, problems, next, back };
 }

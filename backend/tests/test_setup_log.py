@@ -1,7 +1,7 @@
-"""The setup code reaches the log (SPEC 7, "First-run setup"): the image's own command (the
+"""The setup's line reaches the log (SPEC 7, "First-run setup"): the image's own command (the
 Dockerfile's CMD, uvicorn with its default logging) starts on a server with no organization, and what
-the process writes to standard error, which `docker compose logs app` shows, holds the line with the
-code and the setup's address.
+the process writes to standard error, which `docker compose logs app` shows, holds the line that says
+until when the setup is open and at what address.
 
 uvicorn sets up only its own loggers, so a line from any other logger that relies on the root
 logger's handlers is lost. This runs the real process and reads its output rather than trusting a
@@ -16,22 +16,20 @@ import re
 import subprocess  # nosec B404  # runs this interpreter, with the Dockerfile's own command
 import sys
 import threading
+from datetime import datetime
 from pathlib import Path
 from typing import IO, Final
 
 from sqlalchemy import create_engine, select
 from sqlalchemy.pool import NullPool
 
-from bluemeld.firstrun.codes import code_hash
-from bluemeld.firstrun.models import SetupCode
+from bluemeld.firstrun.models import SETUP_WINDOW, SetupWindow
 
 REPOSITORY: Final = Path(__file__).resolve().parents[2]
 BACKEND: Final = REPOSITORY / "backend"
 DOCKERFILE: Final = REPOSITORY / "Dockerfile"
 BASE_URL: Final = "https://bluemeld.example.test"
-LOGGED_CODE: Final = re.compile(
-    r"Setup code: ([0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4})\. Open https://bluemeld\.example\.test/ "
-)
+LOGGED_WINDOW: Final = re.compile(r"Setup is open until (\d\d:\d\d) UTC at https://bluemeld\.example\.test/: ")
 # What uvicorn writes once the app has started, after the setup's line.
 STARTED: Final = "Application startup complete."
 # Migrating and seeding a new SQLite database takes a few seconds; far more is a hang.
@@ -68,7 +66,7 @@ def _lines_until_started(stream: IO[str]) -> list[str]:
     return seen
 
 
-def test_the_images_uvicorn_writes_the_setup_code_and_address_to_its_log(tmp_path):
+def test_the_images_uvicorn_writes_until_when_the_setup_is_open_and_its_address_to_its_log(tmp_path):
     env = {
         **os.environ,
         "BLUEMELD_DATABASE_URL": f"sqlite:///{(tmp_path / 'bluemeld.db').as_posix()}",
@@ -87,16 +85,19 @@ def test_the_images_uvicorn_writes_the_setup_code_and_address_to_its_log(tmp_pat
             server.terminate()
             server.wait(timeout=STOP_SECONDS)
 
-    codes = [m.group(1) for line in seen if (m := LOGGED_CODE.search(line))]
-    assert len(codes) == 1, "\n".join(seen)
-    assert _stored_hashes(env["BLUEMELD_DATABASE_URL"]) == [code_hash(codes[0])]
+    untils = [m.group(1) for line in seen if (m := LOGGED_WINDOW.search(line))]
+    assert len(untils) == 1, "\n".join(seen)
+    assert [(opened + SETUP_WINDOW).strftime("%H:%M") for opened in _stored_windows(env["BLUEMELD_DATABASE_URL"])] == [
+        untils[0]
+    ]
 
 
-def _stored_hashes(url: str) -> list[str]:
-    """The setup codes the server's database keeps, read without starting BlueMeld (a start makes a new one)."""
+def _stored_windows(url: str) -> list[datetime]:
+    """When the setup opened, as the server's database keeps it, read without starting BlueMeld (a start opens it
+    again)."""
     engine = create_engine(url, poolclass=NullPool)
     try:
         with engine.connect() as conn:
-            return list(conn.scalars(select(SetupCode.code_hash)).all())
+            return list(conn.scalars(select(SetupWindow.opened_at)).all())
     finally:
         engine.dispose()

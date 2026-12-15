@@ -1,6 +1,6 @@
-"""Setting BlueMeld up in the browser (SPEC 7, "First-run setup"): the code checked, the fields
-checked as `bluemeld create-org` checks them, and the first organization and its admin made by the
-same `make_organization`, once, and audited as the admin's own action."""
+"""Setting BlueMeld up in the browser (SPEC 7, "First-run setup"): the fields checked as `bluemeld
+create-org` checks them, and the first organization and its admin made by the same
+`make_organization`, once, and audited as the admin's own action."""
 
 from __future__ import annotations
 
@@ -18,13 +18,16 @@ from ..core.principal import load_user_principal
 from ..core.request_errors import InputError, StateError
 from ..core.security import password_problem
 from ..incident.stand_up import MAX_NAME_CHARS, NewOrganization, make_organization, name_fits, slug_fits
-from .codes import NEW_CODE_COMMAND, CodeCheck, check_code, live_code, setup_open
+from .window import RESTART_COMMAND, WINDOW_MINUTES, current_window, needs_setup
 
 # The answer once an organization exists: 404 from every setup route, and 409 to the request that
 # lost a race to make the first one.
 ALREADY_SET_UP: Final = "BlueMeld is already set up"
-WRONG_CODE: Final = "That setup code is wrong; check it against the line in BlueMeld's log"
-EXPIRED_CODE: Final = f"That setup code has expired; run {NEW_CODE_COMMAND} on the server for a new one"
+# The answer once the setup's window has passed (403), until a restart opens it again.
+SETUP_CLOSED: Final = (
+    f"The setup is closed: it stays open for {WINDOW_MINUTES} minutes after BlueMeld starts. Restart BlueMeld on the "
+    f"server ({RESTART_COMMAND}) to open it again"
+)
 NAME_REFUSED: Final = f"The organization's name must have 1 to {MAX_NAME_CHARS} characters"
 SLUG_REFUSED: Final = (
     f"The short name must be lower-case letters and digits joined by single hyphens, at most {MAX_SLUG_CHARS}"
@@ -45,7 +48,7 @@ class Purpose(StrEnum):
 
 @dataclass(frozen=True)
 class Setup:
-    """What the person typed, after the code."""
+    """What the person typed."""
 
     name: str
     slug: str
@@ -53,19 +56,6 @@ class Setup:
     admin_name: str
     admin_email: str
     admin_password: str
-
-
-def require_code(db: Session, typed: str) -> None:
-    """Accept the live code, or refuse what was typed.
-
-    Raises:
-        InputError: the code is wrong, or it has expired (said only to whoever typed the right one).
-    """
-    result = check_code(db, typed)
-    if result == CodeCheck.EXPIRED:
-        raise InputError(EXPIRED_CODE)
-    if result == CodeCheck.WRONG:
-        raise InputError(WRONG_CODE)
 
 
 def new_organization(setup: Setup) -> NewOrganization:
@@ -99,19 +89,19 @@ def new_organization(setup: Setup) -> NewOrganization:
 
 
 def set_up(db: Session, new: NewOrganization) -> tuple[Organization, User]:
-    """Make the first organization and its admin, if there is still none, which uses the code up;
+    """Make the first organization and its admin, if there is still none, which ends the setup;
     audited `organization.set_up` as the new admin's own action. The caller commits.
 
-    Two people creating at the same instant both hold the code: the second waits on it until the
-    first's request ends, then finds the organization made.
+    Two people creating at the same instant both lock the setup's window: the second waits on it
+    until the first's request ends, then finds the organization made.
 
     Raises:
         StateError: an organization exists already (someone else finished first).
     """
-    code = live_code(db)
-    if code is not None:
-        lock(db, code)
-    if not setup_open(db):
+    window = current_window(db)
+    if window is not None:
+        lock(db, window)
+    if not needs_setup(db):
         raise StateError(ALREADY_SET_UP)
     org, admin = make_organization(db, new)
     audit(

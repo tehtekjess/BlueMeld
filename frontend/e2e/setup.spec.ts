@@ -1,7 +1,8 @@
 // The first-run setup (SPEC 7, "First-run setup"), end to end, on a server with no organization of the test's own
-// (emptyServer.ts): its sign-in page offers the setup; the code from its log, the organization and the first admin,
-// typed from the keyboard alone, make it; and the admin lands in Admin, signed in, while the setup is gone. Each step
-// passes axe in both themes and keeps to the window at every supported width.
+// (emptyServer.ts): its sign-in page offers the setup while its start's window is open; the organization and the first
+// admin, typed from the keyboard alone, make it; and the admin lands in Admin, signed in, while the setup is gone. Each
+// step, and the card once the window has passed, passes axe in both themes and keeps to the window at every supported
+// width.
 import type { Page } from "@playwright/test";
 import { blocking, loadKnown, save, scanThemes, summarize, type A11yViolation } from "./a11y";
 import { startEmptyServer, type EmptyServer } from "./emptyServer";
@@ -14,6 +15,8 @@ const ORGANIZATION = "Halcyon Health";
 const TEST_MS = 180_000;
 /** The window the steps are typed in, put back after the checks at every width. */
 const WINDOW = { width: 1440, height: 900 };
+/** What `GET /v1/setup` answers once the start's window has passed (backend/bluemeld/firstrun/router.py). */
+const WINDOW_PASSED = { open: false, closes_at: null, window_minutes: 15, password_min_chars: 12 };
 
 const test = base.extend<{ server: EmptyServer }>({
   // Playwright passes the fixture's value on through the second argument (its docs call it `use`).
@@ -42,15 +45,10 @@ test("a server with no organization is set up from the keyboard alone, and its a
   expect(server.address).toBe(`${server.baseURL}/`);
   await page.goto(`${server.baseURL}/`);
   await expect(page.getByRole("heading", { name: "Set up BlueMeld" })).toBeVisible();
+  await expect(page.getByText(/The setup is open until /)).toBeVisible();
 
-  // Step 1: the code as the log shows it, typed in lower case and without its hyphens.
-  await expect(page.getByRole("textbox", { name: "Setup code" })).toBeFocused();
-  await typeThen(page, server.code.replaceAll("-", "").toLowerCase(), "Enter");
-
-  // Step 2: the focus starts at the step's title; Tab reaches each field and the buttons, and the arrow keys pick
+  // Step 1: the focus starts in the organization's name; Tab reaches each field and Next, and the arrow keys pick
   // what it's for.
-  await expect(page.getByRole("heading", { name: "Your organization" })).toBeFocused();
-  await page.keyboard.press("Tab");
   await expect(page.getByLabel("Organization name")).toBeFocused();
   await typeThen(page, ORGANIZATION, "Tab");
   await expect(page.getByLabel("Short name")).toHaveValue("halcyon-health");
@@ -59,12 +57,10 @@ test("a server with no organization is set up from the keyboard alone, and its a
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("radio", { name: /An exercise/ })).toBeChecked();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Back" })).toBeFocused();
-  await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Next" })).toBeFocused();
   await page.keyboard.press("Enter");
 
-  // Step 3: the first admin; Enter in the last field creates the organization.
+  // Step 2: the first admin, the focus at the step's title; Enter in the last field creates the organization.
   await expect(page.getByRole("heading", { name: "You, the first administrator" })).toBeFocused();
   for (const [label, text] of [
     ["Your name", "Dana Whitfield"],
@@ -114,15 +110,15 @@ test("each step of the setup passes axe in both themes and keeps to the window a
     await page.setViewportSize(WINDOW);
   };
 
+  // The card once the window has passed: the server's own answer then, without waiting 15 minutes for it.
+  await page.route(`${server.baseURL}/v1/setup`, (route) => route.fulfill({ json: WINDOW_PASSED }));
   await page.goto(`${server.baseURL}/`);
-  await expect(page.getByRole("heading", { name: "Set up BlueMeld" })).toBeVisible();
-  await check(); // the code, empty
-  await page.getByRole("textbox", { name: "Setup code" }).fill("2222-2222-2222");
-  await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByRole("alert")).toContainText("That setup code is wrong");
-  await check(); // a wrong code refused
-  await page.getByRole("textbox", { name: "Setup code" }).fill(server.code);
-  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("status")).toContainText("The setup is closed.");
+  await check(); // closed
+  await page.unroute(`${server.baseURL}/v1/setup`);
+  await page.getByRole("button", { name: "Check again" }).click();
+  await expect(page.getByLabel("Organization name")).toBeVisible();
+  await check(); // the organization, empty
   await page.getByLabel("Organization name").fill(ORGANIZATION);
   await check(); // the organization
   await page.getByRole("button", { name: "Next" }).click();
@@ -140,7 +136,5 @@ test("each step of the setup passes axe in both themes and keeps to the window a
   save(info, "setup", found);
   expect(blocking(found), summarize(blocking(found))).toEqual([]);
   expect(layout).toEqual([]);
-  // The one refusal the test asked for: the wrong code.
-  const unasked = watcher.problems.filter((p) => p.detail !== "POST /v1/setup/code -> 422");
-  expect(unasked, unasked.map((p) => `${p.kind} at ${p.url}: ${p.detail}`).join("\n")).toEqual([]);
+  watcher.expectNone();
 });

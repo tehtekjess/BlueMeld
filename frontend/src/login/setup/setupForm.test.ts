@@ -1,22 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codeComplete, formatCode, passwordProblems, plainHttpFromAfar, slugProblem, suggestSlug } from "./setupForm";
-
-describe("the setup code's box", () => {
-  it.each([
-    ["k7qm4txr9whc", "K7QM-4TXR-9WHC"],
-    ["K7QM-4TXR-9WHC", "K7QM-4TXR-9WHC"],
-    ["k7 qm 4t", "K7QM-4T"],
-    ["K7QM-4TXR-9WHC-EXTRA", "K7QM-4TXR-9WHC"],
-    ["", ""],
-  ])("shows %j as %j: capitals and digits in groups of four", (typed, shown) => {
-    expect(formatCode(typed)).toBe(shown);
-  });
-
-  it("knows the code is whole only at twelve characters", () => {
-    expect(codeComplete("K7QM-4TXR-9WH")).toBe(false);
-    expect(codeComplete("K7QM-4TXR-9WHC")).toBe(true);
-  });
-});
+import { passwordProblems, plainHttpFromAfar, slugProblem, suggestSlug } from "./setupForm";
 
 describe("the organization's short name", () => {
   it.each([

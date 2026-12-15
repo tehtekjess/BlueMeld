@@ -4,7 +4,7 @@ import { Field } from "@shared/ui/Field";
 import { RefusalNotice } from "./RefusalNotice";
 import type { SetupFlow } from "./useSetup";
 
-/** Step 3: the first admin's name, email and password, typed twice, with the rules the password must meet. */
+/** Step 2: the first admin's name, email and password, typed twice, with the rules the password must meet. */
 export function AdminStep({ flow }: { flow: SetupFlow }): ReactElement {
   const { draft: d, problems, busy } = flow;
   return (

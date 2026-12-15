@@ -7,8 +7,8 @@ through its webServer setting; run it by hand to debug:
     cd backend && .venv/Scripts/python scripts/e2e_server.py      # http://127.0.0.1:8765
 
 With E2E_EMPTY=1 the server is a fresh install instead: no demo, no organization, so the sign-in page offers the
-first-run setup, and the setup code is in what the server writes to standard error, as in its log. The setup's
-spec starts one of these for itself (frontend/e2e/emptyServer.ts), since a server can be set up only once.
+first-run setup, open for 15 minutes, and says so in what the server writes to standard error, as in its log. The
+setup's spec starts one of these for itself (frontend/e2e/emptyServer.ts), since a server can be set up only once.
 
 Build the front end first (`cd frontend && npm run build`).
 """

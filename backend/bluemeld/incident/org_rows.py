@@ -24,7 +24,7 @@ from ..models import METADATA
 # The ATT&CK catalog, which every organization on the server shares.
 SHARED_TABLES: Final = frozenset({"techniques", "tactics"})
 # The server's own state, tied to no organization: sign-ins in progress, and the first-run setup's code.
-SERVER_TABLES: Final = frozenset({"oidc_states", "setup_codes"})
+SERVER_TABLES: Final = frozenset({"oidc_states", "setup_windows"})
 
 # The column a table's own rows name their organization by.
 ORG_COLUMN: Final = "org_id"

@@ -1,18 +1,14 @@
 import type { ReactElement } from "react";
 import { ArrowRight } from "lucide-react";
 import { DEFAULT_LABELS } from "@shared/labelSets";
-import { Logo } from "@shared/Logo";
 import { Callout } from "@shared/ui/Callout";
+import { SetupCard } from "./SetupCard";
 import { AFTER_SETUP_PATH } from "./setupServer";
 
 /** After Create: the organization is made and its admin signed in; Admin comes next. */
 export function SetupDone({ name }: { name: string }): ReactElement {
   return (
-    <div className="login-card setup-card">
-      <div className="setup-head">
-        <Logo size={30} />
-        <h1>BlueMeld is set up</h1>
-      </div>
+    <SetupCard title="BlueMeld is set up">
       <div className="setup-done">
         <Callout tone="ok" role="status">
           {name} is ready, and you are signed in as its administrator.
@@ -27,6 +23,6 @@ export function SetupDone({ name }: { name: string }): ReactElement {
           <ArrowRight size={15} aria-hidden />
         </a>
       </div>
-    </div>
+    </SetupCard>
   );
 }

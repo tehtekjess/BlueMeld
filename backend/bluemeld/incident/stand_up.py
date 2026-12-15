@@ -21,7 +21,7 @@ from ..core.audit import audit
 from ..core.models import TLP, CoachMode, Membership, ModelPolicy, Organization, Role, User
 from ..core.principal import load_user_principal, system_principal
 from ..core.security import hash_password
-from ..firstrun.codes import end_setup
+from ..firstrun.window import end_setup
 from ..seed.defaults import EXERCISE_LABELS, seed_org_defaults
 
 ORG_CREATED: Final = "organization.created"

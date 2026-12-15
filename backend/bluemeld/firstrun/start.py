@@ -1,21 +1,22 @@
 """The first-run setup at start (SPEC 7, "First-run setup"): while the server has no organization,
-each start makes a new setup code, replacing the last, and writes it to the log with the setup's
-address, so `docker compose logs app` shows it.
+each start opens the setup for a short time, in place of any window before, and says in the log
+until when and at what address, so `docker compose logs app` explains why the sign-in page shows it.
 
 The line has a handler of its own. The image runs uvicorn, which sets up only its own loggers: a
 record from any other logger finds no handler, and Python's last resort shows warnings and worse, so
 an INFO line would be lost. This one is always written to standard error, as uvicorn's own lines
-are, whatever else is configured, because the operator can't set BlueMeld up without it.
+are, whatever else is configured.
 """
 
 from __future__ import annotations
 
 import logging
 import sys
+from datetime import datetime
 from typing import Final
 
 from ..db import new_session
-from .codes import issue_code, setup_message, setup_open
+from .window import needs_setup, open_window, setup_message
 
 SETUP_LOGGER: Final = "bluemeld.setup"
 SETUP_LINE_FORMAT: Final = "%(levelname)s:     %(message)s"
@@ -45,21 +46,20 @@ def _setup_log() -> logging.Logger:
     return logger
 
 
-def offer_setup() -> str | None:
-    """At start, while the server has no organization: make a new setup code (the one before it
-    stops working) and write it to the log. The setup code is a secret meant for the log: it works
-    once, only until the first organization is made, and for a day at most.
+def offer_setup() -> datetime | None:
+    """At start, while the server has no organization: open the setup (a window before stops
+    counting) and say so in the log.
 
     Returns:
-        The new code, or None when the server has an organization and needs none.
+        When the setup closes, or None when the server has an organization and needs none.
     """
     db = new_session()
     try:
-        if not setup_open(db):
+        if not needs_setup(db):
             return None
-        code = issue_code(db)
+        closes = open_window(db)
         db.commit()
     finally:
         db.close()
-    _setup_log().info(setup_message(code))
-    return code
+    _setup_log().info(setup_message(closes))
+    return closes

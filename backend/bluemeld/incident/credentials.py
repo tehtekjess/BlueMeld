@@ -19,7 +19,7 @@ from ..models import METADATA
 # again), people's profile pictures (SPEC 4.26): photos of whoever worked the incident are theirs,
 # not part of its record, and the first-run setup's code (a credential's hash; empty anyway once the
 # server has an organization).
-LEFT_OUT_TABLES: Final = ("auth_sessions", "oidc_states", "jobs", "user_pictures", "setup_codes")
+LEFT_OUT_TABLES: Final = ("auth_sessions", "oidc_states", "jobs", "user_pictures", "setup_windows")
 # Columns that are credentials: a password's hash, a service account's secret's hash, a webhook's
 # signing secret and URL (a Slack or Teams URL lets whoever holds it post to the channel), and a
 # delivery's last error, which may quote what the delivery was sent to.

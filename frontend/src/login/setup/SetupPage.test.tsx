@@ -1,43 +1,42 @@
 import { describe, expect, it } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
-import { mockApi, reply } from "../../test/render";
+import { fmtTime } from "@shared/format";
+import { failOnce, mockApi, reply } from "../../test/render";
 import { SetupPage } from "./SetupPage";
 import setupClosed from "../../test/fixtures/api/setup-closed.json";
-import setupCodeRight from "../../test/fixtures/api/setup-code-right.json";
-import setupCodeThrottled from "../../test/fixtures/api/setup-code-throttled.json";
-import setupCodeWrong from "../../test/fixtures/api/setup-code-wrong.json";
+import setupClosedRefused from "../../test/fixtures/api/setup-closed-refused.json";
 import setupDone from "../../test/fixtures/api/setup-done.json";
+import setupGone from "../../test/fixtures/api/setup-gone.json";
+import setupOpen from "../../test/fixtures/api/setup-open.json";
 import setupRefused from "../../test/fixtures/api/setup-refused.json";
 
-const CODE = "K7QM-4TXR-9WHC";
 const PASSWORD = "copper kettle harbor";
 /** A request that never settles. */
 const pending = (): Promise<never> => new Promise<never>(() => undefined);
 
+/** A route that gives each answer in turn, then the last one again. */
+function inTurn(...answers: unknown[]) {
+  let i = 0;
+  return () => answers[Math.min(i++, answers.length - 1)];
+}
+
 /** The page over the real API client, with the server's recorded answers unless `routes` says otherwise. */
 function renderSetup(routes: Record<string, unknown> = {}, plainHttp = false) {
-  const api = mockApi({ "POST /setup/code": setupCodeRight, "POST /setup": setupDone, ...routes });
+  const api = mockApi({ "GET /setup": setupOpen, "POST /setup": setupDone, ...routes });
   render(<SetupPage plainHttp={plainHttp} />);
   return { api, user: userEvent.setup({ delay: null }) };
 }
 
-/** Type the code and press Next. */
-async function sendCode(user: UserEvent, code = CODE) {
-  await user.type(screen.getByLabelText("Setup code"), code);
-  await user.click(screen.getByRole("button", { name: "Next" }));
-}
-
-/** Pass step 1 and fill in step 2, then press Next. */
+/** Fill in step 1 and press Next. */
 async function toAdminStep(user: UserEvent, purpose = /Real incidents/) {
-  await sendCode(user);
   await user.type(await screen.findByLabelText("Organization name"), "Halcyon Health");
   await user.click(screen.getByRole("radio", { name: purpose }));
   await user.click(screen.getByRole("button", { name: "Next" }));
   await screen.findByRole("heading", { name: "You, the first administrator" });
 }
 
-/** Fill in step 3 and press Create. */
+/** Fill in step 2 and press Create. */
 async function create(user: UserEvent, password = PASSWORD, confirm = password) {
   await user.type(screen.getByLabelText("Your name"), "Dana Whitfield");
   await user.type(screen.getByLabelText("Email"), "dana@halcyon.example");
@@ -46,47 +45,57 @@ async function create(user: UserEvent, password = PASSWORD, confirm = password) 
   await user.click(screen.getByRole("button", { name: "Create organization" }));
 }
 
-describe("Set up BlueMeld: the code", () => {
-  it("says where to find the code, and keeps Next off until the code is whole", async () => {
-    const { user } = renderSetup();
-    expect(screen.getByRole("heading", { name: "The setup code" })).toBeInTheDocument();
-    expect(screen.getByText("docker compose logs app")).toBeInTheDocument();
+describe("Set up BlueMeld: open, and closed", () => {
+  it("starts at the organization, and says until when the setup is open", async () => {
+    renderSetup();
+    expect(await screen.findByRole("heading", { name: "Your organization" })).toBeInTheDocument();
+    expect(screen.getByText(/^Two steps make your organization and its first administrator\./)).toHaveTextContent(
+      `The setup is open until ${fmtTime(setupOpen.closes_at, { date: false })}.`,
+    );
+    expect(screen.getByLabelText("Organization name")).toHaveFocus();
+  });
+
+  it("shows that it is loading until the server says whether the setup is open", () => {
+    renderSetup({ "GET /setup": pending });
+    expect(screen.getByText("Loading…")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Organization name")).not.toBeInTheDocument();
+  });
+
+  it("says why the setup closed and how to open it again, then opens once BlueMeld has restarted", async () => {
+    const { user } = renderSetup({ "GET /setup": inTurn(setupClosed, setupOpen) });
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "The setup is closed. BlueMeld keeps it open for 15 minutes after it starts",
+    );
+    expect(screen.getByText("docker compose restart app")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
-    await user.type(screen.getByLabelText("Setup code"), "k7qm4txr9wh");
-    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
-    await user.type(screen.getByLabelText("Setup code"), "c");
-    expect(screen.getByLabelText("Setup code")).toHaveValue(CODE);
-    expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
+    expect(screen.queryByLabelText("Organization name")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Check again" }));
+    expect(await screen.findByLabelText("Organization name")).toBeInTheDocument();
   });
 
-  it("asks the server about the code, and shows the check under way", async () => {
-    const { api, user } = renderSetup({ "POST /setup/code": pending });
-    await sendCode(user);
-    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
-    expect(api.called("POST /setup/code")[0]?.body).toEqual({ code: CODE });
-    expect(screen.getByRole("heading", { name: "The setup code" })).toBeInTheDocument();
+  it("says when BlueMeld can't be reached, and tries again", async () => {
+    const { user } = renderSetup({ "GET /setup": failOnce(setupOpen) });
+    expect(await screen.findByText("Could not reach BlueMeld")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByLabelText("Organization name")).toBeInTheDocument();
   });
 
-  it.each([
-    ["wrong", 422, setupCodeWrong],
-    ["refused after too many wrong ones", 429, setupCodeThrottled],
-  ])("stays on the code when it is %s, says why, and keeps what was typed", async (_, status, body) => {
-    const { user } = renderSetup({ "POST /setup/code": reply(status, body) });
-    await sendCode(user, "K7QM4TXR9WHD");
-    expect(await screen.findByRole("alert")).toHaveTextContent(`${body.detail}.`);
-    expect(screen.getByLabelText("Setup code")).toHaveValue("K7QM-4TXR-9WHD");
-    expect(screen.getByRole("heading", { name: "The setup code" })).toBeInTheDocument();
+  it("offers the sign-in page when BlueMeld was set up before the page loaded", async () => {
+    renderSetup({ "GET /setup": reply(404, setupGone) });
+    expect(await screen.findByRole("alert")).toHaveTextContent(/^BlueMeld is already set up\. Someone finished/);
+    expect(screen.getByRole("button", { name: "Go to sign-in" })).toBeInTheDocument();
   });
 
-  it("warns when the page came over plain HTTP from another machine", () => {
+  it("warns when the page came over plain HTTP from another machine", async () => {
     renderSetup({}, true);
-    expect(screen.getByRole("alert")).toHaveTextContent(/came over plain HTTP from another machine/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /came over plain HTTP from another machine, so the password you choose in step 2/,
+    );
   });
 });
 
 describe("Set up BlueMeld: the organization and its admin", () => {
-  it("takes the code, the organization and the first admin, creates them, and leads on to Admin", async () => {
+  it("takes the organization and the first admin, creates them, and leads on to Admin", async () => {
     const { api, user } = renderSetup();
     await toAdminStep(user, /An exercise/);
     await create(user);
@@ -94,7 +103,6 @@ describe("Set up BlueMeld: the organization and its admin", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Halcyon Health is ready");
     expect(screen.getByRole("link", { name: /Continue to Admin/ })).toHaveAttribute("href", "/admin/");
     expect(api.called("POST /setup")[0]?.body).toEqual({
-      code: CODE,
       organization: { name: "Halcyon Health", slug: "halcyon-health", purpose: "exercise" },
       admin: { name: "Dana Whitfield", email: "dana@halcyon.example", password: PASSWORD },
     });
@@ -102,7 +110,6 @@ describe("Set up BlueMeld: the organization and its admin", () => {
 
   it("keeps the slug the person typed once they type one, and refuses one that isn't valid", async () => {
     const { user } = renderSetup();
-    await sendCode(user);
     await user.type(await screen.findByLabelText("Short name"), "Halcyon_Health!");
     await user.type(screen.getByLabelText("Organization name"), "Halcyon Health");
     expect(screen.getByLabelText("Short name")).toHaveValue("Halcyon_Health!");
@@ -115,7 +122,6 @@ describe("Set up BlueMeld: the organization and its admin", () => {
 
   it("names the review cell in the words of what the organization is for", async () => {
     const { user } = renderSetup();
-    await sendCode(user);
     await screen.findByLabelText("Organization name");
     expect(screen.getByText(/a team's report goes to the Intel cell, then to Management/)).toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: /An exercise/ }));
@@ -140,6 +146,19 @@ describe("Set up BlueMeld: the organization and its admin", () => {
     expect(screen.getByRole("heading", { name: "You, the first administrator" })).toBeInTheDocument();
   });
 
+  it("says how to open the setup again when it closed while the page was open, and keeps what was typed", async () => {
+    const { api, user } = renderSetup({ "POST /setup": inTurn(reply(403, setupClosedRefused), setupDone) });
+    await toAdminStep(user);
+    await create(user);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      `${setupClosedRefused.detail}. What you typed is still here: once BlueMeld has restarted, press Create organization again.`,
+    );
+    expect(screen.getByLabelText("Password")).toHaveValue(PASSWORD);
+    await user.click(screen.getByRole("button", { name: "Create organization" }));
+    expect(await screen.findByRole("heading", { name: "BlueMeld is set up" })).toBeInTheDocument();
+    expect(api.called("POST /setup")).toHaveLength(2);
+  });
+
   it("says the organization is being created while it is, and holds the fields", async () => {
     const { user } = renderSetup({ "POST /setup": pending });
     await toAdminStep(user);
@@ -149,27 +168,23 @@ describe("Set up BlueMeld: the organization and its admin", () => {
     expect(screen.getByLabelText("Password")).toBeDisabled();
   });
 
-  it("goes back a step with what was typed", async () => {
+  it("goes back a step with what was typed, and has no step before the first", async () => {
     const { user } = renderSetup();
     await toAdminStep(user);
     await user.click(screen.getByRole("button", { name: "Back" }));
     expect(await screen.findByLabelText("Organization name")).toHaveValue("Halcyon Health");
-    await user.click(screen.getByRole("button", { name: "Back" }));
-    await waitFor(() => expect(screen.getByLabelText("Setup code")).toHaveValue(CODE));
+    expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
   });
 });
 
 describe("Set up BlueMeld: when someone else finished first", () => {
   it.each([
-    ["the create lost the race (409)", "POST /setup", 409],
-    ["the setup is gone (404)", "POST /setup", 404],
-    ["the setup was gone before the code was checked (404)", "POST /setup/code", 404],
-  ])("ends the setup when %s, and offers the sign-in page", async (_, route, status) => {
-    const { user } = renderSetup({ [route]: reply(status, setupClosed) });
-    if (route === "POST /setup") {
-      await toAdminStep(user);
-      await create(user);
-    } else await sendCode(user);
+    ["the create lost the race (409)", 409],
+    ["the setup is gone (404)", 404],
+  ])("ends the setup when %s, and offers the sign-in page", async (_, status) => {
+    const { user } = renderSetup({ "POST /setup": reply(status, setupGone) });
+    await toAdminStep(user);
+    await create(user);
     expect(await screen.findByRole("alert")).toHaveTextContent(/^BlueMeld is already set up\. Someone finished/);
     expect(screen.getByRole("button", { name: "Go to sign-in" })).toBeInTheDocument();
   });
@@ -178,11 +193,7 @@ describe("Set up BlueMeld: when someone else finished first", () => {
 describe("Set up BlueMeld: the keyboard", () => {
   it("can be done without a mouse, the focus starting each step at its title", async () => {
     const { api, user } = renderSetup();
-    expect(screen.getByLabelText("Setup code")).toHaveFocus();
-    await user.keyboard("k7qm4txr9whc{Enter}");
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Your organization" })).toHaveFocus());
-    await user.tab();
-    expect(screen.getByLabelText("Organization name")).toHaveFocus();
+    expect(await screen.findByLabelText("Organization name")).toHaveFocus();
     await user.keyboard("Halcyon Health");
     await user.tab();
     await user.tab();

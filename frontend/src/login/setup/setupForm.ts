@@ -1,15 +1,6 @@
-// The first-run setup's form rules (docs/first_run_setup_plan.md, part A): the setup code's shape, the slug suggested
-// from the organization's name, the first admin's password rules, and when the page warns about plain HTTP.
+// The first-run setup's form rules (docs/first_run_setup_plan.md, part A): the slug suggested from the organization's
+// name, the first admin's password rules, and when the page warns about plain HTTP.
 import { PASSWORD_MIN_CHARS } from "@shared/passwords";
-
-/** The setup code: three groups of four characters, typed with or without the hyphens between them. */
-const CODE_GROUP_CHARS = 4;
-const CODE_GROUPS = 3;
-export const CODE_CHARS = CODE_GROUP_CHARS * CODE_GROUPS;
-/** The longest the code box takes: the characters and the hyphens between their groups. */
-export const CODE_MAX_LENGTH = CODE_CHARS + CODE_GROUPS - 1;
-/** What the code box shows before anything is typed. */
-export const CODE_PLACEHOLDER = Array.from({ length: CODE_GROUPS }, () => "X".repeat(CODE_GROUP_CHARS)).join("-");
 
 /** The longest slug the server stores (MAX_SLUG_CHARS in backend/bluemeld/admin/access.py). */
 export const SLUG_MAX_CHARS = 80;
@@ -17,21 +8,6 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** What the organization is for: real incidents (the standard words and the operational coach) or an exercise. */
 export type Purpose = "incidents" | "exercise";
-
-/** The code as the box shows it: capitals and digits only, in groups of four joined by hyphens. */
-export function formatCode(typed: string): string {
-  const chars = typed
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, "")
-    .slice(0, CODE_CHARS);
-  const groups = chars.match(new RegExp(`.{1,${CODE_GROUP_CHARS}}`, "g")) ?? [];
-  return groups.join("-");
-}
-
-/** Whether the code has all its characters. */
-export function codeComplete(code: string): boolean {
-  return code.replace(/-/g, "").length === CODE_CHARS;
-}
 
 /** The slug suggested for a name, as the server would make it: lower-case letters and digits joined by hyphens. */
 export function suggestSlug(name: string): string {

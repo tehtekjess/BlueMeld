@@ -1,7 +1,7 @@
 // A server with no organization, for the first-run setup's spec (setup.spec.ts): backend/scripts/e2e_server.py with
 // E2E_EMPTY=1, on a port of the engine's own (ports.ts), started for one test and stopped after it. A server can be set
-// up only once, so the demo server Playwright starts for the other specs can't serve this one. The setup code is read
-// from what the server writes to standard error, as an operator reads it in `docker compose logs app`.
+// up only once, so the demo server Playwright starts for the other specs can't serve this one. The setup's address is
+// read from the line the server writes to standard error at start, as an operator reads it in `docker compose logs app`.
 import { spawn, type ChildProcess } from "node:child_process";
 import path from "node:path";
 import type { Engine } from "./engines";
@@ -13,38 +13,36 @@ const PYTHON =
     ? path.join(BACKEND, ".venv", "Scripts", "python.exe")
     : path.join(BACKEND, ".venv", "bin", "python");
 /** The line the server writes at start while it has no organization (backend/bluemeld/firstrun/start.py). */
-const SETUP_LINE = /Setup code: ([0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4})\. Open (\S+) to set BlueMeld up/;
+const SETUP_LINE = /Setup is open until \d\d:\d\d UTC at (\S+): whoever opens it first sets BlueMeld up/;
 /** Migrating and seeding a new database takes seconds; this long is a hang. */
 const START_MS = 120_000;
-/** How often to ask whether the server answers yet, once it has written its code. */
+/** How often to ask whether the server answers yet, once it has written its setup line. */
 const HEALTH_POLL_MS = 250;
 
 export interface EmptyServer {
   baseURL: string;
-  /** The setup code, as the log gives it. */
-  code: string;
   /** The setup's address, as the log gives it. */
   address: string;
   stop: () => Promise<void>;
 }
 
-/** The code and the address from the server's standard error, once the setup's line shows. The stream is read to the
- * end, so the server never waits on a full pipe. */
-function setupLine(child: ChildProcess): Promise<{ code: string; address: string }> {
+/** The setup's address from the server's standard error, once the setup's line shows. The stream is read to the end,
+ * so the server never waits on a full pipe. */
+function setupLine(child: ChildProcess): Promise<string> {
   return new Promise((resolve, reject) => {
     let seen = "";
-    const timer = setTimeout(() => reject(new Error(`No setup code after ${START_MS / 1000} s:\n${seen}`)), START_MS);
+    const timer = setTimeout(() => reject(new Error(`No setup line after ${START_MS / 1000} s:\n${seen}`)), START_MS);
     child.stderr?.setEncoding("utf8");
     child.stderr?.on("data", (chunk: string) => {
       seen += chunk;
-      const [, code, address] = SETUP_LINE.exec(seen) ?? [];
-      if (code === undefined || address === undefined) return;
+      const [, address] = SETUP_LINE.exec(seen) ?? [];
+      if (address === undefined) return;
       clearTimeout(timer);
-      resolve({ code, address });
+      resolve(address);
     });
     child.on("exit", (status) => {
       clearTimeout(timer);
-      reject(new Error(`The empty server ended (${String(status)}) before it wrote a setup code:\n${seen}`));
+      reject(new Error(`The empty server ended (${String(status)}) before it opened the setup:\n${seen}`));
     });
   });
 }
@@ -63,7 +61,7 @@ async function answering(baseURL: string): Promise<void> {
   throw new Error(`${baseURL} did not answer within ${START_MS / 1000} s`);
 }
 
-/** Start a fresh server with no organization for `engine`, and wait until it has written its setup code and answers. */
+/** Start a fresh server with no organization for `engine`, and wait until it has opened the setup and answers. */
 export async function startEmptyServer(engine: Engine): Promise<EmptyServer> {
   const port = emptyServerPort(engine);
   const child = spawn(PYTHON, ["scripts/e2e_server.py"], {
@@ -78,10 +76,10 @@ export async function startEmptyServer(engine: Engine): Promise<EmptyServer> {
     await ended;
   };
   try {
-    const { code, address } = await setupLine(child);
+    const address = await setupLine(child);
     const baseURL = `http://127.0.0.1:${port}`;
     await answering(baseURL);
-    return { baseURL, code, address, stop };
+    return { baseURL, address, stop };
   } catch (e) {
     await stop();
     throw e;

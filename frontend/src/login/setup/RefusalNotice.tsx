@@ -9,9 +9,16 @@ import type { Refusal } from "./useSetup";
 const SET_UP_ALREADY: ReadonlySet<number> = new Set([HTTP_STATUS.conflict, HTTP_STATUS.notFound]);
 
 /** The server's refusal of the last step, as a sentence. Once BlueMeld is set up (409, or 404 from a setup that is
- * gone), the setup is over: the notice says what to do instead, and offers the sign-in page. */
+ * gone), the setup is over: the notice says what to do instead, and offers the sign-in page. Once the setup's window
+ * has passed (403), the server's sentence says how to open it again, and what was typed is kept for then. */
 export function RefusalNotice({ refusal }: { refusal: Refusal | null }): ReactElement | null {
   if (!refusal) return null;
+  if (refusal.status === HTTP_STATUS.forbidden)
+    return (
+      <Callout tone="danger" role="alert">
+        {refusal.text}. What you typed is still here: once BlueMeld has restarted, press Create organization again.
+      </Callout>
+    );
   if (SET_UP_ALREADY.has(refusal.status))
     return (
       <Callout

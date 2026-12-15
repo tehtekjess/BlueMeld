@@ -51,7 +51,7 @@ STILL_ALLOWED = frozenset(
 ADMIN_ONLY = frozenset({"PUT /v1/investigations/{inv_id}/legal-hold"})
 # The first-run setup's routes, which act on no organization: once the server has one, archived or
 # not, they are gone (404 "BlueMeld is already set up"), which the walk checks instead.
-NO_ORGANIZATION = frozenset({"POST /v1/setup/code", "POST /v1/setup"})
+NO_ORGANIZATION = frozenset({"POST /v1/setup"})
 ADMIN: Final = "A"
 # Every matrix row that changes something, apart from those.
 CHANGES = [

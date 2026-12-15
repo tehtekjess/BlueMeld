@@ -16,7 +16,6 @@ from typing import Final
 from bluemeld import storage
 from bluemeld.app import create_app
 from bluemeld.db import engine, new_session
-from bluemeld.firstrun.codes import issue_code
 from bluemeld.seed.demo import seed_demo
 from bluemeld.storage import LocalStorage
 
@@ -34,11 +33,7 @@ def _test_module(name: str) -> ModuleType:
 def _setup_samples(api_samples: ModuleType, tmp: Path) -> dict[str, object]:
     """The first-run setup's samples, on a throwaway database of their own with no organization."""
     app = create_app(database_url=f"sqlite:///{(tmp / 'setup.db').as_posix()}", run_worker=False)
-    db = new_session()
-    code = issue_code(db)
-    db.commit()
-    db.close()
-    samples: dict[str, object] = api_samples.record_setup(app, code)
+    samples: dict[str, object] = api_samples.record_setup(app)
     engine().dispose()
     return samples
 

@@ -1,10 +1,10 @@
 """The first-run setup's routes (SPEC 7, "First-run setup"), public while the server has no
-organization and 404 from then on: whether the setup is open, a check of the setup code (step 1 of
-the page), and the setup itself, which makes the organization and its first admin and signs them in.
+organization and 404 from then on: whether the setup is open and until when, and the setup itself,
+which makes the organization and its first admin and signs them in. The setup is open to whoever
+asks for `SETUP_WINDOW` after each start, and refused (403) once that has passed.
 
-A wrong code is a failure counted per address, as failed sign-ins are (`core/throttle.py`, SPEC
-6.3), on the check and on the setup alike. Nothing is published: nobody can be listening before the
-first organization exists, and no webhook can be set up yet."""
+Nothing is published: nobody can be listening before the first organization exists, and no webhook
+can be set up yet."""
 
 from __future__ import annotations
 
@@ -17,23 +17,18 @@ from sqlalchemy.orm import Session
 # pydantic accepts only typing_extensions.TypedDict on Python < 3.12 (see serialize.py).
 from typing_extensions import TypedDict
 
-from ..core import throttle
 from ..core.audit import audit
 from ..core.auth_sessions import open_session, set_session_cookie
 from ..core.me import MeOut, me_dict
 from ..core.principal import load_user_principal
 from ..core.security import MIN_PASSWORD_CHARS
 from ..db import get_db, utcnow
-from ..serialize import OkOut
+from ..serialize import iso
 from . import service
-from .codes import setup_open
-from .service import ALREADY_SET_UP, Purpose, Setup
+from .service import ALREADY_SET_UP, SETUP_CLOSED, Purpose, Setup
+from .window import WINDOW_MINUTES, needs_setup, open_until
 
-# Failed setup codes are counted under the address, apart from failed sign-ins.
-ADDRESS_KEY: Final = "setup-address:"
-CODE_THROTTLED: Final = "Too many wrong setup codes; try again in {wait}"
 # Generous bounds on what may be typed, beyond what any field allows (the checks say why a value is refused).
-MAX_TYPED_CODE_CHARS: Final = 64
 MAX_FIELD_CHARS: Final = 400
 MAX_EMAIL_CHARS: Final = 320
 MAX_PASSWORD_CHARS: Final = 1000
@@ -42,7 +37,7 @@ SIGNED_IN_BY: Final = "setup"
 
 def _still_open(db: Session = Depends(get_db)) -> None:
     """Every setup route is gone once the server has an organization: 404, before the body is read."""
-    if not setup_open(db):
+    if not needs_setup(db):
         raise HTTPException(404, ALREADY_SET_UP)
 
 
@@ -50,43 +45,26 @@ router = APIRouter(prefix="/v1", tags=["setup"], dependencies=[Depends(_still_op
 
 
 class SetupOut(TypedDict):
-    """The setup is open; and the least length of the admin's password (it must not be a common one either)."""
+    """Whether the setup is open, and until when (null once it has closed); how long each start keeps it
+    open; and the least length of the admin's password (it must not be a common one either)."""
 
     open: bool
+    closes_at: str | None
+    window_minutes: int
     password_min_chars: int
 
 
 @router.get("/setup")
-def setup_state() -> SetupOut:
-    """Whether the first-run setup is open: it is, since this answers only while there is no
-    organization (404 after)."""
-    return {"open": True, "password_min_chars": MIN_PASSWORD_CHARS}
-
-
-def _checked_code(request: Request, db: Session, typed: str) -> None:
-    """Accept the code, or refuse it as a failure counted against the address.
-
-    Raises:
-        HTTPException: 429 with `Retry-After` while the address has had too many wrong codes lately;
-            the code is not checked.
-        InputError: the code is wrong or has expired (422).
-    """
-    attempt = throttle.begin(request, throttle.address_key(ADDRESS_KEY, request), CODE_THROTTLED)
-    service.require_code(db, typed)
-    throttle.succeeded(request, attempt)
-
-
-class CodeIn(BaseModel):
-    """A setup code as typed: case, spaces and hyphens don't matter."""
-
-    code: str = Field(max_length=MAX_TYPED_CODE_CHARS)
-
-
-@router.post("/setup/code", responses=throttle.THROTTLED_RESPONSE)
-def check_setup_code(body: CodeIn, request: Request, db: Session = Depends(get_db)) -> OkOut:
-    """Check the setup code before the person types the rest (step 1's Next). It isn't used up."""
-    _checked_code(request, db, body.code)
-    return {"ok": True}
+def setup_state(db: Session = Depends(get_db)) -> SetupOut:
+    """Whether the first-run setup is open: from a start until `SETUP_WINDOW` after it (404 once
+    there is an organization)."""
+    closes = open_until(db)
+    return {
+        "open": closes is not None,
+        "closes_at": iso(closes),
+        "window_minutes": WINDOW_MINUTES,
+        "password_min_chars": MIN_PASSWORD_CHARS,
+    }
 
 
 class OrganizationIn(BaseModel):
@@ -106,20 +84,21 @@ class AdminIn(BaseModel):
 
 
 class SetupIn(BaseModel):
-    """The code, the organization, and its first admin."""
+    """The organization, and its first admin."""
 
-    code: str = Field(max_length=MAX_TYPED_CODE_CHARS)
     organization: OrganizationIn
     admin: AdminIn
 
 
-@router.post("/setup", responses=throttle.THROTTLED_RESPONSE)
+@router.post("/setup")
 def set_up(body: SetupIn, request: Request, response: Response, db: Session = Depends(get_db)) -> MeOut:
     """Make the organization and its first admin, as `bluemeld create-org` (with `--exercise` for
-    an exercise) makes them, use the code up, and sign the admin in: the session cookie and the
-    answer are a sign-in's. A field is refused with 422 and the sentence that says why; a request
-    that lost the race to set BlueMeld up gets 409."""
-    _checked_code(request, db, body.code)
+    an exercise) makes them, which ends the setup, and sign the admin in: the session cookie and the
+    answer are a sign-in's. Refused with 403 once the setup's window has passed, before any field is
+    checked; a field is refused with 422 and the sentence that says why; a request that lost the race
+    to set BlueMeld up gets 409."""
+    if open_until(db) is None:
+        raise HTTPException(403, SETUP_CLOSED)
     org, admin = body.organization, body.admin
     new = service.new_organization(Setup(org.name, org.slug, org.purpose, admin.name, admin.email, admin.password))
     _, user = service.set_up(db, new)

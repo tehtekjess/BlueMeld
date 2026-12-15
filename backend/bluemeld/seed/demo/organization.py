@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from ...core.models import Membership, Organization, User, Workspace
 from ...core.principal import load_user_principal
 from ...core.security import hash_password
-from ...firstrun.codes import end_setup
+from ...firstrun.window import end_setup
 from ..defaults import EXERCISE_LABELS, seed_org_defaults
 from .common import Demo
 

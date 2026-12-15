@@ -18,7 +18,7 @@ from bluemeld.core.models import Membership, Organization, User
 from bluemeld.incident.org_rows import count_rows, org_tables
 from bluemeld.reports.models import PipelineStage
 
-from setup_kit import browser, live_code, setup_body
+from setup_kit import browser, setup_body
 
 CREATE: Final = "create-org --name Acme --slug acme --admin-email root@acme.test --admin-password pw-acme-2026".split()
 # What is the organization's own by nature, and so differs between any two.
@@ -56,7 +56,7 @@ def _made(db: Session, slug: str) -> dict[str, Any]:
 
 @pytest.mark.parametrize(("purpose", "flags"), [("incidents", []), ("exercise", ["--exercise"])])
 def test_the_setup_makes_the_organization_create_org_makes(database, db, purpose, flags):
-    r = browser(database).post("/v1/setup", json=setup_body(live_code(db), organization={"purpose": purpose}))
+    r = browser(database).post("/v1/setup", json=setup_body(organization={"purpose": purpose}))
     assert r.status_code == 200, r.text
 
     cli.main([*CREATE, *flags])
@@ -68,7 +68,7 @@ def test_the_setup_makes_the_organization_create_org_makes(database, db, purpose
 
 
 def test_only_the_admins_name_differs(database, db):
-    browser(database).post("/v1/setup", json=setup_body(live_code(db)))
+    browser(database).post("/v1/setup", json=setup_body())
     cli.main(CREATE)
 
     names = dict(db.execute(select(User.email, User.display_name)).tuples().all())

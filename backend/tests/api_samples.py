@@ -26,7 +26,10 @@ from typing import TYPE_CHECKING, Any, Final
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from bluemeld.config import get_settings
+from bluemeld.db import new_session
+from bluemeld.firstrun.start import offer_setup
+
+from setup_kit import let_the_window_pass
 
 if TYPE_CHECKING:
     from httpx2 import Response  # starlette's TestClient is built on httpx2, not httpx
@@ -171,20 +174,16 @@ SAMPLES: list[tuple[str, str, str]] = [
 # The first-run setup's samples, each the body of one answer `record_setup` gets.
 SETUP_SAMPLES: Final = (
     "auth-config-setup",  # the sign-in page's options while there is no organization: the setup shows
-    "setup-open",  # GET /v1/setup
-    "setup-code-wrong",  # 422
-    "setup-code-throttled",  # 429, after too many wrong codes from one address
-    "setup-code-right",  # step 1's check
+    "setup-open",  # GET /v1/setup while the start's window is open
+    "setup-closed",  # GET /v1/setup once the window has passed
+    "setup-closed-refused",  # 403 from the setup once the window has passed, until a restart
     "setup-refused",  # 422: a field the server refuses (a common password)
     "setup-done",  # the organization made and its admin signed in: a sign-in's answer
-    "setup-closed",  # 404 from every setup route once it is done (and the race's 409 says the same)
+    "setup-gone",  # 404 from every setup route once it is done (and the race's 409 says the same)
 )
 SETUP_ORGANIZATION: Final = {"name": "Halcyon Health", "slug": "halcyon-health", "purpose": "exercise"}
 SETUP_ADMIN: Final = {"name": "Dana Whitfield", "email": "dana@halcyon.example", "password": "copper kettle harbor"}
 COMMON_PASSWORD: Final = "1qaz2wsx3edc"
-WRONG_CODE: Final = "2222-2222-2222"
-# The throttle counts failures per address: the right code comes from another one.
-OTHER_ADDRESS: Final = ("192.0.2.10", 50000)
 
 
 def _body(r: Response, status: int) -> Any:
@@ -193,30 +192,33 @@ def _body(r: Response, status: int) -> Any:
     return r.json()
 
 
-def _throttled(client: TestClient) -> Any:
-    """Wrong codes from one address that has sent one already, until the throttle refuses the next:
-    its 429's body."""
-    for _ in range(get_settings().sign_in_failure_limit - 1):
-        _body(client.post("/v1/setup/code", json={"code": WRONG_CODE}), HTTPStatus.UNPROCESSABLE_ENTITY)
-    return _body(client.post("/v1/setup/code", json={"code": WRONG_CODE}), HTTPStatus.TOO_MANY_REQUESTS)
+def _let_the_window_pass() -> None:
+    """The start's window passes, as if the server had waited that long."""
+    db = new_session()
+    try:
+        let_the_window_pass(db)
+    finally:
+        db.close()
 
 
-def record_setup(app: FastAPI, code: str) -> dict[str, Any]:
-    """The first-run setup's answers, keyed by sample name, on a server with no organization whose
-    setup code is `code`: it ends set up, with Dana Whitfield its admin."""
-    first, other = TestClient(app), TestClient(app, client=OTHER_ADDRESS)
+def record_setup(app: FastAPI) -> dict[str, Any]:
+    """The first-run setup's answers, keyed by sample name, on a server with no organization that has
+    just started: its window passes, a restart opens it again, and it ends set up, with Dana Whitfield
+    its admin."""
+    browser = TestClient(app)
+    body = {"organization": SETUP_ORGANIZATION, "admin": SETUP_ADMIN}
     out = {
-        "auth-config-setup": _body(first.get("/v1/auth/config"), HTTPStatus.OK),
-        "setup-open": _body(first.get("/v1/setup"), HTTPStatus.OK),
-        "setup-code-wrong": _body(first.post("/v1/setup/code", json={"code": WRONG_CODE}), 422),
-        "setup-code-throttled": _throttled(first),
-        "setup-code-right": _body(other.post("/v1/setup/code", json={"code": code}), HTTPStatus.OK),
+        "auth-config-setup": _body(browser.get("/v1/auth/config"), HTTPStatus.OK),
+        "setup-open": _body(browser.get("/v1/setup"), HTTPStatus.OK),
     }
-    common = {"code": code, "organization": SETUP_ORGANIZATION, "admin": {**SETUP_ADMIN, "password": COMMON_PASSWORD}}
-    out["setup-refused"] = _body(other.post("/v1/setup", json=common), HTTPStatus.UNPROCESSABLE_ENTITY)
-    body = {"code": code, "organization": SETUP_ORGANIZATION, "admin": SETUP_ADMIN}
-    out["setup-done"] = _body(other.post("/v1/setup", json=body), HTTPStatus.OK)
-    out["setup-closed"] = _body(other.get("/v1/setup"), HTTPStatus.NOT_FOUND)
+    _let_the_window_pass()
+    out["setup-closed"] = _body(browser.get("/v1/setup"), HTTPStatus.OK)
+    out["setup-closed-refused"] = _body(browser.post("/v1/setup", json=body), HTTPStatus.FORBIDDEN)
+    offer_setup()  # what a restart does
+    common = {**body, "admin": {**SETUP_ADMIN, "password": COMMON_PASSWORD}}
+    out["setup-refused"] = _body(browser.post("/v1/setup", json=common), HTTPStatus.UNPROCESSABLE_ENTITY)
+    out["setup-done"] = _body(browser.post("/v1/setup", json=body), HTTPStatus.OK)
+    out["setup-gone"] = _body(browser.get("/v1/setup"), HTTPStatus.NOT_FOUND)
     return out
 
 

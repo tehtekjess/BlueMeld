@@ -3,15 +3,16 @@ import { render, screen } from "@testing-library/react";
 import { mockApi, reply } from "../test/render";
 import { Login } from "./Login";
 import authConfigSetup from "../test/fixtures/api/auth-config-setup.json";
+import setupOpen from "../test/fixtures/api/setup-open.json";
 
 const signedOut = reply(401, { detail: "Not signed in" });
 
 describe("sign-in page: the first-run setup", () => {
   it("shows the setup instead of the form while the server has no organization", async () => {
-    mockApi({ "GET /auth/config": authConfigSetup, "GET /me": signedOut });
+    mockApi({ "GET /auth/config": authConfigSetup, "GET /me": signedOut, "GET /setup": setupOpen });
     render(<Login />);
-    expect(await screen.findByRole("heading", { name: "Set up BlueMeld" })).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Setup steps" })).toBeInTheDocument();
+    expect(await screen.findByRole("navigation", { name: "Setup steps" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Set up BlueMeld" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeInTheDocument();
   });
 

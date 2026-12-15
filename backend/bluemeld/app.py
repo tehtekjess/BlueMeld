@@ -304,9 +304,9 @@ def prepare_database(database_url: str | None = None) -> None:
     """Point the process at `database_url` (default: the settings') and bootstrap it. The database
     is the process's, not an app's, so an app built before serves it too (the tests do that).
 
-    While the server has no organization, the start also makes a new setup code and writes it to the
-    log (`firstrun.start.offer_setup`; SPEC 7). The command line bootstraps without it, so a command
-    run beside the server never replaces the code its log shows."""
+    While the server has no organization, the start also opens the setup for a short time and says
+    so in the log (`firstrun.start.offer_setup`; SPEC 7). The command line bootstraps without it, so
+    a command run beside the server never opens the setup again."""
     configure(database_url)
     check_stored_text()
     bootstrap()

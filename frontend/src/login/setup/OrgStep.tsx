@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { DEFAULT_LABELS, EXERCISE_LABELS } from "@shared/labelSets";
+import { Callout } from "@shared/ui/Callout";
 import { ChoiceList, type Choice } from "@shared/ui/ChoiceList";
 import { Field } from "@shared/ui/Field";
 import type { Purpose } from "./setupForm";
@@ -29,12 +30,27 @@ const PURPOSES: readonly Choice<Purpose>[] = [
   },
 ];
 
-/** Step 2: the organization's name, its short name (slug), and whether it runs real incidents or an exercise. */
-export function OrgStep({ flow }: { flow: SetupFlow }): ReactElement {
+interface OrgStepProps {
+  flow: SetupFlow;
+  /** The page came over plain HTTP from another machine. */
+  plainHttp: boolean;
+}
+
+/** Step 1: the organization's name, its short name (slug), and whether it runs real incidents or an exercise; first,
+ * a warning when the password chosen next would cross the network unencrypted. */
+export function OrgStep({ flow, plainHttp }: OrgStepProps): ReactElement {
   const { draft: d, problems } = flow;
   const labels = labelsFor(d.purpose);
   return (
     <>
+      {plainHttp && (
+        <Callout tone="warn" role="alert">
+          This page came over plain HTTP from another machine, so the password you choose in step 2 would cross the
+          network unencrypted. Open BlueMeld over HTTPS to set it up, or through an SSH tunnel from your computer:{" "}
+          <span className="mono">ssh -L 8000:localhost:8000 &lt;the server&gt;</span>, then http://localhost:8000 (with
+          your BLUEMELD_PORT in place of 8000).
+        </Callout>
+      )}
       <Field label="Organization name" error={problems.name}>
         <input
           className="input"

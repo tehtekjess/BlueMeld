@@ -8,8 +8,6 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from bluemeld.firstrun.codes import issue_code
-
 from api_samples import FIXTURES, SAMPLES, SETUP_SAMPLES, missing_fields, record, record_setup
 
 
@@ -38,11 +36,8 @@ def test_live_api_still_has_every_recorded_field(demo, client_for):
     assert not problems, f"The API no longer returns fields the frontend samples rely on: {problems}"
 
 
-def test_live_setup_api_still_has_every_recorded_field(app, db):
-    code = issue_code(db)
-    db.commit()
-
-    live = record_setup(app, code)
+def test_live_setup_api_still_has_every_recorded_field(app):
+    live = record_setup(app)
 
     assert sorted(live) == sorted(SETUP_SAMPLES)
     problems = _missing(live)

@@ -1,7 +1,6 @@
 """The operator's commands that set an incident up (docs/user-guide.md, part 2): `create-org`, which
-creates the organization and its admin and loads a kit, teams and people into it, `export-kit`,
-which writes an organization's setup for the next incident, and `setup-code`, which prints a new
-code for the first-run setup in the browser (SPEC 7) while the server has no organization."""
+creates the organization and its admin and loads a kit, teams and people into it, and `export-kit`,
+which writes an organization's setup for the next incident."""
 
 from __future__ import annotations
 
@@ -18,7 +17,6 @@ from ..admin.csv_imports import TEAMS_COLUMNS, USERS_COLUMNS, TeamsImported, Use
 from ..core.audit import audit
 from ..core.principal import system_principal
 from ..core.security import password_problem
-from ..firstrun.codes import issue_code, setup_address, setup_message, setup_open
 from .command_line import (
     OperatorCommand,
     binary_stdout,
@@ -43,7 +41,6 @@ from .stand_up import (
 )
 
 CREATE_ORG: Final = "create-org"
-SETUP_CODE: Final = "setup-code"
 
 
 def kit_summary(result: KitResult) -> list[str]:
@@ -173,27 +170,6 @@ def _export_kit(db: Session, a: argparse.Namespace) -> None:
     print(f"Exported the kit of {org.slug}", file=sys.stderr)
 
 
-# ---- setup-code ---------------------------------------------------------------------------
-
-
-def _no_arguments(_parser: argparse.ArgumentParser) -> None:
-    """setup-code takes no arguments."""
-
-
-def _setup_code(db: Session, _a: argparse.Namespace) -> None:
-    """Print a new code for the first-run setup; the one before it stops working. Refused once the
-    server has an organization, when there is nothing left to set up."""
-    if not setup_open(db):
-        refuse(
-            SETUP_CODE,
-            f"BlueMeld is already set up, so there is no setup for a code to open; sign in at {setup_address()}, "
-            f"or add another organization with bluemeld {CREATE_ORG}.",
-        )
-    code = issue_code(db)
-    db.commit()
-    print(setup_message(code))
-
-
 COMMANDS: Final[Mapping[str, OperatorCommand]] = {
     CREATE_ORG: OperatorCommand(
         "create an organization with an admin account, and load a kit, teams and people into it",
@@ -202,10 +178,5 @@ COMMANDS: Final[Mapping[str, OperatorCommand]] = {
     ),
     "export-kit": OperatorCommand(
         "write an organization's setup as a firm kit (JSON) to standard output", org_argument, _export_kit
-    ),
-    SETUP_CODE: OperatorCommand(
-        "print a new code for setting BlueMeld up in the browser, while it has no organization",
-        _no_arguments,
-        _setup_code,
     ),
 }

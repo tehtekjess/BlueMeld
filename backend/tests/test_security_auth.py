@@ -23,7 +23,6 @@ CSRF_REFUSED = "The request's CSRF token is missing or out of date; reload the p
 # credentials for a token.
 NO_SESSION_ROUTES = {
     ("POST", "/v1/auth/login"),
-    ("POST", "/v1/setup/code"),
     ("POST", "/v1/setup"),
     ("POST", "/v1/oauth/token"),
 }
