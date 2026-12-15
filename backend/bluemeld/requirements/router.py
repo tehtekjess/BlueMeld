@@ -55,7 +55,7 @@ def create_requirement(
     return ser_requirements(db, [r])[0]
 
 
-@router.get("/requirements/suggestions")
+@router.get("/requirement-suggestions")
 def list_suggestions(p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> list[SuggestionOut]:
     """The requirements suggested and waiting for Management's approval, oldest first."""
     service.require_reader(db, p)

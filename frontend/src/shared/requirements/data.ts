@@ -28,7 +28,7 @@ export function useTeamRequirements(listKey: RequirementsKey): UseQueryResult<Te
 export function useSuggestions(listKey: RequirementsKey): UseQueryResult<SuggestedRequirement[]> {
   return useQuery({
     queryKey: [...listKey, "suggestions"],
-    queryFn: () => api.get<SuggestedRequirement[]>("/requirements/suggestions"),
+    queryFn: () => api.get<SuggestedRequirement[]>("/requirement-suggestions"),
   });
 }
 

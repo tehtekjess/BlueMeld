@@ -37,7 +37,7 @@ def _add(c: UserClient, text: str = "Did they reach the backup server?", why: st
 
 
 def _waiting(c: UserClient) -> list[dict[str, Any]]:
-    return list(c.ok("get", "/v1/requirements/suggestions"))
+    return list(c.ok("get", "/v1/requirement-suggestions"))
 
 
 def test_the_intel_cell_and_a_team_member_suggest_and_management_adds(org, hunter):

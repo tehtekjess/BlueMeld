@@ -162,7 +162,7 @@ SAMPLES: list[tuple[str, str, str]] = [
     ("intel-cop-map", "ian", "/v1/cop/map"),
     ("management-bulletins", "mara", "/v1/management/bulletins"),
     ("management-requirements", "mara", "/v1/requirements"),
-    ("management-requirement-suggestions", "mara", "/v1/requirements/suggestions"),
+    ("management-requirement-suggestions", "mara", "/v1/requirement-suggestions"),
     ("management-acknowledgements", "mara", "/v1/management/acknowledgements"),
     ("management-investigations", "mara", "/v1/management/investigations"),
     ("management-investigation", "mara", "/v1/management/investigations/{inv}"),

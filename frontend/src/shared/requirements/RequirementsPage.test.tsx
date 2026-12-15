@@ -25,7 +25,7 @@ const KEY = ["test", "requirements"] as const;
 function open(rows: Requirement[] = recorded, who: Me = intel, routes: Record<string, unknown> = {}) {
   const api = mockApi({
     "GET /requirements": rows,
-    "GET /requirements/suggestions": [], // before /:id, which would match it
+    "GET /requirement-suggestions": [],
     "GET /requirements/:id": detail,
     "GET /teams": teams,
     ...routes,
@@ -211,7 +211,7 @@ describe("Requirements page", () => {
 
   it("can't add or approve a twenty-first requirement, and says why", async () => {
     const twenty = Array.from({ length: 20 }, (_, n) => ({ ...first, id: `req_${n}`, text: `Requirement ${n}?` }));
-    open(twenty, management, { "GET /requirements/suggestions": [suggestion] });
+    open(twenty, management, { "GET /requirement-suggestions": [suggestion] });
 
     const add = await screen.findByRole("button", { name: "Add a requirement" });
     await screen.findByText("Requirement 19?");
@@ -321,7 +321,7 @@ describe("Requirements page", () => {
 
   it("lists the suggestions waiting, for Management to approve or decline", async () => {
     const api = open(recorded, management, {
-      "GET /requirements/suggestions": [suggestion],
+      "GET /requirement-suggestions": [suggestion],
       "POST /requirements/:id/approve": { ...second, id: suggestion.id },
     });
 
@@ -337,7 +337,7 @@ describe("Requirements page", () => {
 
   it("shows the first three suggestions waiting, and all of them on request", async () => {
     const five = Array.from({ length: 5 }, (_, n) => ({ ...suggestion, id: `req_s${n}`, text: `Suggestion ${n}?` }));
-    open(recorded, management, { "GET /requirements/suggestions": five });
+    open(recorded, management, { "GET /requirement-suggestions": five });
 
     const waiting = await screen.findByRole("region", { name: "Waiting for approval (5)" });
     expect(within(waiting).getAllByRole("listitem")).toHaveLength(3);
@@ -350,7 +350,7 @@ describe("Requirements page", () => {
     const own = { ...suggestion, by: { id: intel.user.id, name: intel.user.name } };
     const other = { ...suggestion, id: "req_other", text: "Is the VPN affected?" };
     const api = open(recorded, intel, {
-      "GET /requirements/suggestions": [own, other],
+      "GET /requirement-suggestions": [own, other],
       "POST /requirements/:id/withdraw": { ok: true },
     });
 

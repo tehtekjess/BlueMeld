@@ -386,7 +386,7 @@ POST   /v1/intel/questions                                        F F + + F F F 
 ## Requirements
 GET    /v1/requirements                                           + + + + + F F F + F F F U
 POST   /v1/requirements                                           + + + + + F F F + F F F U
-GET    /v1/requirements/suggestions                               + + + + + F F F + F F F U
+GET    /v1/requirement-suggestions                                + + + + + F F F + F F F U
 PUT    /v1/requirements/order                                     F F + + + F F F F F F F U
 GET    /v1/requirements/{req_id}                                  F F + + + F F F F F F F U
 PATCH  /v1/requirements/{req_id}                                  F F + + + F F F F F F F U
