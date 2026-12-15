@@ -251,7 +251,7 @@ To start over, remove the stack and its volumes with `docker compose down -v`. T
 For a standing deployment, such as an in-house team's or an exercise:
 
 1. **Deploy.** Check out the newest release (`git checkout v0.3.0`), copy `.env.example` to `.env`, change every secret, then run `docker compose pull` and `docker compose up -d`: they start the release's published image (`up -d --build` builds it from the folder instead). Put TLS in front of port 8000 (Caddy, nginx, or a load balancer) and set `BLUEMELD_COOKIE_SECURE=true`. Sign-in is throttled per address, so set `FORWARDED_ALLOW_IPS` to the proxy's address, and uvicorn takes each person's address from the proxy.
-   - **Start with no data.** Leave `BLUEMELD_DEMO_MODE=false`, as `.env.example` has it. The server then starts with no organization, and nobody can sign in until step 2 creates one.
+   - **Start with no data.** Leave `BLUEMELD_DEMO_MODE=false`, as `.env.example` has it. The server then starts with no organization, and its sign-in page offers the setup of step 2.
    - **If you tried the demo from this folder,** its data is still in Docker's volumes, and `up` keeps it. Remove the demo first with `docker compose down -v`, which deletes all of that stack's data.
    - **To run it beside another BlueMeld on the same machine,** give it its own project name, settings file and port, so it gets its own containers and volumes. Put its settings in a second file, say `acme.env`, with `BLUEMELD_PORT=8001` and `BLUEMELD_BASE_URL=http://localhost:8001`, then run:
      ```bash
@@ -259,16 +259,18 @@ For a standing deployment, such as an in-house team's or an exercise:
      ```
      Add `-p acme --env-file acme.env` to every `docker compose` command for that stack, step 2's included.
    - **To upgrade later,** read the new release's notes in [CHANGELOG.md](CHANGELOG.md), take a backup ([Backups](#backups)), fetch the new release (`git fetch --tags`), check out its tag, and run `docker compose pull` and `docker compose up -d` again. BlueMeld brings the database up to date when it starts.
-2. **Create the organization and its first admin:**
-   ```bash
-   IFS= read -rsp 'Admin password: ' ADMIN_PASSWORD; echo
-   printf '%s\n' "$ADMIN_PASSWORD" | docker compose exec -T app bluemeld create-org --name "Acme" --slug acme \
-       --admin-email admin@acme.test --admin-password -
-   unset ADMIN_PASSWORD
-   ```
-   Run the first line on its own: it reads the password without showing it, so it never reaches your shell history. For an incident deployment, `create-org` also loads the firm's kit, teams and people in one go ([docs/user-guide.md](docs/user-guide.md)).
-   Add `--exercise` for the exercise labels and the training coach. The password, like every new password BlueMeld sets, needs at least 12 characters and must not be a common one.
-3. **Sign in as the admin and work through the Admin area:**
+2. **Set up BlueMeld in the browser,** within 15 minutes of starting it. Open the server's address (<http://localhost:8000>, or your `BLUEMELD_BASE_URL`): instead of the sign-in form, it shows **Set up BlueMeld**. Name the organization and say what it is for, real incidents or an exercise (the exercise labels and the training coach). Then make yourself its first administrator, with your name, your email and a password of at least 12 characters that isn't a common one. **Create organization** signs you in and leads on to Admin.
+   - **Whoever opens the address first sets BlueMeld up,** so do it as soon as the server starts. Open it over HTTPS, or from the server itself (`http://localhost:8000`, or an SSH tunnel to it): the page warns when your password would cross the network unencrypted. The app's log says until when the setup is open (`docker compose logs app`).
+   - **After 15 minutes the setup closes** until BlueMeld restarts: `docker compose restart app` opens it for another 15.
+   - **Or create the organization from the command line,** which needs no window:
+     ```bash
+     IFS= read -rsp 'Admin password: ' ADMIN_PASSWORD; echo
+     printf '%s\n' "$ADMIN_PASSWORD" | docker compose exec -T app bluemeld create-org --name "Acme" --slug acme \
+         --admin-email admin@acme.test --admin-password -
+     unset ADMIN_PASSWORD
+     ```
+     Run the first line on its own: it reads the password without showing it, so it never reaches your shell history. Add `--exercise` for the exercise labels and the training coach. For an incident deployment, `create-org` also loads the firm's kit, teams and people in one go ([docs/user-guide.md](docs/user-guide.md)).
+3. **Work through the Admin area,** where the setup leaves you signed in (after `create-org`, sign in as the admin):
    - **Organization.**
      - Set the IOC mode and the network model before teams start; changing the network model later changes what existing COP links mean.
      - Choose **What Management sees**: **Reviewed work only** (the default, for a white cell) or **Everything, live** (for an incident commander). Below it, decide whether the Intel lead may approve urgent action requests on Management's word (on by default) and whether people may decide on their own requests (off by default).
@@ -323,7 +325,7 @@ BlueMeld reads its settings from environment variables. With Docker Compose, put
 |---|---|---|
 | `POSTGRES_PASSWORD` | `change-me` | Password for the bundled PostgreSQL. |
 | `BLUEMELD_PORT` | `8000` | Host port for the app. |
-| `BLUEMELD_BASE_URL` | `http://localhost:8000` | The public URL. Used for the OIDC redirect and the link in Slack and Teams messages. |
+| `BLUEMELD_BASE_URL` | `http://localhost:8000` | The public URL. Used for the OIDC redirect, the link in Slack and Teams messages, and the setup's address in the app's log while the server has no organization. |
 | `BLUEMELD_COOKIE_SECURE` | `false` | Set to `true` behind TLS. |
 | `BLUEMELD_DEMO_MODE` | `false` | `true` creates the demo organization at start, and the sign-in page lists its accounts. |
 | `BLUEMELD_STORAGE_BACKEND` | `local` | `local` (a volume) or `s3`. |

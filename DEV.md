@@ -678,7 +678,7 @@ cd .. && docker compose -f docker-compose.s3.yml down -v
 ### Deployment drill (`backend/scripts/deploy_drill.py`)
 
 ```bash
-backend/.venv/Scripts/python backend/scripts/deploy_drill.py            # 3 to 6 minutes, most of it the image build
+backend/.venv/Scripts/python backend/scripts/deploy_drill.py            # 4 to 7 minutes, most of it the image build
 backend/.venv/Scripts/python backend/scripts/deploy_drill.py --no-build --keep   # reuse the image; leave the stack up
 ```
 
@@ -709,6 +709,11 @@ backend/.venv/Scripts/python backend/scripts/deploy_drill.py --no-build --keep  
 9. **S3:** the stack runs again with `docker-compose.s3.yml` (MinIO on host port 59001, `BLUEMELD_OBJECT_LOCK_DAYS=1`):
    - an evidence upload lands in MinIO under COMPLIANCE retention;
    - it downloads intact, also after an app restart.
+10. **Set up in the browser:** the stack starts again from nothing, out of demo mode (`BLUEMELD_DEMO_MODE=false`), as the README's "Set up your organization" does:
+   - the app's log says the setup is open, at `BLUEMELD_BASE_URL`;
+   - `/v1/auth/config` offers the setup and `GET /v1/setup` says it is open;
+   - `POST /v1/setup` makes the organization and signs its admin in to Admin;
+   - the setup's routes answer 404 from then on, also after an app restart, and the admin signs in with the password they chose.
 
 The stack is removed (`down -v`, MinIO included) at the end, pass or fail. `--keep` leaves it running, `--no-s3` skips phase 9, and `--port` and `--project` move it. The `deploy-drill` step (release profile) runs it; its cleanup removes the stack if the step is cut short.
 

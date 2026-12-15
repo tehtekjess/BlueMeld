@@ -7,9 +7,13 @@
 #   cp .env.example .env   # set secrets
 #   docker compose pull    # the release's image (below), and PostgreSQL
 #   docker compose up -d   # (or `up -d --build` to build the image from this folder instead)
+#
+# Then open http://localhost:8000 (BLUEMELD_BASE_URL) within 15 minutes and set BlueMeld up in the
+# browser: whoever opens it first does, and `docker compose restart app` opens it for another 15.
+# Or from the command line (`-` asks for the password without showing it; docs/user-guide.md loads
+# a kit, teams and people too):
 #   docker compose exec app bluemeld create-org --name "Acme" --slug acme --admin-email you@acme.test --admin-password -
-#   (`-` asks for the password without showing it; docs/user-guide.md loads a kit, teams and people too)
-#   (or BLUEMELD_DEMO_MODE=true for the demo organization and its accounts on the sign-in page)
+# Or set BLUEMELD_DEMO_MODE=true for the demo organization and its accounts on the sign-in page.
 #
 # Put TLS in front (Caddy, nginx, or the platform's load balancer) and set BLUEMELD_COOKIE_SECURE=true.
 

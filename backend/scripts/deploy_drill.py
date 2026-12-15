@@ -22,6 +22,9 @@ with the demo organization (DEV.md, "Deployment drill"), then:
    smoke.py passes on the restored stack;
 9. runs the app on S3 storage (MinIO with object lock, docker-compose.s3.yml): evidence is
    stored under COMPLIANCE lock and downloads intact, also after the app restarts;
+10. starts a fresh install out of demo mode and sets it up in the browser, as README.md's "Set up
+   your organization" says: the log says the setup is open and where, the setup makes the
+   organization and signs its admin in, and the setup is gone from then on, after a restart too;
 
 and removes the stack (`down -v`). It exits with 0 when every check passed; otherwise it prints
 the failed check and its phase, with the end of the app's log, and exits with 1."""
@@ -45,6 +48,7 @@ from typing import Final
 
 import httpx
 from drill_kit import (
+    REQUEST_TIMEOUT_SECONDS,
     Answer,
     DrillState,
     LiveStream,
@@ -111,6 +115,16 @@ S3_SETTINGS: Final = {
     "BLUEMELD_TEST_S3_PORT": "59001",
 }
 LOCK_MODE: Final = "COMPLIANCE"
+# The fresh install of phase 10: out of demo mode, so the server starts with no organization and the
+# sign-in page offers the setup; the organization and admin it makes are the throwaway stack's own.
+FRESH_SETTINGS: Final = {"BLUEMELD_DEMO_MODE": "false"}
+SETUP_LINE: Final = "Setup is open until "
+SETUP_ORGANIZATION: Final = {"name": "Drill Health", "slug": "drill-health", "purpose": "incidents"}
+SETUP_ADMIN: Final = {
+    "name": "Drill Admin",
+    "email": "admin@drill.test",
+    "password": "copper kettle harbor",  # nosec B105  # the throwaway stack's own admin
+}
 SCHEDULED: Final = "scheduled"
 PUBLISHED: Final = "published"
 
@@ -392,6 +406,31 @@ def s3_storage(d: Drill) -> None:
     print(f"  evidence stored at {key} under {LOCK_MODE} lock until {retention.get('until')}; intact after a restart")
 
 
+def browser_setup(d: Drill) -> None:
+    """10. A fresh install out of demo mode is set up in the browser: the log says the setup is open
+    and where; the setup makes the organization and signs its admin in; then it is gone, after a
+    restart too, and the admin signs in with the password they chose."""
+    d.stack.run("down", "-v", "--remove-orphans")
+    fresh = Stack(d.stack.root, d.stack.project, {**d.stack.env, **FRESH_SETTINGS})
+    fresh.run(*START_ALL, timeout=START_TIMEOUT_SECONDS)
+    log = fresh.run("logs", "--no-color", "app")
+    check(f"{SETUP_LINE}" in log and f" at {d.base}/:" in log, "the app's log doesn't say the setup is open, and where")
+    browser = httpx.Client(base_url=d.base, timeout=REQUEST_TIMEOUT_SECONDS)
+    check(expect(browser.get("/v1/auth/config"))["setup"] is True, "the sign-in page doesn't offer the setup")
+    check(expect(browser.get("/v1/setup"))["open"] is True, "the setup isn't open after the start")
+    me = expect(browser.post("/v1/setup", json={"organization": SETUP_ORGANIZATION, "admin": SETUP_ADMIN}))
+    check(me["apps"] == ["admin"], f"the setup didn't sign its admin in to Admin: {me.get('apps')}")
+    check(
+        expect(browser.get("/v1/me"))["user"]["email"] == SETUP_ADMIN["email"], "the setup's session isn't the admin's"
+    )
+    expect(browser.get("/v1/setup"), HTTPStatus.NOT_FOUND)
+    fresh.run("restart", "app", timeout=RESTART_TIMEOUT_SECONDS)
+    wait_until("the app's health check after its restart", lambda: healthy(d.base), RESTART_TIMEOUT_SECONDS)
+    expect(httpx.get(f"{d.base}/v1/setup", timeout=REQUEST_TIMEOUT_SECONDS), HTTPStatus.NOT_FOUND)
+    sign_in(d.base, SETUP_ADMIN["email"], SETUP_ADMIN["password"])
+    print(f"  set up in the browser as {SETUP_ADMIN['email']}; the setup is gone, also after a restart")
+
+
 def stored_key(s3: Stack, board: str) -> str:
     """The key of the one object MinIO holds for `board` (keys are `org/workspace/board/object`)."""
     listing = s3.run(
@@ -420,6 +459,7 @@ def phases(d: Drill, args: argparse.Namespace) -> list[tuple[str, Callable[[], N
     ]
     if not args.no_s3:
         chosen.append(("9. S3 storage", lambda: s3_storage(d)))
+    chosen.append(("10. set up in the browser", lambda: browser_setup(d)))
     return chosen
 
 

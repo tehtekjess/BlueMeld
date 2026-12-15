@@ -62,7 +62,7 @@ This downloads the release's image from GitHub's registry, starts the database a
 curl -fsS http://localhost:8000/v1/health
 ```
 
-(with your `BLUEMELD_PORT`'s port in place of 8000). It answers `{"ok":true,"version":"…"}` with the version you deployed. The server has no organization yet, so nobody can sign in: part 2 creates it.
+(with your `BLUEMELD_PORT`'s port in place of 8000). It answers `{"ok":true,"version":"…"}` with the version you deployed. The server has no organization yet, so for 15 minutes after each start its sign-in page offers to set BlueMeld up, to whoever opens it first. For an incident, part 2 makes the organization from your kit with `create-org` instead, which ends that setup: until then, keep the address to yourself.
 
 **Back it up during the incident** as the README's Backups section says. Every backup is another copy of the customer's data: list where each one goes, because part 5 destroys them all.
 
