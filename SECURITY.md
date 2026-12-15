@@ -23,7 +23,7 @@ Test only against a deployment you run yourself, such as the demo ([README, "Try
 
 ## Supported versions
 
-Until 1.0, security fixes go into the newest release only, now **0.3**. A fix comes out as a new release (0.3.1, say), listed in [CHANGELOG.md](CHANGELOG.md) with what it fixes. Upgrade to it as soon as you can: back up, check out its tag (`v0.3.1`), and run `docker compose pull` and `docker compose up -d`. Code on `dev` that is not yet in a release is not supported.
+Until 1.0, security fixes go into the newest release only, now **0.4**. A fix comes out as a new release (0.4.1, say), listed in [CHANGELOG.md](CHANGELOG.md) with what it fixes. Upgrade to it as soon as you can: back up, check out its tag (`v0.4.1`), and run `docker compose pull` and `docker compose up -d`. Code on `dev` that is not yet in a release is not supported.
 
 ## Securing your deployment
 

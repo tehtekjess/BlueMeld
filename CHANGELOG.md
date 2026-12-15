@@ -2,15 +2,19 @@
 
 Each release of BlueMeld, newest first. A release is the git tag `v<version>`: check it out to deploy it ([README](README.md#set-up-your-organization)). BlueMeld brings its database up to date when it starts, so an upgrade is a backup ([README](README.md#backups)), the new release's tag checked out, `docker compose pull` and `docker compose up -d`.
 
-## Unreleased
+## 0.4.0 — 2026-12-14
 
-- **Third-party notices.** The license of every npm package in the browser app is at `/third-party-licenses.txt`, and the d3 packages' licenses are at the top of every exported replay.
-- **Demo mode.** `BLUEMELD_DEMO_MODE` replaces `BLUEMELD_SEED_DEMO`: in demo mode the demo organization is created at start, and the sign-in page lists its accounts, on any address. Out of demo mode the list is gone, where before it showed on `localhost` even with no demo. **Upgrading:** rename `BLUEMELD_SEED_DEMO` to `BLUEMELD_DEMO_MODE` in your `.env`; the old name is no longer read.
-- **A published Docker image.** Each release's image is built on GitHub when the release is tagged, checked for known vulnerabilities, and published as `ghcr.io/tehtekjess/bluemeld:<version>`. `docker-compose.yml` names it, so `docker compose pull` and `docker compose up -d` deploy a release without building it; `up -d --build` still builds from the source.
-- **Storage keys.** Local storage refuses a key with a backslash or a colon on every system. Before, Linux took `..\outside.bin` and `C:/Windows/win.ini` as names inside the store. BlueMeld makes its keys itself, and none has either.
+Deploying BlueMeld: an image published with each release, the first organization set up in the browser, and demo mode as a switch of its own.
+
 - **Set up BlueMeld in the browser.** On a new server that isn't in demo mode, the sign-in page offers the setup instead of the form: your organization (for real incidents, or an exercise), and you, its first administrator. It makes the same organization as `bluemeld create-org`, and signs you in. The setup is open for 15 minutes after the server starts, to whoever opens it first; after that it stays closed until a restart (`docker compose restart app`) opens it again. Once there is an organization the setup is gone. **Upgrading:** migration 0032 adds the table that keeps when the setup opened; a server that already has an organization never shows the setup.
+- **A published Docker image.** Each release's image is built on GitHub when the release is tagged, checked for known vulnerabilities, and published as `ghcr.io/tehtekjess/bluemeld:<version>`. `docker-compose.yml` names it, so `docker compose pull` and `docker compose up -d` deploy a release without building it; `up -d --build` still builds from the source.
+- **Demo mode.** `BLUEMELD_DEMO_MODE` replaces `BLUEMELD_SEED_DEMO`: in demo mode the demo organization is created at start, and the sign-in page lists its accounts, on any address. Out of demo mode the list is gone, where before it showed on `localhost` even with no demo. **Upgrading:** rename `BLUEMELD_SEED_DEMO` to `BLUEMELD_DEMO_MODE` in your `.env`; the old name is no longer read.
+- **Third-party notices.** The license of every npm package in the browser app is at `/third-party-licenses.txt`, and the d3 packages' licenses are at the top of every exported replay.
 - **The requirement suggestions' path.** `GET /v1/requirement-suggestions` lists the suggestions waiting, in place of `GET /v1/requirements/suggestions`, which was also the path of a requirement whose id is `suggestions`. **Upgrading:** an API client that reads the suggestions uses the new path.
+- **Storage keys.** Local storage refuses a key with a backslash or a colon on every system. Before, Linux took `..\outside.bin` and `C:/Windows/win.ini` as names inside the store. BlueMeld makes its keys itself, and none has either.
 - **Releases in the guides.** The README and the operator's guide check out a release's tag rather than `dev`, and say how to upgrade. SECURITY.md says which release gets security fixes.
+
+**Upgrading from 0.3.0:** rename `BLUEMELD_SEED_DEMO` to `BLUEMELD_DEMO_MODE` in `.env`, check out `v0.4.0`, and run `docker compose pull` and `docker compose up -d`: one migration (0032) when BlueMeld starts. An API client that reads the requirement suggestions uses `GET /v1/requirement-suggestions`.
 
 ## 0.3.0 — 2026-12-12
 

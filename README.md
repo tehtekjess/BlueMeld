@@ -202,7 +202,7 @@ External systems use API clients with scopes (`reports:read`, `events:read`, `ob
 You need Docker with Compose v2 and git. Clone the repository (GitHub's **Code** button gives its URL), then run these from its root folder. The first line picks the newest release; without it you get `dev`, which has the work since ([CHANGELOG.md](CHANGELOG.md) lists the releases):
 
 ```bash
-git checkout v0.3.0
+git checkout v0.4.0
 cp .env.example .env
 # In .env: set POSTGRES_PASSWORD, and set BLUEMELD_DEMO_MODE=true
 docker compose pull
@@ -250,7 +250,7 @@ To start over, remove the stack and its volumes with `docker compose down -v`. T
 
 For a standing deployment, such as an in-house team's or an exercise:
 
-1. **Deploy.** Check out the newest release (`git checkout v0.3.0`), copy `.env.example` to `.env`, change every secret, then run `docker compose pull` and `docker compose up -d`: they start the release's published image (`up -d --build` builds it from the folder instead). Put TLS in front of port 8000 (Caddy, nginx, or a load balancer) and set `BLUEMELD_COOKIE_SECURE=true`. Sign-in is throttled per address, so set `FORWARDED_ALLOW_IPS` to the proxy's address, and uvicorn takes each person's address from the proxy.
+1. **Deploy.** Check out the newest release (`git checkout v0.4.0`), copy `.env.example` to `.env`, change every secret, then run `docker compose pull` and `docker compose up -d`: they start the release's published image (`up -d --build` builds it from the folder instead). Put TLS in front of port 8000 (Caddy, nginx, or a load balancer) and set `BLUEMELD_COOKIE_SECURE=true`. Sign-in is throttled per address, so set `FORWARDED_ALLOW_IPS` to the proxy's address, and uvicorn takes each person's address from the proxy.
    - **Start with no data.** Leave `BLUEMELD_DEMO_MODE=false`, as `.env.example` has it. The server then starts with no organization, and its sign-in page offers the setup of step 2.
    - **If you tried the demo from this folder,** its data is still in Docker's volumes, and `up` keeps it. Remove the demo first with `docker compose down -v`, which deletes all of that stack's data.
    - **To run it beside another BlueMeld on the same machine,** give it its own project name, settings file and port, so it gets its own containers and volumes. Put its settings in a second file, say `acme.env`, with `BLUEMELD_PORT=8001` and `BLUEMELD_BASE_URL=http://localhost:8001`, then run:

@@ -21,7 +21,7 @@ services:
   app:
     # The release's image, built and published by .github/workflows/release.yml when it was tagged.
     # BLUEMELD_VERSION in .env picks another release; `--build` builds this folder under the same name.
-    image: ghcr.io/tehtekjess/bluemeld:${BLUEMELD_VERSION:-0.3.0}
+    image: ghcr.io/tehtekjess/bluemeld:${BLUEMELD_VERSION:-0.4.0}
     build: .
     restart: unless-stopped
     depends_on:
