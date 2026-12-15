@@ -35,13 +35,13 @@ MAX_PASSWORD_CHARS: Final = 1000
 SIGNED_IN_BY: Final = "setup"
 
 
-def _still_open(db: Session = Depends(get_db)) -> None:
+def _not_set_up_yet(db: Session = Depends(get_db)) -> None:
     """Every setup route is gone once the server has an organization: 404, before the body is read."""
     if not needs_setup(db):
         raise HTTPException(404, ALREADY_SET_UP)
 
 
-router = APIRouter(prefix="/v1", tags=["setup"], dependencies=[Depends(_still_open)])
+router = APIRouter(prefix="/v1", tags=["setup"], dependencies=[Depends(_not_set_up_yet)])
 
 
 class SetupOut(TypedDict):
