@@ -16,6 +16,11 @@
   font-size: 1.45em;
 }
 
+/* the logo keeps its size beside a title whose line under it wraps */
+.setup-head > svg {
+  flex-shrink: 0;
+}
+
 .setup-card .steps-bar {
   margin-bottom: 20px;
   padding-bottom: 14px;

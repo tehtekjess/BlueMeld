@@ -26,7 +26,7 @@ export function SetupClosed({ minutes, onCheck, checking }: SetupClosedProps): R
         <p>To open it again, restart BlueMeld on the server, in the folder that holds its docker-compose.yml:</p>
         <CopyLine text={RESTART_COMMAND} label="Copy" />
         <p className="small muted">Then come back here within {minutes} minutes.</p>
-        <Button className="setup-go" onClick={onCheck} disabled={checking}>
+        <Button variant="primary" className="setup-go" onClick={onCheck} disabled={checking}>
           {checking ? "Checking" : "Check again"}
         </Button>
       </div>
