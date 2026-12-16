@@ -31,7 +31,7 @@ def test_the_export_holds_the_setup_and_no_incident_data(demo, client_for):
 
     kit = export_kit(client_for("admin"))
 
-    assert kit["kit_version"] == 1
+    assert kit["kit_version"] == 2
     assert kit["source"]["organization"] == demo["org"].name
     assert [s["key"] for s in kit["pipeline"]][0] == "intel"
     assert kit["action_catalog"] and kit["question_bank"] and kit["data_sources"] and kit["canned_questions"]
@@ -231,10 +231,10 @@ def test_the_import_is_refused_on_an_organization_with_boards(demo, client_for):
 def test_a_kit_from_a_newer_bluemeld_is_refused(new_org):
     _, admin = new_org
 
-    r = import_kit(admin, minimal_kit(kit_version=2))
+    r = import_kit(admin, minimal_kit(kit_version=3))
 
     assert r.status_code == 422
-    assert "kit version 2" in r.json()["detail"]
+    assert "kit version 3" in r.json()["detail"]
 
 
 @pytest.mark.parametrize(

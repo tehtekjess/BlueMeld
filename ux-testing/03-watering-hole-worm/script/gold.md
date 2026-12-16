@@ -11,5 +11,5 @@ Two executors in different groups. Each sees only the tasks routed to their grou
 
 ## Nadia Prem — executor group `netops` (also Gold)
 
-1. **Isolate the subnet.** Your Tasks list holds the approved **isolate a subnet** request with the CIDR target **`10.88.31.0/24`** (the student labs). Carry it out and mark it **executed**. *Done when:* the request records the containment and the student-lab subnet shows isolated.
+1. **Isolate the subnet.** Your Tasks list holds the approved **isolate a subnet** request with the CIDR target **`10.88.31.0/24`** (the student labs). Carry it out and mark it **executed**. *Done when:* the request records the containment, its event says how many known systems the range holds, and the map shows those lab systems contained.
 2. **Record a failure if you want to exercise it.** Optionally mark one task **failed** with an outcome ("core router change window is closed") to test the failed-task path and Management's view of it.

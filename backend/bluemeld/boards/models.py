@@ -384,6 +384,9 @@ class Event(Base):
     )  # manual | card | tag | containment | intake | seed
     card_id: Mapped[str | None] = mapped_column(String(40), nullable=True)
     action_request_id: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    # The systems an executed action cut off when it was carried out (none: an empty list); null for an
+    # event a person recorded, which is read from its ends (`environment.containment.cut_off`).
+    contained_system_ids: Mapped[list[str] | None] = mapped_column(JSONType, nullable=True)
     created_by: Mapped[str | None] = mapped_column(String(40), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)

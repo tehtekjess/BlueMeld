@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session
 
 from ..core.models import Organization
 from ..reports.keyframes import Item, compile_keyframes
-from .picture import cop_nodes, team_to_cop
+from .containment import team_to_cop
+from .picture import cop_nodes
 
 CLUSTER_WINDOW_SETTING: Final = "replay_cluster_window_s"
 

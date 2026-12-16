@@ -151,6 +151,7 @@ describe("Admin Action catalog", () => {
       target_kind: firstType.target_kind,
       enabled: false,
       needs_customer_approval: false,
+      contains_target: firstType.contains_target,
     });
     expect(nth(items, 0)).not.toHaveProperty("id");
     expect(await findToast("Action catalog saved")).toBeInTheDocument();
@@ -171,6 +172,7 @@ describe("Admin Action catalog", () => {
       target_kind: "email",
       enabled: true,
       needs_customer_approval: false,
+      contains_target: false,
     });
   });
 
@@ -182,6 +184,17 @@ describe("Admin Action catalog", () => {
     await user.click(box);
 
     expect(nth(await saveItems(api), 0).needs_customer_approval).toBe(true);
+  });
+
+  it("says which actions contain their target, and saves a change", async () => {
+    const user = userEvent.setup({ delay: null });
+    const api = renderCatalog();
+    const box = await screen.findByRole("checkbox", { name: `Contains the target of ${firstType.label}` });
+    expect(box).toHaveProperty("checked", firstType.contains_target);
+
+    await user.click(box);
+
+    expect(nth(await saveItems(api), 0).contains_target).toBe(!firstType.contains_target);
   });
 
   it("cleans a typed key to lower-case letters, digits and underscores", async () => {

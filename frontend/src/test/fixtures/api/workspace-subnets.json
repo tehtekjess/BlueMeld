@@ -3,50 +3,50 @@
     "band": "blue",
     "cidr": "10.4.1.0/24",
     "cop_subnet_id": null,
-    "id": "sub_01M9KP8SXHECENDTKGBS96DY0Y",
+    "id": "sub_01M9Y34GSWCQA445C2R12PPD5R",
     "is_blue": true,
     "name": "Servers",
     "notes": "",
-    "workspace_id": "ws_01M9KP8SAA9JSWE1FT7B728227"
+    "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ"
   },
   {
     "band": "blue",
     "cidr": "10.4.2.0/24",
     "cop_subnet_id": null,
-    "id": "sub_01M9KP8SXJZP8SJH4HBTMTX2MN",
+    "id": "sub_01M9Y34GSWPQ9A4739GBXPK2FH",
     "is_blue": true,
     "name": "Finance workstations",
     "notes": "",
-    "workspace_id": "ws_01M9KP8SAA9JSWE1FT7B728227"
-  },
-  {
-    "band": "blue",
-    "cidr": "10.4.254.0/24",
-    "cop_subnet_id": null,
-    "id": "sub_01M9KP8SXKDFSAC76GH7B0WE6R",
-    "is_blue": true,
-    "name": "Network core",
-    "notes": "",
-    "workspace_id": "ws_01M9KP8SAA9JSWE1FT7B728227"
-  },
-  {
-    "band": "blue",
-    "cidr": "10.4.3.0/24",
-    "cop_subnet_id": null,
-    "id": "sub_01M9KP8SXKVD3VCDGQ20D1QSFK",
-    "is_blue": true,
-    "name": "Staff workstations",
-    "notes": "",
-    "workspace_id": "ws_01M9KP8SAA9JSWE1FT7B728227"
+    "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ"
   },
   {
     "band": "blue",
     "cidr": "10.4.0.0/24",
     "cop_subnet_id": null,
-    "id": "sub_01M9KP8SXKYGNCA9M4JFHJ5QDZ",
+    "id": "sub_01M9Y34GSXCM2VBHHRJTAEDYY9",
     "is_blue": true,
     "name": "DMZ",
     "notes": "",
-    "workspace_id": "ws_01M9KP8SAA9JSWE1FT7B728227"
+    "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ"
+  },
+  {
+    "band": "blue",
+    "cidr": "10.4.254.0/24",
+    "cop_subnet_id": null,
+    "id": "sub_01M9Y34GSXEBC0AAVJT7M81S0T",
+    "is_blue": true,
+    "name": "Network core",
+    "notes": "",
+    "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ"
+  },
+  {
+    "band": "blue",
+    "cidr": "10.4.3.0/24",
+    "cop_subnet_id": null,
+    "id": "sub_01M9Y34GSXQFN83YV7QXG4A10A",
+    "is_blue": true,
+    "name": "Staff workstations",
+    "notes": "",
+    "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ"
   }
 ]

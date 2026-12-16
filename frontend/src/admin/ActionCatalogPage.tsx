@@ -79,6 +79,11 @@ export function ActionCatalogPage(): ReactElement {
       />
       <CatalogTable rows={rows} onChange={setRows} />
       <p className="small muted" style={{ marginTop: 10 }}>
+        <b>Contains target</b>: carrying the action out cuts its target off the network, so the map shows the system (or
+        every system known in the range) as contained. Leave it off for an action that only blocks an address or locks
+        an account.
+      </p>
+      <p className="small muted" style={{ marginTop: 10 }}>
         Saved actions are never deleted, because past requests refer to them; untick Enabled to retire one.
       </p>
     </div>
@@ -104,6 +109,7 @@ function CatalogTable({
               <th>Platform</th>
               <th>Executor group</th>
               <th>Target type</th>
+              <th>Contains target</th>
               <th>Customer approval</th>
               <th>Enabled</th>
               <th />
@@ -192,6 +198,14 @@ function ActionRow({
             </option>
           ))}
         </select>
+      </td>
+      <td>
+        <input
+          type="checkbox"
+          checked={r.contains_target}
+          onChange={(e) => onChange({ contains_target: e.target.checked })}
+          aria-label={`Contains the target ${of}`}
+        />
       </td>
       <td>
         <input

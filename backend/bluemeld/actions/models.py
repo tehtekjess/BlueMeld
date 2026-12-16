@@ -66,6 +66,8 @@ class ActionType(Base):
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     # an approval must name the customer's authority (SPEC 3.9)
     needs_customer_approval: Mapped[bool] = mapped_column(Boolean, default=False)
+    # carrying it out cuts its target off the network: the system, or the systems known in the range
+    contains_target: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
 class ActionRequest(Base):

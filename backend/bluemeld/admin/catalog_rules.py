@@ -4,6 +4,7 @@ catalog. `routes/catalog.py` saves an admin's edit with it, and a firm kit's imp
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from typing import Final
 
@@ -20,6 +21,9 @@ from .access import slugify
 
 # A target kind that is no observable type: a whole network range.
 SUBNET_TARGET: Final = "subnet"
+# The words an action that cuts its target off the network goes by. Read only for a new action that
+# doesn't say whether it does (a kit or a script from before `contains_target`).
+_CUTS_OFF: Final = re.compile(r"isolat|contain(?!er)|quarantin", re.I)
 
 
 class ActionTypeIn(BaseModel):
@@ -33,6 +37,7 @@ class ActionTypeIn(BaseModel):
     target_kind: str | None = None  # an observable type, `subnet`, or empty (any target); see `_target_kind`
     enabled: StrictBool = True
     needs_customer_approval: StrictBool = False
+    contains_target: StrictBool | None = None  # left out: see `_contains_target`
 
 
 def _target_kind(item: ActionTypeIn, org_id: str) -> str:
@@ -53,6 +58,14 @@ def _action_key(item: ActionTypeIn) -> str:
     return slugify(item.key or item.label).replace("-", "_")
 
 
+def _contains_target(a: ActionType, item: ActionTypeIn) -> bool:
+    """Whether carrying the action out cuts its target off. Left out, a saved action keeps its own
+    answer, and a new one is read from its name (isolate, contain, quarantine)."""
+    if item.contains_target is not None:
+        return item.contains_target
+    return a.contains_target if a.id else bool(_CUTS_OFF.search(f"{item.key or ''} {item.label}"))
+
+
 def _fill(a: ActionType, item: ActionTypeIn) -> None:
     a.label = item.label.strip()
     a.platform = (item.platform or "").strip()
@@ -60,6 +73,7 @@ def _fill(a: ActionType, item: ActionTypeIn) -> None:
     a.target_kind = _target_kind(item, a.org_id)
     a.enabled = item.enabled
     a.needs_customer_approval = item.needs_customer_approval
+    a.contains_target = _contains_target(a, item)
 
 
 def _save_action(db: Session, p: Principal, a: ActionType, item: ActionTypeIn) -> int:

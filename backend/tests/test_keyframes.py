@@ -110,7 +110,7 @@ def test_first_contact_and_node_states(db, nodes):
         ev(3, at(6), "connection", n["grey"], n["dc"]),  # later inbound
         ev(4, at(10), "execution", to=n["dc"]),
         ev(5, at(20), "containment", to=n["dc"]),
-        ev(6, at(30), "execution", to=n["dc"]),  # contained stays contained
+        ev(6, at(30), "execution", to=n["dc"]),  # it ran again after: compromised again
     ]
     kf = ck(db, ws, tl, {"kind": "investigation", "id": "x"})
     assert kf["first_contact_step"] == 2
@@ -120,9 +120,30 @@ def test_first_contact_and_node_states(db, nodes):
     assert st[0][n["fs"]] == "compromised" and st[0][n["wks"]] == "touched"
     assert st[2][n["dc"]] == "touched"
     assert st[3][n["dc"]] == "compromised"
-    assert st[4][n["dc"]] == "contained" and st[5][n["dc"]] == "contained"
+    assert st[4][n["dc"]] == "contained" and st[5][n["dc"]] == "compromised"
     assert kf["steps"][3]["animations"][0]["type"] == "pulse"
     assert set(kf["steps"][1]["camera"]["fit"]) == {n["c2"], n["wks"], n["fs"]}
+
+
+def test_an_event_of_unknown_time_does_not_end_containment(db, nodes):
+    """It plays last, as every event of unknown time does, but nobody knows it happened last."""
+    ws, n = nodes
+    tl = [ev(1, at(0), "containment", to=n["dc"]), ev(2, None, "execution", to=n["dc"])]
+
+    steps = ck(db, ws, tl, {"kind": "investigation", "id": "x"})["steps"]
+
+    assert [s["node_states"][n["dc"]] for s in steps] == ["contained", "contained"]
+
+
+def test_a_response_action_a_report_cites_compromises_nothing(db, nodes):
+    """The report's tactic says what the actor did, not what the responders did about it."""
+    ws, n = nodes
+    contained = ev(1, at(0), "containment", to=n["dc"])
+    lockout = {**ev(2, at(5), "containment", to=n["dc"]), "contained_system_ids": [], "tactic": "credential-access"}
+
+    steps = ck(db, ws, [contained, lockout], {"kind": "investigation", "id": "x"})["steps"]
+
+    assert [s["node_states"][n["dc"]] for s in steps] == ["contained", "contained"]
 
 
 def test_unknown_origin_placeholder(db, nodes):

@@ -42,6 +42,7 @@ from .keyframe_steps import (
     ReplayState,
     compile_steps,
     first_time,
+    item_cut_off,
     parse_time,
 )
 
@@ -265,11 +266,16 @@ def compile_keyframes(
 
 
 def _involved(timeline: Sequence[Item]) -> set[str]:
-    """Every system the timeline's items name: sources, targets and affected systems."""
+    """Every system the timeline's items name: sources, targets, affected and contained systems."""
     return {
         i
         for e in timeline
-        for i in (e.get("source_system_id"), e.get("target_system_id"), *(e.get("affected_system_ids") or []))
+        for i in (
+            e.get("source_system_id"),
+            e.get("target_system_id"),
+            *(e.get("affected_system_ids") or []),
+            *item_cut_off(e),
+        )
         if i
     }
 

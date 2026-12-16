@@ -603,6 +603,7 @@ export interface TimelineEvent {
   created_via: string;
   card_id: string | null;
   action_request_id: string | null;
+  contained_system_ids?: string[] | null; // what the executed action cut off; null when no action is behind it
   created_by: string | null;
   created_by_name?: string | null;
   created_at: string;
@@ -1080,6 +1081,8 @@ export interface ActionType {
   enabled: boolean;
   /** An approval must name the customer's authority (SPEC 3.9). */
   needs_customer_approval: boolean;
+  /** Carrying it out cuts its target off the network: the system, or the systems known in the range. */
+  contains_target: boolean;
 }
 
 /** Whose authority an approval rests on (SPEC 2.9): the approver's own or an instruction (`delegated`), or the
@@ -1200,6 +1203,8 @@ export interface MapNode {
   identifiers?: string[] | { type: string; value: string }[];
   cop_system_id?: string | null;
   contained_via_cop?: boolean;
+  contained_at?: string | null; // when it was last contained, also if that no longer holds
+  active_again_at?: string | null; // when something compromised it after that
   layer?: string; // COP: baseline | red_infra
   zone?: string;
   owner?: string;

@@ -16,6 +16,8 @@ from typing import Any, Final
 from typing_extensions import TypedDict
 
 from ..boards.models import EventKind, Precision
+from ..core.wording import plural
+from ..environment.containment import cut_off
 from ..environment.models import SYSTEM_STATE_RANK, Band, SystemState
 from ..serialize import iso
 from .constants import AnimationStyle, AnimationType, Audience
@@ -94,6 +96,13 @@ def parse_time(t: str | None) -> datetime | None:
     return datetime.fromisoformat(t.replace("Z", "+00:00"))
 
 
+def item_cut_off(e: Item) -> tuple[str, ...]:
+    """The systems an item says were cut off the network, by id (`environment.containment.cut_off`). An
+    item frozen before actions recorded them carries none, and is read from its ends."""
+    ends = (e.get("source_system_id"), e.get("target_system_id"))
+    return cut_off(e["kind"], ends, e.get("contained_system_ids"))
+
+
 def first_time(grouped: Sequence[Sequence[Item]]) -> datetime | None:
     """The time of the first timed item of the first timed step."""
     return next((parse_time(e["occurred_at"]) for s in grouped for e in s if e.get("occurred_at")), None)
@@ -109,6 +118,7 @@ class _Ends:
     source: str | None
     target: str | None
     affected: tuple[str, ...] = ()
+    contained: tuple[str, ...] = ()
 
     def landed(self, kind: str) -> str | None:
         """Where the event's effect lands: its target, or its source for a host-local kind."""
@@ -116,18 +126,23 @@ class _Ends:
 
     def touched(self) -> Iterator[str]:
         """Every system the event touches."""
-        return (n for n in (self.source, self.target, *self.affected) if n)
+        return (n for n in (self.source, self.target, *self.affected, *self.contained) if n)
+
+    def contained_alone(self) -> Iterator[str]:
+        """The systems the event contained besides its ends: those of an isolated range."""
+        return (n for n in self.contained if n not in (self.source, self.target))
 
 
 @dataclass
 class ReplayState:
-    """What compiling the steps accumulates over the map's shown nodes: node states, the
-    first-contact step, and whether the unknown-origin and unknown-destination placeholders
-    are needed."""
+    """What compiling the steps accumulates over the map's shown nodes: node states, when each was
+    contained, the first-contact step, and whether the unknown-origin and unknown-destination
+    placeholders are needed."""
 
     shown: Mapping[str, Mapping[str, Any]]
     canonical: Mapping[str, str]
     state: dict[str, str] = field(default_factory=dict)
+    contained_at: dict[str, datetime | None] = field(default_factory=dict)
     first_contact_step: int | None = None
     need_origin: bool = False
     need_dest: bool = False
@@ -147,7 +162,8 @@ class ReplayState:
         """The event's source, target and affected systems as the map shows them."""
         f, t = self.canon(e.get("source_system_id")), self.canon(e.get("target_system_id"))
         canon_affected = (self.canon(x) for x in e.get("affected_system_ids") or [])
-        return _Ends(f, t, tuple(a for a in canon_affected if a and a not in (f, t)))
+        contained = dict.fromkeys(self.canon(x) for x in item_cut_off(e))
+        return _Ends(f, t, tuple(a for a in canon_affected if a and a not in (f, t)), tuple(c for c in contained if c))
 
     def contact(self, step_index: int) -> AnimationStyle:
         """First contact the first time anything reaches our side; inbound after that."""
@@ -157,39 +173,48 @@ class ReplayState:
         return AnimationStyle.FIRST_CONTACT
 
     def bump(self, node_id: str, state: str) -> None:
-        """Raise a node's state; only containment changes a contained node."""
+        """Raise a node's state; a contained node changes only by `compromise`."""
         current = self.state.get(node_id)
-        if current == SystemState.CONTAINED and state != SystemState.CONTAINED:
-            return
         if STATE_RANK[state] > STATE_RANK.get(current or SystemState.UNTOUCHED, 0):
             self.state[node_id] = state
+
+    def compromise(self, node_id: str, at: datetime | None) -> None:
+        """Something compromised the node at this time. A contained node is compromised again only by
+        what is known to have happened after it was contained."""
+        if self.state.get(node_id) != SystemState.CONTAINED:
+            self.bump(node_id, SystemState.COMPROMISED)
+            return
+        since = self.contained_at.get(node_id)
+        if at is not None and since is not None and at > since:
+            self.state[node_id] = SystemState.COMPROMISED
 
     def apply(self, e: Item, ends: _Ends) -> None:
         """Apply one event to the node states."""
         for n in ends.touched():
             self.bump(n, SystemState.TOUCHED)
-        self._compromise(e, ends)
-        if e["kind"] == EventKind.CONTAINMENT:
-            for node in (ends.target, ends.source):
-                if node:
-                    self.state[node] = SystemState.CONTAINED
+        at = parse_time(e.get("occurred_at"))
+        for n in self._compromised(e, ends):
+            self.compromise(n, at)
+        for n in ends.contained:
+            self.state[n] = SystemState.CONTAINED
+            self.contained_at[n] = at
 
-    def _compromise(self, e: Item, ends: _Ends) -> None:
+    def _compromised(self, e: Item, ends: _Ends) -> list[str]:
+        """The nodes the event compromises: none for a response action, whatever report cites it."""
         kind = e["kind"]
+        if kind == EventKind.CONTAINMENT:
+            return []
         landed = ends.landed(kind)
+        nodes: list[str] = []
         if e.get("tactic") in COMPROMISING_TACTICS:
-            self._compromise_blue((landed, *ends.affected))
+            nodes += [n for n in (landed, *ends.affected) if n and self.band(n) == Band.BLUE]
         # An execution or persistence landing compromises its system whatever the tactic, as on
         # the board's own replay (whose events carry none), red and grey systems included.
         if kind in COMPROMISING_KINDS and landed:
-            self.bump(landed, SystemState.COMPROMISED)
+            nodes.append(landed)
         if kind == EventKind.MOVEMENT and ends.target:
-            self.bump(ends.target, SystemState.COMPROMISED)
-
-    def _compromise_blue(self, nodes: Sequence[str | None]) -> None:
-        for n in nodes:
-            if n and self.band(n) == Band.BLUE:
-                self.bump(n, SystemState.COMPROMISED)
+            nodes.append(ends.target)
+        return nodes
 
 
 def _edge_style(replay: ReplayState, kind: str, ends: tuple[str, str], *, step_index: int) -> AnimationStyle:
@@ -218,6 +243,8 @@ class _StepBuilder:
         self._animate(e, ends)
         for a in ends.affected:
             self._add({"type": AnimationType.PULSE, "node": a, "style": AnimationStyle.AFFECTED, "event": e["id"]}, a)
+        for c in ends.contained_alone():
+            self._add({"type": AnimationType.PULSE, "node": c, "style": e["kind"], "event": e["id"]}, c)
         self.replay.apply(e, ends)
 
     def _add(self, animation: dict[str, Any], *nodes: str) -> None:
@@ -290,7 +317,8 @@ def _title(events: Sequence[Item], labels: Mapping[str, str]) -> str:
         return f"{k}: {labels.get(f, '?')} → {labels.get(t, '?')}"
     node = t or f
     if not node:
-        return str(k)
+        held = item_cut_off(e)
+        return f"{k}: {plural(len(held), 'system')}" if held else str(k)
     return f"{k} on {labels.get(node, '?')}" if e["kind"] in HOST_LOCAL else f"{k}: {labels.get(node, '?')}"
 
 

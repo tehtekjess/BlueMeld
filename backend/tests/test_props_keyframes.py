@@ -189,17 +189,25 @@ def test_the_clock_only_moves_forward(replay):
 @pytest.mark.unit
 @FAST
 @given(replays())
-def test_node_states_never_go_backwards(replay):
+def test_a_node_state_goes_back_only_when_a_contained_system_is_active_again(replay):
+    """Every other change is upwards; that one goes to compromised, at a known time after the containment."""
     ctx, timeline, window = replay
 
     kf = _compile(ctx, timeline, window)
 
     before: dict[str, str] = {}
+    contained_at: dict[str, datetime | None] = {}
     for s in kf["steps"]:
-        after = s["node_states"]
+        after, now = s["node_states"], parse_time(s["t"])
         assert set(before) <= set(after)
-        assert all(SYSTEM_STATE_RANK[after[n]] >= SYSTEM_STATE_RANK[state] for n, state in before.items())
-        assert all(after[n] == SystemState.CONTAINED for n, state in before.items() if state == SystemState.CONTAINED)
+        for n, was in before.items():
+            if SYSTEM_STATE_RANK[after[n]] < SYSTEM_STATE_RANK[was]:
+                assert (was, after[n]) == (SystemState.CONTAINED, SystemState.COMPROMISED)
+                since = contained_at[n]
+                assert now is not None and since is not None and now > since
+        for n, state in after.items():
+            if state == SystemState.CONTAINED and before.get(n) != SystemState.CONTAINED:
+                contained_at[n] = now
         before = after
 
 

@@ -31,14 +31,14 @@ if TYPE_CHECKING:
 CONTAINED_BY_OTHER_TEAM: Final = "another team (shared network)"
 
 
-def _linked_systems(db: Session, org_id: str, cop_id: str, exclude_ws: str | None = None) -> list[System]:
-    """The canonical team systems linked to a COP system, except those of `exclude_ws`."""
+def _linked_systems(db: Session, org_id: str, cop_ids: Sequence[str], exclude_ws: str | None = None) -> list[System]:
+    """The canonical team systems linked to these COP systems, except those of `exclude_ws`."""
     ws_ids = list(db.scalars(select(Workspace.id).where(Workspace.org_id == org_id)).all())
     return [
         s
         for s in db.scalars(
             select(System).where(
-                System.workspace_id.in_(ws_ids), System.cop_system_id == cop_id, System.merged_into_id.is_(None)
+                System.workspace_id.in_(ws_ids), System.cop_system_id.in_(cop_ids), System.merged_into_id.is_(None)
             )
         ).all()
         if s.workspace_id != exclude_ws
@@ -57,29 +57,39 @@ def _org_of_system(db: Session, s: System) -> Organization:
     return _org(db, ws.org_id)
 
 
-def propagate_containment(db: Session, p: Principal, inv: Investigation, ar: ActionRequest, *, system_id: str) -> None:
-    """Containment of a COP-linked system marks every other team's linked system contained."""
+def propagate_containment(
+    db: Session, p: Principal, inv: Investigation, ar: ActionRequest, *, system_ids: Sequence[str]
+) -> None:
+    """Containment of COP-linked systems marks every other team's linked systems contained."""
     org = _org(db, inv.org_id)
-    s = sysx.canonical(db, db.get(System, system_id))
-    if not is_shared_network(org) or not s or not s.cop_system_id:
+    if not is_shared_network(org):
+        return
+    mine = list(db.scalars(select(System).where(System.id.in_(system_ids), System.cop_system_id.is_not(None))).all())
+    cop_ids = sorted({s.cop_system_id for s in mine if s.cop_system_id})
+    if not cop_ids:
         return
     now = iso(utcnow())
-    for other in _linked_systems(db, org.id, s.cop_system_id, exclude_ws=s.workspace_id):
+    reached: set[str] = set()
+    for other in _linked_systems(db, org.id, cop_ids, exclude_ws=inv.workspace_id):
         other.cop_synced = {
             **(other.cop_synced or {}),
             COP_CONTAINED_AT: now,
             COP_CONTAINED_BY: CONTAINED_BY_OTHER_TEAM,
         }
-        publish(db, f"ws:{other.workspace_id}", "map")
-    s.cop_synced = {**(s.cop_synced or {}), COP_CONTAINED_AT: now}
-    audit(
-        db,
-        p,
-        "cop.containment_propagated",
-        target_type="cop_system",
-        target_id=s.cop_system_id,
-        action_request_id=ar.id,
-    )
+        reached.add(other.workspace_id)
+    for ws_id in sorted(reached):
+        publish(db, f"ws:{ws_id}", "map")
+    for s in mine:
+        s.cop_synced = {**(s.cop_synced or {}), COP_CONTAINED_AT: now}
+    for cop_id in cop_ids:
+        audit(
+            db,
+            p,
+            "cop.containment_propagated",
+            target_type="cop_system",
+            target_id=cop_id,
+            action_request_id=ar.id,
+        )
 
 
 def propagate_identifier(db: Session, s: System, o: Observable) -> None:
@@ -93,7 +103,7 @@ def propagate_identifier(db: Session, s: System, o: Observable) -> None:
         add_cop_identifier(db, cop, o.type, o.value)
     except HTTPException:
         return  # it already names another COP system: the machines differ, so stop here
-    for other in _linked_systems(db, org.id, cop.id, exclude_ws=s.workspace_id):
+    for other in _linked_systems(db, org.id, [cop.id], exclude_ws=s.workspace_id):
         with suppress(HTTPException):  # it already names another system in that workspace
             sysx.add_identifier(db, other, o.type, o.value)
 
@@ -103,7 +113,7 @@ def _retire_into(db: Session, p: Principal, gone: CopSystem, *, keep: CopSystem,
     gone.retired = True
     for i in db.scalars(select(CopIdentifier).where(CopIdentifier.cop_system_id == gone.id)).all():
         i.cop_system_id = keep.id
-    for s2 in _linked_systems(db, org_id, gone.id):
+    for s2 in _linked_systems(db, org_id, [gone.id]):
         s2.cop_system_id = keep.id
     audit(db, p, "cop.merged", target_type="cop_system", target_id=gone.id, into=keep.id)
 

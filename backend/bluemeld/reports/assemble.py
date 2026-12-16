@@ -70,6 +70,13 @@ def _obs_refs(observables: Mapping[str, Observable], ids: Iterable[str]) -> list
     return [r for r in (obs_ref(observables.get(i)) for i in ids) if r]
 
 
+def _contained(ev: Event, cmap: Mapping[str, str]) -> list[str] | None:
+    """The systems the executed action behind the event cut off, each once; None when no action is."""
+    if ev.contained_system_ids is None:
+        return None
+    return list(dict.fromkeys(cmap.get(i, i) for i in ev.contained_system_ids))
+
+
 def event_dict(
     ev: Event,
     systems: Mapping[str, System],
@@ -108,6 +115,7 @@ def event_dict(
         "created_via": ev.created_via,
         "card_id": ev.card_id,
         "action_request_id": ev.action_request_id,
+        "contained_system_ids": _contained(ev, cmap),
         "created_by": ev.created_by,
         "created_by_name": _get(names or _NO_NAMES, ev.created_by),
         "created_at": iso(ev.created_at),

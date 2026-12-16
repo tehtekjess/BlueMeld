@@ -17,7 +17,7 @@ from typing_extensions import NotRequired, TypedDict
 from .map_layout import World, column_layout, subnet_label, tile_subnet
 from .map_world import share_of_world
 from .mapping import is_blue_space
-from .models import COP_CONTAINED_BY, EnvSubnet, System, SystemEdge, SystemPosition
+from .models import COP_CONTAINED_AT, COP_CONTAINED_BY, EnvSubnet, System, SystemEdge, SystemPosition
 from .systems import canonical_map, identifiers
 
 MAP_MAX_NODES = 2000  # the most systems one map draws
@@ -39,7 +39,8 @@ class MapNode(TypedDict):
     runs_on_id: str | None
     identifiers: list[str]
     cop_system_id: str | None
-    contained_via_cop: bool
+    contained_via_cop: bool  # another team's containment reached it (a shared network), at the time below
+    contained_via_cop_at: str | None
     x: NotRequired[float]
     y: NotRequired[float]
 
@@ -120,6 +121,8 @@ def _keep_included(systems: list[System], include: Collection[str] | None) -> li
 
 
 def _map_node(s: System, cmap: Mapping[str, str], idents: Sequence[str]) -> MapNode:
+    synced = s.cop_synced or {}
+    via_cop = bool(synced.get(COP_CONTAINED_BY))
     return {
         "id": s.id,
         "label": s.label,
@@ -132,7 +135,8 @@ def _map_node(s: System, cmap: Mapping[str, str], idents: Sequence[str]) -> MapN
         "runs_on_id": cmap.get(s.runs_on_id, s.runs_on_id) if s.runs_on_id else None,
         "identifiers": list(idents[:MAP_NODE_IDENTIFIERS]),
         "cop_system_id": s.cop_system_id,
-        "contained_via_cop": bool((s.cop_synced or {}).get(COP_CONTAINED_BY)),
+        "contained_via_cop": via_cop,
+        "contained_via_cop_at": synced.get(COP_CONTAINED_AT) if via_cop else None,
     }
 
 

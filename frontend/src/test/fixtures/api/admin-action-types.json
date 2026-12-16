@@ -1,8 +1,9 @@
 [
   {
+    "contains_target": false,
     "enabled": true,
     "executor_group": "gold",
-    "id": "act_01M9KP8S93WGVVHBBCKJ216YZ7",
+    "id": "act_01M9Y34G7P284MBTGY361V01V5",
     "key": "block_ip_firewall",
     "label": "Block IP or CIDR at the firewall",
     "needs_customer_approval": false,
@@ -10,9 +11,10 @@
     "target_kind": "ip"
   },
   {
+    "contains_target": false,
     "enabled": true,
     "executor_group": "gold",
-    "id": "act_01M9KP8S938KC8RZGGP6B8QK67",
+    "id": "act_01M9Y34G7PGQ8XCRPZZ3W66WTF",
     "key": "block_dns",
     "label": "Block or sinkhole a DNS name",
     "needs_customer_approval": false,
@@ -20,9 +22,10 @@
     "target_kind": "domain"
   },
   {
+    "contains_target": true,
     "enabled": true,
     "executor_group": "netops",
-    "id": "act_01M9KP8S93SFS08R9BPRK86S7Y",
+    "id": "act_01M9Y34G7PE0HJBBYQJKJ7GK63",
     "key": "isolate_subnet_router",
     "label": "Isolate a subnet or change routing / ACLs",
     "needs_customer_approval": false,
@@ -30,9 +33,10 @@
     "target_kind": "subnet"
   },
   {
+    "contains_target": false,
     "enabled": true,
     "executor_group": "gold",
-    "id": "act_01M9KP8S93A0FK4E27H5AEEXJ3",
+    "id": "act_01M9Y34G7PYJXNMKA6YY4WXNRR",
     "key": "lockout_user",
     "label": "Lock out or disable a user account",
     "needs_customer_approval": false,
@@ -40,9 +44,10 @@
     "target_kind": "user"
   },
   {
+    "contains_target": true,
     "enabled": true,
     "executor_group": "gold",
-    "id": "act_01M9KP8S93CVCQCKFZWPF6DZ9X",
+    "id": "act_01M9Y34G7PFNXF0Q1V77CV57M4",
     "key": "isolate_host_edr",
     "label": "Network-contain a host",
     "needs_customer_approval": false,

@@ -11,6 +11,7 @@ export const NEW_ACTION: Readonly<ActionTypeRow> = {
   target_kind: "",
   enabled: true,
   needs_customer_approval: false,
+  contains_target: false,
 };
 
 /** Rows copied one level deep, so editing the draft never touches the cached server data. */
@@ -42,6 +43,7 @@ export function catalogBody(rows: readonly ActionTypeRow[]): { items: Omit<Actio
       target_kind: r.target_kind,
       enabled: r.enabled,
       needs_customer_approval: r.needs_customer_approval,
+      contains_target: r.contains_target,
     })),
   };
 }

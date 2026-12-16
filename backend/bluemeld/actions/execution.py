@@ -1,5 +1,7 @@
 """Carrying out approved action requests: the executor group records the outcome. A success puts
-a containment event on the board, and on the map of every workspace that shares the system."""
+a containment event on the board. Only an action the catalog says cuts its target off contains a
+system (SPEC 2.9): the target, or every system known in the range, on the map of every workspace that
+shares it."""
 
 from __future__ import annotations
 
@@ -15,8 +17,11 @@ from ..cop.propagation import propagate_containment
 from ..core.audit import audit
 from ..core.locks import lock_and_reload
 from ..core.principal import Principal
+from ..core.wording import plural
 from ..db import utcnow
 from ..environment import systems as sys_service
+from ..environment.containment import systems_in_range
+from ..environment.matching import names_a_range
 from ..observables.constants import PRINCIPAL_TYPES
 from ..observables.models import Observable
 from ..realtime import publish
@@ -79,16 +84,20 @@ def _contain(
     db: Session, p: Principal, inv: Investigation, ar: ActionRequest, *, at: ActionType | None, executed_at: datetime
 ) -> None:
     """Put the containment event on the board (its principal when the target is an account or a
-    program), and carry it to the same system in other workspaces."""
+    program), with the systems the action cut off, and carry those to the same systems in other
+    workspaces."""
     sys_id = sys_service.canonical_id(db, ar.target_system_id)
     o = db.get(Observable, ar.target_observable_id) if ar.target_observable_id else None
+    cut_off, in_range = _cut_off(db, inv, at, system_id=sys_id, observable=o)
     data: dict[str, Any] = {
         "occurred_at": iso(executed_at),
         "precision": Precision.SECOND,
         "kind": EventKind.CONTAINMENT,
         "target": {"system_id": sys_id} if sys_id else None,
-        "description_analyst": (
-            f"{trail.label(at)} executed on {ar.target} by {ar.executor_group}. {ar.outcome}".strip()
+        "description_analyst": " ".join(
+            part
+            for part in (f"{trail.label(at)} executed on {ar.target} by {ar.executor_group}.", in_range, ar.outcome)
+            if part
         ),
         "description_management": f"{trail.label(at, 'Containment')} carried out on {ar.target}.",
         "evidence_ids": [],
@@ -98,8 +107,26 @@ def _contain(
         data["principal"] = {"observable_id": o.id}
     ev = create_event(db, p, inv, data, created_via="containment", allow_locked=True)
     ev.action_request_id = ar.id
+    ev.contained_system_ids = cut_off
     ar.containment_event_id = ev.id
-    if sys_id:
+    if cut_off:
         # In a shared-network organization, containment reaches every workspace whose system is
         # the same COP machine. Separate enclaves never propagate.
-        propagate_containment(db, p, inv, ar, system_id=sys_id)
+        propagate_containment(db, p, inv, ar, system_ids=cut_off)
+
+
+def _cut_off(
+    db: Session, inv: Investigation, at: ActionType | None, *, system_id: str | None, observable: Observable | None
+) -> tuple[list[str], str]:
+    """The systems the action cut off the network, by id, and for a range what is known in it, in
+    words. None for an action that cuts nothing off: a blocked address or a locked account."""
+    if at is None or not at.contains_target:
+        return [], ""
+    if system_id:
+        return [system_id], ""
+    if observable is None or not names_a_range(observable.type, observable.value):
+        return [], ""
+    held = [s.id for s in systems_in_range(db, inv.workspace_id, observable.value)]
+    if not held:
+        return [], "No known system is in it, so the map shows none contained."
+    return held, f"{plural(len(held), 'known system')} in it: contained."

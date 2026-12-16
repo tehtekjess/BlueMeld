@@ -503,7 +503,7 @@ export class NetworkCanvas {
     const n = ne.node;
     const host = n.runs_on_id ? this.nodes.get(n.runs_on_id)?.node.label : undefined;
     const at = this.transform.apply(this.pos(n));
-    this.tip?.show(n, { state: this.stateOf(n), host, at, mapWidth: this.root.getBoundingClientRect().width });
+    this.tip?.show(n, { state: this.stateOf(n), host, at, map: this.root.getBoundingClientRect() });
   }
 
   /** Where these systems are now, as shares of the world. */

@@ -67,12 +67,13 @@ DATA_SOURCES: Final[list[tuple[str, str, str, str]]] = [  # (platform, data cate
     ("CrowdStrike", "Live response", "Interactive host access for on-box collection", "Requires Gold team assistance"),
 ]
 
-ACTION_TYPES: Final[list[tuple[str, str, str, str, str]]] = [  # (key, label, platform, executor group, target kind)
-    ("block_ip_firewall", "Block IP or CIDR at the firewall", "pfSense", "gold", "ip"),
-    ("block_dns", "Block or sinkhole a DNS name", "Active Directory DNS", "gold", "domain"),
-    ("lockout_user", "Lock out or disable a user account", "Active Directory", "gold", "user"),
-    ("isolate_host_edr", "Network-contain a host", "CrowdStrike Falcon", "gold", "host"),
-    ("isolate_subnet_router", "Isolate a subnet or change routing / ACLs", "Core routers", "netops", "subnet"),
+# (key, label, platform, executor group, target kind, whether it cuts the target off the network)
+ACTION_TYPES: Final[list[tuple[str, str, str, str, str, bool]]] = [
+    ("block_ip_firewall", "Block IP or CIDR at the firewall", "pfSense", "gold", "ip", False),
+    ("block_dns", "Block or sinkhole a DNS name", "Active Directory DNS", "gold", "domain", False),
+    ("lockout_user", "Lock out or disable a user account", "Active Directory", "gold", "user", False),
+    ("isolate_host_edr", "Network-contain a host", "CrowdStrike Falcon", "gold", "host", True),
+    ("isolate_subnet_router", "Isolate a subnet or change routing / ACLs", "Core routers", "netops", "subnet", True),
 ]
 
 CANNED: Final[list[str]] = [
@@ -144,8 +145,10 @@ def _seed_data_sources(db: Session, org_id: str) -> None:
 def _seed_action_types(db: Session, org_id: str) -> None:
     if _has_rows(db, select(ActionType.id).where(ActionType.org_id == org_id)):
         return
-    for key, label, plat, group, tk in ACTION_TYPES:
-        db.add(ActionType(org_id=org_id, key=key, label=label, platform=plat, executor_group=group, target_kind=tk))
+    for key, label, platform, group, kind, contains in ACTION_TYPES:
+        entry = ActionType(org_id=org_id, key=key, label=label, platform=platform, executor_group=group)
+        entry.target_kind, entry.contains_target = kind, contains
+        db.add(entry)
 
 
 def _seed_canned_questions(db: Session, org_id: str) -> None:

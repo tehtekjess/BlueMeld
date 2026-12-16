@@ -16,7 +16,7 @@ the story to show the executor-only experience, and in this run she has no task 
    investigation gets a containment event.
 3. **Carry out the domain block.** The task to block the C2 domain `cdn.vessel-tracking.example`
    appears. Record it as executed with a note. *Done when* the task shows executed and the
-   investigation shows the domain contained.
+   investigation gets a containment event. (A block cuts no system off, so the map shows none contained.)
 
 You know it went right when the team has your answer, and both containment tasks are executed with a
 containment event each.

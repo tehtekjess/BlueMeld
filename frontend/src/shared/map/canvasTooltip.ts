@@ -1,6 +1,6 @@
 // The node tooltip: its HTML (every value escaped) and where it sits.
 
-import { plural } from "../format";
+import { fmtUtc, plural } from "../format";
 import type { Labels, MapNode, NodeState } from "../types";
 import { numberOr, TOOLTIP, type Point } from "./canvasModel";
 import { deviceOf, iconSvg, type DeviceType } from "./devices";
@@ -13,10 +13,18 @@ export function createTip(root: HTMLDivElement): HTMLDivElement {
   return tip;
 }
 
-/** Place the tooltip beside a node at screen point `at`, inside the map's width, and show it. */
-export function placeTip(tip: HTMLDivElement, mapWidth: number, at: Point): void {
-  tip.style.left = `${Math.min(mapWidth - TOOLTIP.width, at[0] + TOOLTIP.dx)}px`;
-  tip.style.top = `${Math.max(TOOLTIP.minTop, at[1] + TOOLTIP.dy)}px`;
+/** The size of the map the tooltip stays inside, in pixels. */
+export interface MapSize {
+  width: number;
+  height: number;
+}
+
+/** Place the tooltip beside a node at screen point `at`, inside the map, and show it. One taller than the map
+ * starts at its top. */
+export function placeTip(tip: HTMLDivElement, map: MapSize, at: Point): void {
+  const lowest = map.height - tip.offsetHeight - TOOLTIP.minTop;
+  tip.style.left = `${Math.min(map.width - TOOLTIP.width, at[0] + TOOLTIP.dx)}px`;
+  tip.style.top = `${Math.max(TOOLTIP.minTop, Math.min(lowest, at[1] + TOOLTIP.dy))}px`;
   tip.classList.add("show");
 }
 
@@ -69,7 +77,8 @@ export function tooltipHtml(
     n.role ? `<div>${escapeHtml(n.role)}</div>` : "",
     ids.length ? `<div class="mono nm-tip-ids">${identifierList(ids)}</div>` : "",
     hostLabel !== undefined ? `<div class="nm-tip-meta">runs on ${escapeHtml(hostLabel)}</div>` : "",
-    `<div class="nm-tip-meta"><span class="dot band-${n.band}"></span>${n.band} space${n.band_locked ? " (set by hand)" : ""} · ${state}</div>`,
+    `<div class="nm-tip-meta"><span class="dot band-${n.band}"></span>${n.band} space${n.band_locked ? " (set by hand)" : ""} · ${state}${containedSince(n, state)}</div>`,
+    activeAgainLine(n, state),
     investigationsLine(n, nouns),
   ].join("");
 }
@@ -79,6 +88,18 @@ function identifierList(ids: readonly (string | { value: string })[]): string {
     .slice(0, TOOLTIP.maxIdentifiers)
     .map((i) => escapeHtml(typeof i === "string" ? i : i.value))
     .join(" · ");
+}
+
+/** " since 2026-09-21 16:31Z", after a contained system's state; nothing for any other. */
+function containedSince(n: MapNode, state: NodeState): string {
+  return state === "contained" && n.contained_at ? ` since ${fmtUtc(n.contained_at, "minute")}` : "";
+}
+
+/** When a system compromised again had been contained, and when something was seen on it after. */
+function activeAgainLine(n: MapNode, state: NodeState): string {
+  if (state !== "compromised" || !n.contained_at || !n.active_again_at) return "";
+  const [since, again] = [n.contained_at, n.active_again_at].map((t) => fmtUtc(t, "minute"));
+  return `<div class="nm-tip-meta">contained ${since}, active again ${again}</div>`;
 }
 
 /** "2 investigations · 5 events", in the singular for one; nothing for a system in no investigation. */
@@ -100,14 +121,11 @@ export class MapTip {
     this.el = createTip(root);
   }
 
-  /** Show `n`'s details (`host`: the name of the system it runs on) beside screen point `at`, inside the map's
-   * width. */
-  show(
-    n: MapNode,
-    { state, host, at, mapWidth }: { state: NodeState; host?: string; at: Point; mapWidth: number },
-  ): void {
+  /** Show `n`'s details (`host`: the name of the system it runs on) beside screen point `at`, inside the
+   * map. */
+  show(n: MapNode, { state, host, at, map }: { state: NodeState; host?: string; at: Point; map: MapSize }): void {
     this.el.innerHTML = tooltipHtml(n, state, deviceOf(n), { host, nouns: this.nouns });
-    placeTip(this.el, mapWidth, at);
+    placeTip(this.el, map, at);
   }
 
   hide(): void {

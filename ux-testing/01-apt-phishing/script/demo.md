@@ -27,7 +27,7 @@ Gold.
 | 9-14 | Intel: claim, the **cross-team overlaps** view (the same C2 and account on both teams), vet IOCs, create **SALTWIND** and **re-attribute** from Unknown actor. | I-01, I-02, I-03, I-04 |
 | 14-18 | The **version check**: Intel lead writes the Management text, releases evidence, sets **AMBER+STRICT** on the credential report, forwards. | I-08, I-09 |
 | 18-24 | Management, two windows: Marcus (AMBER) **accepts** the C2 report and **requests an update**; then show the credential report is **missing from his dashboard** but **present for Pilar (RED)**, who accepts it. | M-01, M-02, M-03, M-04 |
-| 24-28 | The **fast lane**: a block-domain and disable-account request, endorsed, approved, then Gold **marks it executed** and the map shows containment. | I-10, M-08, G-02, G-03 |
+| 24-28 | The **fast lane**: a block-domain and disable-account request, endorsed, approved, then Gold **marks it executed** and the board shows both containment events. | I-10, M-08, G-02, G-03 |
 | 28-30 | The **brief and bulletin** published; wrap on the mind-map campaign spanning both teams' boards. | I-11, CIT-18, POPS-09 |
 
 ## 60-minute cut - "the whole intrusion, both teams"
@@ -44,7 +44,7 @@ exfiltration, the Ask-Gold thread, a returned report round-trip, and the replay.
 | 30-38 | All reports submitted under Unknown actor. Intel claims, sees the overlaps, vets IOCs, creates SALTWIND, re-attributes, **returns** one report and **holds** another; the team resubmits. | CIT-19..CIT-21, POPS-10, POPS-11, I-01..I-07 |
 | 38-46 | Version check and forward, including the **AMBER+STRICT** credential report. | I-08, I-09 |
 | 46-54 | Management, two clearances: accept, return, request-update, the AMBER+STRICT contrast, a **question to a team** from the live view, a **PDF export**; approve the two containment requests. | M-01..M-08 |
-| 54-58 | Gold executes both containments; show the **containment events** and the map. | G-02, G-03 |
+| 54-58 | Gold executes both containments; show the **containment events** on the boards. | G-02, G-03 |
 | 58-60 | Publish the **brief and bulletin**; finish on a **replay** of one version as Management sees it. | I-11, M-07 |
 
 Tip: the **replay** (on a board or a version) is the most visual moment - end on it.

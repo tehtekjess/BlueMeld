@@ -48,7 +48,7 @@ def _outbox_for(db, ar_id: str) -> list[Any]:
     return [o for o in outbox(db) if (o.payload.get("action_request") or {}).get("id") == ar_id]
 
 
-def test_fast_lane_to_containment_event_and_contained_node(demo, db, client_for):
+def test_fast_lane_to_containment_event_and_blocked_address(demo, db, client_for):
     lee, ivy, mara, gus = client_for("lee"), client_for("ivy"), client_for("mara"), client_for("gus")
     ws = demo["ws"]["blue-1"].id
     b = new_board(lee, ws)
@@ -73,7 +73,7 @@ def test_fast_lane_to_containment_event_and_contained_node(demo, db, client_for)
     lee.ok("post", f"/v1/investigations/{b['id']}/cards", json={"body": "still hunting"})
     done = gus.ok("post", f"/v1/gold/tasks/{ar['id']}/executed", json={"outcome": "rule 12 added"})
     assert done["status"] == "executed" and done["containment_event_id"]
-    _assert_contained(lee, b["id"], ws, ar_id=ar["id"], done=done)
+    _assert_blocked(lee, b["id"], ws, ar_id=ar["id"], done=done)
     # with the task done and no ticket, Gold no longer reads the board
     assert gus.get(f"/v1/investigations/{b['id']}").status_code == 404
     assert [o.event_type for o in _outbox_for(db, ar["id"])] == [
@@ -85,15 +85,15 @@ def test_fast_lane_to_containment_event_and_contained_node(demo, db, client_for)
     assert all(o.urgent for o in _outbox_for(db, ar["id"]))
 
 
-def _assert_contained(lee: UserClient, inv_id: str, ws: str, *, ar_id: str, done: dict[str, Any]) -> None:
-    """The executed request left a containment event, a contained node, and its history; the
-    board stays open."""
+def _assert_blocked(lee: UserClient, inv_id: str, ws: str, *, ar_id: str, done: dict[str, Any]) -> None:
+    """The executed request left a containment event on the address it blocked, which cuts no system off
+    the network, and its history; the board stays open."""
     events = lee.ok("get", f"/v1/investigations/{inv_id}/events")
     cont = [e for e in events if e["kind"] == "containment"]
     assert len(cont) == 1 and cont[0]["action_request_id"] == ar_id and cont[0]["target"]["label"] == "198.51.100.99"
     assert done["target_system"]["label"] == "198.51.100.99"
     node = next(n for n in lee.ok("get", f"/v1/workspaces/{ws}/map")["nodes"] if n["label"] == "198.51.100.99")
-    assert node["state"] == "contained"
+    assert node["state"] == "touched" and cont[0]["contained_system_ids"] == []
     hist = lee.ok("get", f"/v1/investigations/{inv_id}/action-requests")[0]["history"]
     assert [h["action"] for h in hist][:3] == ["raised", "endorsed", "approved (narrowed)"] and hist[-1][
         "action"

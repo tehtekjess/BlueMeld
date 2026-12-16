@@ -34,7 +34,8 @@ MACHINE_ACCOUNT_SUFFIX: Final = "$"
 MAX_RECIPIENTS_SHOWN: Final = 3
 
 _KIND_RULES: Final[list[tuple[EventKind, re.Pattern[str]]]] = [
-    (EventKind.CONTAINMENT, re.compile(r"\b(isolat|contain|quarantin|blocked by|sinkhol)", re.I)),
+    # A system cut off the network. A connection a firewall blocked is a connection, and a container none.
+    (EventKind.CONTAINMENT, re.compile(r"\b(isolat\w*|containment|contained|quarantin\w*)\b", re.I)),
     (
         EventKind.EXFIL,
         re.compile(r"\b(exfil|rclone|mega\.nz|upload(ed)? to|bytes_out=\d{7,}|staged .* archive)", re.I),

@@ -4,23 +4,24 @@
       "action_request_id": null,
       "card_id": null,
       "confidence": "high",
-      "created_at": "2026-12-11T23:16:03.791623Z",
-      "created_by": "usr_01M9KP8SC87DNJVFVVHYXGZ1HZ",
+      "contained_system_ids": null,
+      "created_at": "2026-12-16T00:13:18.934142Z",
+      "created_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
       "created_by_name": null,
       "created_via": "seed",
       "description_analyst": "WINWORD.EXE spawned powershell.exe with an encoded command after j.moreno opened the attachment.",
       "description_management": "The employee opened the attachment on their finance workstation, which quietly ran hidden code.",
       "evidence_ids": [
-        "ev_01M9KP8TCVWR8AXQZ47DVA28BS"
+        "ev_01M9Y34H36XRCQ62G0AXHFPE22"
       ],
-      "id": "evt_01M9KP8TJF62AATCM5SP5PN5ZM",
+      "id": "evt_01M9Y34H6PYSJS8M6T54GG7QA4",
       "in_progress": false,
       "investigation": {
-        "id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
+        "id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
         "number": 1,
         "title": "Finance workstation beaconing to cdn-update-service[.]net"
       },
-      "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
+      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
       "kind": "execution",
       "observables": [],
       "occurred_at": "2026-09-21T14:03:11Z",
@@ -28,7 +29,7 @@
       "principal": {
         "ioc": "unassessed",
         "label": "DOMAIN\\user",
-        "observable_id": "obs_01M9KP8TEWT3R7GH0CZ5NPYS5E",
+        "observable_id": "obs_01M9Y34H4K6V0FG7ZKPXZSMA2Z",
         "subtype": "domain_account",
         "type": "user",
         "value": "CORP\\j.moreno"
@@ -39,33 +40,34 @@
         "band": "blue",
         "kind": "host",
         "label": "WKS-FIN-07",
-        "system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6"
+        "system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM"
       },
-      "target_system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6",
-      "updated_at": "2026-12-11T23:16:03.791076Z",
+      "target_system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM",
+      "updated_at": "2026-12-16T00:13:18.933856Z",
       "vetted": true
     },
     {
       "action_request_id": null,
       "card_id": null,
       "confidence": "high",
-      "created_at": "2026-12-11T23:16:03.812877Z",
-      "created_by": "usr_01M9KP8SC87DNJVFVVHYXGZ1HZ",
+      "contained_system_ids": null,
+      "created_at": "2026-12-16T00:13:18.947240Z",
+      "created_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
       "created_by_name": null,
       "created_via": "seed",
       "description_analyst": "powershell.exe spawned by WINWORD.EXE fetched /update/stage2.bin from cdn-update-service[.]net; 4 KB down.",
       "description_management": "Hidden code launched by the opened attachment contacted an outside server to download its next stage.",
       "evidence_ids": [
-        "ev_01M9KP8TD6DDA74SWXM2MHXBVM"
+        "ev_01M9Y34H3FNQFGFTVXHMSBDX1W"
       ],
-      "id": "evt_01M9KP8TK4ATC6755ES683T88C",
+      "id": "evt_01M9Y34H731NSD02NACBNV0SRV",
       "in_progress": false,
       "investigation": {
-        "id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
+        "id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
         "number": 1,
         "title": "Finance workstation beaconing to cdn-update-service[.]net"
       },
-      "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
+      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
       "kind": "connection",
       "observables": [],
       "occurred_at": "2026-09-21T14:31:07Z",
@@ -73,7 +75,7 @@
       "principal": {
         "ioc": "unassessed",
         "label": "Process image",
-        "observable_id": "obs_01M9KP8TGE9D7RS3DCEK3338PT",
+        "observable_id": "obs_01M9Y34H5CVDPZNQBSSFV3221J",
         "subtype": "image",
         "type": "process",
         "value": "powershell.exe"
@@ -82,40 +84,41 @@
         "band": "blue",
         "kind": "host",
         "label": "WKS-FIN-07",
-        "system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6"
+        "system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM"
       },
-      "source_system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6",
+      "source_system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM",
       "target": {
         "band": "grey",
         "kind": "unknown",
         "label": "cdn-update-service.net",
-        "system_id": "sys_01M9KP8TJYWHBFWB1MQ3D3W2WH"
+        "system_id": "sys_01M9Y34H6YDVH2SSBSNE8BP34Z"
       },
-      "target_system_id": "sys_01M9KP8TJYWHBFWB1MQ3D3W2WH",
-      "updated_at": "2026-12-11T23:16:03.812512Z",
+      "target_system_id": "sys_01M9Y34H6YDVH2SSBSNE8BP34Z",
+      "updated_at": "2026-12-16T00:13:18.946902Z",
       "vetted": true
     },
     {
       "action_request_id": null,
       "card_id": null,
       "confidence": "high",
-      "created_at": "2026-12-11T23:16:03.829375Z",
-      "created_by": "usr_01M9KP8SC87DNJVFVVHYXGZ1HZ",
+      "contained_system_ids": null,
+      "created_at": "2026-12-16T00:13:18.956750Z",
+      "created_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
       "created_by_name": null,
       "created_via": "seed",
       "description_analyst": "Beaconing every 60 s to 203.0.113.44 over HTTPS POST /beacon.",
       "description_management": "The infected workstation began checking in with the attacker's server every minute.",
       "evidence_ids": [
-        "ev_01M9KP8TD6DDA74SWXM2MHXBVM"
+        "ev_01M9Y34H3FNQFGFTVXHMSBDX1W"
       ],
-      "id": "evt_01M9KP8TKNDNMP6NWCBR66RYHX",
+      "id": "evt_01M9Y34H7C8QRNWRVPTXM5Y9S9",
       "in_progress": false,
       "investigation": {
-        "id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
+        "id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
         "number": 1,
         "title": "Finance workstation beaconing to cdn-update-service[.]net"
       },
-      "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
+      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
       "kind": "connection",
       "observables": [],
       "occurred_at": "2026-09-21T14:39:59Z",
@@ -125,40 +128,41 @@
         "band": "blue",
         "kind": "host",
         "label": "WKS-FIN-07",
-        "system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6"
+        "system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM"
       },
-      "source_system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6",
+      "source_system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM",
       "target": {
         "band": "red",
         "kind": "unknown",
         "label": "203.0.113.44",
-        "system_id": "sys_01M9KP8TAE8D6VQTA9FZEWKS2Z"
+        "system_id": "sys_01M9Y34H1CX9S8N0Z8SYZ9CDP1"
       },
-      "target_system_id": "sys_01M9KP8TAE8D6VQTA9FZEWKS2Z",
-      "updated_at": "2026-12-11T23:16:03.828962Z",
+      "target_system_id": "sys_01M9Y34H1CX9S8N0Z8SYZ9CDP1",
+      "updated_at": "2026-12-16T00:13:18.956535Z",
       "vetted": true
     },
     {
       "action_request_id": null,
       "card_id": null,
       "confidence": "high",
-      "created_at": "2026-12-11T23:16:03.842899Z",
-      "created_by": "usr_01M9KP8SC87DNJVFVVHYXGZ1HZ",
+      "contained_system_ids": null,
+      "created_at": "2026-12-16T00:13:18.963994Z",
+      "created_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
       "created_by_name": null,
       "created_via": "seed",
       "description_analyst": "net group \"domain admins\" /domain and nltest /dclist from j.moreno's session.",
       "description_management": "The attacker looked up the network's administrator accounts and servers.",
       "evidence_ids": [
-        "ev_01M9KP8TDGFQ2XZ3YZ1KH1MGP7"
+        "ev_01M9Y34H3PX14R853WVSF82B7N"
       ],
-      "id": "evt_01M9KP8TM27K6J5J083F6RGP3P",
+      "id": "evt_01M9Y34H7K9ZE4630BXBTG1ZZ6",
       "in_progress": true,
       "investigation": {
-        "id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
+        "id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
         "number": 1,
         "title": "Finance workstation beaconing to cdn-update-service[.]net"
       },
-      "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
+      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
       "kind": "discovery",
       "observables": [],
       "occurred_at": "2026-09-21T15:12:44Z",
@@ -166,7 +170,7 @@
       "principal": {
         "ioc": "unassessed",
         "label": "DOMAIN\\user",
-        "observable_id": "obs_01M9KP8TEWT3R7GH0CZ5NPYS5E",
+        "observable_id": "obs_01M9Y34H4K6V0FG7ZKPXZSMA2Z",
         "subtype": "domain_account",
         "type": "user",
         "value": "CORP\\j.moreno"
@@ -177,33 +181,34 @@
         "band": "blue",
         "kind": "host",
         "label": "WKS-FIN-07",
-        "system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6"
+        "system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM"
       },
-      "target_system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6",
-      "updated_at": "2026-12-11T23:16:03.842462Z",
+      "target_system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM",
+      "updated_at": "2026-12-16T00:13:18.963767Z",
       "vetted": false
     },
     {
       "action_request_id": null,
       "card_id": null,
       "confidence": "high",
-      "created_at": "2026-12-11T23:16:03.856925Z",
-      "created_by": "usr_01M9KP8SC87DNJVFVVHYXGZ1HZ",
+      "contained_system_ids": null,
+      "created_at": "2026-12-16T00:13:18.973893Z",
+      "created_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
       "created_by_name": null,
       "created_via": "seed",
       "description_analyst": "SMB logon to \\\\FS-01\\ADMIN$ as CORP\\j.moreno (logon type 3).",
       "description_management": "Using the employee's account, the attacker moved from the workstation to the finance file server.",
       "evidence_ids": [
-        "ev_01M9KP8TDT43YW892X7ES0TM75"
+        "ev_01M9Y34H3Y3WXHQXBECAR69KGF"
       ],
-      "id": "evt_01M9KP8TMGZZFXG4XJ0F63CJ67",
+      "id": "evt_01M9Y34H7XM0199M4CFJA7BGHS",
       "in_progress": false,
       "investigation": {
-        "id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
+        "id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
         "number": 1,
         "title": "Finance workstation beaconing to cdn-update-service[.]net"
       },
-      "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
+      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
       "kind": "movement",
       "observables": [],
       "occurred_at": "2026-09-21T15:47:19Z",
@@ -211,7 +216,7 @@
       "principal": {
         "ioc": "unassessed",
         "label": "DOMAIN\\user",
-        "observable_id": "obs_01M9KP8TEWT3R7GH0CZ5NPYS5E",
+        "observable_id": "obs_01M9Y34H4K6V0FG7ZKPXZSMA2Z",
         "subtype": "domain_account",
         "type": "user",
         "value": "CORP\\j.moreno"
@@ -220,40 +225,43 @@
         "band": "blue",
         "kind": "host",
         "label": "WKS-FIN-07",
-        "system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6"
+        "system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM"
       },
-      "source_system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6",
+      "source_system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM",
       "target": {
         "band": "blue",
         "kind": "host",
         "label": "FS-01",
-        "system_id": "sys_01M9KP8SYJ95H2XKC44B5GHVWP"
+        "system_id": "sys_01M9Y34GTMD79NR8DTD1E78XV7"
       },
-      "target_system_id": "sys_01M9KP8SYJ95H2XKC44B5GHVWP",
-      "updated_at": "2026-12-11T23:16:03.856566Z",
+      "target_system_id": "sys_01M9Y34GTMD79NR8DTD1E78XV7",
+      "updated_at": "2026-12-16T00:13:18.973556Z",
       "vetted": true
     },
     {
-      "action_request_id": "ar_01M9KP8TQDFVVWVD0XC8GRWDZB",
+      "action_request_id": "ar_01M9Y34H9PN8C3T9F5AS2F871B",
       "card_id": null,
       "confidence": "high",
-      "created_at": "2026-12-11T23:16:03.971896Z",
-      "created_by": "usr_01M9KP8SSM0QQZ56VC9SDP1X6R",
+      "contained_system_ids": [
+        "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM"
+      ],
+      "created_at": "2026-12-16T00:13:19.043788Z",
+      "created_by": "usr_01M9Y34GPAH29VC0T7ANV3MHV8",
       "created_by_name": null,
       "created_via": "containment",
       "description_analyst": "Network-contain a host executed on WKS-FIN-07 by gold. Contained in Falcon; memory capture queued.",
       "description_management": "The workstation was cut off from the network and the attacker's server was blocked.",
       "evidence_ids": [
-        "ev_01M9KP8TCVWR8AXQZ47DVA28BS"
+        "ev_01M9Y34H36XRCQ62G0AXHFPE22"
       ],
-      "id": "evt_01M9KP8TR3N9VDQNP4F4D6WHG3",
+      "id": "evt_01M9Y34HA3KB6H8X71XAG9YWM1",
       "in_progress": true,
       "investigation": {
-        "id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
+        "id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
         "number": 1,
         "title": "Finance workstation beaconing to cdn-update-service[.]net"
       },
-      "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
+      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
       "kind": "containment",
       "observables": [],
       "occurred_at": "2026-09-21T16:31:40Z",
@@ -265,16 +273,16 @@
         "band": "blue",
         "kind": "host",
         "label": "WKS-FIN-07",
-        "system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6"
+        "system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM"
       },
-      "target_system_id": "sys_01M9KP8T07EKDN6488CDQAQAX6",
-      "updated_at": "2026-12-11T23:16:03.970989Z",
+      "target_system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM",
+      "updated_at": "2026-12-16T00:13:19.043322Z",
       "vetted": false
     }
   ],
   "system": {
     "band": "blue",
-    "id": "sys_01M9KP8T07EKDN6488CDQAQAX6",
+    "id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM",
     "label": "WKS-FIN-07",
     "role": "Finance workstation (accounts payable)"
   }

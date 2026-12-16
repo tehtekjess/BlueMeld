@@ -1,7 +1,9 @@
 // The action request form's draft and its submit.
 import { useState } from "react";
 import { api } from "@shared/api";
+import { identifiesSystem } from "@shared/observables/labels";
 import { toast, toastError } from "@shared/toast";
+import type { ActionType } from "@shared/types";
 import type { EndpointValue } from "../forms/endpoints";
 
 /** What an action request starts from: a remediation, a TTP report, or a system. */
@@ -51,6 +53,19 @@ function initialDraft(preset: ActionPreset | undefined): ActionDraft {
   };
 }
 
+/** Where an action's target is looked for first: among the board's observables when it is a kind that names no
+ * system (an account, a range of addresses), so a lockout isn't aimed at a machine by default. */
+function targetKindOf(action: ActionType | undefined): TargetKind {
+  const kind = action?.target_kind;
+  return !kind || kind === "url" || identifiesSystem(kind) ? "system" : "observable";
+}
+
+/** The draft with another action: its target is looked for where that action's is, unless one is chosen already. */
+function withAction(d: ActionDraft, typeId: string, action: ActionType | undefined): ActionDraft {
+  const chosen = !!d.system || !!d.obsId;
+  return { ...d, typeId, targetKind: chosen ? d.targetKind : targetKindOf(action) };
+}
+
 /** The target's part of the request body: an observable, an existing system, or a typed name. */
 function targetBody(d: ActionDraft): Record<string, unknown> {
   if (d.targetKind === "observable") return { target_observable_id: d.obsId };
@@ -61,6 +76,8 @@ function targetBody(d: ActionDraft): Record<string, unknown> {
 export interface ActionFormState {
   draft: ActionDraft;
   set: (p: Partial<ActionDraft>) => void;
+  /** Choose the action, by id. */
+  pick: (typeId: string) => void;
   busy: boolean;
   /** An action type and a target are chosen. */
   ready: boolean;
@@ -71,11 +88,15 @@ export interface ActionFormState {
 export function useActionForm(
   invId: string,
   preset: ActionPreset | undefined,
-  { onSaved, onClose }: { onSaved: () => void; onClose: () => void },
+  { types, onSaved, onClose }: { types: readonly ActionType[]; onSaved: () => void; onClose: () => void },
 ): ActionFormState {
   const [draft, setDraft] = useState<ActionDraft>(() => initialDraft(preset));
   const [busy, setBusy] = useState(false);
   const set = (p: Partial<ActionDraft>): void => setDraft((x) => ({ ...x, ...p }));
+  const pick = (typeId: string): void => {
+    const action = types.find((t) => t.id === typeId);
+    setDraft((x) => withAction(x, typeId, action));
+  };
   const hasTarget = draft.targetKind === "system" ? !!draft.system : !!draft.obsId;
 
   const submit = async (): Promise<void> => {
@@ -100,5 +121,5 @@ export function useActionForm(
       setBusy(false);
     }
   };
-  return { draft, set, busy, ready: !!draft.typeId && hasTarget, submit };
+  return { draft, set, pick, busy, ready: !!draft.typeId && hasTarget, submit };
 }

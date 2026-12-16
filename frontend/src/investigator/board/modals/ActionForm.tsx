@@ -62,7 +62,8 @@ export function ActionForm({ invId, wsId, preset, onClose, onSaved }: ActionForm
   const types = useActionTypes();
   const labels = useLabels();
   const evidence = useEvidence(invId);
-  const { draft: d, set, busy, ready, submit } = useActionForm(invId, preset, { onSaved, onClose });
+  const form = useActionForm(invId, preset, { types: types.data ?? [], onSaved, onClose });
+  const { draft: d, set, busy, ready, submit } = form;
   const t = (types.data ?? []).find((x) => x.id === d.typeId);
   const urgent = d.urgency === "urgent";
   return (
@@ -90,7 +91,7 @@ export function ActionForm({ invId, wsId, preset, onClose, onSaved }: ActionForm
       }
     >
       <div className="form-grid">
-        <ActionTypeField types={types} value={d.typeId} onChange={(typeId) => set({ typeId })} />
+        <ActionTypeField types={types} value={d.typeId} onChange={form.pick} />
         <Field label="Urgency">
           <Seg value={d.urgency} onChange={(v) => set({ urgency: v })} options={URGENCIES} />
         </Field>

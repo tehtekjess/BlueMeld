@@ -332,6 +332,28 @@ describe("Gold tasks: recording an outcome", () => {
     await waitFor(() => expect(api.called("GET /gold/tasks")).toHaveLength(2));
   });
 
+  it.each([
+    [
+      "an action that cuts nothing off",
+      blocked,
+      {},
+      "The map shows no system as contained: this action cuts none off.",
+    ],
+    ["an isolated system", contained, {}, `The map shows ${contained.target_system!.label} as contained.`],
+    [
+      "an isolated range",
+      contained,
+      { target: "10.4.1.0/24", target_system: null },
+      "The map shows the systems known in 10.4.1.0/24 as contained.",
+    ],
+  ])("says before it is recorded what the map will show, for %s", async (_, done, over, words) => {
+    renderTasks([{ ...done, status: "approved", ...over }]);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Mark executed" }));
+
+    expect(screen.getByRole("dialog")).toHaveTextContent(words);
+  });
+
   it("names the action and the target in the dialog's title", async () => {
     renderTasks([todo]);
 

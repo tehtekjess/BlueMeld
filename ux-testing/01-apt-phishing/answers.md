@@ -81,8 +81,8 @@ A hunter's flag counts as **yes** at once; the Intel cell confirms or clears. Fi
 
 | # | Action | Target | Raised on | Path | Outcome |
 |---|---|---|---|---|---|
-| AR1 | Lock out / disable a user account | `HALCYON\svc-replication` | CORPIT #3 | raised (Dana) -> endorsed (Ivan) -> approved (Pilar) -> **executed** (Gabe) | containment event on CORPIT #3; account contained |
-| AR2 | Block / sinkhole a DNS name | `cdn.vessel-tracking.example` | CORPIT #1 | raised (Raj) -> endorsed (Ivan) -> approved (Pilar) -> **executed** (Gabe) | containment event on CORPIT #1; domain's system contained |
+| AR1 | Lock out / disable a user account | `HALCYON\svc-replication` | CORPIT #3 | raised (Dana) -> endorsed (Ivan) -> approved (Pilar) -> **executed** (Gabe) | containment event on CORPIT #3, with the account as its principal; no system shows as contained |
+| AR2 | Block / sinkhole a DNS name | `cdn.vessel-tracking.example` | CORPIT #1 | raised (Raj) -> endorsed (Ivan) -> approved (Pilar) -> **executed** (Gabe) | containment event on CORPIT #1; the domain's system shows as touched, not contained |
 
 Nothing routes to `netops`, so Nadia's Tasks stay empty (intended).
 

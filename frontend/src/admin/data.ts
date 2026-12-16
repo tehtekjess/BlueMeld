@@ -137,6 +137,7 @@ export interface ActionTypeRow {
   target_kind: string;
   enabled: boolean;
   needs_customer_approval: boolean;
+  contains_target: boolean;
 }
 
 export interface AuditRow {

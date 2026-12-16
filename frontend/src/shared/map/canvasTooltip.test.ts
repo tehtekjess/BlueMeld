@@ -69,6 +69,24 @@ describe("the node tooltip", () => {
     expect(tip({ ...dc, investigations: 0 }).textContent).not.toMatch(/investigation/);
   });
 
+  it("says since when a contained system is", () => {
+    const n = { ...dc, contained_at: "2026-09-21T16:31:40Z", active_again_at: null };
+
+    expect(within(tip(n, "contained")).getByText("blue space · contained since 2026-09-21 16:31Z")).toBeInTheDocument();
+  });
+
+  it("says that a contained system was active again, and when", () => {
+    const n = { ...dc, contained_at: "2026-09-21T16:31:40Z", active_again_at: "2026-09-21T18:05:00Z" };
+
+    expect(
+      within(tip(n, "compromised")).getByText("contained 2026-09-21 16:31Z, active again 2026-09-21 18:05Z"),
+    ).toBeInTheDocument();
+  });
+
+  it("says nothing of containment for a system compromised and never contained", () => {
+    expect(within(tip(dc, "compromised")).queryByText(/^contained/)).not.toBeInTheDocument();
+  });
+
   it("says when the space was set by hand", () => {
     expect(within(tip(red, "contained")).getByText("red space (set by hand) · contained")).toBeInTheDocument();
   });
@@ -157,10 +175,22 @@ describe("placing the tooltip", () => {
   ] as const)("sits %s and shows", (_case, at, position) => {
     const t = document.createElement("div");
 
-    placeTip(t, 1000, at);
+    placeTip(t, { width: 1000, height: 800 }, at);
 
     expect(t.style.left).toBe(position.left);
     expect(t.style.top).toBe(position.top);
     expect(t).toHaveClass("show");
+  });
+
+  it.each([
+    ["above the bottom edge, for a system low on the map", 300, "172px"],
+    ["from the top of a map it is taller than", 100, "8px"],
+  ])("sits %s (regression: its last lines were cut off)", (_case, height, top) => {
+    const t = document.createElement("div");
+    Object.defineProperty(t, "offsetHeight", { value: 120 });
+
+    placeTip(t, { width: 1000, height }, [100, 280]);
+
+    expect(t.style.top).toBe(top);
   });
 });

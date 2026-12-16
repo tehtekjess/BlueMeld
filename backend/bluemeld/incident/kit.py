@@ -52,8 +52,9 @@ from ..ttp.actors import ALIAS_MAX_CHARS, DESCRIPTION_MAX_CHARS, MAX_ALIASES, NA
 from ..ttp.briefs import BRIEF_MAX_CHARS
 from ..ttp.models import ActorBrief, ActorKind, Curation, ThreatActor, TTPTemplate
 
-# The kit format this server writes, and the newest it reads.
-KIT_VERSION: Final = 1
+# The kit format this server writes, and the newest it reads. 2 (0.5.0) adds the actions' `contains_target`;
+# a kit of version 1 is read as it was (`admin.catalog_rules` reads a missing one from the action's name).
+KIT_VERSION: Final = 2
 KIT_EXPORTED: Final = "organization.kit_exported"
 # A kit file's name: this, the organization's slug, and the day it was exported.
 KIT_FILE_PREFIX: Final = "bluemeld-kit-"
@@ -132,6 +133,7 @@ class KitAction(_KitPart):
     executor_group: Name = Field("", max_length=EXECUTOR_GROUP_CHARS)
     target_kind: Name = Field("", max_length=TARGET_KIND_CHARS)
     needs_customer_approval: StrictBool = False
+    contains_target: StrictBool | None = None
 
 
 class KitQuestion(_KitPart):

@@ -29,6 +29,8 @@ not use it (another story does, for spread).
 | Custom observable type | n/a | n/a | n/a |
 | Internal DNS domains | `halcyon.test`: the FQDNs in the Falcon and Splunk lines (wks-corp-14, fs-port-03, jump-ot-01) land on the short-name systems from the asset CSVs | n/a (machines are under the AD domain `rbh.local`, and `.local` is already internal) | left empty on purpose: the portal server, listed by its FQDN and logged by its short name, stays a duplicate, raises a merge suggestion and is merged in the Merge systems dialog |
 | COP build / release / import | n/a | n/a | yes (Intel builds from `cop-build.csv`, 7 core systems; release #1 baseline, #2 + red infrastructure; all three import) |
+| What contains a system: an isolated host or range, not a lockout or a block | yes (lockout and block contain nothing) | yes (lockouts and blocks contain nothing; the isolated range does) | yes (host and range isolated; C2 blocks contain nothing) |
+| A contained system active again | n/a | n/a | not scripted yet |
 | Containment propagates through a COP-linked system (shared network) | n/a (separate enclaves) | n/a (separate enclaves) | yes (FS-CORE-01 contained in all three departments) |
 
 ## Investigator board (hunter)

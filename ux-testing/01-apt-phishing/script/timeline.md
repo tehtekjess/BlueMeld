@@ -106,8 +106,8 @@ Boards this story produces:
 | G-01 | 0130 | Gabe (Gold) | Answer Mina's **Ask Gold** ticket: how to pull a memory image and the JA3 before reimage; **resolve** it | A Gold reply lands on CORPIT #1; ticket resolved |
 | I-10 | 0150 | Ivan | **Endorse** AR2 (block the C2 domain) and AR1 (disable svc-replication) | Both go to Management |
 | M-08 | 0151 | Pilar | **Approve** AR1 and AR2 | Routed to `gold`; appear in Gold Tasks |
-| G-02 | 0205 | Gabe | **Mark executed** AR1 (disable `HALCYON\svc-replication`) | Containment event on CORPIT #3; svc-replication marked contained |
-| G-03 | 0207 | Gabe | **Mark executed** AR2 (block `cdn.vessel-tracking.example`) | Containment event on CORPIT #1; the domain's system marked contained |
+| G-02 | 0205 | Gabe | **Mark executed** AR1 (disable `HALCYON\svc-replication`) | Containment event on CORPIT #3 with svc-replication as its principal; the map shows no system contained |
+| G-03 | 0207 | Gabe | **Mark executed** AR2 (block `cdn.vessel-tracking.example`) | Containment event on CORPIT #1; the map shows the domain's system as touched, not contained |
 | I-11 | 0210 | Lena | Publish **SALTWIND brief v1** (AMBER) and the **bulletin** to both teams | Management notified; both teams see the bulletin |
 
 ## Phase 9 - wrap

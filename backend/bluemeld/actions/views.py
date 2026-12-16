@@ -39,6 +39,7 @@ class ActionTypeOut(TypedDict):
     target_kind: str
     enabled: bool
     needs_customer_approval: bool
+    contains_target: bool  # carrying it out cuts its target off the network
 
 
 class InvestigationSummary(TypedDict):
@@ -145,6 +146,7 @@ def ser_action_type(a: ActionType) -> ActionTypeOut:
         "target_kind": a.target_kind,
         "enabled": a.enabled,
         "needs_customer_approval": a.needs_customer_approval,
+        "contains_target": a.contains_target,
     }
 
 

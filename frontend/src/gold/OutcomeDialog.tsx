@@ -72,12 +72,18 @@ export function OutcomeDialog({ t, kind, onClose, onDone }: OutcomeDialogProps):
       </div>
       {!failed && (
         <div className="muted small">
-          The time of execution is recorded now. The investigation gets a containment event and the system shows as
-          contained on the map.
+          The time of execution is recorded now, and the investigation gets a containment event. {mapNote(t)}
         </div>
       )}
     </Modal>
   );
+}
+
+/** What carrying the task out changes on the map: nothing, unless the action cuts its target off the network. */
+function mapNote(t: ActionRequest): string {
+  if (!t.action_type?.contains_target) return "The map shows no system as contained: this action cuts none off.";
+  if (t.target_system) return `The map shows ${t.target_system.label} as contained.`;
+  return `The map shows the systems known in ${t.target} as contained.`;
 }
 
 /** The task is no longer to do (someone else in the group recorded it), so recording it again will be refused;

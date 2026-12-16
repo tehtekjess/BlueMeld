@@ -109,7 +109,7 @@ describe("drawing the map", () => {
     ["ESX-01", "ESX-01: Hypervisor, blue space"],
     ["VPN-GW", "VPN-GW: VPN gateway, blue space, touched"],
     ["WKS-FIN-07", "WKS-FIN-07: Workstation, blue space, contained"],
-    ["203.0.113.44", "203.0.113.44: Adversary infrastructure, red space, contained"],
+    ["203.0.113.44", "203.0.113.44: Adversary infrastructure, red space, touched"],
     ["198.51.100.7", "198.51.100.7: Internet host, grey space, touched"],
   ])("names %s's badge with its device, space and state", (label, name) => {
     drawn();

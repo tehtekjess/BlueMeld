@@ -4,73 +4,27 @@ other team's linked system. In separate enclaves nothing propagates."""
 
 from __future__ import annotations
 
-import io
 import re
-from dataclasses import dataclass
 from typing import Any
 
 import pytest
+from lan_kit import Lan, contain, set_network, state, two_teams
 
 from bluemeld import realtime
 from bluemeld.environment.models import COP_CONTAINED_AT, System
 
-from conftest import UserClient
 from helpers import new_board, to_management
 from small_org import SmallOrg
-
-CMDB = b"hostname,ip\nFS-01,10.4.1.10\nWKS-02,10.4.2.20\n"
-
-
-@dataclass
-class Lan:
-    """Two teams that imported one COP release naming FS-01 and WKS-02."""
-
-    org: SmallOrg
-    ws1: str
-    ws2: str
-    lead2: UserClient
-
-    def system(self, ws: str, label: str) -> Any:
-        c = self.org.lead if ws == self.ws1 else self.lead2
-        return next(s for s in c.ok("get", f"/v1/workspaces/{ws}/systems") if s["label"] == label)
-
-    def values(self, ws: str, label: str) -> set[str]:
-        return {i["value"] for i in self.system(ws, label)["identifiers"]}
-
-    def cop(self) -> dict[str, Any]:
-        return {s["label"]: s for s in self.org.intel_lead.ok("get", "/v1/cop/systems")}
-
-    def cop_values(self, label: str) -> set[str]:
-        return {i["value"] for i in self.cop()[label]["identifiers"]}
-
-
-def _network(org: SmallOrg, model: str) -> None:
-    org.admin.ok("put", "/v1/admin/organization", json={"settings": {"network_model": model}})
-
-
-def _lan(org: SmallOrg, model: str) -> Lan:
-    ws2 = org.workspace("Blue team 2")
-    lead2 = org.person("lead2@other.test", [{"role": "lead", "workspace_id": ws2}])
-    _network(org, model)
-    org.admin.post("/v1/cop/build", files={"file": ("cmdb.csv", io.BytesIO(CMDB), "text/csv")})
-    release = org.intel_lead.ok(
-        "post",
-        "/v1/intel/cop/releases",
-        json={"title": "COP v1", "layers": ["baseline"], "workspace_ids": [org.ws_id, ws2]},
-    )
-    org.lead.ok("post", f"/v1/workspaces/{org.ws_id}/cop/releases/{release['id']}/import", json={"all": True})
-    lead2.ok("post", f"/v1/workspaces/{ws2}/cop/releases/{release['id']}/import", json={"all": True})
-    return Lan(org, org.ws_id, ws2, lead2)
 
 
 @pytest.fixture
 def lan(app, db) -> Lan:
-    return _lan(SmallOrg(app, db), "shared_network")
+    return two_teams(SmallOrg(app, db), "shared_network")
 
 
 @pytest.fixture
 def enclaves(app, db) -> Lan:
-    return _lan(SmallOrg(app, db), "separate_enclaves")
+    return two_teams(SmallOrg(app, db), "separate_enclaves")
 
 
 def _identify(lan: Lan, label: str, type_: str, value: str) -> Any:
@@ -78,32 +32,14 @@ def _identify(lan: Lan, label: str, type_: str, value: str) -> Any:
     return lan.org.lead.post(f"/v1/systems/{s['id']}/identifiers", json={"type": type_, "value": value})
 
 
-def _contain(lan: Lan, host: str) -> None:
-    """Team 1's lead asks to isolate the host; Intel endorses, Management approves, Gold contains it."""
-    org = lan.org
-    board = org.lead.ok("post", f"/v1/workspaces/{lan.ws1}/investigations", json={"title": f"Contain {host}"})
-    ar = org.lead.ok(
-        "post",
-        f"/v1/investigations/{board['investigation']['id']}/action-requests",
-        json={"action_key": "isolate_host_edr", "target": host, "urgency": "urgent"},
-    )
-    org.intel_lead.ok("post", f"/v1/action-requests/{ar['id']}/endorse", json={})
-    org.mgmt.ok("post", f"/v1/action-requests/{ar['id']}/approve", json={})
-    org.mgmt.ok("post", f"/v1/gold/tasks/{ar['id']}/executed", json={"outcome": "contained"})
-
-
-def _state(c: UserClient, ws: str, label: str) -> Any:
-    return {n["label"]: n["state"] for n in c.ok("get", f"/v1/workspaces/{ws}/map")["nodes"]}[label]
-
-
 # ---- containment --------------------------------------------------------------------------
 
 
 def test_containing_a_linked_system_marks_the_other_teams_copy_contained(lan):
-    _contain(lan, "FS-01")
+    contain(lan, "FS-01")
 
-    assert _state(lan.lead2, lan.ws2, "FS-01") == "contained"
-    assert _state(lan.lead2, lan.ws2, "WKS-02") == "untouched"
+    assert state(lan.lead2, lan.ws2, "FS-01") == "contained"
+    assert state(lan.lead2, lan.ws2, "WKS-02") == "untouched"
     entry = lan.org.admin.ok("get", "/v1/admin/audit?action=cop.containment_propagated")[0]
     assert entry["target_id"] == lan.cop()["FS-01"]["id"]
 
@@ -111,7 +47,7 @@ def test_containing_a_linked_system_marks_the_other_teams_copy_contained(lan):
 @pytest.mark.regression
 def test_containment_that_reaches_another_team_records_its_time_in_z(lan, db):
     """Regression: the time kept on each linked system ended in "+00:00", unlike every other time."""
-    _contain(lan, "FS-01")
+    contain(lan, "FS-01")
 
     other = db.get(System, lan.system(lan.ws2, "FS-01")["id"])
 
@@ -121,9 +57,9 @@ def test_containment_that_reaches_another_team_records_its_time_in_z(lan, db):
 def test_containing_a_system_outside_the_cop_reaches_no_other_team(lan):
     lan.org.lead.ok("post", f"/v1/workspaces/{lan.ws1}/systems", json={"label": "LAB-PC"})
 
-    _contain(lan, "LAB-PC")
+    contain(lan, "LAB-PC")
 
-    assert _state(lan.org.lead, lan.ws1, "LAB-PC") == "contained"
+    assert state(lan.org.lead, lan.ws1, "LAB-PC") == "contained"
     assert lan.org.admin.ok("get", "/v1/admin/audit?action=cop.containment_propagated") == []
 
 
@@ -131,7 +67,7 @@ def test_containment_reaching_another_team_says_so_on_its_map_and_refreshes_it(l
     sent: list[tuple[str, Any]] = []
     monkeypatch.setattr(realtime.bus, "broadcast", lambda topic, payload: sent.append((topic, payload)))
 
-    _contain(lan, "FS-01")
+    contain(lan, "FS-01")
 
     node = next(n for n in lan.lead2.ok("get", f"/v1/workspaces/{lan.ws2}/map")["nodes"] if n["label"] == "FS-01")
     assert node["contained_via_cop"] is True
@@ -139,17 +75,17 @@ def test_containment_reaching_another_team_says_so_on_its_map_and_refreshes_it(l
 
 
 def test_in_separate_enclaves_containment_stays_with_the_team(enclaves):
-    _contain(enclaves, "FS-01")
+    contain(enclaves, "FS-01")
 
-    assert _state(enclaves.lead2, enclaves.ws2, "FS-01") == "untouched"
+    assert state(enclaves.lead2, enclaves.ws2, "FS-01") == "untouched"
     assert enclaves.org.admin.ok("get", "/v1/admin/audit?action=cop.containment_propagated") == []
 
 
 @pytest.mark.parametrize("model", ["separate_enclaves", "shared_network"])
 def test_containing_a_linked_system_marks_the_cop_machine_contained(app, db, model):
-    lan = _lan(SmallOrg(app, db), model)
+    lan = two_teams(SmallOrg(app, db), model)
 
-    _contain(lan, "FS-01")
+    contain(lan, "FS-01")
 
     nodes = {n["label"]: n["state"] for n in lan.org.intel_lead.ok("get", "/v1/cop/map")["nodes"]}
     assert (nodes["FS-01"], nodes["WKS-02"]) == ("contained", "untouched")
@@ -157,7 +93,7 @@ def test_containing_a_linked_system_marks_the_cop_machine_contained(app, db, mod
 
 def test_a_shared_network_without_cop_systems_replays_an_actor_per_enclave(app, db):
     org = SmallOrg(app, db)
-    _network(org, "shared_network")
+    set_network(org, "shared_network")
     version = to_management(org.lead, org.intel_lead, new_board(org.lead, org.ws_id)["ttp"]["id"])
     org.mgmt.ok("post", f"/v1/management/versions/{version['id']}/accept", json={})
     actor = org.intel_lead.ok("get", "/v1/threat-actors")[0]

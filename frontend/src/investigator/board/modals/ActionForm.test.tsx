@@ -15,6 +15,7 @@ const inv = recordedBoard.investigation;
 const labels = recordedBoard.labels;
 const isolate = actionTypes.find((a) => a.target_kind === "host")!;
 const block = actionTypes.find((a) => a.target_kind === "ip")!;
+const lockout = actionTypes.find((a) => a.target_kind === "user")!;
 const retired = { ...nth(actionTypes, 1), id: "act_retired", label: "Retired action", enabled: false };
 const host = systems.find((s) => s.kind === "host")!;
 const c2 = observables.find((o) => o.type === "ip" && o.ioc === "yes")!;
@@ -73,6 +74,29 @@ describe("Request action", () => {
     expect(screen.getByRole("button", { name: RAISE })).toBeDisabled();
     await pickSystem(host.label);
 
+    expect(screen.getByRole("button", { name: RAISE })).toBeEnabled();
+  });
+
+  it("looks for an account among the board's observables, not the systems", async () => {
+    routes();
+    renderForm();
+
+    await chooseAction(lockout.label);
+    expect(screen.getByRole("tab", { name: "An observable" })).toHaveAttribute("aria-selected", "true");
+
+    await userEvent.selectOptions(screen.getByDisplayValue(new RegExp(`^${lockout.label}`)), isolate.id);
+    expect(screen.getByRole("tab", { name: "A system" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("keeps a target already chosen when the action changes", async () => {
+    routes();
+    renderForm();
+    await chooseAction(isolate.label);
+    await pickSystem(host.label);
+
+    await userEvent.selectOptions(screen.getByDisplayValue(new RegExp(`^${isolate.label}`)), lockout.id);
+
+    expect(screen.getByRole("tab", { name: "A system" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("button", { name: RAISE })).toBeEnabled();
   });
 

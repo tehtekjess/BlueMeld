@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+from functools import partial
 from typing import Final
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
+from ...cop.containment import activity_elsewhere
 from ...core.models import AccessMode, ApiScope
-from ...core.principal import Principal, current_principal
+from ...core.principal import Principal, current_principal, org_of
 from ...core.scoping import get_workspace, require
 from ...db import get_db
 from .. import network_map
@@ -58,7 +60,8 @@ def get_map(
     """Systems (subnet tiles, host frames), static edges, and computed lines: TTP reports
     (source -> target, by actor; drafts dashed) and, for hunters, an events layer."""
     ws = get_workspace(db, p, ws_id, AccessMode.READ, scope=ApiScope.SYSTEMS_READ)
-    return network_map.workspace_map(db, p, ws.id, layers.split(","))
+    elsewhere = partial(activity_elsewhere, db, org_of(db, p), ws.id)
+    return network_map.workspace_map(db, p, ws.id, layers.split(","), elsewhere=elsewhere)
 
 
 @router.put("/workspaces/{ws_id}/map/positions")

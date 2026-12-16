@@ -1,9 +1,10 @@
 [
   {
     "action_type": {
+      "contains_target": false,
       "enabled": true,
       "executor_group": "gold",
-      "id": "act_01M9KP8S93A0FK4E27H5AEEXJ3",
+      "id": "act_01M9Y34G7PYJXNMKA6YY4WXNRR",
       "key": "lockout_user",
       "label": "Lock out or disable a user account",
       "needs_customer_approval": false,
@@ -16,18 +17,18 @@
     "decided_at": null,
     "decided_by_name": null,
     "decision_note": null,
-    "endorsed_at": "2026-12-11T23:16:04.813548Z",
+    "endorsed_at": "2026-12-16T00:13:19.654382Z",
     "endorsed_by_name": "Ivy Chen",
     "evidence": [
       {
         "caption": "DC-01: RC4 service-ticket requests",
-        "card_id": "crd_01M9KP8VFRQJ51C561CCPCK262",
-        "created_at": "2026-12-11T23:16:04.735786Z",
+        "card_id": "crd_01M9Y34HVEXVV9Q89W576JHWR9",
+        "created_at": "2026-12-16T00:13:19.604308Z",
         "evidence_type": "log",
         "filename": null,
         "has_text": true,
-        "id": "ev_01M9KP8VFZGYPVG930WJMDWDC4",
-        "investigation_id": "inv_01M9KP8VFMMNN5RPBA6APX8H78",
+        "id": "ev_01M9Y34HVMN55BKSGP28TPYWRF",
+        "investigation_id": "inv_01M9Y34HVCKWKVWMN3PNGYFSMY",
         "kind": "text",
         "management_visible": false,
         "mime": "text/plain; charset=utf-8",
@@ -37,12 +38,12 @@
         "tombstone_reason": null,
         "tombstoned": false,
         "tombstoned_at": null,
-        "uploaded_by": "usr_01M9KP8SE810Z6AWCD0WKE95A1",
+        "uploaded_by": "usr_01M9Y34GC1PTWXYWZQ26C4NQZ9",
         "uploaded_by_name": null
       }
     ],
     "evidence_ids": [
-      "ev_01M9KP8VFZGYPVG930WJMDWDC4"
+      "ev_01M9Y34HVMN55BKSGP28TPYWRF"
     ],
     "executed_at": null,
     "executed_by_name": null,
@@ -50,42 +51,42 @@
     "history": [
       {
         "action": "raised",
-        "at": "2026-12-11T23:16:04.806794Z",
-        "by": "usr_01M9KP8SE810Z6AWCD0WKE95A1",
+        "at": "2026-12-16T00:13:19.649758Z",
+        "by": "usr_01M9Y34GC1PTWXYWZQ26C4NQZ9",
         "by_kind": "user",
         "by_name": "Lee Park",
         "note": "Ticket for svc-backup requested with RC4; password may be cracked offline."
       },
       {
         "action": "endorsed",
-        "at": "2026-12-11T23:16:04.813562Z",
-        "by": "usr_01M9KP8SJ2DP330YFAAQRS7BYS",
+        "at": "2026-12-16T00:13:19.654388Z",
+        "by": "usr_01M9Y34GFEBWMWW70N8JX3ZPPH",
         "by_kind": "user",
         "by_name": "Ivy Chen",
         "note": "Endorse; rotation is low-risk if backups are paused for an hour."
       }
     ],
-    "id": "ar_01M9KP8VJ5SGF5GFPSN9YAP5BQ",
+    "id": "ar_01M9Y34HX1AMQC5TPT6F2XA1KG",
     "intel_note": "Endorse; rotation is low-risk if backups are paused for an hour.",
     "investigation": {
-      "id": "inv_01M9KP8VFMMNN5RPBA6APX8H78",
+      "id": "inv_01M9Y34HVCKWKVWMN3PNGYFSMY",
       "number": 4,
       "title": "Kerberoasting from WKS-FIN-03",
-      "workspace_id": "ws_01M9KP8SAA9JSWE1FT7B728227"
+      "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ"
     },
     "justification": "Ticket for svc-backup requested with RC4; password may be cracked offline.",
     "outcome": null,
-    "raised_at": "2026-12-11T23:16:04.805867Z",
-    "raised_by": "usr_01M9KP8SE810Z6AWCD0WKE95A1",
+    "raised_at": "2026-12-16T00:13:19.649296Z",
+    "raised_by": "usr_01M9Y34GC1PTWXYWZQ26C4NQZ9",
     "raised_by_name": "Lee Park",
     "remediation_id": null,
     "scope": "Disable and rotate",
     "status": "endorsed",
     "target": "svc-backup",
-    "target_observable_id": "obs_01M9KP8VG3BQWYA6SDN4RB14TH",
+    "target_observable_id": "obs_01M9Y34HVQGRHH8F9BBZBB6M8D",
     "target_system": null,
-    "ttp_report_id": "ttp_01M9KP8VH6E530EDMBV16ABXS2",
-    "updated_at": "2026-12-11T23:16:04.813588Z",
+    "ttp_report_id": "ttp_01M9Y34HWCFQWX4599S33XNQ7R",
+    "updated_at": "2026-12-16T00:13:19.654405Z",
     "urgency": "routine",
     "workspace_name": "Blue team 1"
   }

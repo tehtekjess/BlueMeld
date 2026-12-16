@@ -175,7 +175,7 @@ You read finished work and decide on it.
 ### Gold team — `/gold/`
 
 - **Assistance:** answer the platform questions teams send you, in a thread that lands on their board.
-- **Tasks:** carry out approved action requests routed to your executor group, and record whether each one was executed or failed. A containment marks the system as contained on the map.
+- **Tasks:** carry out approved action requests routed to your executor group, and record whether each one was executed or failed. Isolating a system, or a subnet, marks what it cut off as contained on the map; blocking an address or locking an account marks no system.
 - You can read a board only while it has an open or answered question, or an approved task routed to your group. The Gold area has no TTP reports.
 
 **Executor groups.** An admin can give users executor groups (for example `netops`), and each catalog action routes to a group. A user with an executor group but without the Gold role sees only **Tasks**: the approved requests routed to their group, and each task's board while the task is open.

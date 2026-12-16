@@ -14,35 +14,36 @@
     "required_total": 9
   },
   "confidence": "high",
-  "created_at": "2026-12-11T23:16:04.129284Z",
-  "created_by": "usr_01M9KP8SC87DNJVFVVHYXGZ1HZ",
+  "created_at": "2026-12-16T00:13:19.138716Z",
+  "created_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
   "created_by_name": "Alice Hunter",
   "current_version": {
     "accepted_at": null,
-    "created_at": "2026-12-11T23:16:04.504054Z",
-    "id": "ver_01M9KP8V8RTAVXYZ22YWHXKKYS",
+    "created_at": "2026-12-16T00:13:19.441103Z",
+    "id": "ver_01M9Y34HPHE7ATGXF59VZSG6X5",
     "number": 1,
     "state": "pending",
     "tlp": "AMBER"
   },
-  "current_version_id": "ver_01M9KP8V8RTAVXYZ22YWHXKKYS",
+  "current_version_id": "ver_01M9Y34HPHE7ATGXF59VZSG6X5",
   "editable": false,
   "events": [
     {
       "action_request_id": null,
       "card_id": null,
       "confidence": "high",
-      "created_at": "2026-12-11T23:16:03.867851Z",
-      "created_by": "usr_01M9KP8SC87DNJVFVVHYXGZ1HZ",
+      "contained_system_ids": null,
+      "created_at": "2026-12-16T00:13:18.980848Z",
+      "created_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
       "created_by_name": null,
       "created_via": "seed",
       "description_analyst": "7z.exe archived D:\\Shares\\Finance into c:\\programdata\\f.7z with a password.",
       "description_management": "The attacker packed the finance share into a password-protected archive.",
       "evidence_ids": [
-        "ev_01M9KP8TE3H9D23NFC5XPS7EHZ"
+        "ev_01M9Y34H43J4NKAE89Q795Q1DK"
       ],
-      "id": "evt_01M9KP8TMV8SN31C8QV6RFA03S",
-      "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
+      "id": "evt_01M9Y34H842Z3N6XS1FRVVN88B",
+      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
       "kind": "execution",
       "observables": [],
       "occurred_at": "2026-09-21T16:05:02Z",
@@ -50,7 +51,7 @@
       "principal": {
         "ioc": "unassessed",
         "label": "DOMAIN\\user",
-        "observable_id": "obs_01M9KP8TEWT3R7GH0CZ5NPYS5E",
+        "observable_id": "obs_01M9Y34H4K6V0FG7ZKPXZSMA2Z",
         "subtype": "domain_account",
         "type": "user",
         "value": "CORP\\j.moreno"
@@ -61,21 +62,21 @@
         "band": "blue",
         "kind": "host",
         "label": "FS-01",
-        "system_id": "sys_01M9KP8SYJ95H2XKC44B5GHVWP"
+        "system_id": "sys_01M9Y34GTMD79NR8DTD1E78XV7"
       },
-      "target_system_id": "sys_01M9KP8SYJ95H2XKC44B5GHVWP",
-      "updated_at": "2026-12-11T23:16:03.867458Z"
+      "target_system_id": "sys_01M9Y34GTMD79NR8DTD1E78XV7",
+      "updated_at": "2026-12-16T00:13:18.980571Z"
     }
   ],
   "evidence": [
     {
       "caption": "7-Zip archiving the finance share",
-      "card_id": "crd_01M9KP8TDWBH0MXQ5DN5DZQGPQ",
-      "created_at": "2026-12-11T23:16:03.651653Z",
+      "card_id": "crd_01M9Y34H3Z6HWJ9VA4YY0M86PH",
+      "created_at": "2026-12-16T00:13:18.851766Z",
       "evidence_type": "edr",
       "filename": null,
-      "id": "ev_01M9KP8TE3H9D23NFC5XPS7EHZ",
-      "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
+      "id": "ev_01M9Y34H43J4NKAE89Q795Q1DK",
+      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
       "kind": "text",
       "management_visible": false,
       "mime": "text/plain; charset=utf-8",
@@ -84,7 +85,7 @@
       "size": 152,
       "tombstoned": false,
       "tombstoned_at": null,
-      "uploaded_by": "usr_01M9KP8SC87DNJVFVVHYXGZ1HZ",
+      "uploaded_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
       "uploaded_by_name": "Alice Hunter"
     }
   ],
@@ -104,7 +105,7 @@
           "kind": "host",
           "label": "FS-01",
           "role": "target",
-          "system_id": "sys_01M9KP8SYJ95H2XKC44B5GHVWP"
+          "system_id": "sys_01M9Y34GTMD79NR8DTD1E78XV7"
         }
       ]
     },
@@ -133,7 +134,7 @@
       "values": [
         {
           "ioc": "unassessed",
-          "observable_id": "obs_01M9KP8TGQEARY7PFGMSR7S2VS",
+          "observable_id": "obs_01M9Y34H5GA4ZZR4MWVTNDNZ0M",
           "subtype": "image",
           "type": "process",
           "value": "7z.exe"
@@ -153,7 +154,7 @@
       "values": [
         {
           "ioc": "unassessed",
-          "observable_id": "obs_01M9KP8TGWHZ8M33G0F0G95DWJ",
+          "observable_id": "obs_01M9Y34H5KDS09FB7B0BWS31BP",
           "subtype": "filename",
           "type": "file",
           "value": "f.7z"
@@ -253,12 +254,12 @@
     }
   ],
   "held": false,
-  "id": "ttp_01M9KP8TX18B995FW9MPNAAME6",
+  "id": "ttp_01M9Y34HD2YEEA8FZEGK41X07C",
   "intel_assessment": "",
-  "investigation_id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
+  "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
   "investigations": [
     {
-      "id": "inv_01M9KP8TB4H5P6HYAMX0QSM0NE",
+      "id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
       "number": 1,
       "status": "open",
       "title": "Finance workstation beaconing to cdn-update-service[.]net"
@@ -274,7 +275,7 @@
       "field_label": "Supporting observable",
       "ioc": "unassessed",
       "label": "Hostname",
-      "observable_id": "obs_01M9KP8SYMFS27PMAXQERW2WZD",
+      "observable_id": "obs_01M9Y34GTN1EB08G8G6WGZEF08",
       "subtype": "hostname",
       "type": "host",
       "value": "FS-01"
@@ -284,7 +285,7 @@
       "field_label": "Supporting observable",
       "ioc": "unassessed",
       "label": "DOMAIN\\user",
-      "observable_id": "obs_01M9KP8TEWT3R7GH0CZ5NPYS5E",
+      "observable_id": "obs_01M9Y34H4K6V0FG7ZKPXZSMA2Z",
       "subtype": "domain_account",
       "type": "user",
       "value": "CORP\\j.moreno"
@@ -294,7 +295,7 @@
       "field_label": "Archive file",
       "ioc": "unassessed",
       "label": "File name",
-      "observable_id": "obs_01M9KP8TGWHZ8M33G0F0G95DWJ",
+      "observable_id": "obs_01M9Y34H5KDS09FB7B0BWS31BP",
       "subtype": "filename",
       "type": "file",
       "value": "f.7z"
@@ -304,7 +305,7 @@
       "field_label": "Archiver",
       "ioc": "unassessed",
       "label": "Process image",
-      "observable_id": "obs_01M9KP8TGQEARY7PFGMSR7S2VS",
+      "observable_id": "obs_01M9Y34H5GA4ZZR4MWVTNDNZ0M",
       "subtype": "image",
       "type": "process",
       "value": "7z.exe"
@@ -314,7 +315,7 @@
   "raw_status": "with_management",
   "returned_feedback": null,
   "stage": {
-    "id": "stg_01M9KP8S8SXHSPPCNQPE788DW4",
+    "id": "stg_01M9Y34G7E0GYBGY9V15ZNAQ86",
     "key": "management",
     "kind": "internal",
     "label": "Management"
@@ -329,7 +330,7 @@
     {
       "blocking": false,
       "code": "field:source",
-      "id": "gap_01M9KP8V7RD8T16B2338SGJGCG",
+      "id": "gap_01M9Y34HNNRX2YHK54KAMZJR4P",
       "open": true,
       "source": "rubric",
       "target_id": "source",
@@ -344,7 +345,7 @@
     {
       "blocking": false,
       "code": "field:source_path",
-      "id": "gap_01M9KP8V7RMFYWZ4R9R7YNNBXC",
+      "id": "gap_01M9Y34HNNH52SYZAQF082ACRN",
       "open": true,
       "source": "rubric",
       "target_id": "source_path",
@@ -359,7 +360,7 @@
     {
       "blocking": false,
       "code": "field:affected",
-      "id": "gap_01M9KP8V7RGZ7RCYWWY4KSDZDB",
+      "id": "gap_01M9Y34HNNQDKK6YNKM2QC5ZRW",
       "open": true,
       "source": "rubric",
       "target_id": "affected",
@@ -372,7 +373,7 @@
       "waiver_reason": null
     }
   ],
-  "submitted_at": "2026-12-11T23:16:04.473841Z",
+  "submitted_at": "2026-12-16T00:13:19.414237Z",
   "systems": [
     {
       "band": "blue",
@@ -380,7 +381,7 @@
       "label": "FS-01",
       "role": "target",
       "role_label": "Where the archive was made",
-      "system_id": "sys_01M9KP8SYJ95H2XKC44B5GHVWP"
+      "system_id": "sys_01M9Y34GTMD79NR8DTD1E78XV7"
     }
   ],
   "tactic": "collection",
@@ -401,20 +402,20 @@
   },
   "threat_actor": {
     "curation": "curated",
-    "id": "ta_01M9KP8TAXZMBMJ6KVYK8MSZK7",
+    "id": "ta_01M9Y34H1MMFGV2MYSAA3098CH",
     "is_default": false,
     "kind": "cluster",
     "name": "INVOICE SPIDER"
   },
-  "threat_actor_id": "ta_01M9KP8TAXZMBMJ6KVYK8MSZK7",
+  "threat_actor_id": "ta_01M9Y34H1MMFGV2MYSAA3098CH",
   "title": "Archive via Utility on FS-01",
   "tlp": "AMBER",
   "under_review": true,
-  "updated_at": "2026-12-11T23:16:04.150610Z",
+  "updated_at": "2026-12-16T00:13:19.153819Z",
   "version_draft": {
     "change_note": "",
     "tlp": "AMBER"
   },
   "withdrawn_reason": null,
-  "workspace_id": "ws_01M9KP8SAA9JSWE1FT7B728227"
+  "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ"
 }

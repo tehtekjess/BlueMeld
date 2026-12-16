@@ -5,7 +5,7 @@ in its band's column, `map_world.py`; and reset, for one subnet or the whole map
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from datetime import datetime
 from typing import Any, Final, Protocol
 
@@ -13,7 +13,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 from typing_extensions import TypedDict
 
-from ..boards.models import Event, EventKind, Investigation, InvestigationStatus
+from ..boards.models import Event, Investigation, InvestigationStatus
 from ..core.principal import Principal
 from ..core.scoping import investigation_clause, not_found
 from ..core.unique import upsert
@@ -22,21 +22,21 @@ from ..realtime import publish
 from ..serialize import iso
 from ..ttp.map_lines import map_lines
 from . import map_context as context
+from .containment import Standing, compromised, event_cut_off
 from .map_context import MapEdge, MapNode, MapSubnet, Truncated
 from .map_layout import World
 from .map_world import share_of_column
-from .models import SYSTEM_STATE_RANK, EnvSubnet, System, SystemPosition, SystemState
+from .models import EnvSubnet, System, SystemPosition, SystemState
 from .systems import canonical_map
 
-# Events of these kinds compromise the system they land on (the target, else the source for
-# host-local kinds).
-COMPROMISING_KINDS: Final = frozenset({EventKind.EXECUTION, EventKind.PERSISTENCE, EventKind.MOVEMENT})
-HOST_LOCAL_KINDS: Final = frozenset({EventKind.EXECUTION, EventKind.PERSISTENCE, EventKind.DISCOVERY})
 EVENTS_LAYER: Final = "events"
 TTP_LAYER: Final = "ttp"
 MAX_POSITIONS: Final = 5000  # the most positions one save takes
 POSITION_KEY: Final = ("workspace_id", "system_id")
 POSITIONS_TOPIC: Final = "map_positions"
+
+# When something last compromised each of these COP systems, as the other teams saw it.
+ActivityElsewhere = Callable[[Collection[str]], Mapping[str, datetime]]
 
 
 class NodeStates(TypedDict):
@@ -45,7 +45,8 @@ class NodeStates(TypedDict):
     investigations: dict[str, set[str]]
     count: dict[str, int]
     last: dict[str, datetime]
-    state: dict[str, str]
+    state: dict[str, str]  # touched or compromised; `standing` says whether it is contained
+    standing: dict[str, Standing]
 
 
 class MapOut(TypedDict):
@@ -72,35 +73,59 @@ def _when(e: Event) -> datetime:
 
 
 def _record_touch(st: NodeStates, n: str, e: Event) -> None:
-    st["investigations"].setdefault(n, set()).add(e.investigation_id)
+    st["investigations"][n].add(e.investigation_id)
     st["count"][n] = st["count"].get(n, 0) + 1
     t = _when(e)
     if n not in st["last"] or t > st["last"][n]:
         st["last"][n] = t
-    if SYSTEM_STATE_RANK[st["state"].get(n, SystemState.UNTOUCHED)] < SYSTEM_STATE_RANK[SystemState.TOUCHED]:
-        st["state"][n] = SystemState.TOUCHED
+    st["state"].setdefault(n, SystemState.TOUCHED)
 
 
-def _apply_event_state(state: dict[str, str], e: Event, src: str | None, tgt: str | None) -> None:
-    landed = tgt or (src if e.kind in HOST_LOCAL_KINDS else None)
-    if e.kind in COMPROMISING_KINDS and landed and state.get(landed) != SystemState.CONTAINED:
-        state[landed] = SystemState.COMPROMISED
-    if e.kind == EventKind.CONTAINMENT:
-        for n in (tgt, src):
-            if n:
-                state[n] = SystemState.CONTAINED
+def _record_standing(st: NodeStates, e: Event, cmap: Mapping[str, str]) -> None:
+    """What the event says of containment: the systems it cut off, and the one it compromised."""
+    for n in event_cut_off(e):
+        st["standing"][cmap.get(n, n)].contain(_when(e))
+    landed = compromised(e.kind, *_ends(e, cmap))
+    if landed:
+        st["state"][landed] = SystemState.COMPROMISED
+        st["standing"][landed].compromise(e.occurred_at)
 
 
 def node_states(events: Sequence[Event], cmap: Mapping[str, str]) -> NodeStates:
-    """Per-system activity from events: investigations, count, last time, state."""
-    st: NodeStates = {"investigations": defaultdict(set), "count": defaultdict(int), "last": {}, "state": {}}
-    for e in sorted(events, key=lambda e: (e.occurred_at is None, _when(e), e.id)):
-        src, tgt = _ends(e, cmap)
-        for n in (src, tgt):
-            if n:
-                _record_touch(st, n, e)
-        _apply_event_state(st["state"], e, src, tgt)
+    """Per-system activity from events: investigations, count, last time, state, and containment."""
+    st: NodeStates = {
+        "investigations": defaultdict(set),
+        "count": defaultdict(int),
+        "last": {},
+        "state": {},
+        "standing": defaultdict(Standing),
+    }
+    for e in events:
+        ends = _ends(e, cmap)
+        for n in {cmap.get(i, i) for i in (*ends, *event_cut_off(e)) if i}:
+            _record_touch(st, n, e)
+        _record_standing(st, e, cmap)
     return st
+
+
+def _with_other_teams(nodes: Sequence[MapNode], st: NodeStates, elsewhere: ActivityElsewhere) -> None:
+    """Add what the other teams on a shared network know: containment that reached a system from
+    theirs, and activity they saw on a contained one since."""
+    for n in nodes:
+        if n["contained_via_cop_at"]:
+            st["standing"][n["id"]].contain(datetime.fromisoformat(n["contained_via_cop_at"].replace("Z", "+00:00")))
+    contained: defaultdict[str, list[str]] = defaultdict(list)
+    for n in nodes:
+        if n["cop_system_id"] and _standing(st, n["id"]).contained_at:
+            contained[n["cop_system_id"]].append(n["id"])
+    for cop_id, at in (elsewhere(contained) if contained else {}).items():
+        for node_id in contained[cop_id]:
+            st["standing"][node_id].compromise(at)
+
+
+def _standing(st: NodeStates, n: str) -> Standing:
+    """The system's standing, without adding one for a system no event names."""
+    return st["standing"].get(n) or Standing()
 
 
 def event_lines(events: Iterable[Event], cmap: Mapping[str, str]) -> list[dict[str, Any]]:
@@ -159,24 +184,39 @@ def _priority(st: NodeStates, ttp_lines: Sequence[Mapping[str, Any]]) -> list[st
     return list(dict.fromkeys(busy + named))
 
 
+def _state(n: MapNode, st: NodeStates, standing: Standing) -> str:
+    """Contained while that holds; a system active again since is compromised, whoever saw it."""
+    if standing.holds:
+        return SystemState.CONTAINED
+    if standing.active_again_at:
+        return SystemState.COMPROMISED
+    return st["state"].get(n["id"], SystemState.UNTOUCHED)
+
+
 def _node_out(n: MapNode, st: NodeStates) -> dict[str, Any]:
-    state = SystemState.CONTAINED if n.get("contained_via_cop") else st["state"].get(n["id"], SystemState.UNTOUCHED)
+    standing = _standing(st, n["id"])
     return {
         **n,
         "investigations": len(st["investigations"].get(n["id"], ())),
         "events": st["count"].get(n["id"], 0),
         "last_event_at": iso(st["last"].get(n["id"])),
-        "state": state,
+        "state": _state(n, st, standing),
+        "contained_at": iso(standing.contained_at),
+        "active_again_at": iso(standing.active_again_at),
     }
 
 
-def workspace_map(db: Session, p: Principal, ws_id: str, layers: Iterable[str]) -> MapOut:
-    """The live map as `p` may see it, with the line layers asked for (`events`, `ttp`)."""
+def workspace_map(
+    db: Session, p: Principal, ws_id: str, layers: Iterable[str], *, elsewhere: ActivityElsewhere
+) -> MapOut:
+    """The live map as `p` may see it, with the line layers asked for (`events`, `ttp`). `elsewhere`
+    says what the other teams saw on the contained systems they share with this one."""
     cmap = canonical_map(db, ws_id)
     events = _visible_events(db, p, ws_id)
     st = node_states(events, cmap)
     ttp_lines = map_lines(db, p, ws_id, cmap)
     ctx = context.map_context(db, ws_id, max_nodes=context.MAP_MAX_NODES, priority=_priority(st, ttp_lines))
+    _with_other_teams(ctx["nodes"], st, elsewhere)
     wanted = set(layers)
     lines: list[dict[str, Any]] = event_lines(events, cmap) if EVENTS_LAYER in wanted else []
     if TTP_LAYER in wanted:

@@ -82,7 +82,7 @@ def test_create_org_lists_what_the_kit_left_out(database, tmp_path, capsys):
 @pytest.mark.parametrize(
     ("kit", "problem"),
     [
-        (minimal_kit(kit_version=2), "The kit was made by a newer BlueMeld (kit version 2)"),
+        (minimal_kit(kit_version=3), "The kit was made by a newer BlueMeld (kit version 3)"),
         (
             minimal_kit(ttp_templates=[{"attack_id": "T1078", "fields": [{"key": "x", "kind": "telepathy"}]}]),
             "The kit's template for T1078: Field x: the kind must be one of",
