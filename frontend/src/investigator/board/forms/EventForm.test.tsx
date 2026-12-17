@@ -107,6 +107,9 @@ function timeInput(): HTMLInputElement {
   return screen.getByLabelText<HTMLInputElement>("When (UTC)");
 }
 
+/** The moment it holds (how a browser writes the value differs). */
+const when = (): string => new Date(`${timeInput().value}Z`).toISOString();
+
 function field(label: string): HTMLElement {
   return screen.getByText(label).closest<HTMLElement>(".field")!;
 }
@@ -137,6 +140,33 @@ describe("New event", () => {
     expect(screen.getByRole("combobox", { name: "Target (or the system where it happened)" })).toBeInTheDocument();
     expect(screen.getByRole("tablist", { name: "Confidence" })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Analyst description" })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["a log's time", "2026-06-15T08:41:19Z", "2026-06-15T08:41:19.000Z", "second"],
+    ["a time with an offset, in UTC", " 2026-06-15 10:41:19+02:00\n", "2026-06-15T08:41:19.000Z", "second"],
+    ["an email's date", "Mon, 15 Jun 2026 08:11:58 +0000", "2026-06-15T08:11:58.000Z", "second"],
+    ["a date alone", "2026-06-15", "2026-06-15T00:00:00.000Z", "day"],
+  ])("takes %s pasted into When (regression: a pasted time was ignored)", async (_what, text, value, precision) => {
+    routes();
+    renderForm();
+
+    await userEvent.click(timeInput());
+    await userEvent.paste(text);
+
+    expect(when()).toBe(value);
+    expect(screen.getByLabelText("Precision")).toHaveValue(precision);
+  });
+
+  it("keeps the time, and says so, when the pasted text holds none", async () => {
+    routes();
+    renderForm({ occurred_at: "2026-06-15T08:41:19Z" });
+
+    await userEvent.click(timeInput());
+    await userEvent.paste("svchost-helper.exe");
+
+    expect(when()).toBe("2026-06-15T08:41:19.000Z");
+    await waitFor(() => expect(latestToast()).toHaveTextContent("No time could be read in what you pasted"));
   });
 
   it("names the observables and principal pickers, and the evidence group, from their labels", async () => {

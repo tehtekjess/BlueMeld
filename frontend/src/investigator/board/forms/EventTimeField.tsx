@@ -1,7 +1,10 @@
 // The event form's time: when it happened (UTC), how precisely, or that the time is unknown.
-import { useId, type ReactElement } from "react";
+import { useId, type ClipboardEvent, type ReactElement } from "react";
 import { Field } from "@shared/ui/Field";
 import { fromUtcInput, toLocalInput } from "@shared/format";
+import { toast } from "@shared/toast";
+import { precisionOf } from "../tag/model";
+import { parseTimestamp } from "../tag/selection";
 import type { EventDraft } from "./eventDraft";
 
 const PRECISIONS = ["second", "minute", "hour", "day"];
@@ -22,6 +25,14 @@ export function EventTimeField({
   onUnknownTime,
 }: EventTimeFieldProps): ReactElement {
   const id = useId();
+  /** A browser's date-time input takes no pasted text, so a time copied from a log is read as the tag menu reads one. */
+  const paste = (e: ClipboardEvent): void => {
+    e.preventDefault();
+    const text = e.clipboardData.getData("text");
+    const at = parseTimestamp(text);
+    if (at) onChange({ occurred_at: at, precision: precisionOf(text) });
+    else toast("No time could be read in what you pasted");
+  };
   return (
     <Field label="When (UTC)" htmlFor={id}>
       <div className="row" style={{ gap: 6 }}>
@@ -33,6 +44,7 @@ export function EventTimeField({
           disabled={unknownTime}
           value={toLocalInput(occurredAt)}
           onChange={(e) => onChange({ occurred_at: fromUtcInput(e.target.value) })}
+          onPaste={paste}
         />
         <select
           className="select"

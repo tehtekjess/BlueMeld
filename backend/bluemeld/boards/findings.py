@@ -2,7 +2,9 @@
 
 `preview_findings` reads the text for the values and events it holds, and says of each value
 whether the board already has it, whether it names one of the team's systems, whether it is too
-common to signal anything, and whether a value like it is usually an IOC. `save_findings` then saves it all at once: the search as a query card (with the time
+common to signal anything, and whether a value like it is usually an IOC.
+
+`save_findings` then saves it all at once: the search as a query card (with the time
 span it searched and a link to it, when given), the output as an excerpt card (replying to the query)
 that becomes evidence, the chosen values tagged with that evidence, and the chosen events, each made
 from the card. A search that found nothing is a check instead (`checks`).

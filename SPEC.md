@@ -4357,7 +4357,7 @@ Every dialog closes on Escape, on a click on the backdrop, or on its × button. 
 - **New event / Edit event.**
   - Opened from: **Event** (E; the Events tab and the quick bar), **Add an event** (the Events tab's empty state and the what's-next strip), **Make event at this time** (tag menu), **Edit first** (suggestions), and **Edit** (Events tab). A new event starts as **Other**, **Medium** confidence, to the second.
   - Fields:
-    - **When (UTC)**: a date-time input with seconds, plus a **Precision** select (second, minute, hour, day). **Time unknown** disables both; an existing event without a time opens with it ticked.
+    - **When (UTC)**: a date-time input with seconds, plus a **Precision** select (second, minute, hour, day). A time pasted into it is read as the tag menu reads one (a log's `2026-10-01T14:05:09Z`, an email's date, epoch seconds), in UTC unless it says otherwise, and sets the precision (day for a date alone, else second); text with no time in it changes nothing and toasts **No time could be read in what you pasted**. **Time unknown** disables both; an existing event without a time opens with it ticked.
     - **What happened**: Delivery, Connection, Execution, Authentication, Persistence, Lateral movement, Discovery, Exfiltration, Other. Containment is not offered.
     - **Source**: system picker, placeholder **Where it came from (optional)**.
     - **Target (or the system where it happened)**: system picker, placeholder **System, hostname, or IP**.

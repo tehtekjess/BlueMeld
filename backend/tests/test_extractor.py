@@ -260,6 +260,8 @@ def test_a_mail_pasted_with_every_line_indented_keeps_its_headers_apart():
 
 
 def test_indented_lines_of_a_log_are_never_joined():
-    log = "Result: 2 hits\n  2026-09-25T09:00:00Z proxy dst=203.0.113.44\n  2026-09-25T09:01:00Z proxy dst=203.0.113.44\n"
+    lines = [f"  2026-09-25T09:0{i}:00Z proxy dst=203.0.113.44\n" for i in range(2)]
 
-    assert [e["occurred_at"] for e in suggest_events(log)] == ["2026-09-25T09:00:00Z", "2026-09-25T09:01:00Z"]
+    events = suggest_events("Result: 2 hits\n" + "".join(lines))
+
+    assert [e["occurred_at"] for e in events] == ["2026-09-25T09:00:00Z", "2026-09-25T09:01:00Z"]
