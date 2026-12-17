@@ -11,6 +11,7 @@ asked: the extractor, the classifier, and system matching (`environment.matching
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from typing import Final
 
 from sqlalchemy import select
@@ -18,7 +19,9 @@ from sqlalchemy.orm import Session
 
 from ..core.models import Organization, Workspace
 from ..core.request_errors import InputError
-from .taxonomy import LABEL_SEP
+from .constants import BuiltinType
+from .taxonomy import LABEL_SEP, is_internal_name
+from .urls import USER_SEP, url_host
 
 SETTING: Final = "internal_domains"
 MAX_INTERNAL_DOMAINS: Final = 50
@@ -50,6 +53,21 @@ def clean_internal_domains(value: object) -> list[str]:
     if len(out) > MAX_INTERNAL_DOMAINS:
         raise InternalDomainsError(f"Name at most {MAX_INTERNAL_DOMAINS} internal domains")
     return out
+
+
+def is_own_name(type_: str, value: str, internal_domains: Sequence[str]) -> bool:
+    """Whether a value is the organization's own by its name: an email address at, a URL on, or a
+    domain that is, one of its internal domains or a name under one or under an internal TLD. Any
+    other type has no name to tell by."""
+    if type_ == BuiltinType.EMAIL:
+        name = value.rpartition(USER_SEP)[2].lower()
+    elif type_ == BuiltinType.URL:
+        name = url_host(value)
+    elif type_ == BuiltinType.DOMAIN:
+        name = value.lower()
+    else:
+        return False
+    return name in internal_domains or is_internal_name(name, internal_domains)
 
 
 def org_internal_domains(org: Organization | None) -> tuple[str, ...]:

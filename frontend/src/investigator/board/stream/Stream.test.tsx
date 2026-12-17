@@ -949,3 +949,40 @@ describe("Stream: the chip-row hint", () => {
     expect(hint()).toBeNull();
   });
 });
+
+describe("Stream: a value only the card's event names", () => {
+  const known = observables.find((o) => !eventCard.chips.some((c) => c.value === o.value))!;
+  const named = { observable_id: known.id, type: known.type, subtype: known.subtype, value: known.value, ioc: "no" };
+  const withValue = events.map((e) => (e.id === eventCard.event_id ? { ...e, observables: [named] } : e));
+  const chip = () => within(cardEl(eventCard.id)).getByText(known.value, { selector: ".chip *" }).closest("button")!;
+
+  it("opens the tag menu as tagged", async () => {
+    await open([eventCard], { extra: { "GET /investigations/:id/events": withValue } });
+
+    await waitFor(() => expect(chip()).toHaveClass("confirmed"));
+    fireEvent.click(chip());
+
+    const menu = await screen.findByRole("dialog", { name: "Tag as an observable" });
+    expect(within(menu).getByRole("option", { name: /Remove from this investigation/ })).toBeInTheDocument();
+  });
+
+  it("is tagged again by its value alone, once it was taken off the board", async () => {
+    const others = observables.filter((o) => o.id !== known.id);
+    const api = await open([eventCard], {
+      extra: {
+        "GET /investigations/:id/events": withValue,
+        "GET /investigations/:id/observables": others,
+        "POST /investigations/:id/observables": known,
+      },
+    });
+
+    await waitFor(() => expect(chip()).not.toHaveClass("confirmed"));
+    fireEvent.click(chip());
+    fireEvent.keyDown(await screen.findByRole("dialog", { name: "Tag as an observable" }), { key: "Enter" });
+
+    await waitFor(() => expect(api.called(`POST /investigations/${inv.id}/observables`)).toHaveLength(1));
+    const [sent] = api.called(`POST /investigations/${inv.id}/observables`);
+    expect(sent!.body).toMatchObject({ type: known.type, value: known.value });
+    expect(sent!.body).not.toHaveProperty("card_id");
+  });
+});

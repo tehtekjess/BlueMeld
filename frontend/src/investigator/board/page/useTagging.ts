@@ -1,5 +1,6 @@
 // Opening the tag menu: on a selection (I, Alt+T, the floating pill), on a chip, or on a value box.
 import { useEffect, useState, type RefObject } from "react";
+import { hasSpan } from "@shared/board/chips";
 import { toast } from "@shared/toast";
 import type { Card, Chip } from "@shared/types";
 import type { TagRect, TagRequest } from "../ctx";
@@ -54,8 +55,10 @@ function focusedTextField(): HTMLTextAreaElement | HTMLInputElement | null {
   return null;
 }
 
-/** The tag request for a chip: its span in the card when the card's text still holds it. */
+/** The tag request for a chip: its span in the card when the card's text still holds it, or the value alone when only
+ * the card's event names it. */
 function chipRequest(card: Card, chip: Chip, anchor: HTMLElement): TagRequest {
+  if (!hasSpan(chip)) return { text: chip.value, rect: rectOf(anchor), chip };
   const text = card.body.slice(chip.start, chip.end);
   const inBody = chip.start <= card.body.length;
   return {

@@ -212,3 +212,54 @@ def test_a_pasted_email_is_one_delivery_event():
         "Date: 2026-09-25T08:41:12Z\nFrom: ap@invoice-settlement.example\nTo: r.chen@corp.example\n", set()
     )
     assert no_relay[0]["source"] == {"type": "domain", "value": "invoice-settlement.example"}
+
+
+FOLDED_MAIL = (
+    "Received: from mx3.invoice-settlement.example\n"
+    " ([198.51.100.7]) by MAIL-01 with ESMTPS id 4F2A9C\n"
+    "\tfor <r.chen@corp.example>; Thu, 25 Sep 2026 08:41:10 +0000\n"
+    "Date: Thu, 25 Sep 2026 08:41:04 +0000\n"
+    "From: Accounts <ap@invoice-settlement.example>\n"
+    "To: r.chen@corp.example\n"
+    "Subject: Remittance advice\n"
+    " 88213\n"
+    "\n"
+)
+
+
+@pytest.mark.regression
+def test_a_mail_header_folded_over_several_lines_is_part_of_the_one_delivery():
+    """Regression: the folded end of a Received header, which carries its time, was suggested as an event of its own."""
+    [delivery] = suggest_events(FOLDED_MAIL + "Please review the advice.\n")
+
+    assert (delivery["kind"], delivery["occurred_at"]) == ("delivery", "2026-09-25T08:41:10Z")
+    assert delivery["source"] == {"type": "ip", "value": "198.51.100.7"}
+    assert '"Remittance advice 88213"' in delivery["description_analyst"]
+    assert delivery["line_start"] == 0
+
+
+def test_an_indented_log_line_in_a_mails_text_is_still_an_event():
+    """Folding is a header's, and the headers end at the first blank line."""
+    mail = FOLDED_MAIL + "The proxy has it: see below\n  2026-09-25T09:00:00Z proxy src=WKS-FIN-07 dst=203.0.113.44\n"
+
+    events = suggest_events(mail)
+
+    assert [(e["kind"], e["occurred_at"]) for e in events] == [
+        ("delivery", "2026-09-25T08:41:10Z"),
+        ("connection", "2026-09-25T09:00:00Z"),
+    ]
+    assert mail[events[1]["line_start"] :].startswith("  2026-09-25T09:00:00Z")
+
+
+def test_a_mail_pasted_with_every_line_indented_keeps_its_headers_apart():
+    mail = "  From: ap@invoices.example\n  To: r.chen@corp.example\n  Date: Thu, 25 Sep 2026 08:41:12 +0000\n"
+
+    [delivery] = suggest_events(mail)
+
+    assert delivery["description_analyst"] == "Email from ap@invoices.example to r.chen@corp.example"
+
+
+def test_indented_lines_of_a_log_are_never_joined():
+    log = "Result: 2 hits\n  2026-09-25T09:00:00Z proxy dst=203.0.113.44\n  2026-09-25T09:01:00Z proxy dst=203.0.113.44\n"
+
+    assert [e["occurred_at"] for e in suggest_events(log)] == ["2026-09-25T09:00:00Z", "2026-09-25T09:01:00Z"]

@@ -74,6 +74,7 @@ export function StreamItem(props: StreamItemProps): ReactElement {
         card={c}
         labels={env.b.labels}
         event={c.event_id ? lookups.events.get(c.event_id) : null}
+        onBoard={lookups.values}
         onChip={(chip, anchor) => props.onChip(c, chip, anchor)}
         chipsDisabled={!env.edit}
         chipHint={props.chipHint}

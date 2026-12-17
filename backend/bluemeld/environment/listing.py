@@ -11,7 +11,7 @@ a few queries for all of them, rather than `systems.find_system` once per value.
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping, Sequence, Set
 from datetime import datetime
 from typing import Final, NamedTuple
 
@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from ..observables.internal_names import workspace_internal_domains
 from ..observables.models import Observable
 from .matching import NAME_TYPES, system_names
-from .models import System, SystemIdentifier
+from .models import Band, System, SystemIdentifier
 from .short_names import fqdn_systems
 from .systems import IDENTIFIER_ORDER, MAX_LISTED_SYSTEMS, canonical_map
 
@@ -107,27 +107,51 @@ def identifier_refs(db: Session, system_ids: list[str]) -> dict[str, list[Identi
 
 
 def known_system_names(db: Session, ws_id: str, pairs: Iterable[tuple[str, str]]) -> set[tuple[str, str]]:
-    """Which of the (type, value) pairs name a system in this workspace, as `systems.find_system`
-    finds one: by an identifier, or, for a short name, by the one internal FQDN that starts with it."""
+    """Which of the (type, value) pairs name one of the team's own systems: one in blue space, found
+    as `systems.find_system` finds it, by an identifier, or, for a short name, by the one internal
+    FQDN that starts with it. An address or a site outside the network is on the map once a board
+    names it, so a system in grey or red space is not one the team knows as its own."""
     internal = workspace_internal_domains(db, ws_id)
     wanted = {pair: system_names(*pair, internal) for pair in pairs}
-    known = _known_by_identifier(db, ws_id, wanted)
-    shorts = [(t, v) for (t, v) in wanted if t in NAME_TYPES and (t, v) not in known]
+    named = _systems_by_identifier(db, ws_id, wanted)
+    shorts = [(t, v) for (t, v) in wanted if t in NAME_TYPES and (t, v) not in named]
     by_fqdn = fqdn_systems(db, ws_id, [v for _, v in shorts], internal)
-    return known | {(t, v) for (t, v) in shorts if len(by_fqdn.get(v.upper(), ())) == 1}
+    for t, v in shorts:
+        ids = by_fqdn.get(v.upper(), set())
+        if len(ids) == 1:
+            named[(t, v)] = ids
+    blue = _blue_systems(db, ws_id, {i for ids in named.values() for i in ids})
+    return {pair for pair, ids in named.items() if ids & blue}
 
 
-def _known_by_identifier(
-    db: Session, ws_id: str, wanted: dict[tuple[str, str], list[tuple[str, str]]]
-) -> set[tuple[str, str]]:
-    """The pairs one of whose identifiers (`matching.system_names`) a system has; one query."""
+def _systems_by_identifier(
+    db: Session, ws_id: str, wanted: Mapping[tuple[str, str], Sequence[tuple[str, str]]]
+) -> dict[tuple[str, str], Set[str]]:
+    """The systems that have one of a pair's identifiers (`matching.system_names`), for the pairs
+    that have any; one query."""
     names = {name for variants in wanted.values() for name in variants}
     if not names:
+        return {}
+    by_name = {
+        (type_, value): system_id
+        for type_, value, system_id in db.execute(
+            select(Observable.type, Observable.value, SystemIdentifier.system_id)
+            .join(SystemIdentifier, SystemIdentifier.observable_id == Observable.id)
+            .where(Observable.workspace_id == ws_id, Observable.value.in_({v for _, v in names}))
+        ).tuples()
+    }
+    found = {pair: {by_name[n] for n in variants if n in by_name} for pair, variants in wanted.items()}
+    return {pair: ids for pair, ids in found.items() if ids}
+
+
+def _blue_systems(db: Session, ws_id: str, system_ids: Set[str]) -> set[str]:
+    """The systems among these that are in blue space; a merged one is where its survivor is."""
+    if not system_ids:
         return set()
-    rows = db.execute(
-        select(Observable.type, Observable.value)
-        .join(SystemIdentifier, SystemIdentifier.observable_id == Observable.id)
-        .where(Observable.workspace_id == ws_id, Observable.value.in_({v for _, v in names}))
-    ).tuples()
-    found = names.intersection(rows)
-    return {pair for pair, variants in wanted.items() if found.intersection(variants)}
+    survivors = canonical_map(db, ws_id)
+    blue = set(
+        db.scalars(
+            select(System.id).where(System.id.in_({survivors[i] for i in system_ids}), System.band == Band.BLUE)
+        ).all()
+    )
+    return {i for i in system_ids if survivors[i] in blue}

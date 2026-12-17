@@ -9,7 +9,7 @@ import { Avatar } from "../ui/Avatar";
 import { cx } from "../ui/cx";
 import { metaSuggestion } from "./cardMeta";
 import { CheckDetails } from "./CheckDetails";
-import type { ChipHandler } from "./chips";
+import { cardChips, type ChipHandler } from "./chips";
 import { ChipRow } from "./ChipRow";
 import { ChipText } from "./ChipText";
 import type { CoachLinks } from "./coachLinks";
@@ -36,6 +36,8 @@ export interface CardViewProps {
   card: Card;
   labels: Record<string, string>;
   event?: TimelineEvent | null;
+  /** The ids of the values tagged on the board, when the view knows them: an event's value that isn't one is untagged. */
+  onBoard?: ReadonlySet<string>;
   onChip?: ChipHandler;
   chipsDisabled?: boolean;
   /** How to tag a value, shown after the chips when some are untagged. */
@@ -182,6 +184,11 @@ function CoachReasons({ reasons }: { reasons: readonly string[] }): ReactElement
   );
 }
 
+/** The event an event card shows; null for any other card, and until the event is loaded. */
+function shownEvent({ card, event }: Pick<CardViewProps, "card" | "event">): TimelineEvent | null {
+  return card.kind === "event" ? (event ?? null) : null;
+}
+
 /** The card's own content: its event, its text with chips, its image or file, a check's or a query's details. */
 function CardContent({
   card,
@@ -189,11 +196,11 @@ function CardContent({
   onChip,
   coachLinks,
 }: Pick<CardViewProps, "card" | "event" | "onChip" | "coachLinks">): ReactElement {
-  const shownEvent = card.kind === "event" ? event : null;
+  const ev = shownEvent({ card, event });
   return (
     <>
-      {shownEvent ? <EventSummary ev={shownEvent} /> : null}
-      {card.body && !shownEvent && <CardText card={card} onChip={onChip} coachLinks={coachLinks} />}
+      {ev ? <EventSummary ev={ev} valuesBelow /> : null}
+      {card.body && !ev && <CardText card={card} onChip={onChip} coachLinks={coachLinks} />}
       <EvidenceMedia evidence={card.evidence} />
       <KindDetails card={card} />
     </>
@@ -229,9 +236,11 @@ function cardClass(card: Card, selected: boolean | undefined): string {
 }
 
 /** The chip row under the text: not while editing, and not on the coach's cards. */
-function CardChips({ card, editing, onChip, chipsDisabled, chipHint }: CardViewProps): ReactElement | null {
-  if (editing || !card.chips.length || card.kind === "coach") return null;
-  return <ChipRow chips={card.chips} onChip={onChip} disabled={chipsDisabled} hint={chipHint} />;
+function CardChips(props: CardViewProps): ReactElement | null {
+  const { card, editing, onChip, chipsDisabled, chipHint } = props;
+  if (editing || card.kind === "coach") return null;
+  const chips = cardChips(card, shownEvent(props), props.onBoard);
+  return <ChipRow chips={chips} onChip={onChip} disabled={chipsDisabled} hint={chipHint} />;
 }
 
 /** A board card. A system card renders as a one-line notice instead. */

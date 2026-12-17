@@ -4,7 +4,7 @@ import { CardView } from "./CardView";
 import cards from "../../test/fixtures/api/investigation-cards.json";
 import events from "../../test/fixtures/api/investigation-events.json";
 import board from "../../test/fixtures/api/investigation.json";
-import type { Card, Evidence, Suggestion, TimelineEvent } from "../types";
+import type { Card, Evidence, ObservableRef, Suggestion, TimelineEvent } from "../types";
 import { evidenceDownloadUrl, evidenceUrl } from "./evidence";
 
 const recorded = cards as unknown as Card[];
@@ -486,5 +486,49 @@ describe("system cards", () => {
 
     expect(document.querySelector(".sysline")!.className.trim()).toBe("sysline");
     expect(document.querySelector(".sys-dot")).toBeInTheDocument();
+  });
+});
+
+describe("an event card's values", () => {
+  const inText = eventCard.chips[0]!;
+  const named: ObservableRef = {
+    observable_id: "obs_hash",
+    type: "hash",
+    subtype: "sha256",
+    value: "a77ed3139149a9357b57fe20f9533789f82571d7b18eb87df52c231703025207",
+    ioc: "yes",
+  };
+  const both: TimelineEvent = {
+    ...event,
+    observables: [{ ...named, ...inText, observable_id: inText.observable_id!, ioc: "no" }, named],
+  };
+  const value = (text: string) => screen.getByText(text, { selector: "button *" }).closest("button")!;
+
+  it("lists each once: those in its text, then the others its event names (regression: two lists)", () => {
+    render(<CardView card={eventCard} labels={labels} event={both} />);
+
+    const row = document.querySelectorAll(".chip-row button .ellipsis");
+    expect([...row].map((x) => x.textContent)).toEqual([...new Set(eventCard.chips.map((c) => c.value)), named.value]);
+    expect(document.querySelector(".obs-pill")).toBeNull();
+    expect(value(named.value)).toHaveClass("confirmed", "ioc");
+  });
+
+  it("shows one that was taken off the board as untagged, to be tagged again", () => {
+    const onChip = vi.fn();
+    render(<CardView card={eventCard} labels={labels} event={both} onBoard={new Set()} onChip={onChip} />);
+
+    expect(value(named.value)).not.toHaveClass("confirmed");
+    fireEvent.click(value(named.value));
+
+    expect(onChip).toHaveBeenCalledWith(
+      expect.objectContaining({ value: named.value, confirmed: false, observable_id: null, ioc: null }),
+      value(named.value),
+    );
+  });
+
+  it("shows them for an event whose text holds none", () => {
+    render(<CardView card={{ ...eventCard, chips: [] }} labels={labels} event={{ ...both, observables: [named] }} />);
+
+    expect(value(named.value)).toBeInTheDocument();
   });
 });

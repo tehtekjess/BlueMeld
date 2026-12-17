@@ -50,7 +50,7 @@ export const WORK_ENTRIES = {
     term: "Event",
     short: "One thing that happened at a known time, such as a sign-in, a connection or a program starting.",
     long:
-      "An event has a time, a kind, the system it came from and the system it reached, and the evidence that shows " +
+      "An event says what happened and when, which system it came from, which one it reached, and what evidence shows " +
       "it. Events make up the board's timeline and play back on the network map. An event only records what " +
       "happened: a TTP report says which technique it was.",
   }),

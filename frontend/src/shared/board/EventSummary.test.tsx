@@ -144,6 +144,13 @@ describe("EventSummary", () => {
     expect(screen.getByText(observable.value)).toBeInTheDocument();
   });
 
+  it("leaves the observables to the card that lists them below it", () => {
+    render(<EventSummary ev={{ ...between, observables: [observable] }} valuesBelow />);
+
+    expect(document.querySelector(".event-desc")).toBeInTheDocument();
+    expect(screen.queryByText(observable.value)).not.toBeInTheDocument();
+  });
+
   it("shows only the main description when compact", () => {
     render(<EventSummary ev={{ ...between, observables: [observable] }} compact />);
 

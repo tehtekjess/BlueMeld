@@ -7,7 +7,7 @@ Suggestions are only proposals: the team turns one into an event with one click.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final
 
@@ -100,6 +100,7 @@ _RECLASSIFIABLE: Final = frozenset({EventKind.EXECUTION, EventKind.PERSISTENCE, 
 _ON_ONE_MACHINE: Final = frozenset({EventKind.EXECUTION, EventKind.PERSISTENCE, EventKind.DISCOVERY})
 
 RE_HEADER = re.compile(r"^([A-Za-z][A-Za-z-]{0,40}):[ \t]*(.*)$")
+FOLD_CHARS: Final = " \t"  # a header's line that starts with one carries on the line before it
 RE_RELAY_IP = re.compile(r"(?:\[|\(|\bip\s*=\s*|X-Originating-IP:\s*\[?)([0-9]{1,3}(?:\.[0-9]{1,3}){3})", re.I)
 RE_HTTP_HOST_FIELD = re.compile(r"\b(?:host|sni|server_name|query)\s*[=:]", re.I)
 # Where a relay's address is found, the first valid one wins: the header value as it is read.
@@ -170,11 +171,31 @@ def _observable_refs(found: list[Found]) -> list[ObservableRef]:
 # ---- a pasted email -----------------------------------------------------------------------
 
 
-def _email_headers(text: str) -> dict[str, list[str]] | None:
-    """The header block of a pasted email (From: plus To: or Subject:), or None."""
+def _email_lines(text: str) -> list[tuple[int, str]]:
+    """The lines of a pasted email, stripped, each with the offset it starts at. In its header block,
+    which ends at the first blank line after a header, a header folded over several lines (the later
+    ones start with a space or a tab, RFC 5322) is one line."""
+    lines: list[tuple[int, str]] = []
+    in_headers = False
+    offset = 0
+    for raw in text.splitlines(keepends=True):
+        line = raw.strip()
+        is_header = bool(RE_HEADER.match(line))
+        if in_headers and line and not is_header and raw[0] in FOLD_CHARS:
+            at, header = lines[-1]
+            lines[-1] = (at, f"{header} {line}")
+        else:
+            in_headers = is_header or (in_headers and bool(line))
+            lines.append((offset, line))
+        offset += len(raw)
+    return lines
+
+
+def _email_headers(lines: Iterable[tuple[int, str]]) -> dict[str, list[str]] | None:
+    """The header lines of a pasted email (From: plus To: or Subject:), or None."""
     headers: dict[str, list[str]] = {}
-    for line in text.splitlines():
-        m = RE_HEADER.match(line.strip())
+    for _, line in lines:
+        m = RE_HEADER.match(line)
         if m:
             headers.setdefault(m.group(1).lower(), []).append(m.group(2))
     if headers.get("from") and (headers.get("to") or headers.get("subject")):
@@ -356,10 +377,11 @@ def _line_events(text: str, names: _Names, default_year: int | None, limit: int)
     """One event per timestamped line, the header lines of a pasted email being its one delivery,
     and a pasted table's rows read by their columns."""
     suggestions: list[EventSuggestion] = []
-    headers = _email_headers(text)
+    email_lines = _email_lines(text)
+    headers = _email_headers(email_lines)
     email_done = False
     grid = {row.offset: row.as_fields() for row in grid_rows(text)}
-    for offset, line in _lines(text):
+    for offset, line in email_lines if headers else _lines(text):
         if len(suggestions) >= limit:
             break
         times = extract_times(line, default_year)

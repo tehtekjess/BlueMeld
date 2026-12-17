@@ -10,6 +10,8 @@ export interface StreamLookups {
   events: Map<string, TimelineEvent>;
   ttps: Map<string, TTPReportRow>;
   cards: Map<string, Card>;
+  /** The ids of the values tagged on the board; undefined until they load. */
+  values: ReadonlySet<string> | undefined;
   /** The board's TTP reports as loaded: a report missing from `ttps` may only not have loaded yet. */
   ttpReports: QueryLike<TTPReportRow[]>;
   /** What a coach answer may open on the board, but how (the board's `reveal`). */
@@ -85,6 +87,7 @@ export function useStreamLookups({
   const events = useMemo(() => byId(eventsQ.data), [eventsQ.data]);
   const ttps = useMemo(() => byId(ttpsQ.data), [ttpsQ.data]);
   const cardMap = useMemo(() => byId(cards), [cards]);
+  const values = useMemo(() => valuesQ.data && new Set(valuesQ.data.map((o) => o.id)), [valuesQ.data]);
   // The pattern holds every name on the board, so it is built only when the values or the reports change, not on
   // every card posted.
   const names = useMemo(() => coachNames({ values: valuesQ.data, reports: ttpsQ.data }), [valuesQ.data, ttpsQ.data]);
@@ -93,5 +96,5 @@ export function useStreamLookups({
     [cards, eventsQ.data, evidenceQ.data],
   );
   const coach = useMemo(() => ({ ...ids, ...names }), [ids, names]);
-  return { systems, events, ttps, cards: cardMap, ttpReports: ttpsQ, coach };
+  return { systems, events, ttps, cards: cardMap, values, ttpReports: ttpsQ, coach };
 }

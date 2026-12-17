@@ -177,6 +177,54 @@ def test_preview_hints_which_values_are_usually_iocs(org, board):
     assert _value(out, "WKS-OPS-11")["ioc_candidate"] is False
 
 
+@pytest.mark.regression
+def test_preview_calls_only_the_teams_own_systems_known(org, board):
+    """Regression: the attacker's address read as a known system, because another board had named it."""
+    org.lead.ok(
+        "post",
+        f"/v1/investigations/{board}/events",
+        json={
+            "occurred_at": "2026-10-01T10:00:00Z",
+            "kind": "connection",
+            "source": {"type": "host", "value": "WKS-OPS-11"},
+            "target": {"type": "ip", "value": "198.51.100.140"},
+            "description_analyst": "beacon",
+        },
+    )
+    systems = {s["label"]: s["band"] for s in org.lead.ok("get", f"/v1/workspaces/{org.ws_id}/systems")}
+    assert systems == {"WKS-OPS-11": "blue", "198.51.100.140": "grey"}
+
+    out = _preview(org, board, LOG)
+
+    assert _value(out, "WKS-OPS-11")["known_system"] is True
+    assert _value(out, "198.51.100.140")["known_system"] is False
+
+
+def test_preview_knows_a_merged_system_by_where_it_is_now(org, board):
+    """The address belongs to a system in blue space once the two are merged."""
+    url = f"/v1/workspaces/{org.ws_id}/systems"
+    host = org.lead.ok("post", url, json={"identifiers": [{"type": "host", "value": "VPN-GW"}]})
+    address = org.lead.ok("post", url, json={"identifiers": [{"type": "ip", "value": "198.51.100.140"}]})
+    org.lead.ok("post", f"/v1/systems/{host['id']}/merge", json={"system_ids": [address["id"]]})
+
+    assert _value(_preview(org, board, LOG), "198.51.100.140")["known_system"] is True
+
+
+@pytest.mark.regression
+def test_preview_does_not_hint_that_the_organizations_own_names_are_iocs(org, board):
+    """Regression: the address of the person who got the mail read as "usually an IOC"."""
+    org.admin.ok("put", "/v1/admin/organization", json={"settings": {"internal_domains": ["corp.example"]}})
+    text = f"{EMAIL}Reply to it@help.corp.example or https://portal.corp.example/help, not pay@notcorp.example\n"
+
+    out = _preview(org, board, text)
+
+    hinted = {o["value"] for o in out["observables"] if o["ioc_candidate"]}
+    own = {"r.lopez@corp.example", "it@help.corp.example", "https://portal.corp.example/help"}
+    assert own <= {o["value"] for o in out["observables"]}
+    assert not own & hinted
+    assert {"billing@invoices.example", "https://invoices.example/pay", "pay@notcorp.example"} <= hinted
+
+
 def test_preview_of_an_email_is_one_delivery_captioned_by_its_subject(org, board):
     out = _preview(org, board, EMAIL, source="Email")
 

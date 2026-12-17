@@ -1,8 +1,8 @@
 """Add findings: what a search or a tool found, pasted with where it came from.
 
 `preview_findings` reads the text for the values and events it holds, and says of each value
-whether the board already has it, whether it names a known system, and whether it is too common to
-signal anything. `save_findings` then saves it all at once: the search as a query card (with the time
+whether the board already has it, whether it names one of the team's systems, whether it is too
+common to signal anything, and whether a value like it is usually an IOC. `save_findings` then saves it all at once: the search as a query card (with the time
 span it searched and a link to it, when given), the output as an excerpt card (replying to the query)
 that becomes evidence, the chosen values tagged with that evidence, and the chosen events, each made
 from the card. A search that found nothing is a check instead (`checks`).
@@ -31,6 +31,7 @@ from ..core.principal import Principal
 from ..core.request_errors import InputError
 from ..environment.listing import known_system_names
 from ..observables import taxonomy as tx
+from ..observables.internal_names import is_own_name
 from ..observables.models import InvestigationObservable, Observable
 from ..serialize import iso
 from .adjacency import workspace_noise
@@ -75,9 +76,9 @@ class PreviewValue(TypedDict):
     subtype: str | None
     value: str
     on_board: bool  # the board has confirmed it already
-    known_system: bool  # it names a system in the workspace (a known host, address or domain)
+    known_system: bool  # it names one of the team's own systems, one in blue space
     common: bool  # marked common, or on so many boards that it signals nothing (adjacency noise)
-    ioc_candidate: bool  # the taxonomy's hint that a value of this kind is usually an IOC
+    ioc_candidate: bool  # a value of this kind is usually an IOC, and this one is not the organization's own
 
 
 class FindingsPreview(TypedDict):
@@ -136,7 +137,7 @@ def preview_findings(db: Session, inv: Investigation, text: str, *, source: str 
     events = suggest_events(text, names.hosts, limit=MAX_FINDING_EVENTS, internal_domains=names.internal_domains)
     evidence_type = _evidence_type(text)
     return {
-        "observables": _described(db, inv, values),
+        "observables": _described(db, inv, values, names.internal_domains),
         "events": events,
         "evidence_type": evidence_type,
         "caption": guess_caption(text, evidence_type, [e["occurred_at"] for e in events], source=source),
@@ -148,8 +149,10 @@ def _evidence_type(text: str) -> str:
     return guess_evidence_type(None, TEXT_MIME, text, CardKind.EXCERPT)
 
 
-def _described(db: Session, inv: Investigation, values: Sequence[tuple[str, str | None, str]]) -> list[PreviewValue]:
-    """Each value, with whether the board has it, it names a known system, and it is common."""
+def _described(
+    db: Session, inv: Investigation, values: Sequence[tuple[str, str | None, str]], internal_domains: Sequence[str]
+) -> list[PreviewValue]:
+    """Each value, with what the board and the workspace know of it (`PreviewValue`)."""
     pairs = [(t, v) for t, _, v in values]
     rows = _workspace_observables(db, inv.workspace_id, pairs)
     on_board = _on_board(db, inv, [o.id for o in rows.values()])
@@ -166,7 +169,7 @@ def _described(db: Session, inv: Investigation, values: Sequence[tuple[str, str 
                 "on_board": o is not None and o.id in on_board,
                 "known_system": (t, v) in systems,
                 "common": o is not None and (o.common or o.id in noise),
-                "ioc_candidate": tx.ioc_candidate(t, v),
+                "ioc_candidate": tx.ioc_candidate(t, v) and not is_own_name(t, v, internal_domains),
             }
         )
     return out

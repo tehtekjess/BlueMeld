@@ -16,6 +16,8 @@ const HOST_LOCAL: ReadonlySet<string> = new Set(["execution", "persistence", "di
 export interface EventSummaryProps {
   ev: TimelineEvent;
   compact?: boolean;
+  /** The event's card lists its values under the summary, so the summary doesn't. */
+  valuesBelow?: boolean;
   /** Management and TTP views lead with the management description. */
   audience?: "team" | "management";
   onSystem?: (systemId: string) => void;
@@ -115,7 +117,12 @@ function TopLine({ ev, onSystem }: { ev: TimelineEvent; onSystem: OnSystem }): R
 }
 
 /** The descriptions and observables under the route; a compact summary shows the main one only. */
-function Details({ ev, compact, mgmt }: { ev: TimelineEvent; compact?: boolean; mgmt: boolean }): ReactElement {
+function Details({
+  ev,
+  compact,
+  valuesBelow,
+  mgmt,
+}: Pick<EventSummaryProps, "ev" | "compact" | "valuesBelow"> & { mgmt: boolean }): ReactElement {
   const main = mgmt ? ev.description_management || ev.description_analyst : ev.description_analyst;
   return (
     <>
@@ -125,7 +132,7 @@ function Details({ ev, compact, mgmt }: { ev: TimelineEvent; compact?: boolean; 
           <span className="label">For management</span> {ev.description_management}
         </div>
       )}
-      {!compact && ev.observables.length > 0 && (
+      {!compact && !valuesBelow && ev.observables.length > 0 && (
         <div className="event-obs">
           {ev.observables.map((o) => (
             <ObservablePill key={o.observable_id} o={o} />
@@ -136,11 +143,12 @@ function Details({ ev, compact, mgmt }: { ev: TimelineEvent; compact?: boolean; 
   );
 }
 
-export function EventSummary({ ev, compact, audience = "team", onSystem }: EventSummaryProps): ReactElement {
+export function EventSummary(props: EventSummaryProps): ReactElement {
+  const { ev, compact, valuesBelow, audience = "team", onSystem } = props;
   return (
     <div className={cx("event-sum", compact && "compact")}>
       <TopLine ev={ev} onSystem={onSystem} />
-      <Details ev={ev} compact={compact} mgmt={audience === "management"} />
+      <Details ev={ev} compact={compact} valuesBelow={valuesBelow} mgmt={audience === "management"} />
     </div>
   );
 }
