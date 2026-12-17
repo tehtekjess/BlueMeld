@@ -1,7 +1,7 @@
 """Which identifiers a value names a system by (SPEC 4.5): a URL by its host part, a host name and a
 domain by each other, a machine's FQDN also by its short name, and a range of addresses by none.
 
-`systems.find_system` looks one value's candidates up, and `listing.known_system_names` many values'
+`systems.find_system` looks one value's candidates up, and `known_systems.known_system_names` many values'
 at once; `short_names` matches the other way, a short name to the system an internal FQDN names.
 """
 

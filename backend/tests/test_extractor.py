@@ -238,12 +238,11 @@ def test_a_mail_header_folded_over_several_lines_is_part_of_the_one_delivery():
     assert delivery["line_start"] == 0
 
 
-@pytest.mark.parametrize("before", ["\n", ""], ids=["after-a-blank-line", "right-under-the-headers"])
-def test_an_indented_log_line_in_a_mails_text_is_still_an_event(before):
-    """Folding is a header's, and the headers end at a blank line or at the first line that is none."""
-    text = "The proxy has it:\n" if before else "See the proxy\n"
+@pytest.mark.parametrize("text", ["\nThe proxy has it\n", "See the proxy\n", "\nLogs:\n"])
+def test_an_indented_log_line_in_a_mails_text_is_still_an_event(text):
+    """Only a header's own lines are folded into it: not what follows the mail's text, nor a `Logs:` in it."""
     log = "  2026-09-25T09:00:00Z proxy src=WKS-FIN-07 dst=203.0.113.44\n"
-    mail = FOLDED_MAIL.rstrip("\n") + "\n" + before + text + log
+    mail = FOLDED_MAIL.rstrip("\n") + "\n" + text + log
 
     events = suggest_events(mail)
 

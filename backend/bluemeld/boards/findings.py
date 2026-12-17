@@ -31,7 +31,7 @@ from typing_extensions import TypedDict
 
 from ..core.principal import Principal
 from ..core.request_errors import InputError
-from ..environment.listing import known_system_names
+from ..environment.known_systems import known_system_names
 from ..observables import taxonomy as tx
 from ..observables.internal_names import is_own_name
 from ..observables.models import InvestigationObservable, Observable
