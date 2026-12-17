@@ -637,7 +637,7 @@ Being carried out is not proof that it worked: the event says what was done, and
 
 **No self-approval.** Whoever raised a request, or resubmitted it since (and so wrote what it now asks for), may not endorse, return, decline, approve or deny it (409 "Someone else must decide on a request you raised"): a person who is on the team and also in the {intel_cell} or Management (rights are a union, 1.1) still needs someone else. The {intel_cell}'s and Management's cards show such a person "You raised this request: someone else decides on it." in place of the buttons. An organization may allow it (`allow_self_approval`, 3; `/v1/me` carries it as `org.allow_self_approval`); then each endorsement or approval of one's own request is audited as `action_request.self_approved` with the decision.
 
-<!-- src: backend/bluemeld/actions/service.py, backend/bluemeld/actions/decisions.py, backend/bluemeld/actions/authority.py, backend/bluemeld/actions/access.py (approves_in_fast_lane), backend/bluemeld/actions/models.py (cited_for_management), backend/bluemeld/actions/execution.py, backend/bluemeld/actions/trail.py, backend/bluemeld/actions/routes/requests.py -->
+<!-- src: backend/bluemeld/actions/service.py, backend/bluemeld/actions/decisions.py, backend/bluemeld/actions/authority.py, backend/bluemeld/actions/access.py (approves_in_fast_lane), backend/bluemeld/actions/models.py (cited_for_management), backend/bluemeld/actions/execution.py, backend/bluemeld/actions/effects.py, backend/bluemeld/actions/trail.py, backend/bluemeld/actions/routes/requests.py -->
 
 ### 2.10 Ask-Gold (assistance) request
 

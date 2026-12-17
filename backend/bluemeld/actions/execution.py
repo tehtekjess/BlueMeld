@@ -17,16 +17,13 @@ from ..cop.propagation import propagate_containment
 from ..core.audit import audit
 from ..core.locks import lock_and_reload
 from ..core.principal import Principal
-from ..core.wording import plural
 from ..db import utcnow
-from ..environment import systems as sys_service
-from ..environment.containment import systems_in_range
-from ..environment.matching import names_a_range
 from ..observables.constants import PRINCIPAL_TYPES
 from ..observables.models import Observable
 from ..realtime import publish
 from ..serialize import iso
 from . import trail
+from .effects import cut_off_by, target_system
 from .models import ActionRequest, ActionStatus, ActionType
 
 
@@ -87,8 +84,8 @@ def _contain(
     program), with the systems the action cut off, and carry those to the same systems in other
     workspaces."""
     o = db.get(Observable, ar.target_observable_id) if ar.target_observable_id else None
-    sys_id = _target_system(db, inv, ar, at=at, observable=o)
-    cut_off, in_words = _cut_off(db, inv, ar, at=at, system_id=sys_id, observable=o)
+    sys_id = target_system(db, inv, ar, at=at, observable=o)
+    cut_off, in_words = cut_off_by(db, inv, ar, at=at, system_id=sys_id, observable=o)
     data: dict[str, Any] = {
         "occurred_at": iso(executed_at),
         "precision": Precision.SECOND,
@@ -113,38 +110,3 @@ def _contain(
         # In a shared-network organization, containment reaches every workspace whose system is
         # the same COP machine. Separate enclaves never propagate.
         propagate_containment(db, p, inv, ar, system_ids=cut_off)
-
-
-def _target_system(
-    db: Session, inv: Investigation, ar: ActionRequest, *, at: ActionType | None, observable: Observable | None
-) -> str | None:
-    """The system the action was carried out on: the request's, or, for an action that contains its
-    target, the one on the map that the observable it names goes by."""
-    if ar.target_system_id or observable is None or at is None or not at.contains_target:
-        return sys_service.canonical_id(db, ar.target_system_id)
-    named = sys_service.find_system(db, inv.workspace_id, observable.type, observable.value)
-    return named.id if named else None
-
-
-def _cut_off(
-    db: Session,
-    inv: Investigation,
-    ar: ActionRequest,
-    *,
-    at: ActionType | None,
-    system_id: str | None,
-    observable: Observable | None,
-) -> tuple[list[str], str]:
-    """The systems the action cut off the network, by id, and, when its target is not one system, what
-    that came to in words. None for an action that cuts nothing off: a blocked address or a locked
-    account."""
-    if at is None or not at.contains_target:
-        return [], ""
-    if system_id:
-        return [system_id], ""
-    if observable is None or not names_a_range(observable.type, observable.value):
-        return [], f"No system on the map goes by {ar.target}, so it shows none contained."
-    held = [s.id for s in systems_in_range(db, inv.workspace_id, observable.value)]
-    if not held:
-        return [], "No known system is in it, so the map shows none contained."
-    return held, f"{plural(len(held), 'known system')} in it: contained."
