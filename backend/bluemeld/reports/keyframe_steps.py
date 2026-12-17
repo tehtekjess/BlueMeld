@@ -7,6 +7,7 @@ module turns each group into a step. The vocabulary (animation types and styles)
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -17,7 +18,7 @@ from typing_extensions import TypedDict
 
 from ..boards.models import EventKind, Precision
 from ..core.wording import plural
-from ..environment.containment import cut_off
+from ..environment.containment import Standing, cut_off
 from ..environment.models import SYSTEM_STATE_RANK, Band, SystemState
 from ..serialize import iso
 from .constants import AnimationStyle, AnimationType, Audience
@@ -135,14 +136,14 @@ class _Ends:
 
 @dataclass
 class ReplayState:
-    """What compiling the steps accumulates over the map's shown nodes: node states, when each was
-    contained, the first-contact step, and whether the unknown-origin and unknown-destination
+    """What compiling the steps accumulates over the map's shown nodes: node states, the standing of
+    each contained one, the first-contact step, and whether the unknown-origin and unknown-destination
     placeholders are needed."""
 
     shown: Mapping[str, Mapping[str, Any]]
     canonical: Mapping[str, str]
     state: dict[str, str] = field(default_factory=dict)
-    contained_at: dict[str, datetime | None] = field(default_factory=dict)
+    standing: defaultdict[str, Standing] = field(default_factory=lambda: defaultdict(Standing))
     first_contact_step: int | None = None
     need_origin: bool = False
     need_dest: bool = False
@@ -181,11 +182,10 @@ class ReplayState:
     def compromise(self, node_id: str, at: datetime | None) -> None:
         """Something compromised the node at this time. A contained node is compromised again only by
         what is known to have happened after it was contained."""
+        self.standing[node_id].compromise(at)
         if self.state.get(node_id) != SystemState.CONTAINED:
             self.bump(node_id, SystemState.COMPROMISED)
-            return
-        since = self.contained_at.get(node_id)
-        if at is not None and since is not None and at > since:
+        elif self.standing[node_id].active_again_at:
             self.state[node_id] = SystemState.COMPROMISED
 
     def apply(self, e: Item, ends: _Ends) -> None:
@@ -196,8 +196,8 @@ class ReplayState:
         for n in self._compromised(e, ends):
             self.compromise(n, at)
         for n in ends.contained:
+            self.standing[n].contain(at, e.get("precision") or Precision.SECOND)
             self.state[n] = SystemState.CONTAINED
-            self.contained_at[n] = at
 
     def _compromised(self, e: Item, ends: _Ends) -> list[str]:
         """The nodes the event compromises: none for a response action, whatever report cites it."""

@@ -2,12 +2,12 @@
   "cluster_window_s": 0,
   "draft": true,
   "first_contact_step": null,
-  "generated_at": "2026-12-16T00:13:24.593794Z",
+  "generated_at": "2026-12-17T00:06:47.011426Z",
   "nodes": [
     {
       "band": "grey",
       "device_type": "",
-      "id": "sys_01M9Y34HSXSXVJPAEXWNVW7ECN",
+      "id": "sys_01MA0N5555VAWZRXAGX7ZBWG8Q",
       "kind": "unknown",
       "label": "192.0.2.200",
       "role": "",
@@ -20,7 +20,7 @@
     {
       "band": "red",
       "device_type": "",
-      "id": "sys_01M9Y34H1GYP5JB154HNDNNR29",
+      "id": "sys_01MA0N54FTB37JFC35QSKMP0Y0",
       "kind": "unknown",
       "label": "198.51.100.23",
       "role": "",
@@ -33,7 +33,7 @@
     {
       "band": "grey",
       "device_type": "",
-      "id": "sys_01M9Y34H621501CBKR0HQXJHHY",
+      "id": "sys_01MA0N54M484MNF3RGGSS5ZCS9",
       "kind": "unknown",
       "label": "198.51.100.7",
       "role": "",
@@ -46,7 +46,7 @@
     {
       "band": "red",
       "device_type": "",
-      "id": "sys_01M9Y34H1CX9S8N0Z8SYZ9CDP1",
+      "id": "sys_01MA0N54FM4G4NRD2M5W012CER",
       "kind": "unknown",
       "label": "203.0.113.44",
       "role": "",
@@ -59,202 +59,202 @@
     {
       "band": "blue",
       "device_type": "switch",
-      "id": "sys_01M9Y34GX2A2RAY8K3B7Q76M5B",
+      "id": "sys_01MA0N54BRMVY2KYCJAX4H633T",
       "kind": "network_device",
       "label": "CORE-SW-01",
       "role": "Core switch",
       "runs_on_id": null,
       "subnet": "10.4.254.0/24",
-      "subnet_id": "sub_01M9Y34GSXEBC0AAVJT7M81S0T",
+      "subnet_id": "sub_01MA0N5491TNDXQP2B4ASE9TCR",
       "x": 0.745,
       "y": 0.568
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9Y34GSZ0T3ZTTQBP7VYDMBP",
+      "id": "sys_01MA0N549289XSVWVED34VZ9JE",
       "kind": "host",
       "label": "DC-01",
       "role": "Domain controller",
       "runs_on_id": null,
       "subnet": "10.4.1.0/24",
-      "subnet_id": "sub_01M9Y34GSWCQA445C2R12PPD5R",
+      "subnet_id": "sub_01MA0N5490MBW7GKF6YRJG3NY4",
       "x": 0.7675,
       "y": 0.724
     },
     {
       "band": "blue",
       "device_type": "router",
-      "id": "sys_01M9Y34GWKSVXMYBYQWE9EKDXB",
+      "id": "sys_01MA0N54BDPP6SX1TM39VFQK3K",
       "kind": "network_device",
       "label": "EDGE-RTR-01",
       "role": "Internet edge router",
       "runs_on_id": null,
       "subnet": "10.4.254.0/24",
-      "subnet_id": "sub_01M9Y34GSXEBC0AAVJT7M81S0T",
+      "subnet_id": "sub_01MA0N5491TNDXQP2B4ASE9TCR",
       "x": 0.835,
       "y": 0.568
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9Y34GTVFWT2NQ05J84HGHY0",
+      "id": "sys_01MA0N549VJ0ENG291V9JVH43B",
       "kind": "host",
       "label": "ESX-01",
       "role": "VMware host (DMZ web tier)",
       "runs_on_id": null,
       "subnet": "10.4.0.0/24",
-      "subnet_id": "sub_01M9Y34GSXCM2VBHHRJTAEDYY9",
+      "subnet_id": "sub_01MA0N5491WWEAWA3H9BPN98CK",
       "x": 0.745,
       "y": 0.152
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9Y34GTMD79NR8DTD1E78XV7",
+      "id": "sys_01MA0N549NCZJAKZRV9TBYJT72",
       "kind": "host",
       "label": "FS-01",
       "role": "File server (finance share)",
       "runs_on_id": null,
       "subnet": "10.4.1.0/24",
-      "subnet_id": "sub_01M9Y34GSWCQA445C2R12PPD5R",
+      "subnet_id": "sub_01MA0N5490MBW7GKF6YRJG3NY4",
       "x": 0.9025,
       "y": 0.724
     },
     {
       "band": "blue",
       "device_type": "firewall",
-      "id": "sys_01M9Y34GWT56N0G1DDRE0NDBR5",
+      "id": "sys_01MA0N54BJR4YX9HM5F7HK4MCD",
       "kind": "network_device",
       "label": "FW-01",
       "role": "Perimeter firewall",
       "runs_on_id": null,
       "subnet": "10.4.254.0/24",
-      "subnet_id": "sub_01M9Y34GSXEBC0AAVJT7M81S0T",
+      "subnet_id": "sub_01MA0N5491TNDXQP2B4ASE9TCR",
       "x": 0.925,
       "y": 0.568
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9Y34GV25ZFX2X12TP0MERWC",
+      "id": "sys_01MA0N54A2EAG0A8KZ2FVMZPC2",
       "kind": "host",
       "label": "MAIL-01",
       "role": "Mail gateway",
       "runs_on_id": null,
       "subnet": "10.4.0.0/24",
-      "subnet_id": "sub_01M9Y34GSXCM2VBHHRJTAEDYY9",
+      "subnet_id": "sub_01MA0N5491WWEAWA3H9BPN98CK",
       "x": 0.745,
       "y": 0.256
     },
     {
       "band": "blue",
       "device_type": "vpn",
-      "id": "sys_01M9Y34GWDT89QSQAD3PRT6YSD",
+      "id": "sys_01MA0N54B7E5MHZMTFCG6YTGF6",
       "kind": "host",
       "label": "VPN-GW",
       "role": "VPN gateway",
       "runs_on_id": null,
       "subnet": "10.4.0.0/24",
-      "subnet_id": "sub_01M9Y34GSXCM2VBHHRJTAEDYY9",
+      "subnet_id": "sub_01MA0N5491WWEAWA3H9BPN98CK",
       "x": 0.835,
       "y": 0.256
     },
     {
       "band": "blue",
       "device_type": "access_point",
-      "id": "sys_01M9Y34GX9N3Y72VXV95HD44EP",
+      "id": "sys_01MA0N54BY1MWTYQQY8ZVQSCN4",
       "kind": "network_device",
       "label": "WAP-FIN-01",
       "role": "Wireless access point (finance floor)",
       "runs_on_id": null,
       "subnet": "10.4.2.0/24",
-      "subnet_id": "sub_01M9Y34GSWPQ9A4739GBXPK2FH",
+      "subnet_id": "sub_01MA0N5490RHZZHJPX94MGVQMT",
       "x": 0.745,
       "y": 0.412
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9Y34GV9GNNE8PD3M48711AJ",
+      "id": "sys_01MA0N54A842FYF6D08H5443V9",
       "kind": "vm",
       "label": "WEB-01",
       "role": "Public web server",
-      "runs_on_id": "sys_01M9Y34GTVFWT2NQ05J84HGHY0",
+      "runs_on_id": "sys_01MA0N549VJ0ENG291V9JVH43B",
       "subnet": "10.4.0.0/24",
-      "subnet_id": "sub_01M9Y34GSXCM2VBHHRJTAEDYY9",
+      "subnet_id": "sub_01MA0N5491WWEAWA3H9BPN98CK",
       "x": 0.835,
       "y": 0.152
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9Y34GVEA8ZXHZ47JBSNTQQH",
+      "id": "sys_01MA0N54ADQNQE14JS90AZBQMF",
       "kind": "vm",
       "label": "WEB-02",
       "role": "Public web server (standby)",
-      "runs_on_id": "sys_01M9Y34GTVFWT2NQ05J84HGHY0",
+      "runs_on_id": "sys_01MA0N549VJ0ENG291V9JVH43B",
       "subnet": "10.4.0.0/24",
-      "subnet_id": "sub_01M9Y34GSXCM2VBHHRJTAEDYY9",
+      "subnet_id": "sub_01MA0N5491WWEAWA3H9BPN98CK",
       "x": 0.925,
       "y": 0.152
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9Y34GVV06FGB9F6RM7KNMWH",
+      "id": "sys_01MA0N54AQ5BZQ3MEBJ1Y81DCN",
       "kind": "host",
       "label": "WKS-FIN-03",
       "role": "Finance workstation",
       "runs_on_id": null,
       "subnet": "10.4.2.0/24",
-      "subnet_id": "sub_01M9Y34GSWPQ9A4739GBXPK2FH",
+      "subnet_id": "sub_01MA0N5490RHZZHJPX94MGVQMT",
       "x": 0.835,
       "y": 0.412
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM",
+      "id": "sys_01MA0N54AJ05NB5CHFR8DXR686",
       "kind": "host",
       "label": "WKS-FIN-07",
       "role": "Finance workstation (accounts payable)",
       "runs_on_id": null,
       "subnet": "10.4.2.0/24",
-      "subnet_id": "sub_01M9Y34GSWPQ9A4739GBXPK2FH",
+      "subnet_id": "sub_01MA0N5490RHZZHJPX94MGVQMT",
       "x": 0.925,
       "y": 0.412
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9Y34GW01Q5FFN04Z2XKVS4C",
+      "id": "sys_01MA0N54AXW85JY5A1Y2BKTP2Y",
       "kind": "host",
       "label": "WKS-HR-02",
       "role": "HR workstation",
       "runs_on_id": null,
       "subnet": "10.4.3.0/24",
-      "subnet_id": "sub_01M9Y34GSXQFN83YV7QXG4A10A",
+      "subnet_id": "sub_01MA0N5490H5E3RFWP7FVEPAH3",
       "x": 0.7675,
       "y": 0.88
     },
     {
       "band": "blue",
       "device_type": "",
-      "id": "sys_01M9Y34GW6SS1PSYQFHH831VTY",
+      "id": "sys_01MA0N54B22RQTPVMS5DRBGCR1",
       "kind": "host",
       "label": "WKS-OPS-11",
       "role": "Operations workstation",
       "runs_on_id": null,
       "subnet": "10.4.3.0/24",
-      "subnet_id": "sub_01M9Y34GSXQFN83YV7QXG4A10A",
+      "subnet_id": "sub_01MA0N5490H5E3RFWP7FVEPAH3",
       "x": 0.9025,
       "y": 0.88
     },
     {
       "band": "grey",
       "device_type": "",
-      "id": "sys_01M9Y34H6YDVH2SSBSNE8BP34Z",
+      "id": "sys_01MA0N54MYTDERC1KY89DPQ6K7",
       "kind": "unknown",
       "label": "cdn-update-service.net",
       "role": "",
@@ -266,54 +266,54 @@
     }
   ],
   "scope": {
-    "id": "ttp_01M9Y34HD2YEEA8FZEGK41X07C",
+    "id": "ttp_01MA0N54TWB4YS1XFCNWXH1450",
     "kind": "ttp_report"
   },
   "static_edges": [
     {
       "count": 1,
-      "from": "sys_01M9Y34GTMD79NR8DTD1E78XV7",
+      "from": "sys_01MA0N54BJR4YX9HM5F7HK4MCD",
+      "kind": "link",
+      "to": "sys_01MA0N54B7E5MHZMTFCG6YTGF6"
+    },
+    {
+      "count": 1,
+      "from": "sys_01MA0N54BDPP6SX1TM39VFQK3K",
+      "kind": "link",
+      "to": "sys_01MA0N54BJR4YX9HM5F7HK4MCD"
+    },
+    {
+      "count": 1,
+      "from": "sys_01MA0N549NCZJAKZRV9TBYJT72",
       "kind": "trust",
-      "to": "sys_01M9Y34GSZ0T3ZTTQBP7VYDMBP"
+      "to": "sys_01MA0N549289XSVWVED34VZ9JE"
     },
     {
       "count": 1,
-      "from": "sys_01M9Y34GWT56N0G1DDRE0NDBR5",
+      "from": "sys_01MA0N54BJR4YX9HM5F7HK4MCD",
       "kind": "link",
-      "to": "sys_01M9Y34GX2A2RAY8K3B7Q76M5B"
+      "to": "sys_01MA0N54BRMVY2KYCJAX4H633T"
     },
     {
       "count": 1,
-      "from": "sys_01M9Y34GWKSVXMYBYQWE9EKDXB",
+      "from": "sys_01MA0N54BRMVY2KYCJAX4H633T",
       "kind": "link",
-      "to": "sys_01M9Y34GWT56N0G1DDRE0NDBR5"
-    },
-    {
-      "count": 1,
-      "from": "sys_01M9Y34GWT56N0G1DDRE0NDBR5",
-      "kind": "link",
-      "to": "sys_01M9Y34GWDT89QSQAD3PRT6YSD"
-    },
-    {
-      "count": 1,
-      "from": "sys_01M9Y34GX2A2RAY8K3B7Q76M5B",
-      "kind": "link",
-      "to": "sys_01M9Y34GX9N3Y72VXV95HD44EP"
+      "to": "sys_01MA0N54BY1MWTYQQY8ZVQSCN4"
     }
   ],
   "steps": [
     {
       "animations": [
         {
-          "event": "evt_01M9Y34H842Z3N6XS1FRVVN88B",
-          "node": "sys_01M9Y34GTMD79NR8DTD1E78XV7",
+          "event": "evt_01MA0N54P38KNZFRWG92FMF729",
+          "node": "sys_01MA0N549NCZJAKZRV9TBYJT72",
           "style": "execution",
           "type": "pulse"
         }
       ],
       "camera": {
         "fit": [
-          "sys_01M9Y34GTMD79NR8DTD1E78XV7"
+          "sys_01MA0N549NCZJAKZRV9TBYJT72"
         ]
       },
       "card": {
@@ -334,18 +334,18 @@
         "title": "Code execution on FS-01",
         "ttp": {
           "attack_id": "T1560.001",
-          "id": "ttp_01M9Y34HD2YEEA8FZEGK41X07C",
+          "id": "ttp_01MA0N54TWB4YS1XFCNWXH1450",
           "key": "BLUE1-T5",
           "version": null
         }
       },
       "elapsed_s": 0,
       "events": [
-        "evt_01M9Y34H842Z3N6XS1FRVVN88B"
+        "evt_01MA0N54P38KNZFRWG92FMF729"
       ],
       "index": 1,
       "node_states": {
-        "sys_01M9Y34GTMD79NR8DTD1E78XV7": "compromised"
+        "sys_01MA0N549NCZJAKZRV9TBYJT72": "compromised"
       },
       "t": "2026-09-21T16:05:02Z"
     }
@@ -353,38 +353,38 @@
   "subnets": [
     {
       "band": "blue",
+      "cidr": "10.4.3.0/24",
+      "id": "sub_01MA0N5490H5E3RFWP7FVEPAH3",
+      "is_blue": true,
+      "name": "Staff workstations"
+    },
+    {
+      "band": "blue",
       "cidr": "10.4.1.0/24",
-      "id": "sub_01M9Y34GSWCQA445C2R12PPD5R",
+      "id": "sub_01MA0N5490MBW7GKF6YRJG3NY4",
       "is_blue": true,
       "name": "Servers"
     },
     {
       "band": "blue",
       "cidr": "10.4.2.0/24",
-      "id": "sub_01M9Y34GSWPQ9A4739GBXPK2FH",
+      "id": "sub_01MA0N5490RHZZHJPX94MGVQMT",
       "is_blue": true,
       "name": "Finance workstations"
     },
     {
       "band": "blue",
-      "cidr": "10.4.0.0/24",
-      "id": "sub_01M9Y34GSXCM2VBHHRJTAEDYY9",
-      "is_blue": true,
-      "name": "DMZ"
-    },
-    {
-      "band": "blue",
       "cidr": "10.4.254.0/24",
-      "id": "sub_01M9Y34GSXEBC0AAVJT7M81S0T",
+      "id": "sub_01MA0N5491TNDXQP2B4ASE9TCR",
       "is_blue": true,
       "name": "Network core"
     },
     {
       "band": "blue",
-      "cidr": "10.4.3.0/24",
-      "id": "sub_01M9Y34GSXQFN83YV7QXG4A10A",
+      "cidr": "10.4.0.0/24",
+      "id": "sub_01MA0N5491WWEAWA3H9BPN98CK",
       "is_blue": true,
-      "name": "Staff workstations"
+      "name": "DMZ"
     }
   ],
   "tlp": "AMBER",

@@ -11,7 +11,6 @@ import pytest
 from lan_kit import Lan, contain, set_network, state, two_teams
 
 from bluemeld import realtime
-from bluemeld.environment.models import COP_CONTAINED_AT, System
 
 from helpers import new_board, to_management
 from small_org import SmallOrg
@@ -45,13 +44,14 @@ def test_containing_a_linked_system_marks_the_other_teams_copy_contained(lan):
 
 
 @pytest.mark.regression
-def test_containment_that_reaches_another_team_records_its_time_in_z(lan, db):
-    """Regression: the time kept on each linked system ended in "+00:00", unlike every other time."""
+def test_containment_that_reaches_another_team_gives_its_time_in_z(lan):
+    """Regression: the time of a containment from another team ended in "+00:00", unlike every other time."""
     contain(lan, "FS-01")
 
-    other = db.get(System, lan.system(lan.ws2, "FS-01")["id"])
+    nodes = lan.lead2.ok("get", f"/v1/workspaces/{lan.ws2}/map")["nodes"]
 
-    assert other is not None and re.fullmatch(r"\d{4}-\d{2}-\d{2}T[\d:.]+Z", other.cop_synced[COP_CONTAINED_AT])
+    at = next(n["contained_at"] for n in nodes if n["label"] == "FS-01")
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T[\d:.]+Z", at)
 
 
 def test_containing_a_system_outside_the_cop_reaches_no_other_team(lan):

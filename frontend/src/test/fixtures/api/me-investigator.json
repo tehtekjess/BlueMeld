@@ -2,7 +2,7 @@
   "apps": [
     "investigator"
   ],
-  "csrf_token": "0xFeO4z-8S6DlotRilSOFG9-j7UuU-lx",
+  "csrf_token": "U7gtCyLgxOeEi83yC9A6GevOQAwp2_4k",
   "executor_groups": [],
   "observable_types": [],
   "org": {
@@ -10,7 +10,7 @@
     "archived_at": null,
     "coach_mode": "training",
     "coach_paused": false,
-    "id": "org_01M9Y34G7B251P8HR6297GHCGJ",
+    "id": "org_01MA0N53PD9TDVY4WS0YZGMQ6E",
     "intel_lead_approves_urgent": true,
     "internal_domains": [],
     "labels": {
@@ -38,7 +38,7 @@
   ],
   "user": {
     "email": "lee@demo.test",
-    "id": "usr_01M9Y34GC1PTWXYWZQ26C4NQZ9",
+    "id": "usr_01MA0N53TW90XXDGXFRVB0FZZA",
     "kind": "user",
     "name": "Lee Park",
     "show_advanced_tools": true,
@@ -47,7 +47,7 @@
   "workspaces": [
     {
       "code": "BLUE1",
-      "id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ",
+      "id": "ws_01MA0N53QB4YZADNF5T2RX3EA0",
       "name": "Blue team 1",
       "roles": [
         "lead"

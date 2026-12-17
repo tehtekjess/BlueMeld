@@ -1,7 +1,7 @@
 {
   "cards": [
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "IDS alert on WKS-FIN-07: repeated HTTPS to 203.0.113.44 every ~60s. Pulling proxy and Sysmon now.",
@@ -10,7 +10,7 @@
           "confirmed": true,
           "end": 23,
           "ioc": "unassessed",
-          "observable_id": "obs_01M9Y34GVNPZH8NAGD21Z4DJV7",
+          "observable_id": "obs_01MA0N54AKJ6WJFAKJ7JNF5HJQ",
           "source": "auto",
           "start": 13,
           "subtype": "hostname",
@@ -21,7 +21,7 @@
           "confirmed": true,
           "end": 55,
           "ioc": "yes",
-          "observable_id": "obs_01M9Y34H19084F74NTVZE69MPN",
+          "observable_id": "obs_01MA0N54FKXNFX309PRP2YWAVQ",
           "source": "auto",
           "start": 43,
           "subtype": "ipv4",
@@ -29,11 +29,11 @@
           "value": "203.0.113.44"
         }
       ],
-      "created_at": "2026-12-16T00:13:18.780414Z",
+      "created_at": "2026-12-17T00:06:41.927366Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H1W1JJVCK74X89YXRBV",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54G7D85R83YNCASW3QJJ",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "note",
       "locked_by": null,
       "locked_by_name": null,
@@ -44,19 +44,19 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.800814Z"
+      "updated_at": "2026-12-17T00:06:41.944672Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "",
       "chips": [],
-      "created_at": "2026-12-16T00:13:18.805579Z",
+      "created_at": "2026-12-17T00:06:41.947883Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H2N5JPM7YHGMJKMFWNA",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54GVMTXK3MXW38743SXG",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "excerpt",
       "locked_by": null,
       "locked_by_name": null,
@@ -67,19 +67,19 @@
       "tags": [],
       "text_withheld": true,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.805583Z"
+      "updated_at": "2026-12-17T00:06:41.947886Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "",
       "chips": [],
-      "created_at": "2026-12-16T00:13:18.815397Z",
+      "created_at": "2026-12-17T00:06:41.957263Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H2ZPJQ439CXY3RN2666",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54H5N47HVSTM24A8NDJA",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "excerpt",
       "locked_by": null,
       "locked_by_name": null,
@@ -90,19 +90,19 @@
       "tags": [],
       "text_withheld": true,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.815400Z"
+      "updated_at": "2026-12-17T00:06:41.957264Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "",
       "chips": [],
-      "created_at": "2026-12-16T00:13:18.824202Z",
+      "created_at": "2026-12-17T00:06:41.964422Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H38DRHGMNB80FYDK49B",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54HC8HS4H7QPGKTJ0HPM",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "excerpt",
       "locked_by": null,
       "locked_by_name": null,
@@ -113,19 +113,19 @@
       "tags": [],
       "text_withheld": true,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.824204Z"
+      "updated_at": "2026-12-17T00:06:41.964424Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "",
       "chips": [],
-      "created_at": "2026-12-16T00:13:18.833482Z",
+      "created_at": "2026-12-17T00:06:41.972718Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H3HDM46EPV7DJREN8V5",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54HM2RPH6CA470P98CMY",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "excerpt",
       "locked_by": null,
       "locked_by_name": null,
@@ -136,19 +136,19 @@
       "tags": [],
       "text_withheld": true,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.833483Z"
+      "updated_at": "2026-12-17T00:06:41.972720Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "",
       "chips": [],
-      "created_at": "2026-12-16T00:13:18.840506Z",
+      "created_at": "2026-12-17T00:06:41.979783Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H3R345Z1YZBTXP6MEXH",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54HVRT319E2WC63DH3B9",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "excerpt",
       "locked_by": null,
       "locked_by_name": null,
@@ -159,19 +159,19 @@
       "tags": [],
       "text_withheld": true,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.840508Z"
+      "updated_at": "2026-12-17T00:06:41.979789Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "",
       "chips": [],
-      "created_at": "2026-12-16T00:13:18.847573Z",
+      "created_at": "2026-12-17T00:06:41.986983Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H3Z6HWJ9VA4YY0M86PH",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54J2C3E1TEBWFXH0TC79",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "excerpt",
       "locked_by": null,
       "locked_by_name": null,
@@ -182,19 +182,19 @@
       "tags": [],
       "text_withheld": true,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.847574Z"
+      "updated_at": "2026-12-17T00:06:41.986985Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "",
       "chips": [],
-      "created_at": "2026-12-16T00:13:18.853045Z",
+      "created_at": "2026-12-17T00:06:41.992797Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H450XW30VHGAV0VR6FA",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54J8M1JER7SZQNG4ABN6",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "excerpt",
       "locked_by": null,
       "locked_by_name": null,
@@ -205,25 +205,25 @@
       "tags": [],
       "text_withheld": true,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.853047Z"
+      "updated_at": "2026-12-17T00:06:41.992799Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "Commodity loader beaconing; probably opportunistic",
       "chips": [],
-      "created_at": "2026-12-16T00:13:18.908516Z",
+      "created_at": "2026-12-17T00:06:42.044413Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H5WT2N98PWRWSY8216T",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54KWHKWS3M8WY2BBF9FZ",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "hypothesis",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
         "attack_id": null,
-        "hypothesis_id": "hyp_01M9Y34H5VYWV9Z3KQMXG3YR1H",
+        "hypothesis_id": "hyp_01MA0N54KVVF53P3R3VDX8YTE2",
         "tactic": null
       },
       "pinned": false,
@@ -232,25 +232,25 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.908518Z"
+      "updated_at": "2026-12-17T00:06:42.044415Z"
     },
     {
-      "author_id": "usr_01M9Y34GC1PTWXYWZQ26C4NQZ9",
+      "author_id": "usr_01MA0N53TW90XXDGXFRVB0FZZA",
       "author_name": "Lee Park",
       "author_role": "investigator",
       "body": "Targeted intrusion: phishing to finance, then data theft from the finance share",
       "chips": [],
-      "created_at": "2026-12-16T00:13:18.910803Z",
+      "created_at": "2026-12-17T00:06:42.047164Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H5YNC7HCQ9RNKMDTAS8",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54KZNXAWE043BMBJNRC8",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "hypothesis",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
         "attack_id": null,
-        "hypothesis_id": "hyp_01M9Y34H5YR5XNGS2GPDBZHPRR",
+        "hypothesis_id": "hyp_01MA0N54KYBWR2DAS1EREBYZ6E",
         "tactic": null
       },
       "pinned": false,
@@ -259,10 +259,10 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.910805Z"
+      "updated_at": "2026-12-17T00:06:42.047166Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "Message with macro attachment Invoice_4471.docm accepted by MAIL-01 for j.moreno.",
@@ -271,7 +271,7 @@
           "confirmed": true,
           "end": 47,
           "ioc": "yes",
-          "observable_id": "obs_01M9Y34H4WC0M558KP2HQJHDDG",
+          "observable_id": "obs_01MA0N54K0708QA9SVSW05A5K2",
           "source": "auto",
           "start": 30,
           "subtype": "filename",
@@ -282,7 +282,7 @@
           "confirmed": true,
           "end": 67,
           "ioc": "unassessed",
-          "observable_id": "obs_01M9Y34GV3W6ZBSND04F2JRASK",
+          "observable_id": "obs_01MA0N54A3PK15PPQNAP6A3Y7F",
           "source": "auto",
           "start": 60,
           "subtype": "hostname",
@@ -290,16 +290,16 @@
           "value": "MAIL-01"
         }
       ],
-      "created_at": "2026-12-16T00:13:18.925935Z",
-      "event_id": "evt_01M9Y34H6CRAX2J9TNHPWH9WHQ",
+      "created_at": "2026-12-17T00:06:42.061747Z",
+      "event_id": "evt_01MA0N54MCCJ7BZCA5S390774Y",
       "evidence": null,
-      "id": "crd_01M9Y34H6DJ3GRQ6VA6WRV4RMT",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54MDXAWSXMHJ972H3Y21",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "event",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "event_id": "evt_01M9Y34H6CRAX2J9TNHPWH9WHQ"
+        "event_id": "evt_01MA0N54MCCJ7BZCA5S390774Y"
       },
       "pinned": false,
       "reply_to_id": null,
@@ -307,10 +307,10 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.925937Z"
+      "updated_at": "2026-12-17T00:06:42.061749Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "WINWORD.EXE spawned powershell.exe with an encoded command after j.moreno opened the attachment.",
@@ -319,7 +319,7 @@
           "confirmed": true,
           "end": 11,
           "ioc": "unassessed",
-          "observable_id": "obs_01M9Y34H5EG9DDBS4KXR3R4FYG",
+          "observable_id": "obs_01MA0N54KGG72R3KEPHXX7BRMG",
           "source": "auto",
           "start": 0,
           "subtype": "image",
@@ -330,7 +330,7 @@
           "confirmed": true,
           "end": 34,
           "ioc": "unassessed",
-          "observable_id": "obs_01M9Y34H5CVDPZNQBSSFV3221J",
+          "observable_id": "obs_01MA0N54KEDDHM5MEKVTZ27QHD",
           "source": "auto",
           "start": 20,
           "subtype": "image",
@@ -338,16 +338,16 @@
           "value": "powershell.exe"
         }
       ],
-      "created_at": "2026-12-16T00:13:18.934726Z",
-      "event_id": "evt_01M9Y34H6PYSJS8M6T54GG7QA4",
+      "created_at": "2026-12-17T00:06:42.068698Z",
+      "event_id": "evt_01MA0N54MMQBG0PBYYSJDC8RRJ",
       "evidence": null,
-      "id": "crd_01M9Y34H6PW2X4PNFJSBXVCXWE",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54MMVK5AGQWM41N00CDP",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "event",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "event_id": "evt_01M9Y34H6PYSJS8M6T54GG7QA4"
+        "event_id": "evt_01MA0N54MMQBG0PBYYSJDC8RRJ"
       },
       "pinned": false,
       "reply_to_id": null,
@@ -355,10 +355,10 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.934728Z"
+      "updated_at": "2026-12-17T00:06:42.068699Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "powershell.exe spawned by WINWORD.EXE fetched /update/stage2.bin from cdn-update-service[.]net; 4 KB down.",
@@ -367,7 +367,7 @@
           "confirmed": true,
           "end": 14,
           "ioc": "unassessed",
-          "observable_id": "obs_01M9Y34H5CVDPZNQBSSFV3221J",
+          "observable_id": "obs_01MA0N54KEDDHM5MEKVTZ27QHD",
           "source": "auto",
           "start": 0,
           "subtype": "image",
@@ -378,7 +378,7 @@
           "confirmed": true,
           "end": 37,
           "ioc": "unassessed",
-          "observable_id": "obs_01M9Y34H5EG9DDBS4KXR3R4FYG",
+          "observable_id": "obs_01MA0N54KGG72R3KEPHXX7BRMG",
           "source": "auto",
           "start": 26,
           "subtype": "image",
@@ -400,7 +400,7 @@
           "confirmed": true,
           "end": 94,
           "ioc": "yes",
-          "observable_id": "obs_01M9Y34H4Z9DXWGF954WQR5AZB",
+          "observable_id": "obs_01MA0N54K4C9NREHAYN6QZV1AX",
           "source": "auto",
           "start": 70,
           "subtype": "fqdn",
@@ -408,16 +408,16 @@
           "value": "cdn-update-service.net"
         }
       ],
-      "created_at": "2026-12-16T00:13:18.947827Z",
-      "event_id": "evt_01M9Y34H731NSD02NACBNV0SRV",
+      "created_at": "2026-12-17T00:06:42.083545Z",
+      "event_id": "evt_01MA0N54N2J4WJTTD150G727HJ",
       "evidence": null,
-      "id": "crd_01M9Y34H73QJPYRGB5HZ62GDAE",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54N3Z9F47XM5K4P0GJ9N",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "event",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "event_id": "evt_01M9Y34H731NSD02NACBNV0SRV"
+        "event_id": "evt_01MA0N54N2J4WJTTD150G727HJ"
       },
       "pinned": false,
       "reply_to_id": null,
@@ -425,10 +425,10 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.947829Z"
+      "updated_at": "2026-12-17T00:06:42.083546Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "Beaconing every 60 s to 203.0.113.44 over HTTPS POST /beacon.",
@@ -437,7 +437,7 @@
           "confirmed": true,
           "end": 36,
           "ioc": "yes",
-          "observable_id": "obs_01M9Y34H19084F74NTVZE69MPN",
+          "observable_id": "obs_01MA0N54FKXNFX309PRP2YWAVQ",
           "source": "auto",
           "start": 24,
           "subtype": "ipv4",
@@ -445,16 +445,16 @@
           "value": "203.0.113.44"
         }
       ],
-      "created_at": "2026-12-16T00:13:18.957175Z",
-      "event_id": "evt_01M9Y34H7C8QRNWRVPTXM5Y9S9",
+      "created_at": "2026-12-17T00:06:42.091723Z",
+      "event_id": "evt_01MA0N54NB01C55W9W7VZQMCR1",
       "evidence": null,
-      "id": "crd_01M9Y34H7DKC2PWD0H9001PGRA",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54NB2WSJA9GGPQDDRZCC",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "event",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "event_id": "evt_01M9Y34H7C8QRNWRVPTXM5Y9S9"
+        "event_id": "evt_01MA0N54NB01C55W9W7VZQMCR1"
       },
       "pinned": false,
       "reply_to_id": null,
@@ -462,24 +462,24 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.957177Z"
+      "updated_at": "2026-12-17T00:06:42.091725Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "net group \"domain admins\" /domain and nltest /dclist from j.moreno's session.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:18.964442Z",
-      "event_id": "evt_01M9Y34H7K9ZE4630BXBTG1ZZ6",
+      "created_at": "2026-12-17T00:06:42.100761Z",
+      "event_id": "evt_01MA0N54NMMP796AB8ES6Q5265",
       "evidence": null,
-      "id": "crd_01M9Y34H7MBD4203JPXNW1QQAF",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54NMP10D6HDKFQW7FAVK",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "event",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "event_id": "evt_01M9Y34H7K9ZE4630BXBTG1ZZ6"
+        "event_id": "evt_01MA0N54NMMP796AB8ES6Q5265"
       },
       "pinned": false,
       "reply_to_id": null,
@@ -487,10 +487,10 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.964444Z"
+      "updated_at": "2026-12-17T00:06:42.100763Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "SMB logon to \\\\FS-01\\ADMIN$ as CORP\\j.moreno (logon type 3).",
@@ -499,7 +499,7 @@
           "confirmed": true,
           "end": 20,
           "ioc": "unassessed",
-          "observable_id": "obs_01M9Y34GTN1EB08G8G6WGZEF08",
+          "observable_id": "obs_01MA0N549PDN0PCY2FKSF71RD1",
           "source": "auto",
           "start": 15,
           "subtype": "hostname",
@@ -510,7 +510,7 @@
           "confirmed": true,
           "end": 44,
           "ioc": "unassessed",
-          "observable_id": "obs_01M9Y34H4K6V0FG7ZKPXZSMA2Z",
+          "observable_id": "obs_01MA0N54JNXGEG1JR2V5M5H15T",
           "source": "auto",
           "start": 31,
           "subtype": "domain_account",
@@ -518,16 +518,16 @@
           "value": "CORP\\j.moreno"
         }
       ],
-      "created_at": "2026-12-16T00:13:18.974547Z",
-      "event_id": "evt_01M9Y34H7XM0199M4CFJA7BGHS",
+      "created_at": "2026-12-17T00:06:42.109848Z",
+      "event_id": "evt_01MA0N54NXG9APRV0CJH6CW6CN",
       "evidence": null,
-      "id": "crd_01M9Y34H7Y8RN97KZMC8HCC8KP",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54NXK8F8GPYDYXKYW9A5",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "event",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "event_id": "evt_01M9Y34H7XM0199M4CFJA7BGHS"
+        "event_id": "evt_01MA0N54NXG9APRV0CJH6CW6CN"
       },
       "pinned": false,
       "reply_to_id": null,
@@ -535,10 +535,10 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.974550Z"
+      "updated_at": "2026-12-17T00:06:42.109850Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "7z.exe archived D:\\Shares\\Finance into c:\\programdata\\f.7z with a password.",
@@ -547,7 +547,7 @@
           "confirmed": true,
           "end": 6,
           "ioc": "unassessed",
-          "observable_id": "obs_01M9Y34H5GA4ZZR4MWVTNDNZ0M",
+          "observable_id": "obs_01MA0N54KJZ0KGTD59MPYGVVAJ",
           "source": "auto",
           "start": 0,
           "subtype": "image",
@@ -555,16 +555,16 @@
           "value": "7z.exe"
         }
       ],
-      "created_at": "2026-12-16T00:13:18.981385Z",
-      "event_id": "evt_01M9Y34H842Z3N6XS1FRVVN88B",
+      "created_at": "2026-12-17T00:06:42.115707Z",
+      "event_id": "evt_01MA0N54P38KNZFRWG92FMF729",
       "evidence": null,
-      "id": "crd_01M9Y34H85J4SNN9ZDEY7F12E5",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54P37EWPFHC36GT0P55V",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "event",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "event_id": "evt_01M9Y34H842Z3N6XS1FRVVN88B"
+        "event_id": "evt_01MA0N54P38KNZFRWG92FMF729"
       },
       "pinned": false,
       "reply_to_id": null,
@@ -572,10 +572,10 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.981387Z"
+      "updated_at": "2026-12-17T00:06:42.115708Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "FS-01 sent 412 MB over 443/tcp to 198.51.100.23.",
@@ -584,7 +584,7 @@
           "confirmed": true,
           "end": 5,
           "ioc": "unassessed",
-          "observable_id": "obs_01M9Y34GTN1EB08G8G6WGZEF08",
+          "observable_id": "obs_01MA0N549PDN0PCY2FKSF71RD1",
           "source": "auto",
           "start": 0,
           "subtype": "hostname",
@@ -595,7 +595,7 @@
           "confirmed": true,
           "end": 47,
           "ioc": "yes",
-          "observable_id": "obs_01M9Y34H1FBCCRRGM96YJZS22K",
+          "observable_id": "obs_01MA0N54FSDFFZJ0NK23VSGB0K",
           "source": "auto",
           "start": 34,
           "subtype": "ipv4",
@@ -603,16 +603,16 @@
           "value": "198.51.100.23"
         }
       ],
-      "created_at": "2026-12-16T00:13:18.989096Z",
-      "event_id": "evt_01M9Y34H8C1MEPW7KCVT8QAA3V",
+      "created_at": "2026-12-17T00:06:42.122704Z",
+      "event_id": "evt_01MA0N54PAS80VKT93QAMV0NMT",
       "evidence": null,
-      "id": "crd_01M9Y34H8DPWAE7TBY9RC5KQS0",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54PAMJNNJSZDZG9127FF",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "event",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "event_id": "evt_01M9Y34H8C1MEPW7KCVT8QAA3V"
+        "event_id": "evt_01MA0N54PAS80VKT93QAMV0NMT"
       },
       "pinned": false,
       "reply_to_id": null,
@@ -620,19 +620,19 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.989098Z"
+      "updated_at": "2026-12-17T00:06:42.122706Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "Looked for the stage-two download from any other finance workstation",
       "chips": [],
-      "created_at": "2026-12-16T00:13:18.992278Z",
+      "created_at": "2026-12-17T00:06:42.125586Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H8GRK2GHQEBWX7ATXRX",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54PDMBB5GEHBBYCSCC31",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "check",
       "locked_by": null,
       "locked_by_name": null,
@@ -652,19 +652,19 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.992280Z"
+      "updated_at": "2026-12-17T00:06:42.125588Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "Alice Hunter",
       "author_role": "investigator",
       "body": "Looked for the same loader on the payroll servers",
       "chips": [],
-      "created_at": "2026-12-16T00:13:18.995339Z",
+      "created_at": "2026-12-17T00:06:42.128497Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H8KH08R91KSZZWR4NVD",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54PG2B81MK9MZFMGY2S1",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "check",
       "locked_by": null,
       "locked_by_name": null,
@@ -684,24 +684,24 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:18.995341Z"
+      "updated_at": "2026-12-17T00:06:42.128499Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "Action request raised: Block IP or CIDR at the firewall on 203.0.113.44 (urgent).",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.003685Z",
+      "created_at": "2026-12-17T00:06:42.137005Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H8VV94AW8GSVQMKF55R",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54PRSG2VQGJG4V7XXD82",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "action_request_id": "ar_01M9Y34H8S8ZEJMZB5GDF5DKSA",
+        "action_request_id": "ar_01MA0N54PQBRCZ8X0H38TSXPQF",
         "status": "raised",
         "type": "action_request"
       },
@@ -711,24 +711,24 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:19.003687Z"
+      "updated_at": "2026-12-17T00:06:42.137007Z"
     },
     {
-      "author_id": "usr_01M9Y34GFEBWMWW70N8JX3ZPPH",
+      "author_id": "usr_01MA0N53YC47PH733GATSSZ7PT",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "Block IP or CIDR at the firewall on 203.0.113.44: endorsed by the Fusion cell, awaiting approval.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.012662Z",
+      "created_at": "2026-12-17T00:06:42.144944Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H94BPY3DQAS350PYXR3",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54Q0AT34W2S81G4TS4M0",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "action_request_id": "ar_01M9Y34H8S8ZEJMZB5GDF5DKSA",
+        "action_request_id": "ar_01MA0N54PQBRCZ8X0H38TSXPQF",
         "status": "endorsed",
         "type": "action_request"
       },
@@ -738,24 +738,24 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:19.012665Z"
+      "updated_at": "2026-12-17T00:06:42.144946Z"
     },
     {
-      "author_id": "usr_01M9Y34GJWQQHB04FSRDV7PSRZ",
+      "author_id": "usr_01MA0N541TJ0Q7N99SFDHK43GC",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "Block IP or CIDR at the firewall on 203.0.113.44: approved; routed to gold.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.017024Z",
+      "created_at": "2026-12-17T00:06:42.148259Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H99YQ1SNK29HYVZ1ZNS",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54Q4NYK3WRV0ZF91Y40X",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "action_request_id": "ar_01M9Y34H8S8ZEJMZB5GDF5DKSA",
+        "action_request_id": "ar_01MA0N54PQBRCZ8X0H38TSXPQF",
         "status": "approved",
         "type": "action_request"
       },
@@ -765,10 +765,10 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:19.017026Z"
+      "updated_at": "2026-12-17T00:06:42.148261Z"
     },
     {
-      "author_id": "usr_01M9Y34GPAH29VC0T7ANV3MHV8",
+      "author_id": "usr_01MA0N545ANWS5ZST6QMB9YZD9",
       "author_name": "Gus Adams",
       "author_role": "gold",
       "body": "Block IP or CIDR at the firewall executed on 203.0.113.44 by gold. Rule 4471 added on pfSense at the perimeter; confirmed no further hits.",
@@ -777,7 +777,7 @@
           "confirmed": true,
           "end": 57,
           "ioc": "yes",
-          "observable_id": "obs_01M9Y34H19084F74NTVZE69MPN",
+          "observable_id": "obs_01MA0N54FKXNFX309PRP2YWAVQ",
           "source": "auto",
           "start": 45,
           "subtype": "ipv4",
@@ -785,16 +785,16 @@
           "value": "203.0.113.44"
         }
       ],
-      "created_at": "2026-12-16T00:13:19.022919Z",
-      "event_id": "evt_01M9Y34H9EGDRRM0K5YAQ34KC3",
+      "created_at": "2026-12-17T00:06:42.154415Z",
+      "event_id": "evt_01MA0N54Q9ZA9N3FDECK0HARV2",
       "evidence": null,
-      "id": "crd_01M9Y34H9EHNTTKJNJV63J0GT3",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54QA4WFPTKQE2SNF6RTC",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "event",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "event_id": "evt_01M9Y34H9EGDRRM0K5YAQ34KC3"
+        "event_id": "evt_01MA0N54Q9ZA9N3FDECK0HARV2"
       },
       "pinned": false,
       "reply_to_id": null,
@@ -802,24 +802,24 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:19.022921Z"
+      "updated_at": "2026-12-17T00:06:42.154417Z"
     },
     {
-      "author_id": "usr_01M9Y34GPAH29VC0T7ANV3MHV8",
+      "author_id": "usr_01MA0N545ANWS5ZST6QMB9YZD9",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "Block IP or CIDR at the firewall on 203.0.113.44: executed by gold.\n\nRule 4471 added on pfSense at the perimeter; confirmed no further hits.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.026361Z",
+      "created_at": "2026-12-17T00:06:42.156876Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H9JYP2WF037A333KEV9",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54QCE5JYDSH3MGNK05F0",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "action_request_id": "ar_01M9Y34H8S8ZEJMZB5GDF5DKSA",
+        "action_request_id": "ar_01MA0N54PQBRCZ8X0H38TSXPQF",
         "status": "executed",
         "type": "action_request"
       },
@@ -829,24 +829,24 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:19.026364Z"
+      "updated_at": "2026-12-17T00:06:42.156878Z"
     },
     {
-      "author_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "author_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "Action request raised: Network-contain a host on WKS-FIN-07 (urgent).",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.032446Z",
+      "created_at": "2026-12-17T00:06:42.162502Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H9RWY106FACVKJFW1X7",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54QJMNKYGH717TFJF3DA",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "action_request_id": "ar_01M9Y34H9PN8C3T9F5AS2F871B",
+        "action_request_id": "ar_01MA0N54QHCV214QTBJCM53D2G",
         "status": "raised",
         "type": "action_request"
       },
@@ -856,24 +856,24 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:19.032447Z"
+      "updated_at": "2026-12-17T00:06:42.162503Z"
     },
     {
-      "author_id": "usr_01M9Y34GFEBWMWW70N8JX3ZPPH",
+      "author_id": "usr_01MA0N53YC47PH733GATSSZ7PT",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "Network-contain a host on WKS-FIN-07: endorsed by the Fusion cell, awaiting approval.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.036873Z",
+      "created_at": "2026-12-17T00:06:42.165937Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34H9WD1Y6QB4C2X2VNWG1",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54QN8TVN8WX236EFECN4",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "action_request_id": "ar_01M9Y34H9PN8C3T9F5AS2F871B",
+        "action_request_id": "ar_01MA0N54QHCV214QTBJCM53D2G",
         "status": "endorsed",
         "type": "action_request"
       },
@@ -883,24 +883,24 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:19.036875Z"
+      "updated_at": "2026-12-17T00:06:42.165939Z"
     },
     {
-      "author_id": "usr_01M9Y34GJWQQHB04FSRDV7PSRZ",
+      "author_id": "usr_01MA0N541TJ0Q7N99SFDHK43GC",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "Network-contain a host on WKS-FIN-07: approved with a narrower scope: Network-contain only; do not reimage until memory is captured; routed to gold.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.040311Z",
+      "created_at": "2026-12-17T00:06:42.169694Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34HA0EZ0B23YTFCVFZEZF",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54QS3XQ53D5EQXM0756W",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "action_request_id": "ar_01M9Y34H9PN8C3T9F5AS2F871B",
+        "action_request_id": "ar_01MA0N54QHCV214QTBJCM53D2G",
         "status": "approved",
         "type": "action_request"
       },
@@ -910,10 +910,10 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:19.040312Z"
+      "updated_at": "2026-12-17T00:06:42.169696Z"
     },
     {
-      "author_id": "usr_01M9Y34GPAH29VC0T7ANV3MHV8",
+      "author_id": "usr_01MA0N545ANWS5ZST6QMB9YZD9",
       "author_name": "Gus Adams",
       "author_role": "gold",
       "body": "Network-contain a host executed on WKS-FIN-07 by gold. Contained in Falcon; memory capture queued.",
@@ -922,7 +922,7 @@
           "confirmed": true,
           "end": 45,
           "ioc": "unassessed",
-          "observable_id": "obs_01M9Y34GVNPZH8NAGD21Z4DJV7",
+          "observable_id": "obs_01MA0N54AKJ6WJFAKJ7JNF5HJQ",
           "source": "auto",
           "start": 35,
           "subtype": "hostname",
@@ -930,16 +930,16 @@
           "value": "WKS-FIN-07"
         }
       ],
-      "created_at": "2026-12-16T00:13:19.044160Z",
-      "event_id": "evt_01M9Y34HA3KB6H8X71XAG9YWM1",
+      "created_at": "2026-12-17T00:06:42.173805Z",
+      "event_id": "evt_01MA0N54QXRSJ0XCG1PJBQ5HHK",
       "evidence": null,
-      "id": "crd_01M9Y34HA4G41FP7FVBFNM7AX8",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54QX1W0WMZH5B8VDN5D2",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "event",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "event_id": "evt_01M9Y34HA3KB6H8X71XAG9YWM1"
+        "event_id": "evt_01MA0N54QXRSJ0XCG1PJBQ5HHK"
       },
       "pinned": false,
       "reply_to_id": null,
@@ -947,24 +947,24 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:19.044161Z"
+      "updated_at": "2026-12-17T00:06:42.173806Z"
     },
     {
-      "author_id": "usr_01M9Y34GPAH29VC0T7ANV3MHV8",
+      "author_id": "usr_01MA0N545ANWS5ZST6QMB9YZD9",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "Network-contain a host on WKS-FIN-07: executed by gold.\n\nContained in Falcon; memory capture queued.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.046072Z",
+      "created_at": "2026-12-17T00:06:42.176436Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34HA6S3SMGCC5588PQF7P",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54R00QAMFX336R4YH256",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
-        "action_request_id": "ar_01M9Y34H9PN8C3T9F5AS2F871B",
+        "action_request_id": "ar_01MA0N54QHCV214QTBJCM53D2G",
         "status": "executed",
         "type": "action_request"
       },
@@ -974,25 +974,25 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:19.046073Z"
+      "updated_at": "2026-12-17T00:06:42.176437Z"
     },
     {
-      "author_id": "usr_01M9Y34GC1PTWXYWZQ26C4NQZ9",
+      "author_id": "usr_01MA0N53TW90XXDGXFRVB0FZZA",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "BLUE1-T1 T1566.001 submitted to Fusion cell.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.186564Z",
+      "created_at": "2026-12-17T00:06:42.309076Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34HEJ3Q01W897XSAWVK6R",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54W5038DA4K30F6ZF28C",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
         "status": "submitted",
-        "ttp_report_id": "ttp_01M9Y34HAXTX7982B74HYNWHKD",
+        "ttp_report_id": "ttp_01MA0N54RRD69NYEFC7HYBH6XW",
         "type": "status"
       },
       "pinned": false,
@@ -1000,55 +1000,55 @@
       "revision_count": 0,
       "tags": [],
       "text_withheld": false,
-      "ttp_report_id": "ttp_01M9Y34HAXTX7982B74HYNWHKD",
-      "updated_at": "2026-12-16T00:13:19.186568Z"
+      "ttp_report_id": "ttp_01MA0N54RRD69NYEFC7HYBH6XW",
+      "updated_at": "2026-12-17T00:06:42.309078Z"
     },
     {
-      "author_id": "usr_01M9Y34GJWQQHB04FSRDV7PSRZ",
+      "author_id": "usr_01MA0N541TJ0Q7N99SFDHK43GC",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "BLUE1-T1 accepted as v1.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.241427Z",
+      "created_at": "2026-12-17T00:06:42.357910Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34HG9ZWB4SJ97BBEAR608",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54XNHZZ12M97QKHW71SR",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
         "status": "accepted",
-        "ttp_report_id": "ttp_01M9Y34HAXTX7982B74HYNWHKD",
+        "ttp_report_id": "ttp_01MA0N54RRD69NYEFC7HYBH6XW",
         "type": "status",
         "version": 1,
-        "version_id": "ver_01M9Y34HFP0EQCNG9BGRSNV96T"
+        "version_id": "ver_01MA0N54X4ECMQ6AEGS5F79P1C"
       },
       "pinned": false,
       "reply_to_id": null,
       "revision_count": 0,
       "tags": [],
       "text_withheld": false,
-      "ttp_report_id": "ttp_01M9Y34HAXTX7982B74HYNWHKD",
-      "updated_at": "2026-12-16T00:13:19.241428Z"
+      "ttp_report_id": "ttp_01MA0N54RRD69NYEFC7HYBH6XW",
+      "updated_at": "2026-12-17T00:06:42.357912Z"
     },
     {
-      "author_id": "usr_01M9Y34GC1PTWXYWZQ26C4NQZ9",
+      "author_id": "usr_01MA0N53TW90XXDGXFRVB0FZZA",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "BLUE1-T2 T1059.001 submitted to Fusion cell.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.254330Z",
+      "created_at": "2026-12-17T00:06:42.366318Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34HGPRMAGMHRYSVYAWYN3",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54XYS4NTVPN4ZQCZPJP7",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
         "status": "submitted",
-        "ttp_report_id": "ttp_01M9Y34HBT8NWBAEYKAWFMQVED",
+        "ttp_report_id": "ttp_01MA0N54SJPRVEEY1XVZQQBGGE",
         "type": "status"
       },
       "pinned": false,
@@ -1056,55 +1056,55 @@
       "revision_count": 0,
       "tags": [],
       "text_withheld": false,
-      "ttp_report_id": "ttp_01M9Y34HBT8NWBAEYKAWFMQVED",
-      "updated_at": "2026-12-16T00:13:19.254331Z"
+      "ttp_report_id": "ttp_01MA0N54SJPRVEEY1XVZQQBGGE",
+      "updated_at": "2026-12-17T00:06:42.366319Z"
     },
     {
-      "author_id": "usr_01M9Y34GJWQQHB04FSRDV7PSRZ",
+      "author_id": "usr_01MA0N541TJ0Q7N99SFDHK43GC",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "BLUE1-T2 accepted as v1.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.299222Z",
+      "created_at": "2026-12-17T00:06:42.400541Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34HJ3P8XAH6KQKNKJ9JDW",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54Z0NSRBPPS18SVC8H29",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
         "status": "accepted",
-        "ttp_report_id": "ttp_01M9Y34HBT8NWBAEYKAWFMQVED",
+        "ttp_report_id": "ttp_01MA0N54SJPRVEEY1XVZQQBGGE",
         "type": "status",
         "version": 1,
-        "version_id": "ver_01M9Y34HHNHG1FMQH2QAK16DEP"
+        "version_id": "ver_01MA0N54YQF1RYRH5YF8NBK624"
       },
       "pinned": false,
       "reply_to_id": null,
       "revision_count": 0,
       "tags": [],
       "text_withheld": false,
-      "ttp_report_id": "ttp_01M9Y34HBT8NWBAEYKAWFMQVED",
-      "updated_at": "2026-12-16T00:13:19.299225Z"
+      "ttp_report_id": "ttp_01MA0N54SJPRVEEY1XVZQQBGGE",
+      "updated_at": "2026-12-17T00:06:42.400543Z"
     },
     {
-      "author_id": "usr_01M9Y34GC1PTWXYWZQ26C4NQZ9",
+      "author_id": "usr_01MA0N53TW90XXDGXFRVB0FZZA",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "BLUE1-T3 T1071.001 submitted to Fusion cell.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.310960Z",
+      "created_at": "2026-12-17T00:06:42.409370Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34HJEMMTA1F652TNKCX1M",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N54Z9PY3SBBQ9W3N4G5PG",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
         "status": "submitted",
-        "ttp_report_id": "ttp_01M9Y34HC7GF4174X387N0CHK1",
+        "ttp_report_id": "ttp_01MA0N54T0TYABNQKVG8SGB6Q6",
         "type": "status"
       },
       "pinned": false,
@@ -1112,55 +1112,55 @@
       "revision_count": 0,
       "tags": [],
       "text_withheld": false,
-      "ttp_report_id": "ttp_01M9Y34HC7GF4174X387N0CHK1",
-      "updated_at": "2026-12-16T00:13:19.310961Z"
+      "ttp_report_id": "ttp_01MA0N54T0TYABNQKVG8SGB6Q6",
+      "updated_at": "2026-12-17T00:06:42.409371Z"
     },
     {
-      "author_id": "usr_01M9Y34GJWQQHB04FSRDV7PSRZ",
+      "author_id": "usr_01MA0N541TJ0Q7N99SFDHK43GC",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "BLUE1-T3 accepted as v1.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.344533Z",
+      "created_at": "2026-12-17T00:06:42.439676Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34HKG2N7S6SKJXSWBP1V3",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N55077R304BF0WJKJC3V0",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
         "status": "accepted",
-        "ttp_report_id": "ttp_01M9Y34HC7GF4174X387N0CHK1",
+        "ttp_report_id": "ttp_01MA0N54T0TYABNQKVG8SGB6Q6",
         "type": "status",
         "version": 1,
-        "version_id": "ver_01M9Y34HK4R17HNQYQ881FD25Z"
+        "version_id": "ver_01MA0N54ZXQ6AV6B921SZ3VD3N"
       },
       "pinned": false,
       "reply_to_id": null,
       "revision_count": 0,
       "tags": [],
       "text_withheld": false,
-      "ttp_report_id": "ttp_01M9Y34HC7GF4174X387N0CHK1",
-      "updated_at": "2026-12-16T00:13:19.344534Z"
+      "ttp_report_id": "ttp_01MA0N54T0TYABNQKVG8SGB6Q6",
+      "updated_at": "2026-12-17T00:06:42.439678Z"
     },
     {
-      "author_id": "usr_01M9Y34GC1PTWXYWZQ26C4NQZ9",
+      "author_id": "usr_01MA0N53TW90XXDGXFRVB0FZZA",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "BLUE1-T4 T1021.002 submitted to Fusion cell.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.359370Z",
+      "created_at": "2026-12-17T00:06:42.447889Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34HKZ7VEJD36AGJ5SDB7F",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N550FRM9JRNY886SACN8S",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
         "status": "submitted",
-        "ttp_report_id": "ttp_01M9Y34HCN7W1Y6RXXAXX5K3K7",
+        "ttp_report_id": "ttp_01MA0N54TFAKHDFWBV8DE5JZ4Y",
         "type": "status"
       },
       "pinned": false,
@@ -1168,55 +1168,55 @@
       "revision_count": 0,
       "tags": [],
       "text_withheld": false,
-      "ttp_report_id": "ttp_01M9Y34HCN7W1Y6RXXAXX5K3K7",
-      "updated_at": "2026-12-16T00:13:19.359372Z"
+      "ttp_report_id": "ttp_01MA0N54TFAKHDFWBV8DE5JZ4Y",
+      "updated_at": "2026-12-17T00:06:42.447892Z"
     },
     {
-      "author_id": "usr_01M9Y34GJWQQHB04FSRDV7PSRZ",
+      "author_id": "usr_01MA0N541TJ0Q7N99SFDHK43GC",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "BLUE1-T4 accepted as v1.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.402567Z",
+      "created_at": "2026-12-17T00:06:42.475723Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34HNA3PT9KNDMBPGA1A2N",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N551BC6Z68WDFXVHMWDSP",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
         "status": "accepted",
-        "ttp_report_id": "ttp_01M9Y34HCN7W1Y6RXXAXX5K3K7",
+        "ttp_report_id": "ttp_01MA0N54TFAKHDFWBV8DE5JZ4Y",
         "type": "status",
         "version": 1,
-        "version_id": "ver_01M9Y34HMSXM7S9FANHH9E049A"
+        "version_id": "ver_01MA0N55120RNQK6NFSW95XMGJ"
       },
       "pinned": false,
       "reply_to_id": null,
       "revision_count": 0,
       "tags": [],
       "text_withheld": false,
-      "ttp_report_id": "ttp_01M9Y34HCN7W1Y6RXXAXX5K3K7",
-      "updated_at": "2026-12-16T00:13:19.402569Z"
+      "ttp_report_id": "ttp_01MA0N54TFAKHDFWBV8DE5JZ4Y",
+      "updated_at": "2026-12-17T00:06:42.475724Z"
     },
     {
-      "author_id": "usr_01M9Y34GC1PTWXYWZQ26C4NQZ9",
+      "author_id": "usr_01MA0N53TW90XXDGXFRVB0FZZA",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "BLUE1-T5 T1560.001 submitted to Fusion cell.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.415883Z",
+      "created_at": "2026-12-17T00:06:42.482888Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34HNQXTJEM6NWEGJZJR4C",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N551JTCVTDYW3TZYQ2QB7",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
         "status": "submitted",
-        "ttp_report_id": "ttp_01M9Y34HD2YEEA8FZEGK41X07C",
+        "ttp_report_id": "ttp_01MA0N54TWB4YS1XFCNWXH1450",
         "type": "status"
       },
       "pinned": false,
@@ -1224,26 +1224,26 @@
       "revision_count": 0,
       "tags": [],
       "text_withheld": false,
-      "ttp_report_id": "ttp_01M9Y34HD2YEEA8FZEGK41X07C",
-      "updated_at": "2026-12-16T00:13:19.415886Z"
+      "ttp_report_id": "ttp_01MA0N54TWB4YS1XFCNWXH1450",
+      "updated_at": "2026-12-17T00:06:42.482889Z"
     },
     {
-      "author_id": "usr_01M9Y34GC1PTWXYWZQ26C4NQZ9",
+      "author_id": "usr_01MA0N53TW90XXDGXFRVB0FZZA",
       "author_name": "BlueMeld",
       "author_role": "system",
       "body": "BLUE1-T6 T1048 submitted to Fusion cell.",
       "chips": [],
-      "created_at": "2026-12-16T00:13:19.458034Z",
+      "created_at": "2026-12-17T00:06:42.515528Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34HQ2CGZ37SYAFRQ0GAA3",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N552KRCP9MHXR7YESMCEH",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "system",
       "locked_by": null,
       "locked_by_name": null,
       "meta": {
         "status": "submitted",
-        "ttp_report_id": "ttp_01M9Y34HDM19T9NMZHWBT9MZ32",
+        "ttp_report_id": "ttp_01MA0N54VBJDQJHDG2V7HM9MHN",
         "type": "status"
       },
       "pinned": false,
@@ -1251,11 +1251,11 @@
       "revision_count": 0,
       "tags": [],
       "text_withheld": false,
-      "ttp_report_id": "ttp_01M9Y34HDM19T9NMZHWBT9MZ32",
-      "updated_at": "2026-12-16T00:13:19.458036Z"
+      "ttp_report_id": "ttp_01MA0N54VBJDQJHDG2V7HM9MHN",
+      "updated_at": "2026-12-17T00:06:42.515529Z"
     },
     {
-      "author_id": "usr_01M9Y34GFEBWMWW70N8JX3ZPPH",
+      "author_id": "usr_01MA0N53YC47PH733GATSSZ7PT",
       "author_name": "Ivy Chen",
       "author_role": "intel",
       "body": "Fusion cell: good work. Two checks: (1) have you confirmed no other finance workstation contacted 203.0.113.44? (2) the JA3 of the beacon helps other teams.",
@@ -1264,7 +1264,7 @@
           "confirmed": true,
           "end": 110,
           "ioc": "yes",
-          "observable_id": "obs_01M9Y34H19084F74NTVZE69MPN",
+          "observable_id": "obs_01MA0N54FKXNFX309PRP2YWAVQ",
           "source": "auto",
           "start": 98,
           "subtype": "ipv4",
@@ -1272,11 +1272,11 @@
           "value": "203.0.113.44"
         }
       ],
-      "created_at": "2026-12-16T00:13:19.461941Z",
+      "created_at": "2026-12-17T00:06:42.519100Z",
       "event_id": null,
       "evidence": null,
-      "id": "crd_01M9Y34HQ5FTR9085Q7CDK06E7",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "crd_01MA0N552Q0AM9A83HBY2CK2BX",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "intel",
       "locked_by": null,
       "locked_by_name": null,
@@ -1287,7 +1287,7 @@
       "tags": [],
       "text_withheld": false,
       "ttp_report_id": null,
-      "updated_at": "2026-12-16T00:13:19.461942Z"
+      "updated_at": "2026-12-17T00:06:42.519101Z"
     }
   ],
   "events": [
@@ -1296,17 +1296,17 @@
       "card_id": null,
       "confidence": "high",
       "contained_system_ids": null,
-      "created_at": "2026-12-16T00:13:18.924854Z",
-      "created_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "created_at": "2026-12-17T00:06:42.060941Z",
+      "created_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "created_by_name": null,
       "created_via": "seed",
       "description_analyst": "Message with macro attachment Invoice_4471.docm accepted by MAIL-01 for j.moreno.",
       "description_management": "An email with a malicious attachment reached the company's mail server, addressed to a finance employee.",
       "evidence_ids": [
-        "ev_01M9Y34H2X9YE48BS8Z4M1S9GT"
+        "ev_01MA0N54H301DF6QPK7B05RYS1"
       ],
-      "id": "evt_01M9Y34H6CRAX2J9TNHPWH9WHQ",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "evt_01MA0N54MCCJ7BZCA5S390774Y",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "delivery",
       "observables": [],
       "occurred_at": "2026-09-21T13:58:40Z",
@@ -1316,17 +1316,17 @@
         "band": "grey",
         "kind": "unknown",
         "label": "198.51.100.7",
-        "system_id": "sys_01M9Y34H621501CBKR0HQXJHHY"
+        "system_id": "sys_01MA0N54M484MNF3RGGSS5ZCS9"
       },
-      "source_system_id": "sys_01M9Y34H621501CBKR0HQXJHHY",
+      "source_system_id": "sys_01MA0N54M484MNF3RGGSS5ZCS9",
       "target": {
         "band": "blue",
         "kind": "host",
         "label": "MAIL-01",
-        "system_id": "sys_01M9Y34GV25ZFX2X12TP0MERWC"
+        "system_id": "sys_01MA0N54A2EAG0A8KZ2FVMZPC2"
       },
-      "target_system_id": "sys_01M9Y34GV25ZFX2X12TP0MERWC",
-      "updated_at": "2026-12-16T00:13:18.923494Z",
+      "target_system_id": "sys_01MA0N54A2EAG0A8KZ2FVMZPC2",
+      "updated_at": "2026-12-17T00:06:42.059740Z",
       "vetted": true
     },
     {
@@ -1334,17 +1334,17 @@
       "card_id": null,
       "confidence": "high",
       "contained_system_ids": null,
-      "created_at": "2026-12-16T00:13:18.934142Z",
-      "created_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "created_at": "2026-12-17T00:06:42.068290Z",
+      "created_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "created_by_name": null,
       "created_via": "seed",
       "description_analyst": "WINWORD.EXE spawned powershell.exe with an encoded command after j.moreno opened the attachment.",
       "description_management": "The employee opened the attachment on their finance workstation, which quietly ran hidden code.",
       "evidence_ids": [
-        "ev_01M9Y34H36XRCQ62G0AXHFPE22"
+        "ev_01MA0N54HAN98MDX7Z1MG647AN"
       ],
-      "id": "evt_01M9Y34H6PYSJS8M6T54GG7QA4",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "evt_01MA0N54MMQBG0PBYYSJDC8RRJ",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "execution",
       "observables": [],
       "occurred_at": "2026-09-21T14:03:11Z",
@@ -1352,7 +1352,7 @@
       "principal": {
         "ioc": "unassessed",
         "label": "DOMAIN\\user",
-        "observable_id": "obs_01M9Y34H4K6V0FG7ZKPXZSMA2Z",
+        "observable_id": "obs_01MA0N54JNXGEG1JR2V5M5H15T",
         "subtype": "domain_account",
         "type": "user",
         "value": "CORP\\j.moreno"
@@ -1363,10 +1363,10 @@
         "band": "blue",
         "kind": "host",
         "label": "WKS-FIN-07",
-        "system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM"
+        "system_id": "sys_01MA0N54AJ05NB5CHFR8DXR686"
       },
-      "target_system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM",
-      "updated_at": "2026-12-16T00:13:18.933856Z",
+      "target_system_id": "sys_01MA0N54AJ05NB5CHFR8DXR686",
+      "updated_at": "2026-12-17T00:06:42.068077Z",
       "vetted": true
     },
     {
@@ -1374,17 +1374,17 @@
       "card_id": null,
       "confidence": "high",
       "contained_system_ids": null,
-      "created_at": "2026-12-16T00:13:18.947240Z",
-      "created_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "created_at": "2026-12-17T00:06:42.082975Z",
+      "created_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "created_by_name": null,
       "created_via": "seed",
       "description_analyst": "powershell.exe spawned by WINWORD.EXE fetched /update/stage2.bin from cdn-update-service[.]net; 4 KB down.",
       "description_management": "Hidden code launched by the opened attachment contacted an outside server to download its next stage.",
       "evidence_ids": [
-        "ev_01M9Y34H3FNQFGFTVXHMSBDX1W"
+        "ev_01MA0N54HJ9ZQMT989KTBAN92Z"
       ],
-      "id": "evt_01M9Y34H731NSD02NACBNV0SRV",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "evt_01MA0N54N2J4WJTTD150G727HJ",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "connection",
       "observables": [],
       "occurred_at": "2026-09-21T14:31:07Z",
@@ -1392,7 +1392,7 @@
       "principal": {
         "ioc": "unassessed",
         "label": "Process image",
-        "observable_id": "obs_01M9Y34H5CVDPZNQBSSFV3221J",
+        "observable_id": "obs_01MA0N54KEDDHM5MEKVTZ27QHD",
         "subtype": "image",
         "type": "process",
         "value": "powershell.exe"
@@ -1401,17 +1401,17 @@
         "band": "blue",
         "kind": "host",
         "label": "WKS-FIN-07",
-        "system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM"
+        "system_id": "sys_01MA0N54AJ05NB5CHFR8DXR686"
       },
-      "source_system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM",
+      "source_system_id": "sys_01MA0N54AJ05NB5CHFR8DXR686",
       "target": {
         "band": "grey",
         "kind": "unknown",
         "label": "cdn-update-service.net",
-        "system_id": "sys_01M9Y34H6YDVH2SSBSNE8BP34Z"
+        "system_id": "sys_01MA0N54MYTDERC1KY89DPQ6K7"
       },
-      "target_system_id": "sys_01M9Y34H6YDVH2SSBSNE8BP34Z",
-      "updated_at": "2026-12-16T00:13:18.946902Z",
+      "target_system_id": "sys_01MA0N54MYTDERC1KY89DPQ6K7",
+      "updated_at": "2026-12-17T00:06:42.082715Z",
       "vetted": true
     },
     {
@@ -1419,17 +1419,17 @@
       "card_id": null,
       "confidence": "high",
       "contained_system_ids": null,
-      "created_at": "2026-12-16T00:13:18.956750Z",
-      "created_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "created_at": "2026-12-17T00:06:42.091175Z",
+      "created_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "created_by_name": null,
       "created_via": "seed",
       "description_analyst": "Beaconing every 60 s to 203.0.113.44 over HTTPS POST /beacon.",
       "description_management": "The infected workstation began checking in with the attacker's server every minute.",
       "evidence_ids": [
-        "ev_01M9Y34H3FNQFGFTVXHMSBDX1W"
+        "ev_01MA0N54HJ9ZQMT989KTBAN92Z"
       ],
-      "id": "evt_01M9Y34H7C8QRNWRVPTXM5Y9S9",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "evt_01MA0N54NB01C55W9W7VZQMCR1",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "connection",
       "observables": [],
       "occurred_at": "2026-09-21T14:39:59Z",
@@ -1439,17 +1439,17 @@
         "band": "blue",
         "kind": "host",
         "label": "WKS-FIN-07",
-        "system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM"
+        "system_id": "sys_01MA0N54AJ05NB5CHFR8DXR686"
       },
-      "source_system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM",
+      "source_system_id": "sys_01MA0N54AJ05NB5CHFR8DXR686",
       "target": {
         "band": "red",
         "kind": "unknown",
         "label": "203.0.113.44",
-        "system_id": "sys_01M9Y34H1CX9S8N0Z8SYZ9CDP1"
+        "system_id": "sys_01MA0N54FM4G4NRD2M5W012CER"
       },
-      "target_system_id": "sys_01M9Y34H1CX9S8N0Z8SYZ9CDP1",
-      "updated_at": "2026-12-16T00:13:18.956535Z",
+      "target_system_id": "sys_01MA0N54FM4G4NRD2M5W012CER",
+      "updated_at": "2026-12-17T00:06:42.090897Z",
       "vetted": true
     },
     {
@@ -1457,17 +1457,17 @@
       "card_id": null,
       "confidence": "high",
       "contained_system_ids": null,
-      "created_at": "2026-12-16T00:13:18.963994Z",
-      "created_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "created_at": "2026-12-17T00:06:42.100134Z",
+      "created_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "created_by_name": null,
       "created_via": "seed",
       "description_analyst": "net group \"domain admins\" /domain and nltest /dclist from j.moreno's session.",
       "description_management": "The attacker looked up the network's administrator accounts and servers.",
       "evidence_ids": [
-        "ev_01M9Y34H3PX14R853WVSF82B7N"
+        "ev_01MA0N54HS4DZ58J059TGBEQEV"
       ],
-      "id": "evt_01M9Y34H7K9ZE4630BXBTG1ZZ6",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "evt_01MA0N54NMMP796AB8ES6Q5265",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "discovery",
       "observables": [],
       "occurred_at": "2026-09-21T15:12:44Z",
@@ -1475,7 +1475,7 @@
       "principal": {
         "ioc": "unassessed",
         "label": "DOMAIN\\user",
-        "observable_id": "obs_01M9Y34H4K6V0FG7ZKPXZSMA2Z",
+        "observable_id": "obs_01MA0N54JNXGEG1JR2V5M5H15T",
         "subtype": "domain_account",
         "type": "user",
         "value": "CORP\\j.moreno"
@@ -1486,10 +1486,10 @@
         "band": "blue",
         "kind": "host",
         "label": "WKS-FIN-07",
-        "system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM"
+        "system_id": "sys_01MA0N54AJ05NB5CHFR8DXR686"
       },
-      "target_system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM",
-      "updated_at": "2026-12-16T00:13:18.963767Z",
+      "target_system_id": "sys_01MA0N54AJ05NB5CHFR8DXR686",
+      "updated_at": "2026-12-17T00:06:42.099832Z",
       "vetted": false
     },
     {
@@ -1497,17 +1497,17 @@
       "card_id": null,
       "confidence": "high",
       "contained_system_ids": null,
-      "created_at": "2026-12-16T00:13:18.973893Z",
-      "created_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "created_at": "2026-12-17T00:06:42.109278Z",
+      "created_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "created_by_name": null,
       "created_via": "seed",
       "description_analyst": "SMB logon to \\\\FS-01\\ADMIN$ as CORP\\j.moreno (logon type 3).",
       "description_management": "Using the employee's account, the attacker moved from the workstation to the finance file server.",
       "evidence_ids": [
-        "ev_01M9Y34H3Y3WXHQXBECAR69KGF"
+        "ev_01MA0N54J1NPQ0YBWE4PVVEKPE"
       ],
-      "id": "evt_01M9Y34H7XM0199M4CFJA7BGHS",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "evt_01MA0N54NXG9APRV0CJH6CW6CN",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "movement",
       "observables": [],
       "occurred_at": "2026-09-21T15:47:19Z",
@@ -1515,7 +1515,7 @@
       "principal": {
         "ioc": "unassessed",
         "label": "DOMAIN\\user",
-        "observable_id": "obs_01M9Y34H4K6V0FG7ZKPXZSMA2Z",
+        "observable_id": "obs_01MA0N54JNXGEG1JR2V5M5H15T",
         "subtype": "domain_account",
         "type": "user",
         "value": "CORP\\j.moreno"
@@ -1524,17 +1524,17 @@
         "band": "blue",
         "kind": "host",
         "label": "WKS-FIN-07",
-        "system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM"
+        "system_id": "sys_01MA0N54AJ05NB5CHFR8DXR686"
       },
-      "source_system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM",
+      "source_system_id": "sys_01MA0N54AJ05NB5CHFR8DXR686",
       "target": {
         "band": "blue",
         "kind": "host",
         "label": "FS-01",
-        "system_id": "sys_01M9Y34GTMD79NR8DTD1E78XV7"
+        "system_id": "sys_01MA0N549NCZJAKZRV9TBYJT72"
       },
-      "target_system_id": "sys_01M9Y34GTMD79NR8DTD1E78XV7",
-      "updated_at": "2026-12-16T00:13:18.973556Z",
+      "target_system_id": "sys_01MA0N549NCZJAKZRV9TBYJT72",
+      "updated_at": "2026-12-17T00:06:42.108967Z",
       "vetted": true
     },
     {
@@ -1542,17 +1542,17 @@
       "card_id": null,
       "confidence": "high",
       "contained_system_ids": null,
-      "created_at": "2026-12-16T00:13:18.980848Z",
-      "created_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "created_at": "2026-12-17T00:06:42.115318Z",
+      "created_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "created_by_name": null,
       "created_via": "seed",
       "description_analyst": "7z.exe archived D:\\Shares\\Finance into c:\\programdata\\f.7z with a password.",
       "description_management": "The attacker packed the finance share into a password-protected archive.",
       "evidence_ids": [
-        "ev_01M9Y34H43J4NKAE89Q795Q1DK"
+        "ev_01MA0N54J7ZRREYS41C6Z5AG5F"
       ],
-      "id": "evt_01M9Y34H842Z3N6XS1FRVVN88B",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "evt_01MA0N54P38KNZFRWG92FMF729",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "execution",
       "observables": [],
       "occurred_at": "2026-09-21T16:05:02Z",
@@ -1560,7 +1560,7 @@
       "principal": {
         "ioc": "unassessed",
         "label": "DOMAIN\\user",
-        "observable_id": "obs_01M9Y34H4K6V0FG7ZKPXZSMA2Z",
+        "observable_id": "obs_01MA0N54JNXGEG1JR2V5M5H15T",
         "subtype": "domain_account",
         "type": "user",
         "value": "CORP\\j.moreno"
@@ -1571,10 +1571,10 @@
         "band": "blue",
         "kind": "host",
         "label": "FS-01",
-        "system_id": "sys_01M9Y34GTMD79NR8DTD1E78XV7"
+        "system_id": "sys_01MA0N549NCZJAKZRV9TBYJT72"
       },
-      "target_system_id": "sys_01M9Y34GTMD79NR8DTD1E78XV7",
-      "updated_at": "2026-12-16T00:13:18.980571Z",
+      "target_system_id": "sys_01MA0N549NCZJAKZRV9TBYJT72",
+      "updated_at": "2026-12-17T00:06:42.115121Z",
       "vetted": true
     },
     {
@@ -1582,17 +1582,17 @@
       "card_id": null,
       "confidence": "high",
       "contained_system_ids": null,
-      "created_at": "2026-12-16T00:13:18.988481Z",
-      "created_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "created_at": "2026-12-17T00:06:42.122149Z",
+      "created_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "created_by_name": null,
       "created_via": "seed",
       "description_analyst": "FS-01 sent 412 MB over 443/tcp to 198.51.100.23.",
       "description_management": "About 400 MB of finance files were sent from the file server to an outside server.",
       "evidence_ids": [
-        "ev_01M9Y34H48R319MPAVEJTJC51C"
+        "ev_01MA0N54JE7JRV8DDKFEBKWFDP"
       ],
-      "id": "evt_01M9Y34H8C1MEPW7KCVT8QAA3V",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "evt_01MA0N54PAS80VKT93QAMV0NMT",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "exfil",
       "observables": [],
       "occurred_at": "2026-09-21T16:22:29Z",
@@ -1602,35 +1602,35 @@
         "band": "blue",
         "kind": "host",
         "label": "FS-01",
-        "system_id": "sys_01M9Y34GTMD79NR8DTD1E78XV7"
+        "system_id": "sys_01MA0N549NCZJAKZRV9TBYJT72"
       },
-      "source_system_id": "sys_01M9Y34GTMD79NR8DTD1E78XV7",
+      "source_system_id": "sys_01MA0N549NCZJAKZRV9TBYJT72",
       "target": {
         "band": "red",
         "kind": "unknown",
         "label": "198.51.100.23",
-        "system_id": "sys_01M9Y34H1GYP5JB154HNDNNR29"
+        "system_id": "sys_01MA0N54FTB37JFC35QSKMP0Y0"
       },
-      "target_system_id": "sys_01M9Y34H1GYP5JB154HNDNNR29",
-      "updated_at": "2026-12-16T00:13:18.988176Z",
+      "target_system_id": "sys_01MA0N54FTB37JFC35QSKMP0Y0",
+      "updated_at": "2026-12-17T00:06:42.121875Z",
       "vetted": false
     },
     {
-      "action_request_id": "ar_01M9Y34H8S8ZEJMZB5GDF5DKSA",
+      "action_request_id": "ar_01MA0N54PQBRCZ8X0H38TSXPQF",
       "card_id": null,
       "confidence": "high",
       "contained_system_ids": [],
-      "created_at": "2026-12-16T00:13:19.022345Z",
-      "created_by": "usr_01M9Y34GPAH29VC0T7ANV3MHV8",
+      "created_at": "2026-12-17T00:06:42.153914Z",
+      "created_by": "usr_01MA0N545ANWS5ZST6QMB9YZD9",
       "created_by_name": null,
       "created_via": "containment",
       "description_analyst": "Block IP or CIDR at the firewall executed on 203.0.113.44 by gold. Rule 4471 added on pfSense at the perimeter; confirmed no further hits.",
       "description_management": "The workstation was cut off from the network and the attacker's server was blocked.",
       "evidence_ids": [
-        "ev_01M9Y34H3FNQFGFTVXHMSBDX1W"
+        "ev_01MA0N54HJ9ZQMT989KTBAN92Z"
       ],
-      "id": "evt_01M9Y34H9EGDRRM0K5YAQ34KC3",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "evt_01MA0N54Q9ZA9N3FDECK0HARV2",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "containment",
       "observables": [],
       "occurred_at": "2026-09-21T16:28:40Z",
@@ -1642,30 +1642,30 @@
         "band": "red",
         "kind": "unknown",
         "label": "203.0.113.44",
-        "system_id": "sys_01M9Y34H1CX9S8N0Z8SYZ9CDP1"
+        "system_id": "sys_01MA0N54FM4G4NRD2M5W012CER"
       },
-      "target_system_id": "sys_01M9Y34H1CX9S8N0Z8SYZ9CDP1",
-      "updated_at": "2026-12-16T00:13:19.021250Z",
+      "target_system_id": "sys_01MA0N54FM4G4NRD2M5W012CER",
+      "updated_at": "2026-12-17T00:06:42.152846Z",
       "vetted": false
     },
     {
-      "action_request_id": "ar_01M9Y34H9PN8C3T9F5AS2F871B",
+      "action_request_id": "ar_01MA0N54QHCV214QTBJCM53D2G",
       "card_id": null,
       "confidence": "high",
       "contained_system_ids": [
-        "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM"
+        "sys_01MA0N54AJ05NB5CHFR8DXR686"
       ],
-      "created_at": "2026-12-16T00:13:19.043788Z",
-      "created_by": "usr_01M9Y34GPAH29VC0T7ANV3MHV8",
+      "created_at": "2026-12-17T00:06:42.173435Z",
+      "created_by": "usr_01MA0N545ANWS5ZST6QMB9YZD9",
       "created_by_name": null,
       "created_via": "containment",
       "description_analyst": "Network-contain a host executed on WKS-FIN-07 by gold. Contained in Falcon; memory capture queued.",
       "description_management": "The workstation was cut off from the network and the attacker's server was blocked.",
       "evidence_ids": [
-        "ev_01M9Y34H36XRCQ62G0AXHFPE22"
+        "ev_01MA0N54HAN98MDX7Z1MG647AN"
       ],
-      "id": "evt_01M9Y34HA3KB6H8X71XAG9YWM1",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "evt_01MA0N54QXRSJ0XCG1PJBQ5HHK",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "containment",
       "observables": [],
       "occurred_at": "2026-09-21T16:31:40Z",
@@ -1677,22 +1677,22 @@
         "band": "blue",
         "kind": "host",
         "label": "WKS-FIN-07",
-        "system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM"
+        "system_id": "sys_01MA0N54AJ05NB5CHFR8DXR686"
       },
-      "target_system_id": "sys_01M9Y34GVMMQPJ3P5ZE40J7YQM",
-      "updated_at": "2026-12-16T00:13:19.043322Z",
+      "target_system_id": "sys_01MA0N54AJ05NB5CHFR8DXR686",
+      "updated_at": "2026-12-17T00:06:42.173006Z",
       "vetted": false
     }
   ],
   "evidence": [
     {
       "caption": "Mail gateway log: the phishing message",
-      "card_id": "crd_01M9Y34H2N5JPM7YHGMJKMFWNA",
-      "created_at": "2026-12-16T00:13:18.813032Z",
+      "card_id": "crd_01MA0N54GVMTXK3MXW38743SXG",
+      "created_at": "2026-12-17T00:06:41.955392Z",
       "evidence_type": "log",
       "filename": null,
-      "id": "ev_01M9Y34H2X9YE48BS8Z4M1S9GT",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "ev_01MA0N54H301DF6QPK7B05RYS1",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "text",
       "management_visible": true,
       "mime": "text/plain; charset=utf-8",
@@ -1702,18 +1702,18 @@
       "size": 190,
       "tombstoned": false,
       "tombstoned_at": null,
-      "uploaded_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "uploaded_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "uploaded_by_name": null,
       "vetted": true
     },
     {
       "caption": "Sysmon: Word spawning encoded PowerShell",
-      "card_id": "crd_01M9Y34H2ZPJQ439CXY3RN2666",
-      "created_at": "2026-12-16T00:13:18.822055Z",
+      "card_id": "crd_01MA0N54H5N47HVSTM24A8NDJA",
+      "created_at": "2026-12-17T00:06:41.962593Z",
       "evidence_type": "edr",
       "filename": null,
-      "id": "ev_01M9Y34H36XRCQ62G0AXHFPE22",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "ev_01MA0N54HAN98MDX7Z1MG647AN",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "text",
       "management_visible": false,
       "mime": "text/plain; charset=utf-8",
@@ -1723,18 +1723,18 @@
       "size": 311,
       "tombstoned": false,
       "tombstoned_at": null,
-      "uploaded_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "uploaded_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "uploaded_by_name": null,
       "vetted": true
     },
     {
       "caption": "Proxy: stage-two download and beaconing",
-      "card_id": "crd_01M9Y34H38DRHGMNB80FYDK49B",
-      "created_at": "2026-12-16T00:13:18.831530Z",
+      "card_id": "crd_01MA0N54HC8HS4H7QPGKTJ0HPM",
+      "created_at": "2026-12-17T00:06:41.970897Z",
       "evidence_type": "log",
       "filename": null,
-      "id": "ev_01M9Y34H3FNQFGFTVXHMSBDX1W",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "ev_01MA0N54HJ9ZQMT989KTBAN92Z",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "text",
       "management_visible": true,
       "mime": "text/plain; charset=utf-8",
@@ -1744,18 +1744,18 @@
       "size": 304,
       "tombstoned": false,
       "tombstoned_at": null,
-      "uploaded_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "uploaded_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "uploaded_by_name": null,
       "vetted": true
     },
     {
       "caption": "Discovery commands",
-      "card_id": "crd_01M9Y34H3HDM46EPV7DJREN8V5",
-      "created_at": "2026-12-16T00:13:18.838650Z",
+      "card_id": "crd_01MA0N54HM2RPH6CA470P98CMY",
+      "created_at": "2026-12-17T00:06:41.977933Z",
       "evidence_type": "edr",
       "filename": null,
-      "id": "ev_01M9Y34H3PX14R853WVSF82B7N",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "ev_01MA0N54HS4DZ58J059TGBEQEV",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "text",
       "management_visible": false,
       "mime": "text/plain; charset=utf-8",
@@ -1765,18 +1765,18 @@
       "size": 183,
       "tombstoned": false,
       "tombstoned_at": null,
-      "uploaded_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "uploaded_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "uploaded_by_name": null,
       "vetted": false
     },
     {
       "caption": "FS-01 security log: network logon over SMB",
-      "card_id": "crd_01M9Y34H3R345Z1YZBTXP6MEXH",
-      "created_at": "2026-12-16T00:13:18.846248Z",
+      "card_id": "crd_01MA0N54HVRT319E2WC63DH3B9",
+      "created_at": "2026-12-17T00:06:41.985451Z",
       "evidence_type": "log",
       "filename": null,
-      "id": "ev_01M9Y34H3Y3WXHQXBECAR69KGF",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "ev_01MA0N54J1NPQ0YBWE4PVVEKPE",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "text",
       "management_visible": false,
       "mime": "text/plain; charset=utf-8",
@@ -1786,18 +1786,18 @@
       "size": 118,
       "tombstoned": false,
       "tombstoned_at": null,
-      "uploaded_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "uploaded_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "uploaded_by_name": null,
       "vetted": true
     },
     {
       "caption": "7-Zip archiving the finance share",
-      "card_id": "crd_01M9Y34H3Z6HWJ9VA4YY0M86PH",
-      "created_at": "2026-12-16T00:13:18.851766Z",
+      "card_id": "crd_01MA0N54J2C3E1TEBWFXH0TC79",
+      "created_at": "2026-12-17T00:06:41.991300Z",
       "evidence_type": "edr",
       "filename": null,
-      "id": "ev_01M9Y34H43J4NKAE89Q795Q1DK",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "ev_01MA0N54J7ZRREYS41C6Z5AG5F",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "text",
       "management_visible": false,
       "mime": "text/plain; charset=utf-8",
@@ -1807,18 +1807,18 @@
       "size": 152,
       "tombstoned": false,
       "tombstoned_at": null,
-      "uploaded_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "uploaded_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "uploaded_by_name": null,
       "vetted": true
     },
     {
       "caption": "Firewall: 412 MB out from FS-01",
-      "card_id": "crd_01M9Y34H450XW30VHGAV0VR6FA",
-      "created_at": "2026-12-16T00:13:18.856914Z",
+      "card_id": "crd_01MA0N54J8M1JER7SZQNG4ABN6",
+      "created_at": "2026-12-17T00:06:41.998460Z",
       "evidence_type": "log",
       "filename": null,
-      "id": "ev_01M9Y34H48R319MPAVEJTJC51C",
-      "investigation_id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
+      "id": "ev_01MA0N54JE7JRV8DDKFEBKWFDP",
+      "investigation_id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
       "kind": "text",
       "management_visible": true,
       "mime": "text/plain; charset=utf-8",
@@ -1828,7 +1828,7 @@
       "size": 104,
       "tombstoned": false,
       "tombstoned_at": null,
-      "uploaded_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+      "uploaded_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
       "uploaded_by_name": null,
       "vetted": false
     }
@@ -1838,14 +1838,14 @@
     "assessment_confidence": "high",
     "bulletin_id": null,
     "closed_at": null,
-    "id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
-    "last_activity_at": "2026-12-16T00:13:19.464293Z",
+    "id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
+    "last_activity_at": "2026-12-17T00:06:42.521859Z",
     "legal_hold": false,
     "management_summary": "A finance employee opened a malicious email attachment on 21 September. Over the next two and a half hours the attacker used that employee's account to reach the finance file server and copy about 400 MB of finance files out of the company. The outside servers are now blocked and the workstation is isolated.",
     "merged_into_id": null,
     "number": 1,
-    "opened_at": "2026-12-16T00:13:18.775463Z",
-    "opened_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+    "opened_at": "2026-12-17T00:06:41.922436Z",
+    "opened_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
     "origin": "observation",
     "origin_detail": "alert",
     "raw_status": "open",
@@ -1856,11 +1856,11 @@
     },
     "summary": "On 21 September a phishing attachment opened on WKS-FIN-07 ran encoded PowerShell that beaconed to 203.0.113.44. Using j.moreno's account the actor moved to FS-01, archived the finance share, and sent 412 MB to 198.51.100.23.",
     "title": "Finance workstation beaconing to cdn-update-service[.]net",
-    "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ"
+    "workspace_id": "ws_01MA0N53QB4YZADNF5T2RX3EA0"
   },
   "observables": [
     {
-      "id": "obs_01M9Y34H5P3S2QZWE68JBP8CT9",
+      "id": "obs_01MA0N54KP63T1YA2YPNX1ZDNG",
       "ioc": "unassessed",
       "mark": "observed",
       "subtype": "cmdline",
@@ -1869,7 +1869,7 @@
       "vetted": true
     },
     {
-      "id": "obs_01M9Y34H4Z9DXWGF954WQR5AZB",
+      "id": "obs_01MA0N54K4C9NREHAYN6QZV1AX",
       "ioc": "yes",
       "mark": "observed",
       "subtype": "fqdn",
@@ -1878,7 +1878,7 @@
       "vetted": true
     },
     {
-      "id": "obs_01M9Y34H4PH60EYA618SK5HEGT",
+      "id": "obs_01MA0N54JSBW88E4Y17EXDJSYW",
       "ioc": "yes",
       "mark": "observed",
       "subtype": "address",
@@ -1887,7 +1887,7 @@
       "vetted": true
     },
     {
-      "id": "obs_01M9Y34H4RKKKSVYWRM6X2VGNG",
+      "id": "obs_01MA0N54JWBMP1YXDZVVH9ZN6D",
       "ioc": "unassessed",
       "mark": "observed",
       "subtype": "address",
@@ -1896,7 +1896,7 @@
       "vetted": true
     },
     {
-      "id": "obs_01M9Y34H4THPJBZE8S5XKC9N46",
+      "id": "obs_01MA0N54JYMGARY3FKK3W63R4Z",
       "ioc": "yes",
       "mark": "observed",
       "subtype": "subject",
@@ -1905,7 +1905,7 @@
       "vetted": true
     },
     {
-      "id": "obs_01M9Y34H4WC0M558KP2HQJHDDG",
+      "id": "obs_01MA0N54K0708QA9SVSW05A5K2",
       "ioc": "yes",
       "mark": "observed",
       "subtype": "filename",
@@ -1914,7 +1914,7 @@
       "vetted": true
     },
     {
-      "id": "obs_01M9Y34H5KDS09FB7B0BWS31BP",
+      "id": "obs_01MA0N54KMP4N69C1CFEPCMAX3",
       "ioc": "unassessed",
       "mark": "observed",
       "subtype": "filename",
@@ -1923,7 +1923,7 @@
       "vetted": true
     },
     {
-      "id": "obs_01M9Y34H523BB3SYKV2XVCYAYR",
+      "id": "obs_01MA0N54K6HDRFC092SP058XSK",
       "ioc": "yes",
       "mark": "observed",
       "subtype": "ja3",
@@ -1932,7 +1932,7 @@
       "vetted": true
     },
     {
-      "id": "obs_01M9Y34GTN1EB08G8G6WGZEF08",
+      "id": "obs_01MA0N549PDN0PCY2FKSF71RD1",
       "ioc": "unassessed",
       "mark": "observed",
       "subtype": "hostname",
@@ -1941,7 +1941,7 @@
       "vetted": true
     },
     {
-      "id": "obs_01M9Y34GV3W6ZBSND04F2JRASK",
+      "id": "obs_01MA0N54A3PK15PPQNAP6A3Y7F",
       "ioc": "unassessed",
       "mark": "observed",
       "subtype": "hostname",
@@ -1950,7 +1950,7 @@
       "vetted": true
     },
     {
-      "id": "obs_01M9Y34GVNPZH8NAGD21Z4DJV7",
+      "id": "obs_01MA0N54AKJ6WJFAKJ7JNF5HJQ",
       "ioc": "unassessed",
       "mark": "observed",
       "subtype": "hostname",
@@ -1959,7 +1959,7 @@
       "vetted": true
     },
     {
-      "id": "obs_01M9Y34H1FBCCRRGM96YJZS22K",
+      "id": "obs_01MA0N54FSDFFZJ0NK23VSGB0K",
       "ioc": "yes",
       "mark": "observed",
       "subtype": "ipv4",
@@ -1968,7 +1968,7 @@
       "vetted": false
     },
     {
-      "id": "obs_01M9Y34H59WBN21D9A25ZS2D7N",
+      "id": "obs_01MA0N54KC35FJWHTKP11EJ76J",
       "ioc": "yes",
       "mark": "observed",
       "subtype": "ipv4",
@@ -1977,7 +1977,7 @@
       "vetted": true
     },
     {
-      "id": "obs_01M9Y34H19084F74NTVZE69MPN",
+      "id": "obs_01MA0N54FKXNFX309PRP2YWAVQ",
       "ioc": "yes",
       "mark": "observed",
       "subtype": "ipv4",
@@ -1986,7 +1986,7 @@
       "vetted": true
     },
     {
-      "id": "obs_01M9Y34H5GA4ZZR4MWVTNDNZ0M",
+      "id": "obs_01MA0N54KJZ0KGTD59MPYGVVAJ",
       "ioc": "unassessed",
       "mark": "observed",
       "subtype": "image",
@@ -1995,7 +1995,7 @@
       "vetted": true
     },
     {
-      "id": "obs_01M9Y34H5CVDPZNQBSSFV3221J",
+      "id": "obs_01MA0N54KEDDHM5MEKVTZ27QHD",
       "ioc": "unassessed",
       "mark": "observed",
       "subtype": "image",
@@ -2004,7 +2004,7 @@
       "vetted": true
     },
     {
-      "id": "obs_01M9Y34H5EG9DDBS4KXR3R4FYG",
+      "id": "obs_01MA0N54KGG72R3KEPHXX7BRMG",
       "ioc": "unassessed",
       "mark": "observed",
       "subtype": "image",
@@ -2013,7 +2013,7 @@
       "vetted": true
     },
     {
-      "id": "obs_01M9Y34H567N2P5F1XF36QRR6Q",
+      "id": "obs_01MA0N54K88T81C6C069K7HY74",
       "ioc": "yes",
       "mark": "observed",
       "subtype": "url",
@@ -2022,7 +2022,7 @@
       "vetted": false
     },
     {
-      "id": "obs_01M9Y34H4K6V0FG7ZKPXZSMA2Z",
+      "id": "obs_01MA0N54JNXGEG1JR2V5M5H15T",
       "ioc": "unassessed",
       "mark": "observed",
       "subtype": "domain_account",
@@ -2036,35 +2036,35 @@
       "attack_id": "T1566.001",
       "key": "BLUE1-T1",
       "status": "accepted",
-      "version_id": "ver_01M9Y34HFP0EQCNG9BGRSNV96T",
+      "version_id": "ver_01MA0N54X4ECMQ6AEGS5F79P1C",
       "version_number": 1
     },
     {
       "attack_id": "T1059.001",
       "key": "BLUE1-T2",
       "status": "accepted",
-      "version_id": "ver_01M9Y34HHNHG1FMQH2QAK16DEP",
+      "version_id": "ver_01MA0N54YQF1RYRH5YF8NBK624",
       "version_number": 1
     },
     {
       "attack_id": "T1071.001",
       "key": "BLUE1-T3",
       "status": "accepted",
-      "version_id": "ver_01M9Y34HK4R17HNQYQ881FD25Z",
+      "version_id": "ver_01MA0N54ZXQ6AV6B921SZ3VD3N",
       "version_number": 1
     },
     {
       "attack_id": "T1021.002",
       "key": "BLUE1-T4",
       "status": "accepted",
-      "version_id": "ver_01M9Y34HMSXM7S9FANHH9E049A",
+      "version_id": "ver_01MA0N55120RNQK6NFSW95XMGJ",
       "version_number": 1
     },
     {
       "attack_id": "T1560.001",
       "key": "BLUE1-T5",
       "status": "with_management",
-      "version_id": "ver_01M9Y34HPHE7ATGXF59VZSG6X5",
+      "version_id": "ver_01MA0N5525NJA23NYMBWWW9CWS",
       "version_number": 1
     },
     {

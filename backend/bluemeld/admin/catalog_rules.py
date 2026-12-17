@@ -21,9 +21,15 @@ from .access import slugify
 
 # A target kind that is no observable type: a whole network range.
 SUBNET_TARGET: Final = "subnet"
-# The words an action that cuts its target off the network goes by. Read only for a new action that
-# doesn't say whether it does (a kit or a script from before `contains_target`).
+# The words an action that cuts its target off the network goes by, and those of one that undoes it or
+# is about a message or a file. Read only for a new action that doesn't say whether it does (a kit or a
+# script from before `contains_target`).
 _CUTS_OFF: Final = re.compile(r"isolat|contain(?!er)|quarantin", re.I)
+_CUTS_NOTHING_OFF: Final = re.compile(
+    r"releas|lift|remov|restor|reconnect|undo|(?<![a-z])end[ _]|un-?(isolat|contain|quarantin)"
+    r"|mail|message|attachment|file",
+    re.I,
+)
 
 
 class ActionTypeIn(BaseModel):
@@ -63,7 +69,18 @@ def _contains_target(a: ActionType, item: ActionTypeIn) -> bool:
     answer, and a new one is read from its name (isolate, contain, quarantine)."""
     if item.contains_target is not None:
         return item.contains_target
-    return a.contains_target if a.id else bool(_CUTS_OFF.search(f"{item.key or ''} {item.label}"))
+    return (
+        a.contains_target
+        if a.id
+        else _name_contains(f"{item.key or ''} {item.label}", (item.target_kind or "").strip())
+    )
+
+
+def _name_contains(name: str, target_kind: str) -> bool:
+    """Whether an action of this name cuts its target off: one that isolates, contains or quarantines a
+    system, a subnet or any target."""
+    on_systems = target_kind in ("", SUBNET_TARGET) or tx.identifies_system(target_kind)
+    return on_systems and bool(_CUTS_OFF.search(name)) and not _CUTS_NOTHING_OFF.search(name)
 
 
 def _fill(a: ActionType, item: ActionTypeIn) -> None:

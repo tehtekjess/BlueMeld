@@ -8,8 +8,8 @@
   },
   "hypothesis": {
     "attack_id": null,
-    "created_at": "2026-12-16T00:13:18.910297Z",
-    "id": "hyp_01M9Y34H5YR5XNGS2GPDBZHPRR",
+    "created_at": "2026-12-17T00:06:42.046520Z",
+    "id": "hyp_01MA0N54KYBWR2DAS1EREBYZ6E",
     "tactic": null,
     "text": "Targeted intrusion: phishing to finance, then data theft from the finance share"
   },
@@ -18,14 +18,14 @@
     "assessment_confidence": "high",
     "bulletin_id": null,
     "closed_at": null,
-    "id": "inv_01M9Y34H1QT16JYH996A0AGX4T",
-    "last_activity_at": "2026-12-16T00:13:19.464293Z",
+    "id": "inv_01MA0N54G2YH80WHC27TEPTZHS",
+    "last_activity_at": "2026-12-17T00:06:42.521859Z",
     "legal_hold": false,
     "management_summary": "A finance employee opened a malicious email attachment on 21 September. Over the next two and a half hours the attacker used that employee's account to reach the finance file server and copy about 400 MB of finance files out of the company. The outside servers are now blocked and the workstation is isolated.",
     "merged_into_id": null,
     "number": 1,
-    "opened_at": "2026-12-16T00:13:18.775463Z",
-    "opened_by": "usr_01M9Y34GA93EPVDKKQ4DDC027J",
+    "opened_at": "2026-12-17T00:06:41.922436Z",
+    "opened_by": "usr_01MA0N53S4P1QSRFSG5AK61CHV",
     "origin": "observation",
     "origin_detail": "alert",
     "raw_status": "open",
@@ -36,7 +36,7 @@
     },
     "summary": "On 21 September a phishing attachment opened on WKS-FIN-07 ran encoded PowerShell that beaconed to 203.0.113.44. Using j.moreno's account the actor moved to FS-01, archived the finance share, and sent 412 MB to 198.51.100.23.",
     "title": "Finance workstation beaconing to cdn-update-service[.]net",
-    "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ"
+    "workspace_id": "ws_01MA0N53QB4YZADNF5T2RX3EA0"
   },
   "labels": {
     "bulletin": "Advisory",
@@ -56,11 +56,11 @@
   "members": [
     {
       "name": "Alice Hunter",
-      "user_id": "usr_01M9Y34GA93EPVDKKQ4DDC027J"
+      "user_id": "usr_01MA0N53S4P1QSRFSG5AK61CHV"
     },
     {
       "name": "Lee Park",
-      "user_id": "usr_01M9Y34GC1PTWXYWZQ26C4NQZ9"
+      "user_id": "usr_01MA0N53TW90XXDGXFRVB0FZZA"
     }
   ],
   "open_assistance_requests": 0,
@@ -107,7 +107,7 @@
   "workspace": {
     "coach_mode": null,
     "code": "BLUE1",
-    "id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ",
+    "id": "ws_01MA0N53QB4YZADNF5T2RX3EA0",
     "name": "Blue team 1",
     "slug": "blue-1"
   }

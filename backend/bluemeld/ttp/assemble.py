@@ -15,7 +15,7 @@ from ..boards.models import EventKind, Investigation, Precision, Technique
 from ..core.models import Organization, Workspace
 from ..core.principal import Principal
 from ..observables.models import IocState, Observable
-from ..reports.assemble import event_dict, evidence_dict, load_event_context, obs_ref
+from ..reports.assemble import cited_event_dict, evidence_dict, load_event_context, obs_ref
 from ..reports.gate import UNWAIVABLE, ComputedGap, gap_dict
 from ..reports.models import GapSource, PipelineStage, ReviewGap, Version
 from ..reports.stages import stage_label, team_status
@@ -287,7 +287,7 @@ def _linked_items(
         "systems": [{**s, "role_label": field_label.get(s["role"], ROLE_LABEL[s["role"]])} for s in lk["systems"]],
         "observables": [_observable_out(k, o, field_label) for k, o in lk["observables"]],
         "evidence": [evidence_dict(e, names) for e in lk["evidence"]],
-        "events": [event_dict(e, *ctx) for e in lk["events"]],
+        "events": [cited_event_dict(e, *ctx) for e in lk["events"]],
     }
 
 

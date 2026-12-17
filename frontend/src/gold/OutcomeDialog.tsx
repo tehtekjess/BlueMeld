@@ -79,11 +79,15 @@ export function OutcomeDialog({ t, kind, onClose, onDone }: OutcomeDialogProps):
   );
 }
 
+/** A range of addresses, by its prefix length: 10.4.1.0/24. */
+const RANGE = /\/\d{1,3}$/;
+
 /** What carrying the task out changes on the map: nothing, unless the action cuts its target off the network. */
 function mapNote(t: ActionRequest): string {
   if (!t.action_type?.contains_target) return "The map shows no system as contained: this action cuts none off.";
   if (t.target_system) return `The map shows ${t.target_system.label} as contained.`;
-  return `The map shows the systems known in ${t.target} as contained.`;
+  if (RANGE.test(t.target)) return `The map shows the systems known in ${t.target} as contained.`;
+  return `The map shows ${t.target} as contained, if a system goes by that name.`;
 }
 
 /** The task is no longer to do (someone else in the group recorded it), so recording it again will be refused;

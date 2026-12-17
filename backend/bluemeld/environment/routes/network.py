@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
-from ...cop.containment import activity_elsewhere
+from ...cop.containment import shared_machines
 from ...core.models import AccessMode, ApiScope
 from ...core.principal import Principal, current_principal, org_of
 from ...core.scoping import get_workspace, require
@@ -60,8 +60,8 @@ def get_map(
     """Systems (subnet tiles, host frames), static edges, and computed lines: TTP reports
     (source -> target, by actor; drafts dashed) and, for hunters, an events layer."""
     ws = get_workspace(db, p, ws_id, AccessMode.READ, scope=ApiScope.SYSTEMS_READ)
-    elsewhere = partial(activity_elsewhere, db, org_of(db, p), ws.id)
-    return network_map.workspace_map(db, p, ws.id, layers.split(","), elsewhere=elsewhere)
+    shared = partial(shared_machines, db, org_of(db, p))
+    return network_map.workspace_map(db, p, ws.id, layers.split(","), shared=shared)
 
 
 @router.put("/workspaces/{ws_id}/map/positions")

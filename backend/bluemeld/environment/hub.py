@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Any, Final
 
-from sqlalchemy import or_, select
+from sqlalchemy import ColumnElement, or_, select
 from sqlalchemy.orm import Session
 from typing_extensions import TypedDict
 
@@ -22,6 +22,7 @@ from ..reports.models import Version, VersionRef, VersionState
 from ..serialize import iso
 from ..ttp.assemble import ttp_refs
 from ..ttp.models import TTPReport, TTPReportSystem, TTPStatus
+from .containment import events_containing
 from .models import System
 from .systems import canonical, canonical_map
 from .views import systems_out
@@ -74,6 +75,13 @@ def _guests(db: Session, ids: Sequence[str]) -> list[dict[str, str]]:
     ]
 
 
+def _on_system(db: Session, s: System, ids: Sequence[str]) -> ColumnElement[bool]:
+    """The events on `s` (`ids`: its own id and its aliases'): those with an end there, and the isolation of a
+    range that held it."""
+    cut_off = events_containing(db, s.workspace_id, ids)
+    return or_(Event.source_system_id.in_(ids), Event.target_system_id.in_(ids), Event.id.in_(cut_off))
+
+
 def _investigations(
     db: Session, p: Principal, s: System, ids: Sequence[str], *, ident_ids: Sequence[str]
 ) -> tuple[list[dict[str, Any]], int]:
@@ -88,7 +96,7 @@ def _investigations(
                 Investigation.workspace_id == s.workspace_id,
                 Investigation.status != InvestigationStatus.MERGED,
                 visible,
-                or_(Event.source_system_id.in_(ids), Event.target_system_id.in_(ids)),
+                _on_system(db, s, ids),
             )
         )
         .tuples()
@@ -188,7 +196,7 @@ def system_events(db: Session, p: Principal, s: System) -> SystemEventsOut:
             Investigation.workspace_id == s.workspace_id,
             Investigation.status != InvestigationStatus.MERGED,
             investigation_clause(p, ApiScope.EVENTS_READ),
-            or_(Event.source_system_id.in_(ids), Event.target_system_id.in_(ids)),
+            _on_system(db, s, ids),
         )
         .order_by(Event.created_at, Event.id)  # events at one time stay in this order (the sort below is stable)
     ).all()

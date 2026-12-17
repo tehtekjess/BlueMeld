@@ -1,8 +1,8 @@
 [
   {
     "common": false,
-    "first_seen": "2026-12-16T00:13:18.886239Z",
-    "id": "obs_01M9Y34H567N2P5F1XF36QRR6Q",
+    "first_seen": "2026-12-17T00:06:42.024410Z",
+    "id": "obs_01MA0N54K88T81C6C069K7HY74",
     "investigations": 1,
     "ioc": "yes",
     "ioc_by_role": "intel",
@@ -11,13 +11,13 @@
     "subtype": "url",
     "type": "url",
     "value": "http://cdn-update-service.net/update/stage2.bin",
-    "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ",
+    "workspace_id": "ws_01MA0N53QB4YZADNF5T2RX3EA0",
     "workspace_name": "Blue team 1"
   },
   {
     "common": false,
-    "first_seen": "2026-12-16T00:13:18.882687Z",
-    "id": "obs_01M9Y34H523BB3SYKV2XVCYAYR",
+    "first_seen": "2026-12-17T00:06:42.022608Z",
+    "id": "obs_01MA0N54K6HDRFC092SP058XSK",
     "investigations": 1,
     "ioc": "yes",
     "ioc_by_role": "intel",
@@ -26,13 +26,13 @@
     "subtype": "ja3",
     "type": "hash",
     "value": "a0e9f5d64349fb13191bc781f81f42e1",
-    "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ",
+    "workspace_id": "ws_01MA0N53QB4YZADNF5T2RX3EA0",
     "workspace_name": "Blue team 1"
   },
   {
     "common": false,
-    "first_seen": "2026-12-16T00:13:18.874248Z",
-    "id": "obs_01M9Y34H4THPJBZE8S5XKC9N46",
+    "first_seen": "2026-12-17T00:06:42.014367Z",
+    "id": "obs_01MA0N54JYMGARY3FKK3W63R4Z",
     "investigations": 1,
     "ioc": "yes",
     "ioc_by_role": "intel",
@@ -41,13 +41,13 @@
     "subtype": "subject",
     "type": "email_subject",
     "value": "Invoice 4471 overdue",
-    "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ",
+    "workspace_id": "ws_01MA0N53QB4YZADNF5T2RX3EA0",
     "workspace_name": "Blue team 1"
   },
   {
     "common": false,
-    "first_seen": "2026-12-16T00:13:18.870153Z",
-    "id": "obs_01M9Y34H4PH60EYA618SK5HEGT",
+    "first_seen": "2026-12-17T00:06:42.009140Z",
+    "id": "obs_01MA0N54JSBW88E4Y17EXDJSYW",
     "investigations": 1,
     "ioc": "yes",
     "ioc_by_role": "intel",
@@ -56,13 +56,13 @@
     "subtype": "address",
     "type": "email",
     "value": "billing@invoices-portal.example",
-    "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ",
+    "workspace_id": "ws_01MA0N53QB4YZADNF5T2RX3EA0",
     "workspace_name": "Blue team 1"
   },
   {
     "common": false,
-    "first_seen": "2026-12-16T00:13:18.876230Z",
-    "id": "obs_01M9Y34H4WC0M558KP2HQJHDDG",
+    "first_seen": "2026-12-17T00:06:42.016189Z",
+    "id": "obs_01MA0N54K0708QA9SVSW05A5K2",
     "investigations": 1,
     "ioc": "yes",
     "ioc_by_role": "intel",
@@ -71,13 +71,13 @@
     "subtype": "filename",
     "type": "file",
     "value": "Invoice_4471.docm",
-    "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ",
+    "workspace_id": "ws_01MA0N53QB4YZADNF5T2RX3EA0",
     "workspace_name": "Blue team 1"
   },
   {
     "common": false,
-    "first_seen": "2026-12-16T00:13:18.889451Z",
-    "id": "obs_01M9Y34H59WBN21D9A25ZS2D7N",
+    "first_seen": "2026-12-17T00:06:42.028064Z",
+    "id": "obs_01MA0N54KC35FJWHTKP11EJ76J",
     "investigations": 1,
     "ioc": "yes",
     "ioc_by_role": "intel",
@@ -86,13 +86,13 @@
     "subtype": "ipv4",
     "type": "ip",
     "value": "198.51.100.7",
-    "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ",
+    "workspace_id": "ws_01MA0N53QB4YZADNF5T2RX3EA0",
     "workspace_name": "Blue team 1"
   },
   {
     "common": false,
-    "first_seen": "2026-12-16T00:13:18.767819Z",
-    "id": "obs_01M9Y34H1FBCCRRGM96YJZS22K",
+    "first_seen": "2026-12-17T00:06:41.913066Z",
+    "id": "obs_01MA0N54FSDFFZJ0NK23VSGB0K",
     "investigations": 1,
     "ioc": "yes",
     "ioc_by_role": "intel",
@@ -101,13 +101,13 @@
     "subtype": "ipv4",
     "type": "ip",
     "value": "198.51.100.23",
-    "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ",
+    "workspace_id": "ws_01MA0N53QB4YZADNF5T2RX3EA0",
     "workspace_name": "Blue team 1"
   },
   {
     "common": false,
-    "first_seen": "2026-12-16T00:13:18.879902Z",
-    "id": "obs_01M9Y34H4Z9DXWGF954WQR5AZB",
+    "first_seen": "2026-12-17T00:06:42.020232Z",
+    "id": "obs_01MA0N54K4C9NREHAYN6QZV1AX",
     "investigations": 2,
     "ioc": "yes",
     "ioc_by_role": "intel",
@@ -116,13 +116,13 @@
     "subtype": "fqdn",
     "type": "domain",
     "value": "cdn-update-service.net",
-    "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ",
+    "workspace_id": "ws_01MA0N53QB4YZADNF5T2RX3EA0",
     "workspace_name": "Blue team 1"
   },
   {
     "common": false,
-    "first_seen": "2026-12-16T00:13:18.761760Z",
-    "id": "obs_01M9Y34H19084F74NTVZE69MPN",
+    "first_seen": "2026-12-17T00:06:41.907042Z",
+    "id": "obs_01MA0N54FKXNFX309PRP2YWAVQ",
     "investigations": 1,
     "ioc": "yes",
     "ioc_by_role": "intel",
@@ -131,7 +131,7 @@
     "subtype": "ipv4",
     "type": "ip",
     "value": "203.0.113.44",
-    "workspace_id": "ws_01M9Y34G8FBNZH6KYHCMSAD2BQ",
+    "workspace_id": "ws_01MA0N53QB4YZADNF5T2RX3EA0",
     "workspace_name": "Blue team 1"
   }
 ]

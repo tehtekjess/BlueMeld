@@ -3,57 +3,27 @@ systems an isolated range holds, and that a system active again after it was con
 
 from __future__ import annotations
 
+import json
 from typing import Any, Final
 
 import pytest
-from lan_kit import Lan, carry_out, contain, state, two_teams
+from lan_kit import LATER, add_system, carry_out, netops, new_investigation, record, state
 
 from bluemeld.db import utcnow
 from bluemeld.serialize import iso
 
-from conftest import UserClient
+from helpers import new_board, to_management
 from small_org import SmallOrg
 
 LOCKOUT, ISOLATE, ISOLATE_RANGE = "lockout_user", "isolate_host_edr", "isolate_subnet_router"
 BLOCK_IP, BLOCK_DNS = "block_ip_firewall", "block_dns"
 C2: Final = "203.0.113.50"
-LATER, EARLIER = "2099-01-01T00:00:00Z", "2020-01-01T00:00:00Z"
+EARLIER = "2020-01-01T00:00:00Z"
 
 
 @pytest.fixture
 def org(app, db) -> SmallOrg:
     return SmallOrg(app, db)
-
-
-@pytest.fixture
-def lan(app, db) -> Lan:
-    return two_teams(SmallOrg(app, db), "shared_network")
-
-
-@pytest.fixture
-def enclaves(app, db) -> Lan:
-    return two_teams(SmallOrg(app, db), "separate_enclaves")
-
-
-def _netops(org: SmallOrg) -> UserClient:
-    return org.person("net@other.test", [], executor_groups=["netops"])
-
-
-def _system(org: SmallOrg, label: str, *ips: str) -> Any:
-    """A system of the team with these addresses."""
-    s = org.lead.ok("post", f"/v1/workspaces/{org.ws_id}/systems", json={"label": label})
-    for ip in ips:
-        org.lead.ok("post", f"/v1/systems/{s['id']}/identifiers", json={"type": "ip", "value": ip})
-    return s
-
-
-def _record(team: UserClient, ws_id: str, system_id: str, **event: Any) -> str:
-    """The team records an event on the system (an execution unless told otherwise); returns its board's id."""
-    board = team.ok("post", f"/v1/workspaces/{ws_id}/investigations", json={"title": "Seen again"})
-    inv_id = str(board["investigation"]["id"])
-    body = {"kind": "execution", "occurred_at": LATER, "target": {"system_id": system_id}, **event}
-    team.ok("post", f"/v1/investigations/{inv_id}/events", json=body)
-    return inv_id
 
 
 def _event_of(org: SmallOrg, request: Any) -> Any:
@@ -66,23 +36,12 @@ def _event_of(org: SmallOrg, request: Any) -> Any:
 
 @pytest.mark.parametrize("action", [LOCKOUT, BLOCK_IP, BLOCK_DNS])
 def test_an_action_that_cuts_nothing_off_contains_no_system_even_when_it_names_one(org, action):
-    system = _system(org, "WKS-01", "10.9.0.5")
+    system = add_system(org, "WKS-01", "10.9.0.5")
 
     done = carry_out(org, org.ws_id, action_key=action, target_system_id=system["id"])
 
     assert state(org.lead, org.ws_id, "WKS-01") == "touched"
     assert _event_of(org, done)["contained_system_ids"] == []
-
-
-def test_a_lockout_on_a_shared_system_contains_it_for_no_team(lan):
-    carry_out(lan.org, lan.ws1, action_key=LOCKOUT, target_system_id=lan.system(lan.ws1, "FS-01")["id"])
-
-    assert state(lan.org.lead, lan.ws1, "FS-01") != "contained"
-    assert state(lan.lead2, lan.ws2, "FS-01") == "untouched"
-    assert lan.org.admin.ok("get", "/v1/admin/audit?action=cop.containment_propagated") == []
-    assert {n["label"]: n["state"] for n in lan.org.intel_lead.ok("get", "/v1/cop/map")["nodes"]}[
-        "FS-01"
-    ] != "contained"
 
 
 def test_blocking_an_attackers_address_does_not_contain_the_attacker(org):
@@ -92,7 +51,7 @@ def test_blocking_an_attackers_address_does_not_contain_the_attacker(org):
 
 
 def test_isolating_a_system_contains_it_and_says_so_on_its_event(org):
-    system = _system(org, "WKS-01", "10.9.0.5")
+    system = add_system(org, "WKS-01", "10.9.0.5")
 
     done = carry_out(org, org.ws_id, action_key=ISOLATE, target_system_id=system["id"])
 
@@ -109,7 +68,7 @@ def _catalog(org: SmallOrg, *items: dict[str, Any]) -> dict[str, bool]:
 def test_an_admin_says_which_of_the_organizations_own_actions_contain(org):
     own = {"key": "unplug", "label": "Unplug the switch port", "target_kind": "host", "contains_target": True}
     assert _catalog(org, own) == {"unplug": True}
-    system = _system(org, "WKS-01", "10.9.0.5")
+    system = add_system(org, "WKS-01", "10.9.0.5")
 
     carry_out(org, org.ws_id, action_key="unplug", target_system_id=system["id"])
 
@@ -126,20 +85,49 @@ def test_an_action_saved_without_saying_keeps_its_answer_and_a_new_one_is_read_f
         {"key": "vlan", "label": "Quarantine VLAN"},
         {"key": "reset", "label": "Reset the password"},
         {"key": "stop", "label": "Stop a container"},
+        {"key": "undo", "label": "Release a host from isolation"},
+        {"key": "mail", "label": "Quarantine an email"},
+        {"key": "file", "label": "Isolate it", "target_kind": "file"},
     )
 
-    assert saved == {"image": True, "vlan": True, "reset": False, "stop": False}
+    assert {key for key, contains in saved.items() if contains} == {"image", "vlan"}
+
+
+@pytest.mark.parametrize("value", ["WKS-01", "10.9.0.5"])
+def test_isolating_an_observable_contains_the_system_it_names(org, value):
+    system = add_system(org, "WKS-01", "10.9.0.5")
+    org.lead.ok("post", f"/v1/systems/{system['id']}/identifiers", json={"type": "host", "value": "WKS-01"})
+    board = new_investigation(org.lead, org.ws_id, "Loader")
+    kind = "ip" if value[0].isdigit() else "host"
+    named = org.lead.ok("post", f"/v1/investigations/{board}/observables", json={"type": kind, "value": value})
+
+    done = carry_out(org, org.ws_id, board=board, action_key=ISOLATE, target_observable_id=named["id"])
+
+    event = _event_of(org, done)
+    assert (event["contained_system_ids"], event["target_system_id"]) == ([system["id"]], system["id"])
+    assert state(org.lead, org.ws_id, "WKS-01") == "contained"
+
+
+def test_isolating_what_no_system_goes_by_says_that_nothing_is_contained(org):
+    board = new_investigation(org.lead, org.ws_id, "Loader")
+    named = org.lead.ok("post", f"/v1/investigations/{board}/observables", json={"type": "user", "value": "r.lopez"})
+
+    done = carry_out(org, org.ws_id, board=board, action_key=ISOLATE, target_observable_id=named["id"])
+
+    event = _event_of(org, done)
+    assert event["contained_system_ids"] == []
+    assert "No system on the map goes by r.lopez" in event["description_analyst"]
 
 
 # ---- an isolated range --------------------------------------------------------------------
 
 
 def test_isolating_a_range_contains_the_systems_known_in_it(org):
-    inside = [_system(org, "LAB-01", "10.9.1.5"), _system(org, "LAB-02", "10.9.1.6", "fd00::6")]
-    _system(org, "WKS-01", "10.9.2.5")
-    _system(org, "JUMP-01", "10.9.1.7", "10.9.2.7")  # it has a leg outside the range
+    inside = [add_system(org, "LAB-01", "10.9.1.5"), add_system(org, "LAB-02", "10.9.1.6", "fd00::6")]
+    add_system(org, "WKS-01", "10.9.2.5")
+    add_system(org, "JUMP-01", "10.9.1.7", "10.9.2.7")  # it has a leg outside the range
 
-    done = carry_out(org, org.ws_id, gold=_netops(org), action_key=ISOLATE_RANGE, target="10.9.1.0/24")
+    done = carry_out(org, org.ws_id, gold=netops(org), action_key=ISOLATE_RANGE, target="10.9.1.0/24")
 
     states = {label: state(org.lead, org.ws_id, label) for label in ("LAB-01", "LAB-02", "WKS-01", "JUMP-01")}
     assert states == {"LAB-01": "contained", "LAB-02": "contained", "WKS-01": "untouched", "JUMP-01": "untouched"}
@@ -148,22 +136,57 @@ def test_isolating_a_range_contains_the_systems_known_in_it(org):
     assert "2 known systems in it" in event["description_analyst"]
 
 
+def test_a_merged_systems_addresses_count_for_the_system_it_became(org):
+    """Both ways: one puts the survivor in the range, the other gives it a leg outside."""
+    named, jump = add_system(org, "LAB-01"), add_system(org, "JUMP-01", "10.9.1.7")
+    for survivor, address in ((named, "10.9.1.5"), (jump, "10.9.2.7")):
+        alias = add_system(org, address, address)
+        org.lead.ok("post", f"/v1/systems/{survivor['id']}/merge", json={"system_ids": [alias["id"]]})
+
+    done = carry_out(org, org.ws_id, gold=netops(org), action_key=ISOLATE_RANGE, target="10.9.1.0/24")
+
+    assert _event_of(org, done)["contained_system_ids"] == [named["id"]]
+
+
+def test_the_system_panel_lists_the_isolation_of_the_range_that_held_the_system(org):
+    system = add_system(org, "LAB-01", "10.9.1.5")
+    done = carry_out(org, org.ws_id, gold=netops(org), action_key=ISOLATE_RANGE, target="10.9.1.0/24")
+
+    listed = org.lead.ok("get", f"/v1/systems/{system['id']}/events")
+    hub = org.lead.ok("get", f"/v1/systems/{system['id']}")
+
+    assert [e["id"] for e in listed["events"]] == [done["containment_event_id"]]
+    assert [(i["id"], i["events"]) for i in hub["investigations"]] == [(done["investigation"]["id"], 1)]
+
+
+def test_a_version_shows_management_no_system_of_an_isolated_range_its_report_does_not_name(org):
+    """SPEC 4.15: a version carries the systems its report names, and nothing else of the team's map."""
+    board = new_board(org.lead, org.ws_id)
+    inside = add_system(org, "LAB-01", "10.9.1.5")
+    done = carry_out(
+        org, org.ws_id, gold=netops(org), board=board["id"], action_key=ISOLATE_RANGE, target="10.9.1.0/24"
+    )
+    org.lead.ok("post", f"/v1/ttp-reports/{board['ttp']['id']}/events", json={"id": done["containment_event_id"]})
+
+    version = to_management(org.lead, org.intel_lead, board["ttp"]["id"])
+
+    replay = org.mgmt.ok("get", f"/v1/versions/{version['id']}/replay")
+    read = org.mgmt.ok("get", f"/v1/management/versions/{version['id']}")
+    assert len(replay["steps"]) == 2
+    assert inside["id"] not in json.dumps(replay) and "LAB-01" not in json.dumps(replay)
+    assert inside["id"] not in json.dumps(read)
+
+
 def test_isolating_a_range_with_no_known_system_says_so(org):
-    done = carry_out(org, org.ws_id, gold=_netops(org), action_key=ISOLATE_RANGE, target="10.9.7.0/24")
+    done = carry_out(org, org.ws_id, gold=netops(org), action_key=ISOLATE_RANGE, target="10.9.7.0/24")
 
     event = _event_of(org, done)
     assert event["contained_system_ids"] == [] and "No known system is in it" in event["description_analyst"]
 
 
-def test_isolating_a_range_reaches_the_other_teams_copies_on_a_shared_network(lan):
-    carry_out(lan.org, lan.ws1, gold=_netops(lan.org), action_key=ISOLATE_RANGE, target="10.4.1.0/24")
-
-    assert (state(lan.lead2, lan.ws2, "FS-01"), state(lan.lead2, lan.ws2, "WKS-02")) == ("contained", "untouched")
-
-
 def test_a_replay_shows_every_system_of_an_isolated_range_contained(org):
-    ids = [_system(org, "LAB-01", "10.9.1.5")["id"], _system(org, "LAB-02", "10.9.1.6")["id"]]
-    done = carry_out(org, org.ws_id, gold=_netops(org), action_key=ISOLATE_RANGE, target="10.9.1.0/24")
+    ids = [add_system(org, "LAB-01", "10.9.1.5")["id"], add_system(org, "LAB-02", "10.9.1.6")["id"]]
+    done = carry_out(org, org.ws_id, gold=netops(org), action_key=ISOLATE_RANGE, target="10.9.1.0/24")
 
     step = org.lead.ok("get", f"/v1/investigations/{done['investigation']['id']}/replay")["steps"][-1]
 
@@ -175,10 +198,10 @@ def test_a_replay_shows_every_system_of_an_isolated_range_contained(org):
 
 
 def test_a_system_something_ran_on_after_it_was_contained_is_compromised_again(org):
-    system = _system(org, "WKS-01", "10.9.0.5")
+    system = add_system(org, "WKS-01", "10.9.0.5")
     carry_out(org, org.ws_id, action_key=ISOLATE, target_system_id=system["id"])
 
-    _record(org.lead, org.ws_id, system["id"])
+    record(org.lead, org.ws_id, system["id"])
 
     node = next(n for n in org.lead.ok("get", f"/v1/workspaces/{org.ws_id}/map")["nodes"] if n["label"] == "WKS-01")
     assert (node["state"], node["active_again_at"]) == ("compromised", LATER)
@@ -187,18 +210,41 @@ def test_a_system_something_ran_on_after_it_was_contained_is_compromised_again(o
 @pytest.mark.parametrize("seen", [{"occurred_at": EARLIER}, {"occurred_at": None}, {"kind": "connection"}])
 def test_what_does_not_show_activity_after_containment_leaves_it_contained(org, seen):
     """An earlier event recorded late, one whose time nobody knows, and one that compromises nothing."""
-    system = _system(org, "WKS-01", "10.9.0.5")
+    system = add_system(org, "WKS-01", "10.9.0.5")
     carry_out(org, org.ws_id, action_key=ISOLATE, target_system_id=system["id"])
 
-    _record(org.lead, org.ws_id, system["id"], **seen)
+    record(org.lead, org.ws_id, system["id"], **seen)
 
     assert state(org.lead, org.ws_id, "WKS-01") == "contained"
 
 
+@pytest.mark.parametrize(
+    ("contained", "active", "seen"),
+    [
+        ({"occurred_at": "2026-09-21", "precision": "day"}, "2026-09-21T09:00:00Z", "contained"),
+        ({"occurred_at": "2026-09-21", "precision": "day"}, "2026-09-22T09:00:00Z", "compromised"),
+        ({"occurred_at": None}, "2026-09-22T09:00:00Z", "contained"),
+    ],
+    ids=["the same day", "the day after", "at an unknown time"],
+)
+def test_a_containment_known_roughly_is_ended_only_by_what_surely_came_after(org, contained, active, seen):
+    """The map and the replay agree."""
+    system = add_system(org, "WKS-01", "10.9.0.5")
+    board = new_investigation(org.lead, org.ws_id, "Read in the logs")
+    on = {"target": {"system_id": system["id"]}}
+    for event in ({"kind": "containment", **contained}, {"kind": "execution", "occurred_at": active}):
+        org.lead.ok("post", f"/v1/investigations/{board}/events", json={**event, **on})
+
+    replay = org.lead.ok("get", f"/v1/investigations/{board}/replay")
+
+    assert state(org.lead, org.ws_id, "WKS-01") == seen
+    assert replay["steps"][-1]["node_states"][system["id"]] == seen
+
+
 def test_containing_it_again_contains_it(org):
-    system = _system(org, "WKS-01", "10.9.0.5")
+    system = add_system(org, "WKS-01", "10.9.0.5")
     carry_out(org, org.ws_id, action_key=ISOLATE, target_system_id=system["id"])
-    _record(org.lead, org.ws_id, system["id"], occurred_at=iso(utcnow()))
+    record(org.lead, org.ws_id, system["id"], occurred_at=iso(utcnow()))
     assert state(org.lead, org.ws_id, "WKS-01") == "compromised"
 
     carry_out(org, org.ws_id, action_key=ISOLATE, target_system_id=system["id"])
@@ -206,30 +252,8 @@ def test_containing_it_again_contains_it(org):
     assert state(org.lead, org.ws_id, "WKS-01") == "contained"
 
 
-@pytest.mark.parametrize("seen_by", ["team 1", "team 2"])
-def test_on_a_shared_network_activity_either_team_sees_ends_containment_for_both(lan, seen_by):
-    contain(lan, "FS-01")
-    team, ws = (lan.org.lead, lan.ws1) if seen_by == "team 1" else (lan.lead2, lan.ws2)
-
-    _record(team, ws, lan.system(ws, "FS-01")["id"])
-
-    assert state(lan.org.lead, lan.ws1, "FS-01") == "compromised"
-    assert state(lan.lead2, lan.ws2, "FS-01") == "compromised"
-    cop = {n["label"]: n["state"] for n in lan.org.intel_lead.ok("get", "/v1/cop/map")["nodes"]}
-    assert cop["FS-01"] == "compromised"
-
-
-def test_in_separate_enclaves_another_teams_activity_says_nothing_of_this_teams_machine(enclaves):
-    contain(enclaves, "FS-01")
-
-    _record(enclaves.lead2, enclaves.ws2, enclaves.system(enclaves.ws2, "FS-01")["id"])
-
-    assert state(enclaves.org.lead, enclaves.ws1, "FS-01") == "contained"
-    assert state(enclaves.lead2, enclaves.ws2, "FS-01") == "compromised"
-
-
 def test_a_replay_shows_a_contained_system_compromised_again(org):
-    system = _system(org, "WKS-01", "10.9.0.5")
+    system = add_system(org, "WKS-01", "10.9.0.5")
     done = carry_out(org, org.ws_id, action_key=ISOLATE, target_system_id=system["id"])
     inv_id = done["investigation"]["id"]
     body = {"kind": "execution", "occurred_at": LATER, "target": {"system_id": system["id"]}}
@@ -244,25 +268,35 @@ def test_a_replay_shows_a_contained_system_compromised_again(org):
 
 
 def test_a_teams_own_containment_event_contains_the_one_system_it_names(org):
-    system = _system(org, "WKS-01", "10.9.0.5")
+    system = add_system(org, "WKS-01", "10.9.0.5")
 
-    _record(org.lead, org.ws_id, system["id"], kind="containment")
+    record(org.lead, org.ws_id, system["id"], kind="containment")
 
     assert state(org.lead, org.ws_id, "WKS-01") == "contained"
 
 
 def test_a_containment_event_between_two_systems_contains_neither(org):
-    a, b = _system(org, "WKS-01", "10.9.0.5"), _system(org, "FS-01", "10.9.0.6")
+    a, b = add_system(org, "WKS-01", "10.9.0.5"), add_system(org, "FS-01", "10.9.0.6")
 
-    _record(org.lead, org.ws_id, b["id"], kind="containment", source={"system_id": a["id"]})
+    record(org.lead, org.ws_id, b["id"], kind="containment", source={"system_id": a["id"]})
 
     assert (state(org.lead, org.ws_id, "WKS-01"), state(org.lead, org.ws_id, "FS-01")) == ("touched", "touched")
 
 
+def test_a_containment_event_between_two_names_of_one_machine_contains_it(org):
+    a, b = add_system(org, "WKS-01", "10.9.0.5"), add_system(org, "WKS-01.corp", "10.9.0.6")
+    board = record(org.lead, org.ws_id, b["id"], kind="containment", source={"system_id": a["id"]})["investigation_id"]
+
+    org.lead.ok("post", f"/v1/systems/{a['id']}/merge", json={"system_ids": [b["id"]]})
+
+    replay = org.lead.ok("get", f"/v1/investigations/{board}/replay")
+    assert state(org.lead, org.ws_id, "WKS-01") == "contained"
+    assert replay["steps"][-1]["node_states"][a["id"]] == "contained"
+
+
 def test_a_pasted_blocked_connection_contains_neither_end(org):
-    _system(org, "WKS-01", "10.9.0.5")
-    board = org.lead.ok("post", f"/v1/workspaces/{org.ws_id}/investigations", json={"title": "Firewall"})
-    inv_id = board["investigation"]["id"]
+    add_system(org, "WKS-01", "10.9.0.5")
+    inv_id = new_investigation(org.lead, org.ws_id, "Firewall")
     line = f"2026-09-21T14:31:07Z fw01 connection src=10.9.0.5 dst={C2} dport=443 blocked by rule 4471"
     read = org.lead.ok("post", f"/v1/investigations/{inv_id}/findings/preview", json={"text": line})
 

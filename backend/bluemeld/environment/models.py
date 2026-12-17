@@ -111,10 +111,6 @@ SYSTEM_KINDS: Final = tuple(SystemKind)
 EDGE_KINDS: Final = tuple(EdgeKind)
 # How far along a system is; replays and the map only ever move a system up this rank.
 SYSTEM_STATE_RANK: Final[Mapping[str, int]] = {state: rank for rank, state in enumerate(SystemState)}
-# Keys of `System.cop_synced` that record containment reaching a system from another team's
-# linked system (a shared network); the rest are the COP values last applied.
-COP_CONTAINED_AT: Final = "_contained_at"
-COP_CONTAINED_BY: Final = "_contained_by"
 # What the map draws for a system. Empty means the map infers it from the role, name, and kind.
 DEVICE_TYPES = (
     "workstation",

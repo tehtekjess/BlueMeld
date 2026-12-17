@@ -13,7 +13,7 @@
     {
       "alone": "no_model",
       "answer": null,
-      "asked_at": "2026-12-16T00:13:22.882360Z",
+      "asked_at": "2026-12-17T00:06:45.526257Z",
       "checks": [
         {
           "kind": "tactic_reports",
@@ -22,17 +22,17 @@
         },
         {
           "kind": "assumption_untested",
-          "known_id": "pkn_01M9Y34J9CV0MYRZGR50WJ03DH",
+          "known_id": "pkn_01MA0N55KG609Z6YEV74XNRCT5",
           "text": "The scheduled task on WKS-HR-02 belongs to the same actor."
         },
         {
           "kind": "assumption_untested",
-          "known_id": "pkn_01M9Y34J9AZNVFHT6KM6EDK9G9",
+          "known_id": "pkn_01MA0N55KEPSYC5SAWS7ANPRRH",
           "text": "The backups were not touched."
         },
         {
           "kind": "assumption_untested",
-          "known_id": "pkn_01M9Y34J947KSHJSPM4X1RBPKG",
+          "known_id": "pkn_01MA0N55KA99DNJAJKRKSKDRNN",
           "text": "The actor was not inside before 21 September."
         }
       ],

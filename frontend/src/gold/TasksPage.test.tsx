@@ -346,6 +346,12 @@ describe("Gold tasks: recording an outcome", () => {
       { target: "10.4.1.0/24", target_system: null },
       "The map shows the systems known in 10.4.1.0/24 as contained.",
     ],
+    [
+      "an isolated name no system was picked for",
+      contained,
+      { target: "FS-01", target_system: null },
+      "The map shows FS-01 as contained, if a system goes by that name.",
+    ],
   ])("says before it is recorded what the map will show, for %s", async (_, done, over, words) => {
     renderTasks([{ ...done, status: "approved", ...over }]);
 

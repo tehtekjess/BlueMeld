@@ -21,11 +21,13 @@ from sqlalchemy.orm import Session
 # pydantic accepts only typing_extensions.TypedDict on Python < 3.12.
 from typing_extensions import TypedDict
 
+from ..cop.containment import activity_changed
 from ..core.audit import audit
 from ..core.models import PrincipalKind
 from ..core.principal import Principal
 from ..db import utcnow
 from ..environment import systems as sys_service
+from ..environment.containment import compromised
 from ..environment.models import System
 from ..observables import service as obs_service
 from ..realtime import publish
@@ -386,8 +388,21 @@ def create_event(
     if ev.source_system_id or ev.target_system_id:
         notify_overlaps(db, p, inv, system_ids=[i for i in (ev.source_system_id, ev.target_system_id) if i])
     publish(db, f"ws:{inv.workspace_id}", "map", investigation_id=inv.id)
+    _tell_other_maps(db, inv, _compromises(ev))
     touch(db, inv, "events", event_id=ev.id)
     return ev
+
+
+def _compromises(ev: Event) -> set[str]:
+    """The system the event compromises, if any."""
+    landed = compromised(ev.kind, ev.source_system_id, ev.target_system_id)
+    return {landed} if landed else set()
+
+
+def _tell_other_maps(db: Session, inv: Investigation, system_ids: set[str]) -> None:
+    """What compromises a contained system ends its containment, on other teams' maps and the COP too."""
+    if system_ids:
+        activity_changed(db, inv, system_ids)
 
 
 def _from_card(edit: _EventEdit, data: Mapping[str, Any], card_id: str) -> Mapping[str, Any]:
@@ -434,7 +449,10 @@ def update_event(db: Session, p: Principal, inv: Investigation, ev: Event, *, ch
     """
     require_event_editable(db, inv, ev)
     before = (ev.source_system_id, ev.target_system_id)
+    was, at = _compromises(ev), ev.occurred_at
     _apply_fields(_EventEdit(db, p, inv, ev), changes)
+    if (_compromises(ev), ev.occurred_at) != (was, at):
+        _tell_other_maps(db, inv, was | _compromises(ev))
     if (ev.source_system_id, ev.target_system_id) != before:
         publish(db, f"ws:{inv.workspace_id}", "map", investigation_id=inv.id)
     touch(db, inv, "events", event_id=ev.id)
@@ -466,6 +484,7 @@ def delete_event(db: Session, p: Principal, inv: Investigation, ev: Event) -> No
         c.meta = {**(c.meta or {}), "event_deleted": True}
         c.event_id = None
     db.execute(delete(TTPReportEvent).where(TTPReportEvent.event_id == ev.id))
+    _tell_other_maps(db, inv, _compromises(ev))
     db.delete(ev)
     audit(db, p, "event.deleted", target_type="event", target_id=ev.id, investigation_id=inv.id)
     touch(db, inv, "events")

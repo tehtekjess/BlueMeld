@@ -7,13 +7,15 @@ Each release of BlueMeld, newest first. A release is the git tag `v<version>`: c
 - **"Contained" on the map means contained.** Any executed action used to mark its system contained, and nothing ever took the mark away.
   - **Only an action that cuts a system off contains it:** Network-contain a host and Isolate a subnet do. Blocking an address or a name, and locking out an account, are recorded as before and contain nothing. An admin says which of the organization's own actions do: **Contains target** in the action catalog.
   - **Isolating a range contains the systems known in it,** on the map, the common operating picture and in replays. Before, it contained none.
-  - **A contained system that is active again is compromised again,** with both times in its tooltip. On a shared network that holds for every team, whichever team saw it.
+  - **A contained system that is active again is compromised again,** with both times in its tooltip. On a shared network that holds for every team, whichever team saw it, and their open maps follow.
+  - **On a shared network the maps agree:** each reads containment from the teams' events, so a team that links the machine later sees it contained too.
+  - **The system panel** lists the isolation of the subnet a system was in.
   - **A pasted log line of a blocked connection** becomes a connection, not a containment of both its ends.
-  - **Before recording an execution,** Gold reads what the map will show. A request for an account lockout offers the board's accounts first, not its systems.
+  - **Before recording an execution,** Gold reads what the map will show. An isolation that names one of the board's observables contains the system that goes by it. A request for an account lockout offers the board's accounts first, not its systems.
 - **The firm's kit** is now version 2, which holds each action's **Contains target**. A version 1 kit is still read.
 - **For API clients:** actions in the catalog have `contains_target` (left out of a save, it keeps what it was), events have `contained_system_ids`, and the map's systems `contained_at` and `active_again_at`.
 
-**Upgrading:** migration 0033 works out what each executed action contained from what it did, so systems that were only named in a lockout or a block stop showing as contained. A subnet isolated before the upgrade still marks none of its systems: ask for the isolation again if they should show as contained. Check **Contains target** on your own actions: it is on for those whose name says isolate, contain or quarantine.
+**Upgrading:** migration 0033 works out what each executed action contained from what it did, so systems that were only named in a lockout or a block stop showing as contained. A subnet isolated before the upgrade still marks none of its systems: ask for the isolation again if they should show as contained. Check **Contains target** on your own actions: it is on for those whose name says that they isolate, contain or quarantine a system or a subnet.
 
 ## 0.4.0 — 2026-12-14
 

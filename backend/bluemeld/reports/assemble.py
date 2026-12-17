@@ -123,6 +123,18 @@ def event_dict(
     }
 
 
+def cited_event_dict(
+    ev: Event, systems: Mapping[str, System], observables: Mapping[str, Observable], cmap: Mapping[str, str]
+) -> dict[str, Any]:
+    """The event as a report carries it (`event_dict`): of the systems an isolated range held, only those
+    that are its ends, since a version shows Management no other system of the team's map (SPEC 4.15)."""
+    e = event_dict(ev, systems, observables, cmap)
+    if e["contained_system_ids"] is None:
+        return e
+    ends = (e["source_system_id"], e["target_system_id"])
+    return {**e, "contained_system_ids": [i for i in e["contained_system_ids"] if i in ends]}
+
+
 def sort_events(events: Iterable[Event]) -> list[Event]:
     """Timed events in time order (ties by creation, then id), then the untimed ones in creation order."""
     timed = sorted([e for e in events if e.occurred_at], key=lambda e: (e.occurred_at, e.created_at, e.id))

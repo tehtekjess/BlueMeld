@@ -53,11 +53,14 @@ function initialDraft(preset: ActionPreset | undefined): ActionDraft {
   };
 }
 
+/** The kinds besides the taxonomy's that are typed or picked as a system is: a URL by its host, and a range. */
+const PICKED_AS_SYSTEM: ReadonlySet<string> = new Set(["", "url", "subnet"]);
+
 /** Where an action's target is looked for first: among the board's observables when it is a kind that names no
- * system (an account, a range of addresses), so a lockout isn't aimed at a machine by default. */
+ * system (an account, a file), so a lockout isn't aimed at a machine by default. */
 function targetKindOf(action: ActionType | undefined): TargetKind {
-  const kind = action?.target_kind;
-  return !kind || kind === "url" || identifiesSystem(kind) ? "system" : "observable";
+  const kind = action?.target_kind ?? "";
+  return PICKED_AS_SYSTEM.has(kind) || identifiesSystem(kind) ? "system" : "observable";
 }
 
 /** The draft with another action: its target is looked for where that action's is, unless one is chosen already. */

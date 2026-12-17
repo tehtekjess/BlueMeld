@@ -266,16 +266,11 @@ def compile_keyframes(
 
 
 def _involved(timeline: Sequence[Item]) -> set[str]:
-    """Every system the timeline's items name: sources, targets, affected and contained systems."""
+    """Every system the timeline's items name: sources, targets and affected systems."""
     return {
         i
         for e in timeline
-        for i in (
-            e.get("source_system_id"),
-            e.get("target_system_id"),
-            *(e.get("affected_system_ids") or []),
-            *item_cut_off(e),
-        )
+        for i in (e.get("source_system_id"), e.get("target_system_id"), *(e.get("affected_system_ids") or []))
         if i
     }
 
@@ -289,7 +284,8 @@ def workspace_keyframes(
 ) -> dict[str, Any]:
     """Compile the team's own replay against the workspace's current map, in its whole world (a
     version's replay shows only part of it: `version_keyframes`)."""
-    return compile_keyframes(map_context(db, workspace_id, include=_involved(timeline)), timeline, scope, **kw)
+    involved = _involved(timeline) | {i for e in timeline for i in item_cut_off(e)}
+    return compile_keyframes(map_context(db, workspace_id, include=involved), timeline, scope, **kw)
 
 
 def _touched_node(node: MapNode, kept: set[str]) -> dict[str, Any]:

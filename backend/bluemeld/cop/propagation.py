@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from contextlib import suppress
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING
 
 from fastapi import HTTPException
 from sqlalchemy import select
@@ -15,12 +15,10 @@ from sqlalchemy.orm import Session
 from ..core.audit import audit
 from ..core.models import Organization, Workspace
 from ..core.principal import Principal
-from ..db import utcnow
 from ..environment import systems as sysx
-from ..environment.models import COP_CONTAINED_AT, COP_CONTAINED_BY, System
+from ..environment.models import System
 from ..observables.models import Observable
-from ..realtime import publish
-from ..serialize import iso
+from .containment import refresh_teams
 from .identifiers import add_cop_identifier, cop_system, is_shared_network
 from .models import CopIdentifier, CopSystem
 
@@ -28,17 +26,15 @@ if TYPE_CHECKING:
     from ..actions.models import ActionRequest
     from ..boards.models import Investigation
 
-CONTAINED_BY_OTHER_TEAM: Final = "another team (shared network)"
 
-
-def _linked_systems(db: Session, org_id: str, cop_ids: Sequence[str], exclude_ws: str | None = None) -> list[System]:
-    """The canonical team systems linked to these COP systems, except those of `exclude_ws`."""
+def _linked_systems(db: Session, org_id: str, cop_id: str, exclude_ws: str | None = None) -> list[System]:
+    """The canonical team systems linked to a COP system, except those of `exclude_ws`."""
     ws_ids = list(db.scalars(select(Workspace.id).where(Workspace.org_id == org_id)).all())
     return [
         s
         for s in db.scalars(
             select(System).where(
-                System.workspace_id.in_(ws_ids), System.cop_system_id.in_(cop_ids), System.merged_into_id.is_(None)
+                System.workspace_id.in_(ws_ids), System.cop_system_id == cop_id, System.merged_into_id.is_(None)
             )
         ).all()
         if s.workspace_id != exclude_ws
@@ -60,27 +56,14 @@ def _org_of_system(db: Session, s: System) -> Organization:
 def propagate_containment(
     db: Session, p: Principal, inv: Investigation, ar: ActionRequest, *, system_ids: Sequence[str]
 ) -> None:
-    """Containment of COP-linked systems marks every other team's linked systems contained."""
+    """An action contained these systems of a team: on a shared network, the COP machines they are
+    linked to are contained for every team. Every map reads that from the event itself
+    (`containment.shared_machines`); this records it and has the other teams' maps load again."""
     org = _org(db, inv.org_id)
     if not is_shared_network(org):
         return
-    mine = list(db.scalars(select(System).where(System.id.in_(system_ids), System.cop_system_id.is_not(None))).all())
-    cop_ids = sorted({s.cop_system_id for s in mine if s.cop_system_id})
-    if not cop_ids:
-        return
-    now = iso(utcnow())
-    reached: set[str] = set()
-    for other in _linked_systems(db, org.id, cop_ids, exclude_ws=inv.workspace_id):
-        other.cop_synced = {
-            **(other.cop_synced or {}),
-            COP_CONTAINED_AT: now,
-            COP_CONTAINED_BY: CONTAINED_BY_OTHER_TEAM,
-        }
-        reached.add(other.workspace_id)
-    for ws_id in sorted(reached):
-        publish(db, f"ws:{ws_id}", "map")
-    for s in mine:
-        s.cop_synced = {**(s.cop_synced or {}), COP_CONTAINED_AT: now}
+    linked = select(System.cop_system_id).where(System.id.in_(system_ids), System.cop_system_id.is_not(None))
+    cop_ids = sorted({cop_id for cop_id in db.scalars(linked) if cop_id})
     for cop_id in cop_ids:
         audit(
             db,
@@ -90,6 +73,7 @@ def propagate_containment(
             target_id=cop_id,
             action_request_id=ar.id,
         )
+    refresh_teams(db, org.id, cop_ids, but=inv.workspace_id)
 
 
 def propagate_identifier(db: Session, s: System, o: Observable) -> None:
@@ -103,7 +87,7 @@ def propagate_identifier(db: Session, s: System, o: Observable) -> None:
         add_cop_identifier(db, cop, o.type, o.value)
     except HTTPException:
         return  # it already names another COP system: the machines differ, so stop here
-    for other in _linked_systems(db, org.id, [cop.id], exclude_ws=s.workspace_id):
+    for other in _linked_systems(db, org.id, cop.id, exclude_ws=s.workspace_id):
         with suppress(HTTPException):  # it already names another system in that workspace
             sysx.add_identifier(db, other, o.type, o.value)
 
@@ -113,7 +97,7 @@ def _retire_into(db: Session, p: Principal, gone: CopSystem, *, keep: CopSystem,
     gone.retired = True
     for i in db.scalars(select(CopIdentifier).where(CopIdentifier.cop_system_id == gone.id)).all():
         i.cop_system_id = keep.id
-    for s2 in _linked_systems(db, org_id, [gone.id]):
+    for s2 in _linked_systems(db, org_id, gone.id):
         s2.cop_system_id = keep.id
     audit(db, p, "cop.merged", target_type="cop_system", target_id=gone.id, into=keep.id)
 

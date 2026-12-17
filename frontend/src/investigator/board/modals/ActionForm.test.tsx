@@ -88,6 +88,15 @@ describe("Request action", () => {
     expect(screen.getByRole("tab", { name: "A system" })).toHaveAttribute("aria-selected", "true");
   });
 
+  it("has a range typed where a system is", async () => {
+    routes();
+    renderForm();
+
+    await chooseAction(actionTypes.find((a) => a.target_kind === "subnet")!.label);
+
+    expect(screen.getByRole("tab", { name: "A system" })).toHaveAttribute("aria-selected", "true");
+  });
+
   it("keeps a target already chosen when the action changes", async () => {
     routes();
     renderForm();
