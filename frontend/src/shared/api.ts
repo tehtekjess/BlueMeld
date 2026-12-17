@@ -23,6 +23,16 @@ const DOWNLOAD_CLEANUP_MS = 1000;
 
 let csrfToken: string | null = null;
 
+/** The page is on its way to the sign-in page because the person signed out. */
+let signingOut = false;
+
+/** Say that this page is signing out, so a request refused meanwhile doesn't send the browser back here after the next
+ * sign-in. A page the browser brings back (its Back button) is no longer signing out. */
+export function beginSignOut(): void {
+  signingOut = true;
+  window.addEventListener("pageshow", () => (signingOut = false), { once: true });
+}
+
 /** Set the CSRF token sent with every write (from the session; null after signing out). */
 export function setCsrf(token: string | null): void {
   csrfToken = token;
@@ -74,11 +84,12 @@ function requestHeaders(method: string, contentType: string | undefined): Record
   return headers;
 }
 
-/** A 401 outside signing in: send the browser to the sign-in page (and back here after), unless it is there already. */
+/** A 401 outside signing in: send the browser to the sign-in page (and back here after), unless it is there already or
+ * on its way there. */
 function notSignedIn(): ApiError {
   const { pathname, search } = window.location;
   const back = encodeURIComponent(pathname + search);
-  if (!pathname.startsWith("/login") && pathname !== "/") window.location.href = `/?next=${back}`;
+  if (!signingOut && !pathname.startsWith("/login") && pathname !== "/") window.location.href = `/?next=${back}`;
   return new ApiError(HTTP_STATUS.unauthorized, "Not signed in");
 }
 

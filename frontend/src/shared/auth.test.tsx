@@ -377,6 +377,27 @@ describe("logout", () => {
     expect(location.href).toBe("/");
   });
 
+  it("keeps to the sign-in page when a request is refused meanwhile (regression: it took the page along)", async () => {
+    const location = openAt("/app/w/ws_1");
+    mockApi({ "POST /auth/logout": {}, "GET /me": reply(401, { detail: "Not signed in" }) });
+
+    await logout();
+    await expect(api.get("/me")).rejects.toThrow("Not signed in");
+
+    expect(location.href).toBe("/");
+  });
+
+  it("sends a refused request to sign in again on a page the browser's Back button brought back", async () => {
+    const location = openAt("/app/w/ws_1");
+    mockApi({ "POST /auth/logout": {}, "GET /me": reply(401, { detail: "Not signed in" }) });
+    await logout();
+
+    window.dispatchEvent(new Event("pageshow"));
+    await expect(api.get("/me")).rejects.toThrow("Not signed in");
+
+    expect(location.href).toBe(`/?next=${encodeURIComponent("/app/w/ws_1")}`);
+  });
+
   it("goes to the sign-in page even when the server does not answer", async () => {
     const location = openAt("/app/");
     mockApi({ "POST /auth/logout": reply(502, { detail: "Bad gateway" }) });

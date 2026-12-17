@@ -18,6 +18,7 @@ Each release of BlueMeld, newest first. A release is the git tag `v<version>`: c
   - **Usually an IOC** no longer marks your organization's own email addresses, domains and links (the names under **Internal domains**).
 - **A time copied from a log can be pasted into an event's When (UTC).** The field ignored pasted text.
 - **An event's card lists each value once.** It showed the event's values in grey, and those found in its text again in blue.
+- **Signing out always ends at a plain sign-in page.** Now and then it kept the page you were on, and opened it for whoever signed in next on that browser.
 - **The firm's kit** is now version 2, which holds each action's **Contains target**. A version 1 kit is still read.
 - **For API clients:** actions in the catalog have `contains_target` (left out of a save, it keeps what it was), events have `contained_system_ids`, and the map's systems `contained_at` and `active_again_at`.
 

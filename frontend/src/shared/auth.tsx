@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { QueryClient } from "@tanstack/react-query";
-import { api, ApiError, ARCHIVED_EVENT, HTTP_STATUS, setCsrf } from "./api";
+import { api, ApiError, ARCHIVED_EVENT, beginSignOut, HTTP_STATUS, setCsrf } from "./api";
 import type { AppKey, Labels, Me } from "./types";
 import { applyStoredTheme } from "./theme";
 import { endLiveSession } from "./live";
@@ -159,6 +159,7 @@ export function AppRoot({ app, children }: { app: AppKey; children: ReactNode })
 /** Sign out, then go to the sign-in page whether or not the server answered. The live-update stream
  * ends in every tab of the browser, since they share the session. */
 export async function logout(): Promise<void> {
+  beginSignOut();
   try {
     await api.post("/auth/logout");
   } finally {
