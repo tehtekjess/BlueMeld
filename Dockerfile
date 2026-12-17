@@ -33,4 +33,6 @@ HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request,sys
 # An open live-update stream never ends by itself, so on `docker stop` uvicorn would wait for it
 # until Docker kills the process (after 10 s), and the app would never shut down (the worker
 # stopped mid-round). After 3 s, uvicorn closes what is still open and shuts the app down.
-CMD ["python", "-m", "uvicorn", "bluemeld.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--timeout-graceful-shutdown", "3"]
+# An idle connection is kept for longer than a reverse proxy keeps it for another request
+# (bluemeld/server.py), or a request sent on one the app has just closed is lost.
+CMD ["python", "-m", "uvicorn", "bluemeld.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--timeout-graceful-shutdown", "3", "--timeout-keep-alive", "130"]

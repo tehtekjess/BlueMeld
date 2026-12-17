@@ -27,8 +27,9 @@ TEAM_CODES: Final = {"blue-1": "b1", "blue-2": "b2"}
 LOAD_PREFIX: Final = "load-"
 LOAD_PASSWORD: Final = "bluemeld-load-test"
 DEMO_PASSWORD: Final = "bluemeld"
-# Under uvicorn's 5 s keep-alive, so a request never goes out on a connection the server is just
-# closing: a browser retries such a request, but httpx fails it ("Server disconnected").
+# Under uvicorn's own 5 s keep-alive, which releases up to 0.4.0 have (now `bluemeld/server.py`), so a
+# request never goes out on a connection the server is just closing: a browser retries such a request,
+# but httpx fails it ("Server disconnected").
 KEEPALIVE_SECONDS: Final = 4.0
 
 # A route's group in the results is its method and its path with every id replaced by `:id`.

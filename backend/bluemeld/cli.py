@@ -21,6 +21,7 @@ from .db import configure, new_session
 from .incident.commands import COMMANDS as OPERATOR_COMMANDS
 from .seed.attack import ATTACK_IMPORTED, import_stix_bundle
 from .seed.demo import seed_demo
+from .server import KEEP_ALIVE_SECONDS
 from .worker import main as run_worker
 
 DEFAULT_PORT: Final = 8000
@@ -43,7 +44,7 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _serve(a: argparse.Namespace) -> None:
-    uvicorn.run("bluemeld.main:app", host=a.host, port=a.port, reload=a.reload)
+    uvicorn.run("bluemeld.main:app", host=a.host, port=a.port, reload=a.reload, timeout_keep_alive=KEEP_ALIVE_SECONDS)
 
 
 def _worker(_a: argparse.Namespace) -> None:

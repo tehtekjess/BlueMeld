@@ -4,7 +4,8 @@
 from __future__ import annotations
 
 import json
-from typing import Any
+from pathlib import Path
+from typing import Any, Final
 
 import pytest
 import uvicorn
@@ -16,6 +17,7 @@ from bluemeld.config import get_settings
 from bluemeld.core.request_errors import InputError
 from bluemeld.seed.attack_bundled import TECHNIQUES
 from bluemeld.seed.defaults import EXERCISE_LABELS
+from bluemeld.server import KEEP_ALIVE_SECONDS
 
 from conftest import UserClient
 
@@ -30,6 +32,8 @@ CREATE_ACME = [
     "--admin-password",
     "pw-acme-2026",
 ]
+# How long Caddy keeps a connection to the app for another request, by default; nginx, half as long.
+CADDY_KEEPS_SECONDS: Final = 120
 BUNDLE = {
     "type": "bundle",
     "objects": [
@@ -269,7 +273,19 @@ def test_serve_runs_the_api_under_uvicorn(monkeypatch, args, options):
     status = cli.main(["serve", *args])
 
     assert status == 0
-    assert served == [("bluemeld.main:app", options)]
+    assert served == [("bluemeld.main:app", {**options, "timeout_keep_alive": KEEP_ALIVE_SECONDS})]
+
+
+@pytest.mark.regression
+def test_the_image_keeps_idle_connections_longer_than_a_reverse_proxy_uses_them():
+    """Regression: uvicorn closed them after 5 s, and a request a proxy sent on one just then was lost."""
+    dockerfile = (Path(__file__).resolve().parents[2] / "Dockerfile").read_text(encoding="utf-8")
+    command = json.loads(dockerfile.rsplit("\nCMD ", 1)[1])
+
+    kept = int(command[command.index("--timeout-keep-alive") + 1])
+
+    assert kept == KEEP_ALIVE_SECONDS
+    assert kept > CADDY_KEEPS_SECONDS
 
 
 @pytest.mark.parametrize(

@@ -24,6 +24,8 @@ from typing import Final
 
 import uvicorn
 
+from bluemeld.server import KEEP_ALIVE_SECONDS
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 DEFAULT_PORT: Final = "8765"
@@ -69,7 +71,13 @@ def main() -> int:
     sys.path.insert(0, str(HERE.parent))
     what = "the demo" if demo else "no organization: the first-run setup"
     print(f"BlueMeld e2e server: http://127.0.0.1:{port}, {what} (data in {tmp})", flush=True)
-    uvicorn.run("bluemeld.main:app", host="127.0.0.1", port=port, log_level="warning")
+    uvicorn.run(
+        "bluemeld.main:app",
+        host="127.0.0.1",
+        port=port,
+        log_level="warning",
+        timeout_keep_alive=KEEP_ALIVE_SECONDS,
+    )
     return 0
 
 
