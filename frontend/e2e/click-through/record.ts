@@ -10,7 +10,7 @@ export interface Judged {
   mode: Mode;
   verdict: Verdict;
   note: string;
-  /** Done for the person, in Try, because they asked for it. */
+  /** Done for the person, in By hand, because they asked for it. */
   helped: boolean;
   found: readonly Found[];
   /** It couldn't be done, or a page reported an error; empty when neither. */
@@ -91,8 +91,17 @@ export class Record {
       `# Click-through: ${this.story.title}`,
       `${all.length} steps judged: ${right} right, ${problems.length} with a problem, ${skipped} skipped.`,
       ...problems.map((entry, i) => this.finding(entry, i + 1)),
+      ...this.notes(all),
       "",
     ].join("\n\n");
+  }
+
+  /** What was said of the steps that had no problem: the answers to their questions, and anything else. */
+  private notes(all: readonly Entry[]): string[] {
+    const said = all.filter(({ judged }) => judged.verdict !== "problem" && judged.note);
+    if (!said.length) return [];
+    const lines = said.map(({ step, judged }) => `- **${step.id}:** ${step.ask ? `*${step.ask}* ` : ""}${judged.note}`);
+    return ["## Notes", lines.join("\n")];
   }
 
   private finding({ chapter, step, judged: j }: Entry, n: number): string {
@@ -100,8 +109,9 @@ export class Record {
     const failed = j.found.filter((f) => !f.ok).map((f) => (f.instead ? `${f.says} (instead: ${f.instead})` : f.says));
     const lines: [string, string][] = [
       ["Where", `${chapter.title}, ${step.id}, as ${who}${j.page ? `, at \`${j.page}\`` : ""}`],
-      ["How", j.mode === "try" ? "doing it by hand" : "watching it done"],
+      ["How", j.mode === "hand" && !j.helped ? "doing it by hand" : "watching it done"],
       ["Goal", step.goal],
+      ["Asked", step.ask ?? ""],
       ["What is wrong", j.note || "(no note)"],
       ...failed.map((f): [string, string] => ["Check failed", f]),
       ["Reported", j.trouble.replaceAll("\n", " ")],

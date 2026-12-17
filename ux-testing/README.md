@@ -24,7 +24,7 @@ story is in [`coverage.md`](coverage.md).
 
 ## Going through a story alone
 
-`npm run click-through` (in `frontend/`) goes through a story with one person: each step is done in front of them, or handed to them to do, and they say whether the result is right (DEV.md, "The click-through"). It finds what doesn't work or doesn't look right. It can't show whether a newcomer finds their way, which is what a session with people is for. It covers phase 1 of story 01 so far.
+`npm run click-through` (in `frontend/`) goes through a story with one person: every click of a step is written out for them, with what to paste, or the step is done in front of them, and they say whether the result is right (DEV.md, "The click-through"). It finds what doesn't work or doesn't look right. It can't show whether a newcomer finds their way, which is what a session with people is for. It covers phase 1 of story 01 so far.
 
 ## How to run a story
 

@@ -33,11 +33,11 @@ for (const story of STORIES)
     server = await startEmptyServerOn(clickThroughPort(browserName));
     await story.setUp(server.baseURL);
     const people = new People(browser, server.baseURL, story);
-    const hands = new Hands(people, story, false);
+    const hands = new Hands(people, false);
     for (const step of steps)
       await test.step(`${step.id}: ${step.goal}`, async () => {
         expect(await satisfied(step, hands), `${step.id}'s check needs the step done`).toBe(false);
-        await step.do(hands);
+        await hands.perform(step);
         const missing = (await step.check(hands)).filter((f) => !f.ok);
         expect(missing, `${step.id} leaves what its check looks for`).toEqual([]);
       });

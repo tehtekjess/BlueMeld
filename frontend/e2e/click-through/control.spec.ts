@@ -25,11 +25,15 @@ function step(id: string, over: Partial<Step> = {}): Step {
     does: `Opens the page of ${id}.`,
     look: [`What ${id} shows.`],
     screens: [],
-    do: async (h) => {
-      const { page } = await h.person("lee");
-      await page.goto("/app/");
-      await page.waitForURL(PLAN);
-    },
+    clicks: [
+      {
+        say: `Open the page of **${id}**.`,
+        do: async (page) => {
+          await page.goto("/app/");
+          await page.waitForURL(PLAN);
+        },
+      },
+    ],
     check: async (h) => [found("Lee is signed in", !!(await (await h.person("lee")).get("/me")))],
     ...over,
   };
@@ -38,7 +42,7 @@ function step(id: string, over: Partial<Step> = {}): Step {
 /** A story on the demo server: two chapters, the first with a step that can't be done. */
 function story(): Story {
   const broken = step("T-02", {
-    do: () => Promise.reject(new Error("No such button")),
+    clicks: [{ say: "Click **Nothing**.", do: () => Promise.reject(new Error("No such button")) }],
     check: () => Promise.resolve([found("The thing is there", false, "nothing")]),
   });
   const member = (who: Who) => ({ name: "Lee Park", email: `${who}@demo.test`, role: `lands in ${USERS[who]}` });
@@ -55,7 +59,7 @@ function story(): Story {
         id: "two",
         title: "The second chapter",
         minutes: 2,
-        steps: [step("T-03", { evidence: ["corp-it/T+0005-splunk-mailgw-delivery.txt"] })],
+        steps: [step("T-03", { ask: "Is the page of T-03 clear?" })],
       },
     ],
   };
@@ -88,13 +92,18 @@ async function start(page: Page, results: string, told = story()): Promise<Runni
 }
 
 const press = (page: Page, name: string | RegExp): Promise<void> => page.getByRole("button", { name }).click();
+/** Start with each step done for the person. */
+async function watch(page: Page): Promise<void> {
+  await page.getByRole("radio", { name: /^Watch/ }).check();
+  await press(page, "Start");
+}
 const goal = (page: Page, id: string): Locator => page.getByText(`Reach the goal of ${id}.`);
 
 test("each step is judged, and a problem is written up with its note and screenshot", async ({ page }, info) => {
   const { control, ended } = await start(page, info.outputPath("results"));
   await expect(control.getByRole("radio", { name: /^The first chapter/ })).toBeChecked();
-  await expect(control.getByRole("radio", { name: /^Watch/ })).toBeChecked();
-  await press(control, "Start");
+  await expect(control.getByRole("radio", { name: /^By hand/ })).toBeChecked();
+  await watch(control);
 
   await expect(goal(control, "T-01")).toBeVisible();
   await expect(control.getByText("Step 1 of 2 · T-01")).toBeVisible();
@@ -107,11 +116,13 @@ test("each step is judged, and a problem is written up with its note and screens
   await expect(goal(control, "T-02")).toBeVisible();
   await expect(control.getByRole("alert")).toContainText("This step could not be done: No such button");
   await expect(control.getByText("Instead: nothing")).toBeVisible();
-  await press(control, "Problem…");
-  await control.getByLabel("What is the problem?").fill("The button is gone");
-  await press(control, "Save the problem");
+  await press(control, "It's a problem"); // a problem is written down in words
+  await expect(control.getByRole("status")).toContainText("Say what is wrong here");
+  await control.getByLabel("Your notes (optional)").fill("The button is gone");
+  await press(control, "It's a problem");
 
   await expect(goal(control, "T-03")).toBeVisible();
+  await control.getByLabel("Is the page of T-03 clear?").fill("Yes, all of it");
   await press(control, "Looks right, finish");
   await expect(control.getByText("2 looked right, 1 had a problem, 0 skipped.")).toBeVisible();
   await press(control, "Close");
@@ -123,6 +134,7 @@ test("each step is judged, and a problem is written up with its note and screens
   expect(written).toContain("## F-01: T-02");
   expect(written).toContain("- **What is wrong:** The button is gone");
   expect(written).toContain("- **Check failed:** The thing is there (instead: nothing)");
+  expect(written).toContain("## Notes\n\n- **T-03:** *Is the page of T-03 clear?* Yes, all of it");
   expect(existsSync(path.join(folder, "shots", "T-02.png"))).toBe(true);
 });
 
@@ -130,11 +142,11 @@ test("a step waiting for a control that never comes is reported, not waited for"
   allow(120_000);
   const told = story();
   const stuck = step("T-01", {
-    do: async (h) => (await h.person("lee")).page.getByRole("button", { name: "Not on any page" }).click(),
+    clicks: [{ say: "Click it.", do: (p) => p.getByRole("button", { name: "Not on any page" }).click() }],
   });
   const chapters = [{ id: "only", title: "A stuck step", minutes: 1, steps: [stuck] }];
   const { control, ended } = await start(page, info.outputPath("results"), { ...told, chapters });
-  await press(control, "Start");
+  await watch(control);
 
   await expect(control.getByRole("alert")).toContainText("This step could not be done", {
     timeout: 60_000 * slowdown(),
@@ -147,7 +159,7 @@ test("a step waiting for a control that never comes is reported, not waited for"
 test("stopping keeps the answers, and the next run offers to go on from there", async ({ page, context }, info) => {
   const results = info.outputPath("results");
   const first = await start(page, results);
-  await press(first.control, "Start");
+  await watch(first.control);
   await press(first.control, "Looks right, next");
   await press(first.control, "Stop");
   await press(first.control, "Close");
@@ -157,38 +169,56 @@ test("stopping keeps the answers, and the next run offers to go on from there", 
   const goOn = control.getByRole("radio", { name: /^Go on at T-02/ });
   await expect(goOn).toBeChecked();
   await expect(control.getByRole("radio", { name: /2 steps, about 1 minutes · 1 judged/ })).toBeVisible();
-  await press(control, "Start");
+  await watch(control);
 
   await expect(goal(control, "T-02")).toBeVisible();
   await control.close(); // closing the window stops the run too
   await ended;
 });
 
-test("Try hands over the goal and the evidence, and checks what the person did", async ({ page }, info) => {
+test("By hand writes out each click with what to paste, and checks what the person did", async ({ page }, info) => {
   let there = false;
   const told = story();
-  const tried = step("T-03", {
+  const pasted = "2026-06-15T08:41:19Z\n  <indented> & **not bold**";
+  const nothing = () => Promise.resolve();
+  const byHand = step("T-03", {
     check: () => Promise.resolve([found("It was done", there, "not yet")]),
-    evidence: ["corp-it/T+0005-splunk-mailgw-delivery.txt"],
+    clicks: [
+      { say: "Click **Add findings**.", heading: "The first part", do: nothing },
+      { say: "Paste this into **What you found**:", paste: pasted, do: nothing },
+      { say: "Paste this into **Title**:", paste: "A title", heading: "The second part", do: nothing },
+      { say: "Untick these values:", values: ["cmd.exe", "0".repeat(64)], do: nothing },
+    ],
   });
   const { control, ended } = await start(page, info.outputPath("results"), {
     ...told,
-    chapters: [{ id: "only", title: "One to try", minutes: 1, steps: [tried, step("T-04")] }],
+    chapters: [{ id: "only", title: "One to do", minutes: 1, steps: [byHand, step("T-04")] }],
   });
-  await control.getByRole("radio", { name: /^Try/ }).check();
   await press(control, "Start");
 
   await expect(control.getByText(/^You are Lee Park/)).toBeVisible();
-  await expect(control.getByText("Found in Splunk: index=mail", { exact: false })).toBeVisible();
-  await press(control, "Copy T+0005-splunk-mailgw-delivery.txt");
-  await expect(control.getByRole("button", { name: "Copied T+0005-splunk-mailgw-delivery.txt" })).toBeVisible();
-  await press(control, "Check");
-  await expect(control.getByText("Not there yet")).toBeVisible();
-  await expect(control.getByText("Instead: not yet")).toBeVisible();
+  await expect(control.getByRole("heading", { level: 3 })).toHaveText(["The first part", "The second part"]);
+  await expect(control.getByRole("list").first().getByRole("listitem")).toHaveCount(2);
+  await expect(control.getByText("What you found", { exact: true })).toHaveCSS("font-weight", "700");
+  await expect(control.getByText("0".repeat(64), { exact: true })).toBeVisible(); // whole, however long
+  expect(await layoutProblems(control)).toEqual([]);
+
+  const copies = control.getByRole("button", { name: /^Cop/ });
+  await copies.last().click();
+  await copies.first().click();
+  await expect(copies).toHaveText(["Copied", "Copy"]); // the one that is on the clipboard
+  await press(control, "Done, check it");
+  await expect(control.getByRole("alert")).toContainText("Not there yet");
+  await expect(control.getByRole("alert")).toContainText("Instead: not yet");
+  await expect(control.getByRole("button", { name: "Copy" }).first()).toBeVisible(); // the instructions stay
 
   there = true;
-  await press(control, "Check");
+  await press(control, "Done, check it");
   await expect(control.getByText("What was done")).toBeHidden(); // the person did it
+  const notes = control.getByLabel("Your notes (optional)");
+  await notes.focus();
+  await control.keyboard.press("ControlOrMeta+V");
+  await expect(notes).toHaveValue(pasted);
   await press(control, "Looks right, next");
 
   await press(control, "Do it for me");
@@ -204,13 +234,16 @@ test("the control window fits its place, and works by keyboard", async ({ page }
   expect(await layoutProblems(control)).toEqual([]);
   await expect(control.getByRole("button", { name: "Start" })).toBeFocused();
   await control.keyboard.press("Enter");
+  await expect(control.getByRole("button", { name: "Done, check it" })).toBeFocused();
+  await control.keyboard.press("Enter");
 
   await expect(control.getByRole("button", { name: "Looks right, next" })).toBeFocused();
   expect(await layoutProblems(control)).toEqual([]);
   await control.keyboard.press("Enter");
   await expect(goal(control, "T-02")).toBeVisible();
-  await press(control, "Problem…");
-  await expect(control.getByLabel("What is the problem?")).toBeFocused();
+  await press(control, "Do it for me"); // it can't be done, by hand or otherwise
+  await press(control, "It's a problem");
+  await expect(control.getByLabel("Your notes (optional)")).toBeFocused();
   expect(await layoutProblems(control)).toEqual([]);
   await press(control, "Stop");
   await press(control, "Close");

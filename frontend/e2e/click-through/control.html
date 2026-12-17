@@ -103,6 +103,10 @@
         margin: 0;
         padding-left: 20px;
       }
+      ol {
+        margin: 0;
+        padding-left: 26px;
+      }
       li {
         margin-bottom: 6px;
       }
@@ -155,7 +159,7 @@
       }
       textarea {
         width: 100%;
-        min-height: 110px;
+        min-height: 76px;
         padding: 8px 10px;
         border: 1px solid var(--line);
         border-radius: 8px;
@@ -163,15 +167,66 @@
         color: var(--text);
         font: inherit;
       }
-      .evidence {
-        margin-bottom: 12px;
+      h3 {
+        margin: 18px 0 8px;
+        font-size: 15px;
       }
-      .evidence button {
-        max-width: 100%;
-        height: auto;
-        padding: 7px 14px;
-        text-align: left;
+      ol.clicks > li {
+        margin-bottom: 12px;
         overflow-wrap: anywhere;
+      }
+      ol.clicks > li::marker {
+        font-weight: 700;
+        color: var(--accent);
+      }
+      ul.values {
+        margin-top: 4px;
+        font:
+          13px/1.45 ui-monospace,
+          Consolas,
+          monospace;
+      }
+      ul.values li {
+        margin-bottom: 2px;
+      }
+      .paste {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        margin-top: 6px;
+      }
+      .paste pre {
+        flex: 1;
+        min-width: 0;
+        max-height: 96px;
+        margin: 0;
+        padding: 8px 10px;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        font:
+          12px/1.45 ui-monospace,
+          Consolas,
+          monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .paste button {
+        width: 86px;
+        padding: 0 8px;
+      }
+      .ask {
+        margin-top: 18px;
+        padding: 12px 14px;
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        background: var(--accent-soft);
+      }
+      .ask label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
       }
       label.choice {
         display: flex;
@@ -290,19 +345,41 @@
         return parts.join(" · ");
       }
 
-      function evidence(e) {
-        const copy = el("button", { type: "button" }, `Copy ${e.name}`);
+      /** Words, with the names on the screen (between ** marks) in bold. */
+      const words = (text) => text.split("**").map((t, i) => (i % 2 ? el("b", {}, t) : t));
+
+      /** What to paste, with a button that copies it. The one copied last says so. */
+      function toPaste(text) {
+        const copy = el("button", { type: "button", class: "copy" }, "Copy");
         copy.addEventListener("click", () => {
           const t = el("textarea", {});
-          t.value = e.text;
+          t.value = text;
           document.body.append(t);
           t.select();
           document.execCommand("copy");
           t.remove();
-          copy.textContent = `Copied ${e.name}`;
+          for (const b of document.querySelectorAll("button.copy")) b.textContent = "Copy";
+          copy.textContent = "Copied";
+          copy.focus();
         });
-        const where = e.search ? `Found in ${e.source}: ${e.search}` : `Found in ${e.source}`;
-        return el("div", { class: "evidence" }, copy, el("div", { class: "muted small wrap" }, where));
+        return el("div", { class: "paste" }, el("pre", { tabindex: "0" }, text), copy);
+      }
+
+      /** The instructions, numbered; a step with parts starts each under its title. */
+      function instructions(clicks) {
+        const parts = [];
+        for (const c of clicks) {
+          if (c.heading || !parts.length) parts.push({ heading: c.heading, items: [] });
+          const values =
+            c.values &&
+            el(
+              "ul",
+              { class: "values" },
+              c.values.map((v) => el("li", {}, v)),
+            );
+          parts.at(-1).items.push(el("li", {}, words(c.say), c.paste === undefined ? null : toPaste(c.paste), values));
+        }
+        return parts.map((p) => [p.heading ? el("h3", {}, p.heading) : null, el("ol", { class: "clicks" }, p.items)]);
       }
 
       const views = {
@@ -317,17 +394,12 @@
                 "How",
                 choice(
                   "mode",
-                  "watch",
-                  "Watch",
-                  "Each step is done for you. You look at the result and judge it.",
+                  "hand",
+                  "By hand",
+                  "You do each step yourself. Every click is written out, with what to paste.",
                   true,
                 ),
-                choice(
-                  "mode",
-                  "try",
-                  "Try",
-                  "You get the goal and the evidence, and do it yourself. Each step checks your result.",
-                ),
+                choice("mode", "watch", "Watch", "Each step is done for you. You look at the result and judge it."),
               ),
               el("p", { class: "muted small" }, "It runs on a server of its own, which is thrown away afterwards."),
             ],
@@ -343,25 +415,17 @@
         },
 
         result(v) {
-          const note = el("textarea", { id: "note", placeholder: "What is wrong, and what did you expect?" });
-          const problem = el(
-            "div",
-            { hidden: true },
-            el("h2", {}, el("label", { for: "note" }, "What is the problem?")),
-            note,
-          );
-          const right = button(
-            v.last ? "Looks right, finish" : "Looks right, next",
-            { do: "judge", verdict: "right" },
-            "primary",
-          );
-          const report = el("button", { type: "button" }, "Problem…");
+          const note = el("textarea", { id: "note", placeholder: v.ask ? "" : "Anything wrong, odd or missing" });
+          const missing = el("p", { class: "small", role: "status" });
+          const judge = (verdict) => () => ({ do: "judge", verdict, note: note.value });
+          const right = button(v.last ? "Looks right, finish" : "Looks right, next", judge("right"), "primary");
+          const report = el("button", { type: "button" }, "It's a problem");
           report.addEventListener("click", () => {
-            problem.hidden = false;
-            right.replaceWith(
-              button("Save the problem", () => ({ do: "judge", verdict: "problem", note: note.value }), "primary"),
-            );
-            report.remove();
+            if (note.value.trim()) {
+              send(judge("problem"));
+              return;
+            }
+            missing.textContent = "Say what is wrong here, then press It's a problem again.";
             note.focus();
             note.scrollIntoView();
           });
@@ -374,9 +438,15 @@
               section("Look at", bullets(v.look)),
               section("Checked", checks(v.found)),
               v.trouble ? el("div", { class: "alert small", role: "alert" }, v.trouble) : null,
-              problem,
+              el(
+                "div",
+                { class: "ask" },
+                el("label", { for: "note" }, v.ask ?? "Your notes (optional)"),
+                note,
+                missing,
+              ),
             ],
-            [right, report, button("Skip", { do: "judge", verdict: "skipped" }), button("Stop", { do: "quit" })],
+            [right, report, button("Skip", judge("skipped")), button("Stop", { do: "quit" })],
           );
         },
 
@@ -386,11 +456,13 @@
             [
               el("div", { class: "who" }, v.who),
               el("p", { class: "goal" }, v.goal),
-              v.evidence.length ? section("Your evidence", ...v.evidence.map(evidence)) : null,
-              v.found ? section("Not there yet", checks(v.found)) : null,
+              v.found
+                ? el("div", { class: "alert", role: "alert" }, el("b", {}, "Not there yet"), checks(v.found))
+                : null,
+              section("Do this", instructions(v.clicks)),
             ],
             [
-              button("Check", { do: "check" }, "primary"),
+              button("Done, check it", { do: "check" }, "primary"),
               button("Do it for me", { do: "show" }),
               button("Stop", { do: "quit" }),
             ],

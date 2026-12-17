@@ -5,9 +5,10 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Page } from "@playwright/test";
+import type { Click } from "./clicks";
 import type { Found } from "./story";
 
-export type Mode = "watch" | "try";
+export type Mode = "hand" | "watch";
 export type Verdict = "right" | "problem" | "skipped";
 
 export interface Head {
@@ -27,12 +28,8 @@ export interface ChapterLine {
   problems: number;
 }
 
-export interface HandedOver {
-  name: string;
-  source: string;
-  search: string;
-  text: string;
-}
+/** One instruction, as the control window lists it (`Click`, without what Playwright does). */
+export type Instruction = Pick<Click, "say" | "paste" | "values" | "heading">;
 
 export type View =
   | { kind: "start"; story: string; chapters: ChapterLine[]; next?: { id: string; goal: string } }
@@ -44,6 +41,7 @@ export type View =
       /** What Playwright did; left out when the person did it. */
       did?: string;
       look: readonly string[];
+      ask?: string;
       found: readonly Found[];
       /** What went wrong while doing it: it couldn't be done, or a page reported an error. */
       trouble?: string;
@@ -53,7 +51,7 @@ export type View =
       kind: "goal";
       who: string;
       goal: string;
-      evidence: readonly HandedOver[];
+      clicks: readonly Instruction[];
       /** The last check's answers; left out before the first one. */
       found?: readonly Found[];
     } & Head)

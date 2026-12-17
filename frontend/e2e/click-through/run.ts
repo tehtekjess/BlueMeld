@@ -67,7 +67,7 @@ class Walk {
     private readonly people: People,
     private readonly mode: Mode,
   ) {
-    this.hands = new Hands(people, run.story, !!run.bounds);
+    this.hands = new Hands(people, !!run.bounds);
   }
 
   /** Take one step; false when the person stops. */
@@ -85,6 +85,7 @@ class Walk {
       who: this.introduce(step),
       goal: step.goal,
       look: step.look,
+      ask: step.ask,
       last,
       ...shown,
     };
@@ -96,7 +97,7 @@ class Walk {
       mode: this.mode,
       verdict: answer.verdict,
       note: answer.note?.trim() ?? "",
-      helped: did && this.mode === "try",
+      helped: did && this.mode === "hand",
       page: new URL(page.url()).pathname,
       shot: shot.name,
       at: new Date().toISOString(),
@@ -110,20 +111,17 @@ class Walk {
     return who ? `${who.name} · ${who.role}` : step.who;
   }
 
-  /** Hand the goal and the evidence over, and check whenever the person asks; undefined when they stop. */
+  /** Open the step's page and hand the instructions over, and check whenever the person asks; undefined when they
+   * stop. */
   private async handOver(place: Place): Promise<Outcome | undefined> {
     const { step } = place;
-    await this.hands.person(step.who);
-    const evidence = (step.evidence ?? []).map((file) => {
-      const { source, search, text } = this.hands.evidence(file);
-      return { name: file.replace(/^.*\//, ""), source, search, text };
-    });
+    await this.hands.arrive(step);
     let view: View = {
       kind: "goal",
       ...head(place),
       who: `You are ${this.introduce(step)}`,
       goal: step.goal,
-      evidence,
+      clicks: step.clicks.map(({ say, paste, values, heading }) => ({ say, paste, values, heading })),
     };
     for (;;) {
       const answer = await this.run.control.ask(view);
@@ -139,7 +137,7 @@ class Walk {
   private async doIt(place: Place): Promise<Outcome> {
     const { step } = place;
     await this.run.control.show({ kind: "busy", ...head(place), doing: step.does });
-    const failed = await step.do(this.hands).then(
+    const failed = await this.hands.perform(step).then(
       () => "",
       (e: unknown) => `This step could not be done: ${firstLine(e)}`,
     );
@@ -162,7 +160,7 @@ async function catchUp(run: Run, before: readonly Place[]): Promise<void> {
   if (!before.length) return;
   const browser = await chromium.launch();
   const people = new People(browser, run.baseURL, run.story);
-  const hands = new Hands(people, run.story, false);
+  const hands = new Hands(people, false);
   try {
     for (const [i, { step }] of before.entries()) {
       const at = {
@@ -175,7 +173,7 @@ async function catchUp(run: Run, before: readonly Place[]): Promise<void> {
         ...at,
         doing: "Working through the steps before, so this starts where the story is.",
       });
-      await step.do(hands);
+      await hands.perform(step);
     }
   } finally {
     await people.close();

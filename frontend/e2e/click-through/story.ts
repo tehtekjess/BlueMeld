@@ -1,6 +1,8 @@
 // What a story is made of, for the click-through (README "The click-through"): chapters of steps, each written once
-// and used three ways. Watch: Playwright does it and a person judges the result. Try: the person does it, and the
-// step's own check says whether the result is there. Auto: every step and check runs with nobody there.
+// and used three ways. By hand: the person does it, each click written out with what to paste, and the step's own check
+// says whether the result is there. Watch: Playwright does it, and the person judges the result. Auto: every step and
+// check runs with nobody there.
+import type { Click } from "./clicks";
 import type { Hands } from "./hands";
 
 /** One thing a step's check looked for, in words, and whether it was there. */
@@ -18,15 +20,18 @@ export interface Step {
   who: string;
   /** What they are trying to get done, as their role sheet puts it. */
   goal: string;
-  /** What Playwright does for it, in a sentence or two. */
+  /** The board it is done on, by its number; left out when it starts at the team's investigations. */
+  board?: number;
+  /** Everything there is to click, choose and paste. */
+  clicks: readonly Click[];
+  /** What that comes to, in a sentence or two, for someone who watched. */
   does: string;
   /** What to look at in the result. */
   look: readonly string[];
-  /** The evidence handed over at this step: the story's artifact files. */
-  evidence?: readonly string[];
+  /** What the maintainer is asked about it, where there is something to decide. */
+  ask?: string;
   /** The SPEC.md screens it visits, by their headings. */
   screens: readonly string[];
-  do: (h: Hands) => Promise<void>;
   check: (h: Hands) => Promise<Found[]>;
 }
 
