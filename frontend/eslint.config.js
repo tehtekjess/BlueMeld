@@ -17,6 +17,7 @@ export default tseslint.config(
       "e2e-report/",
       "e2e-results/",
       "tour-results/",
+      "click-through-results/",
       "node_modules/",
       "src/test/fixtures/",
     ],

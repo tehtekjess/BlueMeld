@@ -1,5 +1,6 @@
 // The story's people, each signed in to a window of their own, as the control window brings them forward.
 import type { Browser, BrowserContext, CDPSession, Page } from "@playwright/test";
+import { slowdownOf } from "../engines";
 import { Watcher } from "../fixtures";
 import { sendFrom, type Send } from "../plan-kit";
 import type { Story } from "./story";
@@ -29,6 +30,9 @@ export async function place(page: Page, bounds: Bounds): Promise<void> {
 }
 
 const HEADLESS_VIEWPORT = { width: 1440, height: 900 };
+/** A control that isn't there in this long (as Chromium needs it) isn't coming: the step can't be done as written, and
+ * the person is told so instead of waiting. */
+const ACTION_MS = 15_000;
 
 export class People {
   private readonly known = new Map<string, { context: BrowserContext; person: Person }>();
@@ -68,6 +72,9 @@ export class People {
       baseURL: this.baseURL,
       viewport: this.bounds ? null : HEADLESS_VIEWPORT, // null: the page is as large as its window
     });
+    const slowdown = slowdownOf(this.browser.browserType().name());
+    context.setDefaultTimeout(ACTION_MS * slowdown);
+    context.setDefaultNavigationTimeout(ACTION_MS * slowdown);
     const data = { email: member.email, password: this.story.password };
     const r = await context.request.post("/v1/auth/login", { data });
     if (!r.ok()) throw new Error(`Could not sign in as ${member.email}: ${r.status()} ${await r.text()}`);

@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { layoutProblems } from "../widths";
-import { expect, test, USERS, PASSWORD, type Who } from "../fixtures";
+import { allow, expect, slowdown, test, USERS, PASSWORD, type Who } from "../fixtures";
 import { E2E_PORT } from "../ports";
 import { Control } from "./control";
 import { HALCYON } from "./halcyon/story";
@@ -124,6 +124,24 @@ test("each step is judged, and a problem is written up with its note and screens
   expect(written).toContain("- **What is wrong:** The button is gone");
   expect(written).toContain("- **Check failed:** The thing is there (instead: nothing)");
   expect(existsSync(path.join(folder, "shots", "T-02.png"))).toBe(true);
+});
+
+test("a step waiting for a control that never comes is reported, not waited for", async ({ page }, info) => {
+  allow(120_000);
+  const told = story();
+  const stuck = step("T-01", {
+    do: async (h) => (await h.person("lee")).page.getByRole("button", { name: "Not on any page" }).click(),
+  });
+  const chapters = [{ id: "only", title: "A stuck step", minutes: 1, steps: [stuck] }];
+  const { control, ended } = await start(page, info.outputPath("results"), { ...told, chapters });
+  await press(control, "Start");
+
+  await expect(control.getByRole("alert")).toContainText("This step could not be done", {
+    timeout: 60_000 * slowdown(),
+  });
+  await press(control, "Stop");
+  await press(control, "Close");
+  await ended;
 });
 
 test("stopping keeps the answers, and the next run offers to go on from there", async ({ page, context }, info) => {

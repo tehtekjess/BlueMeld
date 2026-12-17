@@ -63,6 +63,7 @@ const opening: Step = {
     await h.beat(page);
     await dialog.getByRole("button", { name: /^Create/ }).click();
     await page.waitForURL(/\/i\/inv_/);
+    await h.openBoard(TEAM, BOARD); // wait for the new board to be drawn
     await h.beat(page);
     await h.addFindings(page, from("T+0000-email-phishing-lure.txt"), {
       leave: ["<2f1c0b9a-77d2-4e61-9a1a-5c3e2b11a004@maritime-logistics-portal.example>"],
