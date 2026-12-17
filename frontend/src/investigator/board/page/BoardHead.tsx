@@ -27,6 +27,7 @@ export interface BoardHeadProps {
   can: Abilities;
   /** The board the last hop came from, if any. */
   lastHop: HopEntry | undefined;
+  onDetach?: (() => void) | undefined;
   onHopBack: () => void;
   presence: readonly PresenceEntry[];
   onModal: (m: ModalState) => void;
@@ -121,6 +122,7 @@ export function BoardHead({
   onModal,
   onTab,
   onReplay,
+  onDetach,
   changed,
 }: BoardHeadProps): ReactElement {
   const inv = b.investigation;
@@ -167,6 +169,7 @@ export function BoardHead({
         held={!!inv.legal_hold}
         folded={advanced ? null : { adjacentCount: can.adjacency ? b.adjacent_count : null, onReplay }}
         onModal={onModal}
+        onDetach={onDetach}
       />
     </header>
   );

@@ -395,3 +395,234 @@ button.ev-ref {
 .linklike.danger:not(:disabled) {
   color: var(--danger);
 }
+
+/* The end of the tabs' row: open the pane in a window, hide it. */
+.side-tabs {
+  display: flex;
+  align-items: center;
+}
+
+.side-tabs > .tabs-fit {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.side-tabs .tab {
+  padding-inline: 7px;
+}
+
+.pane-hide {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -4px;
+  border: 0;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.pane-hide:hover {
+  color: var(--accent);
+  background: var(--surface-2);
+}
+
+/* The pane folded away, or in its own window: a strip down the right edge with its tabs' names, read from top to
+ * bottom. */
+.board-body:not([data-pane="board"]) {
+  grid-template-columns: minmax(0, 1fr) 52px 44px;
+}
+
+.pane-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 0;
+  overflow: hidden;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.pane-strip-open {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 37px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.pane-strip-open:hover {
+  color: var(--accent);
+  background: var(--surface-2);
+}
+
+/* On a low screen the names scroll; what opens the pane stays in view. */
+.pane-strip-tabs {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.pane-strip-tab,
+.pane-strip-note {
+  writing-mode: vertical-rl;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 0 0 auto;
+  gap: 5px;
+  padding: 8px 11px;
+  font-size: 0.86em;
+}
+
+.pane-strip-tab {
+  border: 0;
+  border-right: 2px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pane-strip-tab:hover {
+  color: var(--accent);
+  border-right-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.pane-strip-tab.active {
+  color: var(--accent);
+  border-right-color: var(--accent);
+}
+
+.pane-strip-tab:focus-visible,
+.pane-strip-open:focus-visible {
+  outline-offset: -2px;
+}
+
+.pane-strip-tab .badge {
+  writing-mode: horizontal-tb;
+}
+
+.pane-strip-note {
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+/* With the whole width, a note's sentences stop where they are still easy to read; logs, and events, which often hold
+ * one, use it all. */
+.board-body:not([data-pane="board"]) .card-text {
+  max-width: 100ch;
+}
+
+/* The mock's three places for the quick actions. "stay": between the stream and the strip, set apart from it. */
+.board-body[data-icons="stay"]:not([data-pane="board"]) {
+  grid-template-columns: minmax(0, 1fr) 52px 44px;
+  column-gap: 0;
+}
+
+.board-body[data-icons="stay"]:not([data-pane="board"]) .quickbar {
+  margin-right: 10px;
+}
+
+.board-body[data-icons="stay"]:not([data-pane="board"]) {
+  grid-template-columns: minmax(0, 1fr) 62px 44px;
+}
+
+/* "move": to the left edge while the pane is away. "always": there whether it is or not. */
+.board-body[data-icons="move"]:not([data-pane="board"]),
+.board-body[data-icons="always"]:not([data-pane="board"]) {
+  grid-template-columns: 56px minmax(0, 1fr) 44px;
+}
+
+.board-body[data-icons="always"][data-pane="board"] {
+  grid-template-columns: 56px minmax(0, 58fr) minmax(0, 42fr);
+}
+
+.board-body[data-icons="move"]:not([data-pane="board"]) .quickbar,
+.board-body[data-icons="always"] .quickbar {
+  order: -1;
+}
+
+.board-body[data-icons="move"]:not([data-pane="board"]) .stream-pane,
+.board-body[data-icons="always"] .stream-pane {
+  padding: 0 6px 0 4px;
+}
+
+.board-body[data-icons="move"]:not([data-pane="board"]) .qb-label,
+.board-body[data-icons="always"] .qb-label {
+  right: auto;
+  left: calc(100% + 8px);
+}
+
+@media (width <= 860px) {
+  .pane-strip,
+  .pane-strip-tabs {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .pane-strip {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    position: sticky;
+    bottom: 0;
+  }
+
+  .pane-strip-open {
+    width: 44px;
+    height: auto;
+    border-bottom: 0;
+    border-right: 1px solid var(--border);
+  }
+
+  .pane-strip-tab,
+  .pane-strip-note {
+    writing-mode: horizontal-tb;
+    white-space: nowrap;
+  }
+}
+
+/* The details in a window of their own. */
+.details-window {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--surface);
+}
+
+.details-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.details-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.details-window > .side-pane {
+  flex: 1 1 auto;
+  border-left: 0;
+}

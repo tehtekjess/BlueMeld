@@ -1,5 +1,5 @@
 // The investigation board's state, for the page and its parts.
-import { useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { BoardHeader, Card, TTPReport } from "@shared/types";
@@ -13,7 +13,7 @@ import { useCardCursor, type CardCursor } from "./useCardCursor";
 import { useHopTrail, type HopTrail } from "./useHopTrail";
 import { usePasteHandoff } from "./usePasteHandoff";
 import { usePresence, type PresenceEntry } from "./usePresence";
-import { useSideTab } from "./useSideTab";
+import { useSidePane, type SidePane } from "./useSidePane";
 import { useTagging, type Tagging } from "./useTagging";
 import { useTtpSelection, type TtpSelection } from "./ttpSelection";
 
@@ -43,6 +43,8 @@ export interface BoardPage {
   setPeekId: (id: string | null) => void;
   tab: SideTab;
   setTab: (t: SideTab) => void;
+  /** Where the side pane is, and moving it. */
+  pane: SidePane;
   /** The TTP report open in the drawer (`?ttp=`). */
   ttpId: string | null;
   openTtp: (id: string | null) => void;
@@ -85,14 +87,21 @@ export function useBoardPage(invId: string, wsId: string): BoardPage {
   const presence = usePresence(invId, draftCardId);
   const [modal, setModal] = useState<ModalState | null>(null);
   const [peekId, setPeekId] = useState<string | null>(null);
-  const [tab, setTab] = useSideTab();
   const { ttpId, openTtp } = useTtpParam();
+  const selection = useTtpSelection(invId);
   const draftQ = useTTPReport(ttpId);
   const cardList = cards.data ?? NO_CARDS;
   const can = abilitiesOn(board.data);
   const cursor = useCardCursor({ invId, cards: cardList, draftCardId });
   const tagging = useTagging({ invId, canTag: can.edit, cardsById: cursor.cardsById, streamRef });
-  const selection = useTtpSelection(invId);
+  const pane = useSidePane(`/app/w/${wsId}/i/${invId}`, (m) => {
+    if (m.t === "ready") pane.say({ t: "selection", sel: selection.sel });
+    else if (m.t === "toggleEvent") selection.toggle("events", m.id);
+    else if (m.t === "openTtp") openTtp(m.id);
+    else if (m.t === "focusCard") cursor.focus(m.id);
+  });
+  const say = pane.say;
+  useEffect(() => say({ t: "selection", sel: selection.sel }), [say, selection.sel]);
   const trail = useHopTrail({ wsId, invId, here: boardRef(board.data) });
   usePasteHandoff(invId, composer);
   const draft = draftQ.data?.editable && draftQ.data.id === ttpId && can.edit ? draftQ.data : null;
@@ -115,8 +124,9 @@ export function useBoardPage(invId: string, wsId: string): BoardPage {
     setModal,
     peekId,
     setPeekId,
-    tab,
-    setTab,
+    tab: pane.tab,
+    setTab: pane.setTab,
+    pane,
     ttpId,
     openTtp,
     draft,

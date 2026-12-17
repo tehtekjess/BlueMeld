@@ -1,7 +1,18 @@
 // The header's "More" menu: link, consolidate, close, reopen, legal hold, keyboard help, and the person's
 // Show advanced tools switch. With advanced tools hidden it also holds the header's Adjacent and Replay.
 import type { ReactElement } from "react";
-import { Gavel, GitMerge, Keyboard, Link2, MoreHorizontal, Network, Play, RotateCcw, XCircle } from "lucide-react";
+import {
+  AppWindow,
+  Gavel,
+  GitMerge,
+  Keyboard,
+  Link2,
+  MoreHorizontal,
+  Network,
+  Play,
+  RotateCcw,
+  XCircle,
+} from "lucide-react";
 import { AdvancedToolsSwitch } from "@shared/AdvancedToolsSwitch";
 import { Button } from "@shared/ui/Button";
 import { Menu } from "@shared/ui/Menu";
@@ -22,6 +33,8 @@ export interface BoardMenuProps {
   /** The header's tools folded in here (advanced tools hidden), or null when the header shows them. */
   folded: FoldedTools | null;
   onModal: (m: ModalState) => void;
+  /** Open the side pane in a window of its own; none while it is in one. */
+  onDetach?: (() => void) | undefined;
 }
 
 interface MenuItemsProps {
@@ -94,7 +107,7 @@ function MenuItems({ perms, held, pick }: MenuItemsProps): ReactElement {
   );
 }
 
-export function BoardMenu({ perms, held, folded, onModal }: BoardMenuProps): ReactElement {
+export function BoardMenu({ perms, held, folded, onModal, onDetach }: BoardMenuProps): ReactElement {
   return (
     <Menu
       align="right"
@@ -109,6 +122,16 @@ export function BoardMenu({ perms, held, folded, onModal }: BoardMenuProps): Rea
           <>
             {folded && <FoldedItems folded={folded} pick={pick} close={close} />}
             <MenuItems perms={perms} held={held} pick={pick} />
+            {onDetach && (
+              <button
+                onClick={() => {
+                  close();
+                  onDetach();
+                }}
+              >
+                <AppWindow size={14} /> Open the details in their own window
+              </button>
+            )}
             <hr />
             <AdvancedToolsSwitch />
           </>

@@ -1,10 +1,12 @@
 // The right pane: its tabs and the open tab's content.
 import type { ReactElement } from "react";
+import { PanelRightClose } from "lucide-react";
 import type { SideTab } from "../ctx";
 import { FILE_ACCEPT } from "../constants";
 import { EventsTab } from "../side/EventsTab";
 import { EvidenceTab } from "../side/EvidenceTab";
 import { ObservablesTab } from "../side/ObservablesTab";
+import { PaneStrip } from "../side/PaneStrip";
 import { SideTabs } from "../side/SideTabs";
 import { SummaryTab } from "../side/SummaryTab";
 import { SystemsTab } from "../side/SystemsTab";
@@ -44,12 +46,36 @@ const PANES: Readonly<Record<SideTab, (p: BoardSidePaneProps) => ReactElement>> 
   ),
 };
 
+/** The open tab's content, wherever the pane is. */
+export function PaneContent(props: BoardSidePaneProps): ReactElement {
+  return <div className="side-scroll">{PANES[props.page.tab](props)}</div>;
+}
+
 export function BoardSidePane(props: BoardSidePaneProps): ReactElement {
-  const { tab, setTab } = props.page;
+  const { tab, setTab, pane } = props.page;
+  if (pane.place !== "board")
+    return (
+      <PaneStrip
+        tab={tab}
+        onTab={setTab}
+        detached={pane.place === "window"}
+        onOpen={pane.place === "window" ? pane.putBack : pane.unfold}
+        onDetach={pane.detach}
+      />
+    );
+  const hide = "Hide the details (0)";
   return (
     <aside className="side-pane" aria-label="Investigation details">
-      <SideTabs tab={tab} onTab={setTab} />
-      <div className="side-scroll">{PANES[tab](props)}</div>
+      <SideTabs
+        tab={tab}
+        onTab={setTab}
+        end={
+          <button type="button" className="pane-hide" onClick={pane.fold} title={hide} aria-label={hide}>
+            <PanelRightClose size={16} />
+          </button>
+        }
+      />
+      <PaneContent {...props} />
     </aside>
   );
 }

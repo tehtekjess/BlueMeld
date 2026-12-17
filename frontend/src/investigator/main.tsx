@@ -11,6 +11,7 @@ import { AppRoot } from "@shared/auth";
 import { BoardRedirect, Home } from "./Entry";
 import { WorkspaceLayout } from "./WorkspaceLayout";
 import { SpaceView } from "./space/SpaceView";
+import { DetailsWindow } from "./board/DetailsWindow";
 import { InvestigationPage } from "./board/InvestigationPage";
 import { EnvironmentPage } from "./environment/EnvironmentPage";
 import { BulletinsPage } from "./BulletinsPage";
@@ -30,6 +31,7 @@ createRoot(rootElement).render(
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/i/:invId" element={<BoardRedirect />} />
+          <Route path="/w/:wsId/i/:invId/details" element={<DetailsWindow />} />
           <Route path="/w/:wsId" element={<WorkspaceLayout />}>
             <Route index element={<SpaceView />} />
             <Route path="i/:invId" element={<InvestigationPage />} />

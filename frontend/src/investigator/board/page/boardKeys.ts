@@ -142,5 +142,9 @@ export function boardKeyMap(p: BoardPage, a: BoardActions, writing: KeyWrites): 
     ...cardKeys(p, a, writing),
     ...dialogKeys(p),
     ...tabKeys,
+    "0": () => {
+      if (p.pane.place === "board") p.pane.fold();
+      else if (p.pane.place === "folded") p.pane.unfold();
+    },
   };
 }
