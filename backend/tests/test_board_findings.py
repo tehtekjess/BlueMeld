@@ -201,11 +201,14 @@ def test_preview_calls_only_the_teams_own_systems_known(org, board):
 
 
 def test_preview_knows_a_merged_system_by_where_it_is_now(org, board):
-    """The address belongs to a system in blue space once the two are merged."""
+    """An outside address is the team's own once its system is merged into one that a person put in blue space."""
     url = f"/v1/workspaces/{org.ws_id}/systems"
     host = org.lead.ok("post", url, json={"identifiers": [{"type": "host", "value": "VPN-GW"}]})
     address = org.lead.ok("post", url, json={"identifiers": [{"type": "ip", "value": "198.51.100.140"}]})
     org.lead.ok("post", f"/v1/systems/{host['id']}/merge", json={"system_ids": [address["id"]]})
+    assert _value(_preview(org, board, LOG), "198.51.100.140")["known_system"] is False
+
+    org.lead.ok("patch", f"/v1/systems/{host['id']}", json={"band": "blue"})
 
     assert _value(_preview(org, board, LOG), "198.51.100.140")["known_system"] is True
 

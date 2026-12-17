@@ -238,9 +238,12 @@ def test_a_mail_header_folded_over_several_lines_is_part_of_the_one_delivery():
     assert delivery["line_start"] == 0
 
 
-def test_an_indented_log_line_in_a_mails_text_is_still_an_event():
-    """Folding is a header's, and the headers end at the first blank line."""
-    mail = FOLDED_MAIL + "The proxy has it: see below\n  2026-09-25T09:00:00Z proxy src=WKS-FIN-07 dst=203.0.113.44\n"
+@pytest.mark.parametrize("before", ["\n", ""], ids=["after-a-blank-line", "right-under-the-headers"])
+def test_an_indented_log_line_in_a_mails_text_is_still_an_event(before):
+    """Folding is a header's, and the headers end at a blank line or at the first line that is none."""
+    text = "The proxy has it:\n" if before else "See the proxy\n"
+    log = "  2026-09-25T09:00:00Z proxy src=WKS-FIN-07 dst=203.0.113.44\n"
+    mail = FOLDED_MAIL.rstrip("\n") + "\n" + before + text + log
 
     events = suggest_events(mail)
 
@@ -248,7 +251,8 @@ def test_an_indented_log_line_in_a_mails_text_is_still_an_event():
         ("delivery", "2026-09-25T08:41:10Z"),
         ("connection", "2026-09-25T09:00:00Z"),
     ]
-    assert mail[events[1]["line_start"] :].startswith("  2026-09-25T09:00:00Z")
+    assert mail[events[1]["line_start"] :] == log
+    assert events[1]["description_analyst"] == log.strip()
 
 
 def test_a_mail_pasted_with_every_line_indented_keeps_its_headers_apart():

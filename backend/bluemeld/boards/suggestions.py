@@ -172,9 +172,8 @@ def _observable_refs(found: list[Found]) -> list[ObservableRef]:
 
 
 def _email_lines(text: str) -> list[tuple[int, str]]:
-    """The lines of a pasted email, stripped, each with the offset it starts at. In its header block,
-    which ends at the first blank line after a header, a header folded over several lines (the later
-    ones start with a space or a tab, RFC 5322) is one line."""
+    """The lines of a pasted email, stripped, each with the offset it starts at. A header folded over
+    several lines (the ones right after it that start with a space or a tab, RFC 5322) is one line."""
     lines: list[tuple[int, str]] = []
     in_headers = False
     offset = 0
@@ -185,7 +184,7 @@ def _email_lines(text: str) -> list[tuple[int, str]]:
             at, header = lines[-1]
             lines[-1] = (at, f"{header} {line}")
         else:
-            in_headers = is_header or (in_headers and bool(line))
+            in_headers = is_header
             lines.append((offset, line))
         offset += len(raw)
     return lines
