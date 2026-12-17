@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>BlueMeld click-through</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#f4f6f8, #0e1216);
+        --card: light-dark(#ffffff, #171c22);
+        --line: light-dark(#dde3ea, #2a323c);
+        --text: light-dark(#16202b, #e6ebf1);
+        --muted: light-dark(#5a6775, #9aa7b5);
+        --accent: light-dark(#1f5bd8, #3d6ee8);
+        --accent-soft: light-dark(#e6eefc, #1b2a4a);
+        --ok: light-dark(#0f7a52, #43c08d);
+        --bad: light-dark(#c62828, #f87171);
+        --bad-soft: light-dark(#fde8e8, #2f1616);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          15px/1.5 system-ui,
+          "Segoe UI",
+          sans-serif;
+      }
+      #app {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+      }
+      header {
+        padding: 14px 18px 12px;
+        border-bottom: 1px solid var(--line);
+        background: var(--card);
+      }
+      main {
+        flex: 1;
+        padding: 16px 18px;
+        overflow-y: auto;
+      }
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px 18px;
+        border-top: 1px solid var(--line);
+        background: var(--card);
+      }
+      h1 {
+        margin: 0;
+        font-size: 18px;
+      }
+      h2 {
+        margin: 18px 0 6px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      p {
+        margin: 0 0 8px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .small {
+        font-size: 13px;
+      }
+      .wrap {
+        overflow-wrap: anywhere;
+      }
+      .goal {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+      .who {
+        display: inline-block;
+        margin-bottom: 10px;
+        padding: 3px 10px;
+        border-radius: 12px;
+        background: var(--accent-soft);
+        font-size: 13px;
+      }
+      .bar {
+        height: 4px;
+        margin-top: 10px;
+        border-radius: 2px;
+        background: var(--line);
+      }
+      .bar > i {
+        display: block;
+        height: 100%;
+        border-radius: 2px;
+        background: var(--accent);
+      }
+      ul {
+        margin: 0;
+        padding-left: 20px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+      ul.checks {
+        padding: 0;
+        list-style: none;
+      }
+      ul.checks .mark {
+        display: inline-block;
+        width: 18px;
+        font-weight: 700;
+        color: var(--ok);
+      }
+      ul.checks .bad .mark {
+        color: var(--bad);
+      }
+      .alert {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: var(--bad-soft);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      button {
+        min-height: 38px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--text);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      button.primary {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: #ffffff;
+      }
+      button:focus-visible,
+      textarea:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 110px;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--text);
+        font: inherit;
+      }
+      .evidence {
+        margin-bottom: 12px;
+      }
+      .evidence button {
+        max-width: 100%;
+        height: auto;
+        padding: 7px 14px;
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+      label.choice {
+        display: flex;
+        gap: 10px;
+        align-items: baseline;
+        margin-bottom: 8px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        cursor: pointer;
+      }
+      label.choice:has(input:checked) {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .spin {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        margin-right: 8px;
+        border: 2px solid var(--line);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        vertical-align: -2px;
+        animation: turn 0.9s linear infinite;
+      }
+      @keyframes turn {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .spin {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      // Draws what control.ts sends, and answers with the button pressed. Text only, never markup: a story's words and a
+      // page's errors are shown as they are.
+      const app = document.getElementById("app");
+
+      function el(tag, props, ...children) {
+        const e = document.createElement(tag);
+        for (const [k, v] of Object.entries(props ?? {})) {
+          if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+          else if (v === true) e.setAttribute(k, "");
+          else if (v !== undefined && v !== false && v !== "") e.setAttribute(k, v);
+        }
+        e.append(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== ""));
+        return e;
+      }
+
+      let answered = true;
+      /** One answer to one question, however often a button is pressed. */
+      function send(answer) {
+        if (answered) return;
+        answered = true;
+        for (const b of document.querySelectorAll("button")) b.disabled = true;
+        window.answer(typeof answer === "function" ? answer() : answer);
+      }
+      const button = (label, answer, look) =>
+        el("button", { type: "button", class: look, onclick: () => send(answer) }, label);
+
+      function frame({ title, sub, share }, body, buttons) {
+        const bar =
+          share === undefined ? null : el("div", { class: "bar" }, el("i", { style: `width: ${share * 100}%` }));
+        app.replaceChildren(
+          el("header", {}, el("h1", {}, title), sub ? el("div", { class: "muted small" }, sub) : null, bar),
+          el("main", {}, body),
+          el("footer", { hidden: !buttons.length }, buttons),
+        );
+        app.querySelector("button.primary")?.focus();
+      }
+
+      const section = (title, ...body) => [el("h2", {}, title), ...body];
+      const bullets = (items) =>
+        el(
+          "ul",
+          {},
+          items.map((t) => el("li", {}, t)),
+        );
+      const checks = (found) =>
+        el(
+          "ul",
+          { class: "checks" },
+          found.map((f) =>
+            el(
+              "li",
+              { class: f.ok ? "" : "bad" },
+              el("span", { class: "mark", role: "img", "aria-label": f.ok ? "Yes" : "No" }, f.ok ? "✓" : "✗"),
+              f.says,
+              f.instead ? el("div", { class: "muted small wrap" }, `Instead: ${f.instead}`) : null,
+            ),
+          ),
+        );
+
+      function choice(name, value, title, text, checked) {
+        return el(
+          "label",
+          { class: "choice" },
+          el("input", { type: "radio", name, value, checked }),
+          el("span", {}, el("b", {}, title), el("div", { class: "muted small" }, text)),
+        );
+      }
+      const chosen = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+
+      function chapterLine(c) {
+        const parts = [`${c.total} steps, about ${c.minutes} minutes`];
+        if (c.judged) parts.push(`${c.judged} judged`);
+        if (c.problems) parts.push(`${c.problems} with a problem`);
+        return parts.join(" · ");
+      }
+
+      function evidence(e) {
+        const copy = el("button", { type: "button" }, `Copy ${e.name}`);
+        copy.addEventListener("click", () => {
+          const t = el("textarea", {});
+          t.value = e.text;
+          document.body.append(t);
+          t.select();
+          document.execCommand("copy");
+          t.remove();
+          copy.textContent = `Copied ${e.name}`;
+        });
+        const where = e.search ? `Found in ${e.source}: ${e.search}` : `Found in ${e.source}`;
+        return el("div", { class: "evidence" }, copy, el("div", { class: "muted small wrap" }, where));
+      }
+
+      const views = {
+        start(v) {
+          const chapters = v.chapters.map((c, i) => choice("from", c.id, c.title, chapterLine(c), !v.next && i === 0));
+          const goOn = v.next ? choice("from", "next", `Go on at ${v.next.id}`, v.next.goal, true) : null;
+          frame(
+            { title: "BlueMeld click-through", sub: v.story },
+            [
+              section("Where to start", goOn, ...chapters),
+              section(
+                "How",
+                choice(
+                  "mode",
+                  "watch",
+                  "Watch",
+                  "Each step is done for you. You look at the result and judge it.",
+                  true,
+                ),
+                choice(
+                  "mode",
+                  "try",
+                  "Try",
+                  "You get the goal and the evidence, and do it yourself. Each step checks your result.",
+                ),
+              ),
+              el("p", { class: "muted small" }, "It runs on a server of its own, which is thrown away afterwards."),
+            ],
+            [
+              button("Start", () => ({ do: "start", from: chosen("from"), mode: chosen("mode") }), "primary"),
+              button("Close", { do: "quit" }),
+            ],
+          );
+        },
+
+        busy(v) {
+          frame(v, [el("p", { role: "status" }, el("span", { class: "spin" }), v.doing)], []);
+        },
+
+        result(v) {
+          const note = el("textarea", { id: "note", placeholder: "What is wrong, and what did you expect?" });
+          const problem = el(
+            "div",
+            { hidden: true },
+            el("h2", {}, el("label", { for: "note" }, "What is the problem?")),
+            note,
+          );
+          const right = button(
+            v.last ? "Looks right, finish" : "Looks right, next",
+            { do: "judge", verdict: "right" },
+            "primary",
+          );
+          const report = el("button", { type: "button" }, "Problem…");
+          report.addEventListener("click", () => {
+            problem.hidden = false;
+            right.replaceWith(
+              button("Save the problem", () => ({ do: "judge", verdict: "problem", note: note.value }), "primary"),
+            );
+            report.remove();
+            note.focus();
+            note.scrollIntoView();
+          });
+          frame(
+            v,
+            [
+              el("div", { class: "who" }, v.who),
+              el("p", { class: "goal" }, v.goal),
+              v.did ? section("What was done", el("p", {}, v.did)) : null,
+              section("Look at", bullets(v.look)),
+              section("Checked", checks(v.found)),
+              v.trouble ? el("div", { class: "alert small", role: "alert" }, v.trouble) : null,
+              problem,
+            ],
+            [right, report, button("Skip", { do: "judge", verdict: "skipped" }), button("Stop", { do: "quit" })],
+          );
+        },
+
+        goal(v) {
+          frame(
+            v,
+            [
+              el("div", { class: "who" }, v.who),
+              el("p", { class: "goal" }, v.goal),
+              v.evidence.length ? section("Your evidence", ...v.evidence.map(evidence)) : null,
+              v.found ? section("Not there yet", checks(v.found)) : null,
+            ],
+            [
+              button("Check", { do: "check" }, "primary"),
+              button("Do it for me", { do: "show" }),
+              button("Stop", { do: "quit" }),
+            ],
+          );
+        },
+
+        end(v) {
+          const counts = `${v.right} looked right, ${v.problems.length} had a problem, ${v.skipped} skipped.`;
+          frame(
+            v,
+            [
+              el("p", {}, counts),
+              v.problems.length ? section("The problems", bullets(v.problems)) : null,
+              section("Saved in", el("p", { class: "small wrap" }, v.saved)),
+            ],
+            [button("Close", { do: "quit" }, "primary")],
+          );
+        },
+      };
+
+      window.draw = (view) => {
+        answered = false;
+        views[view.kind](view);
+      };
+    </script>
+  </body>
+</html>

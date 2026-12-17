@@ -661,6 +661,23 @@ TOUR_ONLY=1-6 npm run tour:coach                  # some of them, by number
 - **It changes the demo organization while it runs:** the model policy and coach mode for each test, no model allowance limit, and the coach's reasons shown on cards. It puts them back at the end, even when it stops early. Each test makes a new board in Blue team 1.
 - **The answers** are saved to `frontend/tour-results/coach-tour.md` (and `.json`) after each test, a folder no other Playwright run clears.
 
+### The click-through (`frontend/e2e/click-through/`)
+
+Every feature, gone through with a person before a release: the stories of `ux-testing/`, a step at a time. Each step is written once (`story.ts`: who does it, the goal, what to do, what to look at, a check of the result) and used three ways:
+
+- **Watch.** Playwright does the step in BlueMeld's window, and the control window beside it says what was done, what to look at and what was checked. The person presses **Looks right**, **Problem…** (with a note) or **Skip**.
+- **Try.** The person gets the goal and the evidence to paste, does it by hand, and presses **Check**.
+- **Auto.** `auto.spec.ts` does and checks every step with nobody there, as part of the browser suite. Each check must also fail before its step is done.
+
+```bash
+cd frontend && npm run click-through     # builds the app, then opens the control window and BlueMeld's
+```
+
+- **The server** is its own (port 8769), empty at the start: the story sets the organization up from its `setup/` folder, and it is thrown away at the end. No stack in use is touched, and no model is asked.
+- **Starting later.** The steps before the one chosen are worked through unattended first, in a browser nobody sees.
+- **The answers** are saved after each step in `frontend/click-through-results/<story>/`: `results.json`, which the next run offers to go on from (delete the folder to start over), `findings.md`, the problems written up as `ux-testing/templates/findings.md` asks, and a screenshot of each step.
+- **Adding a step:** write it in the story's chapter (`halcyon/opensTheHunt.ts` is the first), through the screens by the names on them (`hands.ts`), with a check that reads the result from the API and the SPEC.md screens it visits. Evidence files start with notes for the facilitator: `# source:` and `# how:` go into the dialog's own fields, and the rest is what is pasted.
+
 ### S3 storage against MinIO (`tests/test_storage_s3.py`)
 
 ```bash

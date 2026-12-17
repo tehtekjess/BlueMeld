@@ -12,3 +12,8 @@ export const E2E_PORT = Number(process.env.E2E_PORT || DEFAULT_PORT);
 export function emptyServerPort(engine: Engine): number {
   return E2E_PORT + 1 + ENGINES.indexOf(engine);
 }
+
+/** The port of the click-through's server for `engine` (click-through/), after the empty servers' ports. */
+export function clickThroughPort(engine: Engine): number {
+  return E2E_PORT + 1 + ENGINES.length + ENGINES.indexOf(engine);
+}

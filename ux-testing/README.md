@@ -22,6 +22,10 @@ The three differ deliberately in organization, roles, sources, settings, and att
 running all three reaches as many of BlueMeld's features as possible. The feature coverage per
 story is in [`coverage.md`](coverage.md).
 
+## Going through a story alone
+
+`npm run click-through` (in `frontend/`) goes through a story with one person: each step is done in front of them, or handed to them to do, and they say whether the result is right (DEV.md, "The click-through"). It finds what doesn't work or doesn't look right. It can't show whether a newcomer finds their way, which is what a session with people is for. It covers phase 1 of story 01 so far.
+
 ## How to run a story
 
 A story folder holds everything the facilitator needs:

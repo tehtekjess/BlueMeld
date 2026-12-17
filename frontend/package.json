@@ -13,7 +13,8 @@
     "test": "vitest run",
     "e2e": "npm run build && playwright test",
     "e2e:only": "playwright test",
-    "tour:coach": "playwright test --config playwright.tour.config.ts"
+    "tour:coach": "playwright test --config playwright.tour.config.ts",
+    "click-through": "npm run build && playwright test --config playwright.click-through.config.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.0",

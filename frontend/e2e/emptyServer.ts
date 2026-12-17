@@ -62,8 +62,12 @@ async function answering(baseURL: string): Promise<void> {
 }
 
 /** Start a fresh server with no organization for `engine`, and wait until it has opened the setup and answers. */
-export async function startEmptyServer(engine: Engine): Promise<EmptyServer> {
-  const port = emptyServerPort(engine);
+export function startEmptyServer(engine: Engine): Promise<EmptyServer> {
+  return startEmptyServerOn(emptyServerPort(engine));
+}
+
+/** The same, on a port the caller keeps for itself. */
+export async function startEmptyServerOn(port: number): Promise<EmptyServer> {
   const child = spawn(PYTHON, ["scripts/e2e_server.py"], {
     cwd: BACKEND,
     env: { ...process.env, E2E_PORT: String(port), E2E_EMPTY: "1" },
