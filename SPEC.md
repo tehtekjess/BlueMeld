@@ -59,6 +59,7 @@ It is for anyone who needs to know exactly what BlueMeld does: product owners, t
 - **Live updates.**
   - Pages subscribe to server-sent-event (SSE) topics: `ws:{workspace}`, `inv:{investigation}`, `intel`, `mgmt` and `gold`.
   - A message invalidates the page's queries, debounced by 150 ms.
+  - A refetch under way is never cut off. Messages that arrive while it runs refetch once more after it lands, and so does a message that arrives while a refetch started for another reason runs. A page keeps up with a stream busier than the server answers.
   - While the stream is down, the same refresh runs every 20 s.
   - Every query also refetches when the browser tab regains focus, if its data is older than 5 s.
   - All the BlueMeld tabs of a browser share one stream, so any number of tabs can be open over plain HTTP/1.1, which allows six connections to a host.

@@ -282,8 +282,45 @@ describe("useLiveInvalidate", () => {
       queryFn: () => api.get<typeof board>(`/investigations/${investigationId}`),
     });
     useLiveInvalidate([boardTopic], [["board", investigationId]], { filter, pollMs });
-    return <div>{q.data ? q.data.investigation.title : "Loading…"}</div>;
+    return (
+      <>
+        <div>{q.data ? q.data.investigation.title : "Loading…"}</div>
+        <button type="button" onClick={() => void q.refetch()}>
+          Reload
+        </button>
+      </>
+    );
   }
+
+  /** How long the slow server takes to answer: longer than messages of a busy stream are apart. */
+  const SLOW_MS = 300;
+  /** How far apart the messages of a busy stream are. */
+  const BUSY_MS = 100;
+
+  /** The board on a slow server whose every answer has a title of its own ("Version 1", "Version 2", …), as if the
+   * board had changed in between. */
+  async function setupSlow() {
+    vi.useFakeTimers({ toFake: [...FAKED] });
+    let answered = 0;
+    const http = mockApi({
+      "GET /investigations/:id": () =>
+        new Promise((done) =>
+          setTimeout(() => {
+            answered += 1;
+            done({ ...board, investigation: { ...board.investigation, title: `Version ${answered}` } });
+          }, SLOW_MS),
+        ),
+    });
+    renderPage(<Board />);
+    await act(() => vi.advanceTimersByTimeAsync(SLOW_MS));
+    await vi.waitFor(() => expect(screen.getByText("Version 1")).toBeInTheDocument());
+    await settle();
+    act(() => stream().emit("hello", {}));
+    const loads = () => http.called(`GET /investigations/${investigationId}`).length;
+    return { loads };
+  }
+
+  const message = () => act(() => stream().emit("message", { topic: boardTopic, type: "card_created" }));
 
   async function setup(props: { filter?: (m: LiveMessage) => boolean; pollMs?: number } = {}) {
     vi.useFakeTimers({ toFake: [...FAKED] });
@@ -384,5 +421,40 @@ describe("useLiveInvalidate", () => {
     await act(() => vi.advanceTimersByTimeAsync(20_000));
 
     expect(loads()).toBe(1);
+  });
+
+  it("lets a refetch land while messages keep coming faster than the server answers (regression: each message cut off the refetch under way, so a busy stream froze the page)", async () => {
+    await setupSlow();
+
+    for (let i = 0; i < 20; i++) {
+      message();
+      await act(() => vi.advanceTimersByTimeAsync(BUSY_MS));
+    }
+
+    expect(screen.queryByText("Version 1")).not.toBeInTheDocument();
+  });
+
+  it("refetches once more after the refetch under way, for a message that arrived while it ran", async () => {
+    const { loads } = await setupSlow();
+
+    message();
+    await act(() => vi.advanceTimersByTimeAsync(250)); // its refetch is under way
+    message();
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+
+    expect(loads()).toBe(3);
+    expect(screen.getByText("Version 3")).toBeInTheDocument();
+  });
+
+  it("refetches again after a refetch that was under way when the message came, which may have read before it", async () => {
+    const { loads } = await setupSlow();
+
+    act(() => screen.getByRole("button", { name: "Reload" }).click());
+    await act(() => vi.advanceTimersByTimeAsync(BUSY_MS));
+    message();
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+
+    expect(loads()).toBe(3);
+    expect(screen.getByText("Version 3")).toBeInTheDocument();
   });
 });
