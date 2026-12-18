@@ -100,6 +100,8 @@
  * made Windows draw a vertical one), and More's menu drops below it. */
 .side-tabs {
   flex: 0 0 auto;
+  display: flex;
+  align-items: center;
   padding: 0 10px;
   border-bottom: 1px solid var(--border);
   overflow: visible;
@@ -111,9 +113,15 @@
   flex-wrap: nowrap;
 }
 
+/* The tabs take the row, up to Hide at its end. */
+.side-tabs > .tabs-fit {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .side-tabs .tab {
   white-space: nowrap;
-  padding: 8px;
+  padding: 8px 7px;
   font-size: 0.88em;
 }
 
@@ -396,21 +404,7 @@ button.ev-ref {
   color: var(--danger);
 }
 
-/* The end of the tabs' row: open the pane in a window, hide it. */
-.side-tabs {
-  display: flex;
-  align-items: center;
-}
-
-.side-tabs > .tabs-fit {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.side-tabs .tab {
-  padding-inline: 7px;
-}
-
+/* Hide, at the end of the tabs' row. */
 .pane-hide {
   flex: 0 0 auto;
   display: flex;
