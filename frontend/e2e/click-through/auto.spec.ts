@@ -21,7 +21,11 @@ function satisfied(step: Step, hands: Hands): Promise<boolean> {
 }
 
 let server: EmptyServer | undefined;
+let people: People | undefined;
 test.afterEach(async () => {
+  // the people's pages first: an open board keeps its live updates coming, and a server on its way down waits for them
+  await people?.close();
+  people = undefined;
   await server?.stop();
   server = undefined;
 });
@@ -32,7 +36,7 @@ for (const story of STORIES)
     allow(STEP_MS * (steps.length + 1));
     server = await startEmptyServerOn(clickThroughPort(browserName));
     await story.setUp(server.baseURL);
-    const people = new People(browser, server.baseURL, story);
+    people = new People(browser, server.baseURL, story);
     const hands = new Hands(people, false);
     for (const step of steps)
       await test.step(`${step.id}: ${step.goal}`, async () => {
@@ -42,5 +46,4 @@ for (const story of STORIES)
         expect(missing, `${step.id} leaves what its check looks for`).toEqual([]);
       });
     for (const p of people.all()) p.watcher.expectNone();
-    await people.close();
   });

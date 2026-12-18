@@ -193,13 +193,20 @@ export function setHypothesis(text: string): Click[] {
   ];
 }
 
-/** A tab of the board's side pane; the mouse moves off it, so no explanation covers what is under it. */
+/** A tab of the board's side pane, on the strip or, where the strip is too narrow for it, under More (whose name lists
+ * the tabs under it); the mouse moves off it, so no explanation covers what is under it. */
 export const openTab = (tab: string): Click => ({
-  say: `Open the ${bold(tab)} tab, on the right.`,
+  say: `Open the ${bold(tab)} tab, on the right (under ${bold("More")} if it isn't shown).`,
   do: async (page) => {
-    await side(page)
-      .getByRole("tab", { name: new RegExp(`^${tab}`) })
-      .click();
+    const name = new RegExp(`^${tab}`);
+    const shown = side(page).getByRole("tab", { name });
+    const more = side(page).getByRole("button", { name: new RegExp(`^More tabs: .*\\b${tab}\\b`) });
+    await shown.or(more).first().waitFor();
+    if (await shown.isVisible()) await shown.click();
+    else {
+      await more.click();
+      await side(page).locator(".menu").getByRole("button", { name }).click();
+    }
     await page.mouse.move(0, 0);
   },
 });
