@@ -14,6 +14,8 @@ const SETTLE_MS = 900;
 const PRESS_MS = 60;
 /** A search box sized like one line of text, not stretched by the column it sits in. */
 const ONE_LINE_MAX_PX = 48;
+/** Two measurements of one text this close are the same length: what floating point leaves. */
+const SAME_LENGTH_PX = 0.01;
 
 interface Me {
   workspaces: { id: string }[];
@@ -91,6 +93,23 @@ async function openBoardOrMap(page: Page, context: BrowserContext, watcher: Watc
   return ws;
 }
 
+/** Zooms the mind map out a step at a time until it shows its overview. */
+async function zoomOutToOverview(page: Page): Promise<void> {
+  const svg = page.locator("svg.lc-svg");
+  while (!((await svg.getAttribute("class")) ?? "").includes("overview")) {
+    await page.getByRole("button", { name: "Zoom out" }).click();
+  }
+}
+
+/** The measured length of each value's type and text on the mind map, in the order they are drawn. */
+function valueTextLengths(page: Page): Promise<number[]> {
+  return page.evaluate(() =>
+    Array.from(document.querySelectorAll<SVGTextElement>("g.lc-node.observable text")).map((t) =>
+      t.getComputedTextLength(),
+    ),
+  );
+}
+
 test.describe("clicking a map's background", () => {
   test("on the network map, each further click in a quick sequence zooms a step, and with Shift out (regression: a frame drawn while a click was held stopped the step)", async ({
     page,
@@ -135,10 +154,7 @@ test("the mind map measures its text while zoomed far out (regression: hidden te
 }) => {
   await openBoardOrMap(page, context, watcher, "mindmap");
   await expect(page.locator("g.lc-node").first()).toBeVisible();
-  const svg = page.locator("svg.lc-svg");
-  while (!((await svg.getAttribute("class")) ?? "").includes("overview")) {
-    await page.getByRole("button", { name: "Zoom out" }).click();
-  }
+  await zoomOutToOverview(page);
 
   // each group's name, at screen size: its chip as wide as its text and the padding
   const chips = await page.evaluate(() =>
@@ -162,6 +178,23 @@ test("the mind map measures its text while zoomed far out (regression: hidden te
   );
   expect(pills.length).toBeGreaterThan(0);
   for (const extra of pills) expect(extra).toBeCloseTo(34, 0);
+  watcher.expectNone();
+});
+
+test("a value's text measures the same at every zoom, so the pill drawn for it fits it however far the map is zoomed (regression: the text was laid out at its zoomed size)", async ({
+  page,
+  context,
+  watcher,
+}) => {
+  await openBoardOrMap(page, context, watcher, "mindmap");
+  await expect(page.locator("g.lc-node.observable").first()).toBeVisible();
+  const near = await valueTextLengths(page);
+  await zoomOutToOverview(page);
+  const far = await valueTextLengths(page);
+
+  expect(far).toHaveLength(near.length);
+  const moved = far.map((length, i) => Math.abs(length - near[i]!));
+  expect(Math.max(...moved), "how far a value's text length moves with the zoom (px)").toBeLessThan(SAME_LENGTH_PX);
   watcher.expectNone();
 });
 

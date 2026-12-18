@@ -1,5 +1,12 @@
 /* The link chart's SVG: group outlines and labels, lines, nodes, tags and question badges (linkchart.css). */
 
+/* Text is laid out at its own size, not at the size the zoom shows it: a pill or a label is sized from its text when
+   it is drawn, at whatever zoom that is, and text laid out at the zoomed size measures longer or shorter at another
+   zoom (by over 3 px with the hinting on Linux). */
+.lc-svg text {
+  text-rendering: geometricprecision;
+}
+
 /* --lc-group-color is set on each outline by drawGroups.ts: the group's campaign or actor colour. */
 .lc-hull {
   stroke: var(--lc-group-color);
