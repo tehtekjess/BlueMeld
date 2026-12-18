@@ -1,6 +1,8 @@
 // Story 1: an APT through a phishing email at Halcyon Maritime (ux-testing/01-apt-phishing).
 import type { Story } from "../story";
+import { ONE_INTRUSION } from "./oneIntrusion";
 import { OPENS_THE_HUNT } from "./opensTheHunt";
+import { REPORTS_AND_REQUESTS } from "./reportsAndRequests";
 import { FOLDER, PASSWORD, setUp } from "./setUp";
 
 export const HALCYON: Story = {
@@ -14,5 +16,5 @@ export const HALCYON: Story = {
     raj: { name: "Raj Patel", email: "raj@halcyon.test", role: "Investigator, Corporate IT, experienced" },
     dana: { name: "Dana Okafor", email: "dana@halcyon.test", role: "Lead, Corporate IT" },
   },
-  chapters: [OPENS_THE_HUNT],
+  chapters: [OPENS_THE_HUNT, ONE_INTRUSION, REPORTS_AND_REQUESTS],
 };

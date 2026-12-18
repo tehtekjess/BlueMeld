@@ -20,6 +20,13 @@ export interface BoardEvent {
   evidence_ids: string[];
 }
 
+/** A link to another board, as this board lists it. */
+export interface BoardLink {
+  relation: string;
+  direction: "in" | "out";
+  other: { number: number | null };
+}
+
 /** What a board holds, for a check. */
 export interface Board {
   id: string;
@@ -29,6 +36,8 @@ export interface Board {
   events: BoardEvent[];
   evidence: { id: string; evidence_type: string; caption: string }[];
   hypotheses: { text: string }[];
+  links: BoardLink[];
+  cards: { kind: string; body: string }[];
 }
 
 /** How long someone watching is given to read a screen before it goes on. */
@@ -68,15 +77,16 @@ export class Hands {
     if (!id) return undefined;
     const { get } = await this.person(who);
     const at = `/investigations/${id}`;
-    const [head, observables, events, evidence, hypotheses] = await Promise.all([
-      get<{ investigation: { title: string; status: { code: string } } }>(at),
+    const [head, observables, events, evidence, hypotheses, cards] = await Promise.all([
+      get<{ investigation: { title: string; status: { code: string } }; links: BoardLink[] }>(at),
       get<Observable[]>(`${at}/observables`),
       get<BoardEvent[]>(`${at}/events`),
       get<Board["evidence"]>(`${at}/evidence`),
       get<{ text: string }[]>(`${at}/hypotheses`),
+      get<Board["cards"]>(`${at}/cards`),
     ]);
     const { title, status } = head.investigation;
-    return { id, title, status: status.code, observables, events, evidence, hypotheses };
+    return { id, title, status: status.code, observables, events, evidence, hypotheses, links: head.links, cards };
   }
 
   /** Put the step's person where it starts: on its board, or at the team's investigations. */

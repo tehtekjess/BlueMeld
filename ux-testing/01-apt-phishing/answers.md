@@ -40,10 +40,10 @@ count per workspace in creation order (so Corporate IT is T1..T8, Port Operation
 
 | Key | Technique | Board | Source -> target system(s) | TLP | End state |
 |---|---|---|---|---|---|
-| CORPIT-T1 | T1566.001 Spearphishing Attachment | #1 | 192.0.2.77 (grey) -> MAIL-GW-01 / WKS-CORP-14 | AMBER | accepted (or with Mgmt) |
-| CORPIT-T2 | T1204.002 User Execution | #1 | WKS-CORP-14 | AMBER | accepted |
-| CORPIT-T3 | T1059.001 PowerShell | #1 | WKS-CORP-14 | AMBER | accepted |
-| CORPIT-T4 | T1071.001 Web C2 | #1 | WKS-CORP-14 -> 203.0.113.50 (grey) | AMBER | accepted, then **update requested** (v1 stays the record) |
+| CORPIT-T2 | T1566.001 Spearphishing Attachment | #1 | 192.0.2.77 (grey) -> MAIL-GW-01 / WKS-CORP-14 | AMBER | accepted (or with Mgmt) |
+| CORPIT-T3 | T1204.002 User Execution | #1 | WKS-CORP-14 | AMBER | accepted |
+| CORPIT-T4 | T1059.001 PowerShell | #1 | WKS-CORP-14 | AMBER | accepted |
+| CORPIT-T1 | T1071.001 Web C2 | #1 | WKS-CORP-14 -> 203.0.113.50 (grey) | AMBER | accepted, then **update requested** (v1 stays the record) |
 | CORPIT-T5 | T1071.004 DNS C2 | #1 | WKS-CORP-14 -> 198.51.100.23 (grey) | AMBER | accepted |
 | CORPIT-T6 | T1547.001 Registry Run Key | #1 | WKS-CORP-14 | AMBER | accepted |
 | CORPIT-T7 | T1003.001 LSASS Memory | #3 | WKS-CORP-14 | **AMBER+STRICT** | accepted by **Pilar (RED)**; invisible to Marcus (AMBER) |
@@ -54,7 +54,7 @@ count per workspace in creation order (so Corporate IT is T1..T8, Port Operation
 | PORTOP-T4 | T1041 Exfil over C2 | #2 | JUMP-OT-01 -> 198.51.100.77 (grey) | AMBER | accepted |
 
 (The exact accept/return mix depends on how far the session runs; the load-bearing beats are:
-CORPIT-T4 accept-then-update; CORPIT-T7 AMBER+STRICT seen only by RED; one Intel **return** and one
+CORPIT-T1 accept-then-update; CORPIT-T7 AMBER+STRICT seen only by RED; one Intel **return** and one
 Intel **hold**; one Management **return**.)
 
 ## IOC decisions (review_cell)
@@ -88,7 +88,7 @@ Nothing routes to `netops`, so Nadia's Tasks stay empty (intended).
 
 ## Management decisions
 
-- Marcus (AMBER): accepts CORPIT-T4, then **requests an update** on it; **cannot see** CORPIT-T7;
+- Marcus (AMBER): accepts CORPIT-T1, then **requests an update** on it; **cannot see** CORPIT-T7;
   **returns** PORTOP-T2.
 - Pilar (RED): **accepts CORPIT-T7** (AMBER+STRICT); approves AR1 and AR2; posts a **question** to
   Corporate IT from the live view; acknowledges the brief; exports a PDF.

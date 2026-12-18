@@ -1,11 +1,13 @@
 # Dana Okafor - Corporate IT, lead
 
 You lead Corporate IT. You take the credential-theft thread, you link the boards into a campaign,
-and you use the lead-only powers (consolidation is available to you too, and you can raise the
-account-disable request). Advanced tools on.
+and you use the lead-only powers (consolidation is a lead's or the Intel cell's alone, and you
+raise the account-disable request). Advanced tools on.
 
-Your goals, in order (timeline steps CIT-13..CIT-16, CIT-18, CIT-21, CIT-24):
+Your goals, in order (timeline steps CIT-12, CIT-13..CIT-16, CIT-18, CIT-21, CIT-24):
 
+0. **Fold the duplicate in.** Raj opened #2 for an alert on the same host as #1. From the line on
+   #2 that says it overlaps #1, consolidate #2 into #1. *Done when* #2 is merged into #1.
 1. **Open the credential-theft board.** The EDR flagged an LSASS access on the finance workstation.
    Open a new investigation (CORPIT #3) and get the detection onto it as a finding, with the
    credential-access event. *Done when* the LSASS dump is evidence and there is an event for it.

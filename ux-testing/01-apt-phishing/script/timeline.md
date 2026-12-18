@@ -32,16 +32,16 @@ Boards this story produces:
 
 | Step | T+ | Role | Trigger / inject | Goal | Artifact | Expected result |
 |---|---|---|---|---|---|---|
-| CIT-11 | 0040 | Raj | A Splunk notable fires separately | Open a **second** board from the beacon alert (before realising it is the same host) | `corp-it/T+0050-splunk-notable-beacon-rare-domain.txt` | CORPIT #2 open, sharing WKS-CORP-14 and `cdn.vessel-tracking.example` with #1 |
-| CIT-12 | 0045 | Raj | - | Notice the **overlap card** on #2, **Peek** at #1, then **Consolidate** #2 into #1 | - | #2 closes as merged into #1; everything moves; a duplicate-draft check runs (there are none) |
+| CIT-11 | 0040 | Raj | A Splunk notable fires separately | Open a **second** board from the beacon alert (before realising it is the same host); notice the **overlap card** on #2 and **Peek** at #1 | `corp-it/T+0050-splunk-notable-beacon-rare-domain.txt` | CORPIT #2 open, sharing WKS-CORP-14 and `cdn.vessel-tracking.example` with #1; a line on #2 says it overlaps #1 |
+| CIT-12 | 0045 | Dana (lead) | Raj tells her #2 is #1's host | **Consolidate** #2 into #1, from the overlap card on #2. Only a lead or the Intel cell can merge, so Raj asks her | - | #2 closes as merged into #1; everything moves; a duplicate-draft check runs (there are none) |
 
 ## Phase 3 - credential theft board
 
 | Step | T+ | Role | Trigger / inject | Goal | Artifact | Expected result |
 |---|---|---|---|---|---|---|
-| CIT-13 | 0050 | Dana | Falcon LSASS detection | Open CORPIT #3; Add findings; make the **credential-access** event | `corp-it/T+0055-falcon-detection-lsass-dump.txt` | #3 open; LSASS minidump via comsvcs captured; loader as parent |
+| CIT-13 | 0050 | Dana | Falcon LSASS detection | Open CORPIT #3; Add findings; make the **credential-access** event by hand (the one suggested names no machine, and there is no credential-access kind: it is **Other**, on WKS-CORP-14) | `corp-it/T+0055-falcon-detection-lsass-dump.txt` | #3 open; LSASS minidump via comsvcs captured; loader as parent |
 | CIT-14 | 0055 | Dana | Volatility | Add findings; corroborate the injected loader and the live C2 socket | `corp-it/T+0100-volatility-malfind.txt` | malfind/netscan tie `svchost-helper.exe` to the C2; `beacon.dll` hash again |
-| CIT-15 | 0100 | Dana | DC01 4769 XML + Splunk stats + Falcon Kerberoast event | Add findings; tag `HALCYON\svc-replication`; make the **Kerberoasting** picture | `corp-it/T+0105-winsec-4769-kerberoast.txt`, `T+0110-splunk-4769-stats.txt`, `T+0115-falcon-eventsearch-kerberoast.txt` | RC4 (0x17) TGS burst for svc-replication from WKS-CORP-14; the account tagged |
+| CIT-15 | 0100 | Dana | DC01 4769 XML + Splunk stats + Falcon Kerberoast event | Add findings; tag `HALCYON\svc-replication`; make the **Kerberoasting** picture: the ticket requests as an **Authentication** event WKS-CORP-14 -> DC01, by hand (the 4769's suggested event names neither end) | `corp-it/T+0105-winsec-4769-kerberoast.txt`, `T+0110-splunk-4769-stats.txt`, `T+0115-falcon-eventsearch-kerberoast.txt` | RC4 (0x17) TGS burst for svc-replication from WKS-CORP-14; the account tagged |
 | CIT-16 | 0105 | Dana | Kibana logon | Add findings; show the stolen account in use | `corp-it/T+0120-kibana-logon-svc-replication.txt` | 4648 using svc-replication from WKS-CORP-14 |
 | CIT-17 | 0108 | Mina | - | **Change the hypothesis** | - | "Targeted intrusion: phish -> loader -> credential theft and Kerberoasting; lateral movement likely." |
 | CIT-18 | 0110 | Dana | - | Link CORPIT #1 and #3 as **same campaign**; on the **mind map**, name the campaign and write a short theory | - | A campaign "SALTWIND - Corporate" over #1 and #3 |
@@ -50,8 +50,8 @@ Boards this story produces:
 
 | Step | T+ | Role | Goal | Report | Expected result |
 |---|---|---|---|---|---|
-| CIT-19 | 0115 | Mina | Report the C2 in the **step-by-step** TTP drawer (she is in the simpler view) | CORPIT-T4 T1071.001 | Draft with the technique, systems, the beacon events and evidence; waive any recommended gap with a reason; submit. Actor left as **Unknown actor**. |
-| CIT-20 | 0120 | Raj | Report phishing, execution, PowerShell, DNS, persistence in the **full form** | CORPIT-T1 T1566.001, T2 T1204.002, T3 T1059.001, T5 T1071.004, T6 T1547.001 | Five drafts, submitted; all **Unknown actor** |
+| CIT-19 | 0115 | Mina | Report the C2 in the **step-by-step** TTP drawer (she is in the simpler view) | CORPIT-T1 T1071.001 | Draft with the technique, systems, the beacon events and evidence; waive any recommended gap with a reason; submit. Actor left as **Unknown actor**. |
+| CIT-20 | 0120 | Raj | Report phishing, execution, PowerShell, DNS, persistence in the **full form** | CORPIT-T2 T1566.001, T3 T1204.002, T4 T1059.001, T5 T1071.004, T6 T1547.001 | Five drafts, submitted; all **Unknown actor** |
 | CIT-21 | 0125 | Dana | Report the credential theft and Kerberoasting | CORPIT-T7 T1003.001, T8 T1558.003 | Two drafts submitted; **Unknown actor** |
 | CIT-22 | 0120 | Mina | **Ask Gold**: can they pull a memory capture / the JA3 before the host is reimaged? | - | A Gold assistance ticket opens on CORPIT #1 |
 | CIT-23 | 0122 | Raj | **Request action**: block the C2 domain `cdn.vessel-tracking.example` | AR2 block_dns | Action request raised on CORPIT #1, routed to `gold` |
@@ -91,8 +91,8 @@ Boards this story produces:
 
 | Step | T+ | Role | Goal | Expected result |
 |---|---|---|---|---|
-| M-01 | 0152 | Marcus (AMBER) | Open the **Dashboard**; read and **accept** the C2 report CORPIT-T4 (AMBER) | Accepted; team and Intel notified |
-| M-02 | 0154 | Marcus | **Request an update** on CORPIT-T4: "tie in the DNS fallback and the IPv6 beacon" | CORPIT-T4 returns to the team after acceptance; v1 stays the record |
+| M-01 | 0152 | Marcus (AMBER) | Open the **Dashboard**; read and **accept** the C2 report CORPIT-T1 (AMBER) | Accepted; team and Intel notified |
+| M-02 | 0154 | Marcus | **Request an update** on CORPIT-T1: "tie in the DNS fallback and the IPv6 beacon" | CORPIT-T1 returns to the team after acceptance; v1 stays the record |
 | M-03 | 0156 | Marcus | Look for CORPIT-T7 (LSASS) | **It is not on his dashboard** - AMBER+STRICT is above his clearance; opening its URL says "not available" |
 | M-04 | 0158 | Pilar (RED) | Open the Dashboard; **CORPIT-T7 is there**; read and **accept** it | Accepted; the AMBER+STRICT report is decided only by the RED manager |
 | M-05 | 0200 | Pilar | Open the **live investigation** behind a version and post a **question to Corporate IT**: "Was svc-replication's password rotated and sessions revoked?" | A Management card/question lands on the team's board |

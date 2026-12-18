@@ -44,20 +44,21 @@ export interface NewEvent {
 /** The name of the picker for an event's other end. */
 const TARGET = "Target (or the system where it happened)";
 
-const dialog = (page: Page): Locator => page.getByRole("dialog");
-const side = (page: Page): Locator => page.getByLabel("Investigation details");
-const bold = (name: string): string => `**${name}**`;
+/** The dialog over the page; a drawer (a report, Peek) may be open beside it, and is a dialog too. */
+export const dialog = (page: Page): Locator => page.locator('[role="dialog"][aria-modal="true"]');
+export const side = (page: Page): Locator => page.getByLabel("Investigation details");
+export const bold = (name: string): string => `**${name}**`;
 const these = (values: readonly string[]): string => (values.length === 1 ? "this value" : "these values");
 
 /** Paste into a field of the open dialog. */
-const paste = (label: string, text: string): Click => ({
+export const paste = (label: string, text: string): Click => ({
   say: `Paste this into ${bold(label)}:`,
   paste: text,
   do: (page) => dialog(page).getByLabel(label).fill(text),
 });
 
 /** Choose an option of a field of the open dialog. */
-const choose = (label: string, option: string): Click => ({
+export const choose = (label: string, option: string): Click => ({
   say: `Set ${bold(label)} to ${bold(option)}.`,
   do: async (page) => {
     await dialog(page).getByLabel(label).selectOption({ label: option });
@@ -65,7 +66,7 @@ const choose = (label: string, option: string): Click => ({
 });
 
 /** The dialog's own button that ends it, once it has closed. */
-const finish = (button: string, then?: (page: Page) => Promise<unknown>): Click => ({
+export const finish = (button: string, then?: (page: Page) => Promise<unknown>): Click => ({
   say: `Click ${bold(button)}.`,
   pause: true,
   do: async (page) => {
@@ -163,7 +164,12 @@ export function addEvent(e: NewEvent): Click[] {
     openTab("Events"),
     {
       say: `Click ${bold("Event")}, at the top of that tab.`,
-      do: (page) => side(page).getByRole("button", { name: "Event", exact: true }).click(),
+      // its key shows beside it with advanced tools on; the first, as an empty tab's explanation has an "Event" too
+      do: (page) =>
+        side(page)
+          .getByRole("button", { name: /^Event( E)?$/ })
+          .first()
+          .click(),
     },
     {
       ...paste("When (UTC)", e.at),

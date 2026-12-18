@@ -1,5 +1,6 @@
 // Halcyon Maritime, stood up on an empty server as ux-testing/01-apt-phishing/setup/ says: the organization and its
-// settings, the teams and people from their CSV files, and each team's environment.
+// settings, the teams and people from their CSV files, each team's environment, and the experienced hunters' advanced
+// tools.
 import { request, type APIRequestContext } from "@playwright/test";
 import { readSetup } from "../evidence";
 
@@ -7,6 +8,8 @@ export const FOLDER = "01-apt-phishing";
 export const PASSWORD = "Halcyon-Hunt-2026!";
 
 const ADMIN = { name: "Sam Ortega", email: "admin@halcyon.test", password: PASSWORD };
+/** They turn "Show advanced tools" on from their menu (setup/org.md); Mina, new, keeps the simpler view. */
+const ADVANCED = ["raj@halcyon.test", "dana@halcyon.test"];
 
 const SETTINGS = {
   coach_mode: "operational",
@@ -59,7 +62,11 @@ class Api {
     return new Api(http, (await r.json()) as SignedIn);
   }
 
-  async send(method: "POST" | "PUT", path: string, body: { data: unknown } | { file: string }): Promise<void> {
+  async send(
+    method: "POST" | "PUT" | "PATCH",
+    path: string,
+    body: { data: unknown } | { file: string },
+  ): Promise<void> {
     const headers = { "X-CSRF-Token": this.me.csrf_token };
     const options =
       "file" in body
@@ -88,5 +95,10 @@ export async function setUp(baseURL: string): Promise<void> {
     for (const subnet of team.subnets)
       await lead.send("POST", `/workspaces/${ws}/environment/subnets`, { data: { ...subnet, band: "blue" } });
     await lead.done();
+  }
+  for (const email of ADVANCED) {
+    const hunter = await Api.from(baseURL, "/auth/login", { email, password: PASSWORD });
+    await hunter.send("PATCH", "/me", { data: { show_advanced_tools: true } });
+    await hunter.done();
   }
 }

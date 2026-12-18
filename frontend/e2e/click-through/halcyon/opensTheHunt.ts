@@ -2,43 +2,39 @@
 // Mina, new and in the simpler view, builds the first board from a phishing email to the attacker's two channels; Raj
 // adds the host analysis.
 import { addEvent, addFindings, newInvestigation, openTab, part, setHypothesis } from "../clicks";
-import { readEvidence, type Evidence } from "../evidence";
 import { found, type Chapter, type Found, type Step } from "../story";
 import { at, BOARD, boardOne, events, iocs, keeps, tags, TEAM, untagged } from "./checks";
-import { FOLDER } from "./setUp";
-
-const TITLE = "Phishing email with an ISO attachment, sent to finance";
-const HOST = "WKS-CORP-14";
-const LURE = "maritime-logistics-portal.example";
-const RELAY = "192.0.2.77";
-const C2 = "cdn.vessel-tracking.example";
-const C2_IP = "203.0.113.50";
-const C2_IPV6 = "2001:db8:4f::50";
-const FALLBACK = "sync.port-authority-updates.example";
-const FALLBACK_IP = "198.51.100.23";
-const JA3 = "9e420aa60d9101fa1a916d30fe92781d";
-const LOADER = "svchost-helper.exe";
-const LOADER_SHA = "a77ed3139149a9357b57fe20f9533789f82571d7b18eb87df52c231703025207";
-const LOADER_MD5 = "db0b32df282cc1b5c50032223c0dacae";
-const ISO_SHA = "e3c8a000672b4977de8af1988fd83cb2b78d41bf40231dad737e52b042b67745";
-const BEACON_SHA = "c6c32132885c6e6141cd95e78e349915666554aa7c77b893d2b16faec3ef3900";
-const RUN_KEY = "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-const NULL_SHA1 = "0000000000000000000000000000000000000000";
-const PROXY = "172.22.20.60";
-const DC = "172.22.20.10";
-
-const BOARD_SCREEN = "Investigation page (the board) — `/app/w/:wsId/i/:invId`";
-const ADD = "Quick-action bar";
-
-/** What a hunter was handed: one of the team's artifact files. */
-const handed = (file: string): Evidence => readEvidence(FOLDER, `corp-it/${file}`);
+import {
+  ADD,
+  BEACON_SHA,
+  BOARD_SCREEN,
+  C2,
+  C2_IP,
+  C2_IPV6,
+  DC,
+  FALLBACK,
+  FALLBACK_IP,
+  HOST,
+  ISO_SHA,
+  JA3,
+  LOADER,
+  LOADER_MD5,
+  LOADER_SHA,
+  LURE,
+  NULL_SHA1,
+  PROXY,
+  RELAY,
+  RUN_KEY,
+  FIRST_TITLE,
+  handed,
+} from "./values";
 
 const opening: Step = {
   id: "CIT-01",
   who: TEAM,
   goal: "A finance analyst forwarded a suspicious email. Open an investigation for it, and get the email onto the board.",
   clicks: [
-    ...newInvestigation(TITLE),
+    ...newInvestigation(FIRST_TITLE),
     ...addFindings(handed("T+0000-email-phishing-lure.txt"), {
       noSearch: true,
       leave: ["<2f1c0b9a-77d2-4e61-9a1a-5c3e2b11a004@maritime-logistics-portal.example>"],

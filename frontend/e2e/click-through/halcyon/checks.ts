@@ -6,10 +6,25 @@ import { found, type Found } from "../story";
 export const BOARD = 1;
 export const TEAM = "mina";
 
-export async function boardOne(h: Hands): Promise<Board> {
-  const board = await h.board(TEAM, BOARD);
-  if (!board) throw new Error("Corporate IT has no investigation yet");
+/** Corporate IT's board with this number. */
+export async function corporate(h: Hands, number: number): Promise<Board> {
+  const board = await h.board(TEAM, number);
+  if (!board) throw new Error(`Corporate IT has no investigation #${number} yet`);
   return board;
+}
+
+export const boardOne = (h: Hands): Promise<Board> => corporate(h, BOARD);
+
+/** The board has a line saying it overlaps board `other`. */
+export function overlaps(b: Board, other: number): Found {
+  const said = b.cards.some((c) => c.kind === "system" && c.body.startsWith(`This board overlaps #${other} `));
+  return found(`The board says it overlaps #${other}`, said);
+}
+
+/** The board lists a link of this relation to board `other`. */
+export function linked(b: Board, what: string, relation: string, other: number): Found {
+  const there = b.links.some((l) => l.relation === relation && l.other.number === other);
+  return found(what, there, b.links.map((l) => `${l.relation} #${l.other.number ?? "?"}`).join(", ") || "no links");
 }
 
 const tagged = (b: Board, value: string): Board["observables"][number] | undefined =>
