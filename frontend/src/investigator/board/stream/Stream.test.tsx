@@ -292,8 +292,10 @@ describe("Stream: editing a card in place", () => {
     fireEvent.click(within(cardEl(mine.id)).getByRole("button", { name: "Done" }));
 
     await waitFor(() => expect(screen.queryByDisplayValue(/my own note/)).not.toBeInTheDocument());
+    // the editor releases the lock as it unmounts, in an effect's cleanup, which React runs just after the commit that
+    // took the editor away: once it ran, there is the one release
+    await waitFor(() => expect(api.called(`DELETE /cards/${mine.id}/lock`)).toHaveLength(1));
     expect(api.called(`POST /cards/${mine.id}/lock`)).toHaveLength(1);
-    expect(api.called(`DELETE /cards/${mine.id}/lock`)).toHaveLength(1);
     expect(api.called(`PATCH /cards/${mine.id}`)).toHaveLength(2);
   });
 
