@@ -20,7 +20,11 @@ export function boardApi(p: BoardPage, a: BoardActions, b: BoardHeader): BoardAp
     openTag: p.tagging.openTag,
     focusCard: p.cursor.focus,
     setTab: p.setTab,
-    reveal: (ref) => reveal({ focusCard: p.cursor.focus, openTtp: p.openTtp, setTab: p.setTab }, ref),
+    reveal: (ref) => {
+      // what shows in the pane shows in its window, when it has one
+      if (p.pane.place === "window" && ref.kind !== "card" && ref.kind !== "ttp") p.pane.say({ t: "reveal", ref });
+      else reveal({ focusCard: p.cursor.focus, openTtp: p.openTtp, setTab: p.setTab }, ref);
+    },
     selection: p.selection.sel,
     toggleEvent: (id) => p.selection.toggle("events", id),
     toggleCard: (id) => p.selection.toggle("cards", id),

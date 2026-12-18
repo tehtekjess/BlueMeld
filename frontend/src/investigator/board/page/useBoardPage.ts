@@ -76,7 +76,7 @@ function boardRef(b: BoardHeader | undefined): OtherBoard | null {
 /** Everything the board page keeps: queries, the open dialog and drawers, the selection, the
  * tag menu, presence, and the hop breadcrumbs. It is one board's: the page mounts afresh for
  * another board (InvestigationPage), so none of it carries over. */
-export function useBoardPage(invId: string, wsId: string): BoardPage {
+export function useBoardPage(invId: string, wsId: string, o: { inWindow?: boolean } = {}): BoardPage {
   const board = useBoard(invId);
   const cards = useCards(invId);
   const changed = useBoardRefresh(invId, wsId);
@@ -84,7 +84,7 @@ export function useBoardPage(invId: string, wsId: string): BoardPage {
   const streamRef = useRef<HTMLElement | null>(null);
   const [draftCardId, setDraftCardId] = useState<string | null>(null);
   const [replyTo, setReplyTo] = useState<Card | null>(null);
-  const presence = usePresence(invId, draftCardId);
+  const presence = usePresence(invId, draftCardId, !o.inWindow);
   const [modal, setModal] = useState<ModalState | null>(null);
   const [peekId, setPeekId] = useState<string | null>(null);
   const { ttpId, openTtp } = useTtpParam();
@@ -94,7 +94,7 @@ export function useBoardPage(invId: string, wsId: string): BoardPage {
   const can = abilitiesOn(board.data);
   const cursor = useCardCursor({ invId, cards: cardList, draftCardId });
   const tagging = useTagging({ invId, canTag: can.edit, cardsById: cursor.cardsById, streamRef });
-  const pane = useSidePane(`/app/w/${wsId}/i/${invId}`, (m) => {
+  const pane = useSidePane(`/app/w/${wsId}/i/${invId}`, !!o.inWindow, (m) => {
     if (m.t === "ready") pane.say({ t: "selection", sel: selection.sel });
     else if (m.t === "toggleEvent") selection.toggle("events", m.id);
     else if (m.t === "openTtp") openTtp(m.id);

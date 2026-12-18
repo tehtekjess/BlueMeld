@@ -55,7 +55,7 @@
 
 .qb-label {
   position: absolute;
-  right: calc(100% + 8px);
+  left: calc(100% + 8px);
   top: 50%;
   transform: translateY(-50%);
   white-space: nowrap;
@@ -432,9 +432,9 @@ button.ev-ref {
 }
 
 /* The pane folded away, or in its own window: a strip down the right edge with its tabs' names, read from top to
- * bottom. */
+ * bottom, under the buttons that bring it back. */
 .board-body:not([data-pane="board"]) {
-  grid-template-columns: minmax(0, 1fr) 52px 44px;
+  grid-template-columns: 52px minmax(0, 1fr) 44px;
 }
 
 .pane-strip {
@@ -478,10 +478,10 @@ button.ev-ref {
 .pane-strip-tab,
 .pane-strip-note {
   writing-mode: vertical-rl;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  flex: 0 0 auto;
   gap: 5px;
   padding: 8px 11px;
   font-size: 0.86em;
@@ -529,46 +529,6 @@ button.ev-ref {
   max-width: 100ch;
 }
 
-/* The mock's three places for the quick actions. "stay": between the stream and the strip, set apart from it. */
-.board-body[data-icons="stay"]:not([data-pane="board"]) {
-  grid-template-columns: minmax(0, 1fr) 52px 44px;
-  column-gap: 0;
-}
-
-.board-body[data-icons="stay"]:not([data-pane="board"]) .quickbar {
-  margin-right: 10px;
-}
-
-.board-body[data-icons="stay"]:not([data-pane="board"]) {
-  grid-template-columns: minmax(0, 1fr) 62px 44px;
-}
-
-/* "move": to the left edge while the pane is away. "always": there whether it is or not. */
-.board-body[data-icons="move"]:not([data-pane="board"]),
-.board-body[data-icons="always"]:not([data-pane="board"]) {
-  grid-template-columns: 56px minmax(0, 1fr) 44px;
-}
-
-.board-body[data-icons="always"][data-pane="board"] {
-  grid-template-columns: 56px minmax(0, 58fr) minmax(0, 42fr);
-}
-
-.board-body[data-icons="move"]:not([data-pane="board"]) .quickbar,
-.board-body[data-icons="always"] .quickbar {
-  order: -1;
-}
-
-.board-body[data-icons="move"]:not([data-pane="board"]) .stream-pane,
-.board-body[data-icons="always"] .stream-pane {
-  padding: 0 6px 0 4px;
-}
-
-.board-body[data-icons="move"]:not([data-pane="board"]) .qb-label,
-.board-body[data-icons="always"] .qb-label {
-  right: auto;
-  left: calc(100% + 8px);
-}
-
 @media (width <= 860px) {
   .pane-strip,
   .pane-strip-tabs {
@@ -594,6 +554,16 @@ button.ev-ref {
   .pane-strip-note {
     writing-mode: horizontal-tb;
     white-space: nowrap;
+  }
+
+  .pane-strip-tab {
+    border-right: 0;
+    border-top: 2px solid transparent;
+  }
+
+  .pane-strip-tab:hover,
+  .pane-strip-tab.active {
+    border-top-color: currentcolor;
   }
 }
 

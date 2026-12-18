@@ -27,15 +27,17 @@ function peopleOf(v: unknown): PresenceEntry[] {
 }
 
 /** The people on the board. Sends a heartbeat (with the card this user is drafting) now and every
- * few seconds, and follows the live presence messages in between. */
-export function usePresence(invId: string, draftCardId: string | null): PresenceEntry[] {
+ * few seconds, and follows the live presence messages in between. A page that only shows the board's details beside it
+ * (`beat` false) sends none, so it never says this user drafts nothing while the board says they do. */
+export function usePresence(invId: string, draftCardId: string | null, beat = true): PresenceEntry[] {
   const [people, setPeople] = useState<PresenceEntry[]>([]);
   useLive([`inv:${invId}`], (m) => {
     if (m.type === "presence") setPeople(peopleOf(m.people));
   });
   useEffect(() => {
+    if (!beat) return undefined;
     let alive = true;
-    const beat = (): void => {
+    const heartbeat = (): void => {
       api
         .post<PresenceEntry[]>(`/investigations/${invId}/presence`, { card_id: draftCardId })
         .then((p) => {
@@ -44,13 +46,13 @@ export function usePresence(invId: string, draftCardId: string | null): Presence
         // a missed heartbeat only delays the avatars; the next one retries
         .catch(() => undefined);
     };
-    beat();
-    const timer = window.setInterval(beat, HEARTBEAT_MS);
+    heartbeat();
+    const timer = window.setInterval(heartbeat, HEARTBEAT_MS);
     return () => {
       alive = false;
       window.clearInterval(timer);
     };
-  }, [invId, draftCardId]);
+  }, [invId, draftCardId, beat]);
   return people;
 }
 

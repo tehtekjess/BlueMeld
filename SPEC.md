@@ -3234,13 +3234,13 @@ Query parameters:
   4. The hypothesis bar, shown only when a hypothesis exists.
   5. The merged notice, shown only on a merged board.
   6. The body, in three columns:
+     - The **quick-action bar**, a 52 px column of icon buttons at the left edge. It stays there whether the side pane is open or not.
      - The **stream pane** (about 58%). It holds the pinned strip, the virtualized card stream, the TTP selection bar when something is selected, and the composer.
-     - The **quick-action bar**, a 52 px column of icon buttons.
-     - The **side pane** (about 42%), with six tabs.
+     - The **side pane** (about 42%), with six tabs; or, folded away or in a window of its own (Side pane tabs), a 44 px strip of its tabs' names, and the stream takes the width. With the width, a note's sentences stop at 100 characters; excerpts, queries and events use all of it.
 
   The TTP report drawer (720 px) and the Peek drawer (460 px) slide in from the right over the side pane. When both are open, Peek sits to the left of the TTP drawer; on a window too narrow for both side by side, it covers the TTP drawer's left edge rather than going off screen.
   - At 1100 px or less, the stream and side pane split 1:1, the quick bar narrows to 48 px, and Peek stacks on top of the TTP drawer.
-  - At 860 px or less, the body stacks vertically: the quick bar becomes a horizontal row at the top, the stream pane is 70vh high, and the side pane goes below. Quick-bar hover labels are hidden.
+  - At 860 px or less, the body stacks vertically: the quick bar becomes a horizontal row at the top, the stream pane is 70vh high, and the side pane goes below; folded, its strip is a row there, its names written across. Quick-bar hover labels are hidden.
   - At 720 px or less, both drawers take the full width.
 - **Interactions:** Page-wide keyboard shortcuts are listed in the Keyboard shortcuts table. Single-key shortcuts are ignored:
   - while focus is in a text field, unless Alt is held;
@@ -3336,6 +3336,7 @@ Query parameters:
     - **Reopen** (can reopen) opens the Reopen confirmation.
     - **Place on legal hold…** (can legal hold, board not on hold) or **Lift the legal hold…** (on hold) opens the legal hold confirmation.
     - **Keyboard shortcuts** opens the Keyboard help.
+    - **Open the details in their own window** (not while they are in one) moves the side pane into a window of its own (Side pane tabs).
     - With advanced tools hidden, the menu starts with **Adjacent boards (N)** (team or Intel; opens the Adjacent {investigations} dialog) and **Replay** (as the header's button).
     - **Show advanced tools**, under a rule: the person's own switch, the same as the user menu's (Part 7). It stays open after a click, showing the new choice.
     - Click outside, or Escape, closes the menu.
@@ -3793,7 +3794,7 @@ Query parameters:
 - **Who:** Everyone sees it. Buttons are disabled per the rules below.
 - **Purpose:** One-click and one-key access to the main actions.
 - **Layout:**
-  - A vertical column of icon buttons. A small key letter sits in each button's bottom-right corner. The label pops out to the left of the bar on hover or keyboard focus.
+  - A vertical column of icon buttons at the board's left edge. A small key letter sits in each button's bottom-right corner. The label pops out to the right of the bar on hover or keyboard focus.
   - Eight buttons also explain their glossary term beside the bar, on hover and focus (Part 7): **Screenshot or file** (Evidence), **Tag selection** (Observable), **Event** (Event), **Report as TTP** (TTP report), **Adjacent (N)** (Adjacent board), **Hypothesis** (Hypothesis), **Ask {Gold}** ({Gold}), **Request action** (Action request). Their explanation starts with the button's label and key (for example **Tag selection (I)**), and they have no browser tooltip; the other buttons keep the browser tooltip `{label} ({key})`.
   - At 860 px or less it becomes a horizontal row at the top with no labels.
 - **Interactions** (label, key, enabled when):
@@ -3822,15 +3823,39 @@ Query parameters:
 - **Purpose:** The structured view of the board.
 - **Layout:** A pane named **Investigation details**, with a tab strip: **Summary**, **Events** (count), **TTP reports** (count, excluding withdrawn), **Observables** (count), **Systems**, **Evidence** (count). The active tab's body scrolls below. Every tab but **Summary** explains its glossary term (Event, TTP report, Observable, System, Evidence) under it, on hover and focus (Part 7).
 - **A narrow pane:** the strip never scrolls. The tabs that don't fit its width go under **More** at its end, a button named for them (`More tabs: Systems, Evidence`) whose menu lists each with its count. The open tab always stays on the strip, in the last place when it would not fit in order; picking one from **More** opens it there and moves the focus to it. Below 860 px the pane takes the full width and every tab fits.
+- **Hide:** an icon button after the tabs (aria and tooltip **Hide the details (0)**) folds the pane away. Its place is the board's right edge then: a strip, named **Investigation details** too, with **Show the details (0)** (opens the pane at the tab that was open), **Open the details in their own window**, and the tabs' names written from top to bottom, each with its count, as a vertical tab list. A name opens the pane at that tab. On a low window the names scroll and the two buttons stay in view. Whether the pane is folded is remembered in `localStorage` (`bluemeld.board.pane-folded`), for every board in this browser; a new person sees it open.
+- **In a window of its own:** **Open the details in their own window** (the strip, or the header's More menu) opens the pane in a browser window (The details in a window of their own, below), at the same tab, and leaves the strip on the board with an arrow, **Put the details back on the board**, and **Detached** above the names. The name of the window's tab is marked on the strip. While the window is open:
+  - a name on the strip, **1**–**6**, and anything else that opens a tab (What's next, the TTP counts) show that tab in the window and bring it in front;
+  - what a coach's answer opens in the pane (an event, evidence, a value) shows there, scrolled to and highlighted;
+  - events ticked in the window are selected on the board (the TTP selection bar), and the window shows the board's selection;
+  - **Put the details back on the board**, **0**, the window's **Put back on the board**, and closing the window, however it closes, end it: the window closes and the pane is on the board at the window's tab;
+  - going to another board shows that board's details in the window; leaving the boards (another page, signing out, a reload) closes it.
+  - A browser that blocks the window toasts **The browser blocked the window. Allow pop-ups for BlueMeld, then try again** (an error), and the pane stays. A new visit opens with the pane on the board: a browser opens a window only on a click.
 - **Interactions:**
-  - Click a tab, or press **1**–**6**.
+  - Click a tab, or press **1**–**6**. Folded, either opens the pane at that tab. **0** folds and opens it, and puts it back from its window.
   - The last tab is remembered in `localStorage` (`bluemeld.board.tab`). The default is Summary.
   - Clicking the header's TTP counts selects **TTP reports**.
   - Clicking the hypothesis bar (when you can't change the hypothesis) selects **Summary**, and so does the what's-next strip's **Write the summary for {Management}**.
 - **States:** Each tab is described below.
 - **Live updates:** The events, observables and evidence counts refresh with their lists; the TTP reports count comes from the board header (`ttp_counts.total`) and refreshes with it.
 
-<!-- src: investigator/board/side/SideTabs.tsx, investigator/board/page/useSideTab.ts, investigator/board/page/BoardSidePane.tsx, investigator/board/InvestigationPage.tsx (onHypothesis), investigator/board/page/NextSteps.tsx (SummaryButton), shared/ui/Tabs.tsx, shared/ui/tabFit.ts -->
+<!-- src: investigator/board/side/SideTabs.tsx, investigator/board/side/PaneStrip.tsx, investigator/board/page/useSideTab.ts, investigator/board/page/useSidePane.ts, investigator/board/page/detailsLink.ts, investigator/board/page/BoardSidePane.tsx, investigator/board/page/BoardMenu.tsx, investigator/board/InvestigationPage.tsx (onHypothesis), investigator/board/page/NextSteps.tsx (SummaryButton), shared/ui/Tabs.tsx, shared/ui/tabFit.ts -->
+
+### The details in a window of their own — `/app/w/:wsId/i/:invId/details?board=<pair>`
+
+- **Who:** The person whose board opened it (Side pane tabs); it is never linked to.
+- **Purpose:** A board's details on a second screen, while the board takes the whole of the first.
+- **Layout:** The board's number and title, and **Put back on the board** (arrow icon), over the side pane as the board shows it: its tabs and the open tab. The window's title is **Details · #{number} {title}**. Its first size is 680 × 900 px.
+- **Interactions:**
+  - Everything in the tabs works as on the board, its dialogs included, which open in the window: Add an event, a check, Ask Gold, an action request, a system's panel.
+  - What belongs on the board opens there, and the board comes to the front where the browser allows it: a TTP report (its drawer, also a new one made from Report as TTP), a card (scrolled to and selected).
+  - Ticking an event shows at once; the board selects it.
+  - **1**–**6** pick a tab here too; the board's strip marks it.
+  - **Put back on the board** closes the window and opens the pane on the board at this tab.
+- **Pairing:** the board makes an id for each window and the two speak over a BroadcastChannel of that id, nothing else. The window says it is ready; the board answers with the open tab, and only then are the details shown (a spinner until it does). With no answer within 2.5 s, or when the board has gone, the window shows **The board these details belong to is no longer open** ("Open the board again, and open its details from there.") and **Close this window**.
+- **Live updates and presence:** the window reloads the board's lists on the board's live messages, as the board does. It sends no presence heartbeat: the board does, so the person's drafting badge isn't cleared by it.
+
+<!-- src: investigator/board/DetailsWindow.tsx, investigator/board/page/detailsLink.ts, investigator/board/page/useSidePane.ts, investigator/board/page/useBoardPage.ts (inWindow), investigator/board/page/usePresence.ts (beat), investigator/main.tsx -->
 
 ### Summary tab
 
@@ -4571,7 +4596,9 @@ The board keys act when no dialog is open, neither Ctrl nor Cmd is held, and the
 | J / K | Board | Select the next / previous card, skipping the card being written; with none selected, J selects the first and K the last. |
 | M | Board | Make events from the selected card (can edit). |
 | O | Board | Promote the selected card to evidence (as **Promote to evidence**: team, can post; a note, excerpt, or query with text that is not evidence yet). Holding the key acts once. |
-| 1 … 6 | Board | Summary, Events, TTP reports, Observables, Systems, Evidence tab. |
+| 1 … 6 | Board | Summary, Events, TTP reports, Observables, Systems, Evidence tab; opens the side pane when it is folded, and shows the tab in its window when it is in one. |
+| 0 | Board | Fold the side pane away, or open it; put it back from its window. |
+| 1 … 6 | Details window | The tab, here and marked on the board's strip. |
 | ? | Board | Keyboard help. |
 | Esc | Board (not typing) | Close Peek, else close the TTP drawer, else clear the TTP selection, else clear the selected card. While a menu, a picker's list, the type finder, a term's explanation, the system panel or a replay is open, Escape goes to that instead (Part 7). |
 | Alt+← | Board (not typing, no dialog) | Back to the board you hopped from. |

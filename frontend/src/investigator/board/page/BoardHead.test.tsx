@@ -464,6 +464,7 @@ describe("Board header: the More menu", () => {
         "Close",
         "Place on legal hold…",
         "Keyboard shortcuts",
+        "Open the details in their own window",
         "Show advanced tools",
       ],
     ],
@@ -476,11 +477,20 @@ describe("Board header: the More menu", () => {
         "Reopen",
         "Lift the legal hold…",
         "Keyboard shortcuts",
+        "Open the details in their own window",
         "Show advanced tools",
       ],
     ],
-    ["a reader outside the team", readOnlyBoard(), ["Keyboard shortcuts", "Show advanced tools"]],
-    ["a lead in an archived incident", archivedBoard(), ["Keyboard shortcuts", "Show advanced tools"]],
+    [
+      "a reader outside the team",
+      readOnlyBoard(),
+      ["Keyboard shortcuts", "Open the details in their own window", "Show advanced tools"],
+    ],
+    [
+      "a lead in an archived incident",
+      archivedBoard(),
+      ["Keyboard shortcuts", "Open the details in their own window", "Show advanced tools"],
+    ],
   ])("offers %s what they may do", async (_who, board, items) => {
     mockBoard({ board });
     openBoard();

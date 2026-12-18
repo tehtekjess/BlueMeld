@@ -1,5 +1,6 @@
-/* The investigation page (1 of 5): the header, the hypothesis bar, the body grid (stream about 58%,
-   quick-action bar, side pane about 42%), the stream and the composer. The five board files are
+/* The investigation page (1 of 5): the header, the hypothesis bar, the body grid (the quick-action bar at the left
+   edge, the stream about 58%, the side pane about 42%, or a strip when it is folded away or in its own window), the
+   stream and the composer. The five board files are
    imported in order by InvestigationPage.tsx. */
 .board-page {
   display: flex;
@@ -140,7 +141,7 @@
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 58fr) 52px minmax(0, 42fr);
+  grid-template-columns: 52px minmax(0, 58fr) minmax(0, 42fr);
   gap: 0;
   padding: 10px 0 0;
 }
@@ -150,7 +151,7 @@
   flex-direction: column;
   min-height: 0;
   min-width: 0;
-  padding: 0 0 0 16px;
+  padding: 0 8px 0 2px;
 }
 
 /* stream */

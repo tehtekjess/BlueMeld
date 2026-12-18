@@ -54,13 +54,6 @@ function dialogEnv({ page, actions, b }: BoardViewProps): DialogEnv {
   };
 }
 
-/** Only in the mock: where the quick actions stand, to compare (`?icons=` or what was chosen last). */
-function mockIcons(): string {
-  const asked = new URLSearchParams(window.location.search).get("icons");
-  if (asked) localStorage.setItem("bluemeld.mock.icons", asked);
-  return localStorage.getItem("bluemeld.mock.icons") ?? "always";
-}
-
 /** The loaded board. */
 function BoardView(props: BoardViewProps): ReactElement {
   const { page, actions, b } = props;
@@ -94,8 +87,7 @@ function BoardView(props: BoardViewProps): ReactElement {
           onShowPlan={() => showPlanSection(() => page.setTab("summary"))}
           cards={page.cards.data}
         />
-        <div className="board-body" data-pane={page.pane.place} data-icons={mockIcons()}>
-          <StreamPane page={page} actions={actions} b={b} meId={me.user.id} />
+        <div className="board-body" data-pane={page.pane.place}>
           <QuickBar
             can={page.can}
             labels={b.labels}
@@ -107,6 +99,7 @@ function BoardView(props: BoardViewProps): ReactElement {
             onReportTtp={actions.reportAsTtp}
             onModal={page.setModal}
           />
+          <StreamPane page={page} actions={actions} b={b} meId={me.user.id} />
           <BoardSidePane page={page} actions={actions} />
         </div>
         <BoardOverlays page={page} />

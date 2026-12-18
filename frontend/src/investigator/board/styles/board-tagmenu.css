@@ -154,7 +154,7 @@
 
 @media (width <= 1100px) {
   .board-body {
-    grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+    grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .peek-drawer.stacked {
