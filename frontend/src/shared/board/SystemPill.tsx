@@ -11,7 +11,7 @@ export interface SystemPillProps {
 export function SystemPill({ s, onClick, title }: SystemPillProps): ReactElement {
   if (!onClick)
     return (
-      <span className={`node-pill band-${s.band}`} title={title}>
+      <span className={`node-pill band-${s.band}`} title={title || s.label}>
         {s.label}
       </span>
     );

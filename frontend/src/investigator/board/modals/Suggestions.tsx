@@ -63,9 +63,17 @@ function SuggestionRow({ s, done, onEdit, onAdd }: SuggestionRowProps): ReactEle
       <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
         <span className={`ekind ekind-${s.kind}`}>{EVENT_KIND_LABEL[s.kind] || s.kind}</span>
         <span className="mono small">{fmtUtc(s.occurred_at, s.precision)}</span>
-        {s.source && <span className="node-pill band-grey">{s.source.value}</span>}
+        {s.source && (
+          <span className="node-pill band-grey" title={s.source.value}>
+            {s.source.value}
+          </span>
+        )}
         {(s.source ?? s.target) && <span className="muted">→</span>}
-        {s.target && <span className="node-pill band-grey">{s.target.value}</span>}
+        {s.target && (
+          <span className="node-pill band-grey" title={s.target.value}>
+            {s.target.value}
+          </span>
+        )}
         {s.principal && <span className="muted small mono">as {s.principal.value}</span>}
         <span className="spacer" />
         {done ? (

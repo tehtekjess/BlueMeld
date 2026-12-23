@@ -3542,7 +3542,8 @@ Query parameters:
   - A thin line with an icon: a merge icon for merges, a warning icon for overlaps, a dot otherwise.
   - The first paragraph of the text, then further paragraphs below it.
   - A numbered list of questions on "returned" lines.
-  - Actions, then the relative time.
+  - The relative time, at the right.
+  - An overlap card's actions on a row of their own under the notice, in line with its words. A system's name is never broken over two lines, here or on any system pill: one wider than its place ends in an ellipsis, with the whole name in its tooltip.
   - Styles differ for returned, overlap, action-request, and merge lines.
 - **Interactions (overlap cards only).** The text reads **This board overlaps #N Title (shared: …).**
   - **Shared system pills:** click opens the system panel.

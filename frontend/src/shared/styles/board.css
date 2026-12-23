@@ -402,9 +402,15 @@
 }
 
 .sysline.sys-deconf {
+  flex-wrap: wrap;
   background: var(--accent-soft);
   border-radius: var(--radius);
   padding: 8px 12px;
+}
+
+/* the notice keeps the line's width, beside its time: the ways to the other board (.deconf-actions) go under it */
+.sysline.sys-deconf > .grow {
+  flex-basis: 0;
 }
 
 .sysline.sys-action .sys-dot {
@@ -475,10 +481,17 @@
   color: var(--muted);
 }
 
+/* A system's name, on one line: a name breaks at its hyphens otherwise, out of the pill. One wider than its container
+   ends in an ellipsis; the pill's title has it whole. */
 .node-pill {
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
+  max-width: 100%;
   height: 22px;
+  line-height: 20px;
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: 0 8px;
   border-radius: 6px;
   font-family: var(--mono);

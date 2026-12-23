@@ -204,9 +204,15 @@
   color: var(--text-2);
 }
 
-/* A deconfliction notice's shared systems and its ways to the other board (stream/cardActions.tsx). */
+/* A deconfliction notice's shared systems and its ways to the other board (stream/cardActions.tsx): a row of their own
+   under the notice and its time, in line with its words (past the line's icon and gap). */
 .deconf-actions {
+  order: 1;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
   gap: 4px;
+  min-width: 0;
+  padding-left: 21px;
 }
 
 .stream-pinned {
