@@ -118,10 +118,11 @@ function matchedBoard(c: Card): OtherBoard {
   };
 }
 
-/** A deconfliction notice's actions, for the team, when it names the other board. */
+/** A deconfliction notice's actions, for the team, when it names another board: one that a consolidation in an earlier
+ * version brought along can name the board it is on. */
 function deconflictionActions(env: CardActionEnv, c: Card): ReactElement | null {
   const other = matchedBoard(c);
-  if (!other.id || !env.b.perms.team) return null;
+  if (!other.id || other.id === env.b.invId || !env.b.perms.team) return null;
   return <DeconflictionActions env={env} c={c} other={other} />;
 }
 

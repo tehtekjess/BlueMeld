@@ -120,6 +120,43 @@ def test_a_merge_keeps_the_duplicates_dismissed_suggestions(org):
     assert [s for s in chart["suggestions"] if s["investigation_id"] == survivor] == []
 
 
+def _touch_system(org: SmallOrg, inv: str, value: str) -> None:
+    org.lead.ok(
+        "post",
+        f"/v1/investigations/{inv}/events",
+        json={"kind": "connection", "target": {"type": "ip", "value": value}},
+    )
+
+
+def test_a_merge_takes_out_the_two_boards_overlap_cards(org):
+    """Regression: the duplicate's overlap card moved to the survivor, where it said that the board
+    overlaps itself, and its button opened the board it was on."""
+    survivor, dup, third = _board(org, "Survivor"), _board(org, "Duplicate"), _board(org, "Third")
+    _touch_system(org, third, "203.0.113.9")
+    _touch_system(org, survivor, OUTSIDE_IP)
+    _touch_system(org, dup, OUTSIDE_IP)
+    _touch_system(org, dup, "203.0.113.9")
+    _touch_system(org, survivor, OUTSIDE_IP)  # now the survivor says it overlaps the duplicate, too
+    assert {c["meta"]["match_id"] for c in _overlap_cards(org, dup)} == {survivor, third}
+    assert {c["meta"]["match_id"] for c in _overlap_cards(org, survivor)} == {dup}
+
+    org.lead.ok("post", f"/v1/investigations/{dup}/merge", json={"into_id": survivor})
+
+    # the overlap with the third board came along with what the two share
+    assert [c["meta"]["match_id"] for c in _overlap_cards(org, survivor)] == [third]
+
+
+def test_a_merge_leaves_one_overlap_card_per_other_board(org):
+    """Regression: with both boards told of an overlap with a third, the survivor said it twice."""
+    survivor, dup, third = _board(org, "Survivor"), _board(org, "Duplicate"), _board(org, "Third")
+    for inv in (third, survivor, dup):
+        _touch_system(org, inv, OUTSIDE_IP)
+
+    org.lead.ok("post", f"/v1/investigations/{dup}/merge", json={"into_id": survivor})
+
+    assert [c["meta"]["match_id"] for c in _overlap_cards(org, survivor)] == [third]
+
+
 # ---- hypotheses ---------------------------------------------------------------------------
 
 

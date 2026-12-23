@@ -45,6 +45,7 @@ from .models import (
     InvestigationStatus,
     Remediation,
 )
+from .overlaps import settle_overlaps
 
 # The answer to a merge of boards that another merge changed while this one was checked.
 MERGED_MEANWHILE: Final = "Someone else merged one of these boards at the same moment; reload them and try again"
@@ -90,6 +91,7 @@ def merge_into(
     """
     _lock_unmerged(db, dup, survivor)
     _check_merge(dup, survivor)
+    settle_overlaps(db, dup, survivor)
     _move_rows(db, dup, survivor)
     plan_links.move(db, dup, survivor)
     carry_hold(db, p, dup, survivor)

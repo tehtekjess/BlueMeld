@@ -602,6 +602,11 @@ describe("Stream: deconfliction notices", () => {
   it.each([
     ["outside the team", notice, readOnlyBoard()],
     ["when the other board is unknown", { ...notice, meta: { type: "deconfliction" } }, recordedBoard],
+    [
+      "when it names the board it is on (regression: Hop went from #1 to #1 after a consolidation)",
+      { ...notice, meta: { ...notice.meta, match_id: inv.id } },
+      recordedBoard,
+    ],
   ])("offers nothing %s", async (_when, c, board) => {
     await open([c], { board });
 

@@ -1,7 +1,8 @@
 """Overlap notices: the system card a board gets at the moment it starts to overlap another
 board in its workspace, from which the team can Hop, Peek, Link, or Consolidate.
 
-`cards.notify_overlaps` posts the cards; this module only works out what they say.
+`cards.notify_overlaps` posts the cards; this module works out what they say, and which of them a
+consolidation settles (`settle_overlaps`).
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from sqlalchemy.orm import Session
 # pydantic accepts only typing_extensions.TypedDict on Python < 3.12.
 from typing_extensions import TypedDict
 
+from ..db import utcnow
 from ..environment import systems as sys_service
 from ..environment.models import System, SystemIdentifier
 from ..observables.models import InvestigationObservable, Observable
@@ -141,12 +143,28 @@ def _boards_sharing(db: Session, peers: list[str], observable: Observable) -> li
     )
 
 
-def _announced(db: Session, inv: Investigation) -> set[str | None]:
-    """The boards an overlap card on `inv` has already named."""
+def _overlap_cards(db: Session, inv: Investigation) -> list[Card]:
+    """The overlap cards on `inv`; each names its other board as `meta.match_id`."""
     cards = db.scalars(
         select(Card).where(Card.investigation_id == inv.id, Card.kind == CardKind.SYSTEM, Card.deleted_at.is_(None))
     ).all()
-    return {c.meta.get("match_id") for c in cards if (c.meta or {}).get("type") == DECONFLICTION_CARD}
+    return [c for c in cards if (c.meta or {}).get("type") == DECONFLICTION_CARD]
+
+
+def _known(db: Session, inv: Investigation) -> set[str | None]:
+    """The boards `inv` needs no overlap card about: the linked ones, and those a card on it names."""
+    return set(links_of(db, inv.id)) | {c.meta.get("match_id") for c in _overlap_cards(db, inv)}
+
+
+def settle_overlaps(db: Session, dup: Investigation, survivor: Investigation) -> None:
+    """Take out the overlap cards that consolidating `dup` into `survivor` settles, before the
+    duplicate's cards move: those the two boards have about each other, and the duplicate's about
+    a board the survivor knows of already."""
+    known = _known(db, survivor) | {survivor.id}
+    settled = [c for c in _overlap_cards(db, dup) if c.meta.get("match_id") in known]
+    settled += [c for c in _overlap_cards(db, survivor) if c.meta.get("match_id") == dup.id]
+    for card in settled:
+        card.deleted_at = utcnow()
 
 
 def _is_news(other: Investigation, skip: set[str | None]) -> bool:
@@ -156,7 +174,7 @@ def _is_news(other: Investigation, skip: set[str | None]) -> bool:
 def _notices(
     db: Session, inv: Investigation, hits: Mapping[str, _Hits], observable: Observable | None
 ) -> list[OverlapNotice]:
-    skip = set(links_of(db, inv.id)) | _announced(db, inv)
+    skip = _known(db, inv)
     others = {i.id: i for i in db.scalars(select(Investigation).where(Investigation.id.in_(list(hits)))).all()}
     system_ids = {s for h in hits.values() for s in h["systems"]}
     labels = {s.id: s.label for s in db.scalars(select(System).where(System.id.in_(system_ids))).all()}
