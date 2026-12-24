@@ -191,12 +191,13 @@ Key values per artifact, from `findings/preview`. `[known]` = resolves to an imp
 - **T+0015 kibana smb** -> `172.22.10.14`, `172.22.30.20` [known], `FS-PORT-03` [known],
   `svc-replication`; **1 movement event** 172.22.10.14 -> 172.22.30.20.
 - **T+0020 sysmon eid11 XML** -> `fs-port-03.halcyon.test` **host** [known], 7za,
-  `HALCYON\svc-replication`. 2 events.
+  `HALCYON\svc-replication`. 1 event. `arch_portops.7z` is inside a path, which isn't read as a file name: the
+  hunter tags it (PORTOP-T2 needs it).
 - **T+0025 falcon wmi->jump** -> `JUMP-OT-01` and `jump-ot-01.halcyon.test` [known],
   `HALCYON\svc-replication`, `172.22.30.20` [known], `FS-PORT-03` [known], the relay's C2 URL,
-  beacon.dll sha256 `c6c321...`, `172.22.40.5` [known]. 1 event on JUMP-OT-01, kind `other` with no
-  source: the source (FS-PORT-03) is on the next line, which has no time, so the hunter sets the
-  source and the kind **movement** in the event form. Expected, since events are per line.
+  beacon.dll sha256 `c6c321...`, `172.22.40.5` [known]. 1 event, FS-PORT-03 -> JUMP-OT-01, kind
+  `connection` (the record states no tactic, and names a web address): the hunter changes the kind to
+  **movement** in the event form.
 - **T+0030 firewall CEF** -> `172.22.40.5` [known], `203.0.113.50`, C2 domain, JA3 + JA3S,
   `198.51.100.77`, the exfil domain + URL, the egress rule as `ip`/`cidr` `172.22.40.0/24`.
   **2 connection events** (the beacon, and the 48 MB exfil).

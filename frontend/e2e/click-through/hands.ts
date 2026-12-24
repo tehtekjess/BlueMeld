@@ -30,6 +30,7 @@ export interface BoardLink {
 /** What a board holds, for a check. */
 export interface Board {
   id: string;
+  number: number;
   title: string;
   status: string;
   observables: Observable[];
@@ -86,7 +87,18 @@ export class Hands {
       get<Board["cards"]>(`${at}/cards`),
     ]);
     const { title, status } = head.investigation;
-    return { id, title, status: status.code, observables, events, evidence, hypotheses, links: head.links, cards };
+    return {
+      id,
+      number,
+      title,
+      status: status.code,
+      observables,
+      events,
+      evidence,
+      hypotheses,
+      links: head.links,
+      cards,
+    };
   }
 
   /** Put the step's person where it starts: on its board, or at the team's investigations. */

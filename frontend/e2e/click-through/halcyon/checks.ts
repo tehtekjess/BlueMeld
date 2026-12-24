@@ -4,14 +4,20 @@ import { found, type Found } from "../story";
 
 /** Corporate IT's first board: the phishing email, the loader and its channel. */
 export const BOARD = 1;
+
+/** Who the first board's checks read it as. */
 export const TEAM = "mina";
 
-/** Corporate IT's board with this number. */
-export async function corporate(h: Hands, number: number): Promise<Board> {
-  const board = await h.board(TEAM, number);
-  if (!board) throw new Error(`Corporate IT has no investigation #${number} yet`);
+/** The board with this number of `who`'s team. */
+async function boardOf(h: Hands, who: string, number: number): Promise<Board> {
+  const board = await h.board(who, number);
+  if (!board) throw new Error(`${who}'s team has no investigation #${number} yet`);
   return board;
 }
+
+/** Corporate IT's board with this number, and Port Operations'. */
+export const corporate = (h: Hands, number: number): Promise<Board> => boardOf(h, TEAM, number);
+export const portOps = (h: Hands, number: number): Promise<Board> => boardOf(h, "aisha", number);
 
 export const boardOne = (h: Hands): Promise<Board> => corporate(h, BOARD);
 
@@ -63,4 +69,59 @@ export function events(b: Board, what: string, is: (e: BoardEvent) => boolean, n
 /** The event is of this kind, at this minute or second in UTC. */
 export function at(e: BoardEvent, kind: string, time: string): boolean {
   return e.kind === kind && !!e.occurred_at?.startsWith(`2026-06-15T${time}`);
+}
+
+/** The event runs from `source` to `target`, by the systems' names; null: it names none there. */
+export function runs(e: BoardEvent, source: string | null, target: string | null): boolean {
+  return (e.source?.label ?? null) === source && (e.target?.label ?? null) === target;
+}
+
+interface Report {
+  key: string;
+  attack_id: string | null;
+  status: string;
+  threat_actor: { is_default: boolean } | null;
+}
+
+/** Each technique has a report on the board, submitted to the Intel cell and left with the Unknown actor. `who`: one
+ * of the board's team. */
+export async function submitted(h: Hands, who: string, b: Board, techniques: readonly string[]): Promise<Found[]> {
+  const reports = await (await h.person(who)).get<Report[]>(`/investigations/${b.id}/ttp-reports`);
+  return techniques.map((t) => {
+    const r = reports.find((x) => x.attack_id === t);
+    return found(
+      `${t} is submitted, with the Unknown actor`,
+      r?.status === "submitted" && !!r.threat_actor?.is_default,
+      r ? `${r.key} ${r.status}` : "no report",
+    );
+  });
+}
+
+interface Campaign {
+  name: string;
+  board_ids: string[];
+  theory_mode: string;
+  theory_text: string | null;
+}
+
+/** The mind map of `who`'s team has a campaign of this name over these boards, with the team's own theory. */
+export async function campaign(
+  h: Hands,
+  who: string,
+  boards: readonly Board[],
+  { name, theory }: { name: string; theory: string },
+): Promise<Found[]> {
+  const { get } = await h.person(who);
+  const chart = await get<{ campaigns: Campaign[] }>(`/workspaces/${await h.workspace(who)}/chart`);
+  const named = chart.campaigns.find((c) => c.name === name);
+  const holds = !!named && boards.every((b) => named.board_ids.includes(b.id));
+  const over = boards.map((b) => `#${b.number}`).join(" and ");
+  return [
+    found(`${name} holds ${over}`, holds, named ? `${named.board_ids.length} boards` : "no such campaign"),
+    found(
+      "The team's theory is written",
+      named?.theory_mode === "own" && named.theory_text === theory,
+      named?.theory_mode,
+    ),
+  ];
 }

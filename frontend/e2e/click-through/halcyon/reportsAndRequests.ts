@@ -19,35 +19,10 @@ import {
 } from "../reports";
 import { askGold, requestAction } from "../requests";
 import { found, type Chapter, type Found, type Step } from "../story";
-import { corporate } from "./checks";
+import { corporate, submitted } from "./checks";
 import { ADD, BOARD_SCREEN, C2, HOST } from "./values";
 
 const THEFT = 3;
-
-interface Report {
-  key: string;
-  attack_id: string | null;
-  status: string;
-  threat_actor: { is_default: boolean } | null;
-}
-
-/** The board's reports, as its team lists them. */
-async function reportsOn(h: Hands, number: number): Promise<Report[]> {
-  const board = await corporate(h, number);
-  return (await h.person("mina")).get<Report[]>(`/investigations/${board.id}/ttp-reports`);
-}
-
-/** Each technique has a report on the board, submitted to the Intel cell and left with the Unknown actor. */
-function submitted(reports: readonly Report[], techniques: readonly string[]): Found[] {
-  return techniques.map((t) => {
-    const r = reports.find((x) => x.attack_id === t);
-    return found(
-      `${t} is submitted, with the Unknown actor`,
-      r?.status === "submitted" && !!r.threat_actor?.is_default,
-      r ? `${r.key} ${r.status}` : "no report",
-    );
-  });
-}
 
 const C2_BEHAVIOR =
   "From 08:43:12 to 08:45:14 UTC, svchost-helper.exe on WKS-CORP-14 talked to cdn.vessel-tracking.example (203.0.113.50) over HTTPS once a minute. The proxy logged three of the requests, the EDR saw the connection held open, and Kibana kept its TLS fingerprint.";
@@ -88,7 +63,7 @@ const c2Report: Step = {
   ],
   ask: "Did the steps make the report easier to write than the full form would have?",
   screens: ["TTP selection bar", "TTP report drawer — `?ttp=<id>`", "TTP report, step by step (editable drawer body)"],
-  check: async (h) => submitted(await reportsOn(h, 1), ["T1071.001"]),
+  check: async (h) => submitted(h, "mina", await corporate(h, 1), ["T1071.001"]),
 };
 
 const COMMAND_LINE =
@@ -175,7 +150,7 @@ const chainReports: Step = {
     "The TTP reports tab lists six, all under review.",
   ],
   screens: ["TTP report form (editable drawer body)", "TTP reports tab"],
-  check: async (h) => submitted(await reportsOn(h, 1), RAJ_TECHNIQUES),
+  check: async (h) => submitted(h, "mina", await corporate(h, 1), RAJ_TECHNIQUES),
 };
 
 const LSASS_BEHAVIOR =
@@ -210,7 +185,7 @@ const theftReports: Step = {
   does: "As Dana: two reports on #3 in the full form, each from its event, submitted.",
   look: ["The report keys go on counting from Mina's and Raj's: CORPIT-T7 and CORPIT-T8.", "Both are under review."],
   screens: ["TTP report form (editable drawer body)", BOARD_SCREEN],
-  check: async (h) => submitted(await reportsOn(h, THEFT), ["T1003.001", "T1558.003"]),
+  check: async (h) => submitted(h, "mina", await corporate(h, THEFT), ["T1003.001", "T1558.003"]),
 };
 
 const QUESTION =

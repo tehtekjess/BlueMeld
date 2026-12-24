@@ -9,7 +9,7 @@ export const PASSWORD = "Halcyon-Hunt-2026!";
 
 const ADMIN = { name: "Sam Ortega", email: "admin@halcyon.test", password: PASSWORD };
 /** They turn "Show advanced tools" on from their menu (setup/org.md); Mina, new, keeps the simpler view. */
-const ADVANCED = ["raj@halcyon.test", "dana@halcyon.test"];
+const ADVANCED = ["raj@halcyon.test", "dana@halcyon.test", "aisha@halcyon.test", "tomas@halcyon.test"];
 
 const SETTINGS = {
   coach_mode: "operational",

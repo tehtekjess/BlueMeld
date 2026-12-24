@@ -3,17 +3,15 @@
 // it in, opens the credential-theft board, and joins the two into a campaign.
 import { consolidateInto, linkTo, mindMap, nameCampaign, peek } from "../boards";
 import { addFindings, bold, dialog, finish, newInvestigation, openTab, part, type Click } from "../clicks";
-import type { Hands } from "../hands";
 import { found, type Chapter, type Step } from "../story";
-import { at, corporate, events, keeps, linked, overlaps, tags, untagged } from "./checks";
-import { BEACON_SHA, BOARD_SCREEN, C2, C2_IP, HOST, handed } from "./values";
+import { at, campaign, corporate, events, keeps, linked, overlaps, tags, untagged } from "./checks";
+import { BEACON_SHA, BOARD_SCREEN, C2, C2_IP, HOST, STOLEN, handed } from "./values";
 
 const DUPLICATE = 2;
 const THEFT = 3;
 const ALERT = "Beaconing to a rare domain from a finance workstation";
 const THEFT_TITLE = "LSASS memory read on the finance workstation";
 const DUMP_SHA = "ad0c2d44c60f4f3d252d20aa2d245dd8db45b5e376af23d09d8b30d49f00cc71";
-const ROASTED = "HALCYON\\svc-replication";
 /** Volatility writes the IPv6 address and its port without brackets, so they read as one address. */
 const MERGED_IPV6 = "2001:db8:4f::50:443";
 const DC01 = "DC01";
@@ -149,7 +147,7 @@ const kerberoast: Step = {
       at(e, "auth", "10:40:03") && e.source?.label === HOST && e.target?.label === DC01;
     const roast = (e: Parameters<typeof at>[0]): boolean => at(e, "credential", "10:40:01") && e.target?.label === HOST;
     return [
-      tags(b, "The roasted account is tagged", [ROASTED]),
+      tags(b, "The roasted account is tagged", [STOLEN]),
       events(b, "The ticket request, WKS-CORP-14 to DC01 at 10:40:03", tickets),
       events(b, "The loader asking for it, on WKS-CORP-14 at 10:40:01", roast),
     ];
@@ -227,20 +225,6 @@ const CAMPAIGN = "SALTWIND - Corporate";
 const THEORY =
   "A phishing email put a loader on WKS-CORP-14 (#1). It beacons to cdn.vessel-tracking.example, falls back to DNS, and has stolen credentials: LSASS and a Kerberoasted svc-replication (#3). Next we expect svc-replication to be used to move to other machines.";
 
-interface Campaign {
-  name: string;
-  board_ids: string[];
-  theory_mode: string;
-  theory_text: string | null;
-}
-
-/** The team's campaign of this name, from its mind map. */
-async function campaign(h: Hands, name: string): Promise<Campaign | undefined> {
-  const { get } = await h.person("dana");
-  const chart = await get<{ campaigns: Campaign[] }>(`/workspaces/${await h.workspace("dana")}/chart`);
-  return chart.campaigns.find((c) => c.name === name);
-}
-
 const join: Step = {
   id: "CIT-18",
   who: "dana",
@@ -265,16 +249,10 @@ const join: Step = {
     "Mind map side panel: Overview and Details — the right side of `?view=mindmap`",
   ],
   check: async (h) => {
-    const [three, named, one] = await Promise.all([corporate(h, THEFT), campaign(h, CAMPAIGN), h.boardId("dana", 1)]);
-    const holds = !!named && [one, three.id].every((id) => id && named.board_ids.includes(id));
+    const [one, three] = await Promise.all([corporate(h, 1), corporate(h, THEFT)]);
     return [
       linked(three, "#3 and #1 are linked as the same campaign", "same_campaign", 1),
-      found(`${CAMPAIGN} holds #1 and #3`, holds, named ? `${named.board_ids.length} boards` : "no such campaign"),
-      found(
-        "The team's theory is written",
-        named?.theory_mode === "own" && named.theory_text === THEORY,
-        named?.theory_mode,
-      ),
+      ...(await campaign(h, "dana", [one, three], { name: CAMPAIGN, theory: THEORY })),
     ];
   },
 };

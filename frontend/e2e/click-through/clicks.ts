@@ -187,6 +187,20 @@ export function addEvent(e: NewEvent): Click[] {
   ];
 }
 
+/** An event on the Events tab changed to another kind. `row`: what its line there says. */
+export function changeKind(say: string, row: RegExp, kind: string): Click[] {
+  return [
+    openTab("Events"),
+    {
+      say,
+      do: (page) =>
+        side(page).getByRole("listitem").filter({ hasText: row }).getByRole("button", { name: "Edit" }).click(),
+    },
+    choose("What happened", kind),
+    finish("Save"),
+  ];
+}
+
 /** The board's first hypothesis. */
 export function setHypothesis(text: string): Click[] {
   return [

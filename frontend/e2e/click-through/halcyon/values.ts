@@ -22,8 +22,16 @@ export const NULL_SHA1 = "0000000000000000000000000000000000000000";
 export const PROXY = "172.22.20.60";
 export const DC = "172.22.20.10";
 
+export const FILE_SERVER = "FS-PORT-03";
+export const JUMP_HOST = "JUMP-OT-01";
+/** The stolen account, as a log that gives its domain writes it. */
+export const STOLEN = "HALCYON\\svc-replication";
+export const EXFIL = "updates.blue-anchor-cargo.example";
+export const EXFIL_IP = "198.51.100.77";
+
 export const BOARD_SCREEN = "Investigation page (the board) — `/app/w/:wsId/i/:invId`";
 export const ADD = "Quick-action bar";
 
-/** What a hunter was handed: one of the team's artifact files. */
+/** What a hunter was handed: one of their team's artifact files. */
 export const handed = (file: string): Evidence => readEvidence(FOLDER, `corp-it/${file}`);
+export const handedToPort = (file: string): Evidence => readEvidence(FOLDER, `port-ops/${file}`);
