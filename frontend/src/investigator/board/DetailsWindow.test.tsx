@@ -53,7 +53,8 @@ describe("The details window", () => {
 
     expect(await screen.findByRole("tab", { name: /^Events/, selected: true })).toBeInTheDocument();
     expect(screen.getByText(`#${inv.number} ${inv.title}`)).toBeInTheDocument();
-    expect(document.title).toBe(`Details · #${inv.number} ${inv.title}`);
+    // set by an effect, which runs after the tab is drawn
+    await waitFor(() => expect(document.title).toBe(`Details · #${inv.number} ${inv.title}`));
   });
 
   it("follows the tab the board shows, and tells the board the one picked here", async () => {
