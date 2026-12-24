@@ -116,9 +116,9 @@ export const confidence = (level: "Low" | "Medium" | "High"): Click => ({
   do: (page) => drawer(page).getByRole("tablist", { name: "Confidence" }).getByRole("tab", { name: level }).click(),
 });
 
-/** A text field of the report replaced; it saves when the next thing is clicked. */
+/** A text field of the report written, over what is in it; it saves when the next thing is clicked. */
 export const write = (field: string, text: string): Click => ({
-  say: `Replace what is in ${bold(field)} with this:`,
+  say: `Paste this into ${bold(field)}:`,
   paste: text,
   do: async (page) => {
     const box = drawer(page).getByRole("textbox", { name: field, exact: true });

@@ -285,5 +285,5 @@
 .sugg-line {
   margin-top: 4px;
   color: var(--muted);
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }

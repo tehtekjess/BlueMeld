@@ -83,7 +83,7 @@ const c2Report: Step = {
   look: [
     "The report opened at the first step with something to fill: Who and how sure.",
     "The systems, the time range, the domain, address, JA3 and user agent, and the five events came from the ticked events.",
-    "The behavior was filled with the events' raw text until Mina wrote her own.",
+    "Behavior started empty, and the report asked for it: the events hold only log lines, which stay on them.",
     "The waiver's reason shows under the gap, for the Intel cell.",
   ],
   ask: "Did the steps make the report easier to write than the full form would have?",
@@ -93,6 +93,13 @@ const c2Report: Step = {
 
 const COMMAND_LINE =
   "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -nop -w hidden -enc <base64 removed>";
+
+const OPENED_BEHAVIOR =
+  "At 08:41:19 j.harbor opened Manifest.lnk, on the disk image from the email, on WKS-CORP-14. It started cmd.exe, then PowerShell, then svchost-helper.exe.";
+const POWERSHELL_BEHAVIOR =
+  "On WKS-CORP-14, Manifest.lnk ran PowerShell in a hidden window with an encoded command, which started svchost-helper.exe from the user's Temp folder.";
+const DNS_BEHAVIOR =
+  "At 09:05 and 09:06 the loader on WKS-CORP-14 looked up sync.port-authority-updates.example through 198.51.100.23, not the company's own resolver: a second channel, over DNS.";
 
 /** One of Raj's reports, from what is ticked to the submit, in the full form. */
 function rajReports(): Click[] {
@@ -109,6 +116,7 @@ function rajReports(): Click[] {
       tickEvents("Tick the **Execution** event at 08:41:19.", /Execution\s*2026-06-15 08:41:19/),
       ...reportAs({ id: "T1204.002", name: "Malicious File" }),
       confidence("High"),
+      write("Behavior", OPENED_BEHAVIOR),
       submit,
       closeReport,
     ]),
@@ -117,6 +125,7 @@ function rajReports(): Click[] {
       ...reportAs({ id: "T1059.001", name: "PowerShell" }),
       confidence("Medium"),
       fileValue("PowerShell command line", COMMAND_LINE),
+      write("Behavior", POWERSHELL_BEHAVIOR),
       submit,
       closeReport,
     ]),
@@ -124,6 +133,7 @@ function rajReports(): Click[] {
       tickEvents("Tick the two **Connection** events at 09:05 and 09:06.", /Connection\s*2026-06-15 09:0[56]/),
       ...reportAs({ id: "T1071.004", name: "DNS" }),
       confidence("High"),
+      write("Behavior", DNS_BEHAVIOR),
       submit,
       closeReport,
     ]),
@@ -160,12 +170,18 @@ const chainReports: Step = {
   does: "As Raj: five reports in the full form, each made from the events or the card behind it, with his confidence, and the PowerShell command line the sensor kept. All five are submitted.",
   look: [
     "Raj's reports open in the full form; Mina's opened in steps.",
+    "The phishing report's Behavior starts with the email's delivery in words; the others start empty.",
     "The Run key's report came from a card, not an event: a registry export has no time.",
     "The TTP reports tab lists six, all under review.",
   ],
   screens: ["TTP report form (editable drawer body)", "TTP reports tab"],
   check: async (h) => submitted(await reportsOn(h, 1), RAJ_TECHNIQUES),
 };
+
+const LSASS_BEHAVIOR =
+  "At 10:15:07 the loader on WKS-CORP-14 had one of Windows' own programs read LSASS's memory and write it to a file in the user's Temp folder.";
+const TICKET_BEHAVIOR =
+  "At 10:40 the loader on WKS-CORP-14 asked DC01 for a service ticket for svc-replication in RC4 (0x17), an old encryption that lets the account's password be guessed offline.";
 
 const theftReports: Step = {
   id: "CIT-21",
@@ -178,6 +194,7 @@ const theftReports: Step = {
       tickEvents("Tick the **Credential access** event at 10:15:07.", /Credential access\s*2026-06-15 10:15:07/),
       ...reportAs({ id: "T1003.001", name: "LSASS Memory" }),
       confidence("High"),
+      write("Behavior", LSASS_BEHAVIOR),
       submit,
       closeReport,
     ]),
@@ -185,6 +202,7 @@ const theftReports: Step = {
       tickEvents("Tick the **Authentication** event at 10:40:03.", /Authentication\s*2026-06-15 10:40:03/),
       ...reportAs({ id: "T1558.003", name: "Kerberoasting" }),
       confidence("Medium"),
+      write("Behavior", TICKET_BEHAVIOR),
       submit,
       closeReport,
     ]),

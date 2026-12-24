@@ -192,7 +192,7 @@ def create(db: Session, p: Principal, inv: Investigation, data: Mapping[str, Any
     autofill.link_evidence(db, t, events, cards)
     autofill.file_observables(db, t, events, cards)
     if not t.behavior:
-        t.behavior = autofill.default_behavior(events)
+        t.behavior = autofill.default_behavior(db, events)
     if not t.title and tech:
         t.title = autofill.default_title(db, t, tech)
     db.flush()

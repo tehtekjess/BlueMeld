@@ -1,7 +1,8 @@
 """Report as TTP: what a new report takes from the events and cards it is made from. The time range,
 systems, and evidence come from the events (and the cards' evidence); observables are filed under
 the template fields they can be told apart for (From:/To: lines tell a sender from a recipient),
-and the rest are general support. An empty behavior and title are written from the events."""
+and the rest are general support. An empty behavior and title are written from the events, the behavior
+from what people wrote on them."""
 
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ from sqlalchemy.orm import Session
 from ..boards.checks import CHECK_NOT_CITED
 from ..boards.models import Card, CardKind, Event, Evidence, Investigation, Precision, Technique
 from ..boards.service import card_text
+from ..boards.suggestions import log_descriptions
 from ..environment import systems as sys_service
 from ..environment.models import System
 from ..observables import taxonomy as tx
@@ -242,9 +244,16 @@ def _named_by_context(fits: Sequence[Mapping[str, Any]], before: str) -> list[Ma
     return [f for f in fits if any(_context_hit(before, c) for c in f.get("context", []))]
 
 
-def default_behavior(events: Sequence[Event]) -> str:
-    """The events' analyst descriptions, joined (for a report created without a behavior)."""
-    return " ".join((e.description_analyst or "").strip() for e in events if e.description_analyst)[:BEHAVIOR_MAX_CHARS]
+def default_behavior(db: Session, events: Sequence[Event]) -> str:
+    """The events' analyst descriptions, joined (for a report created without a behavior). One that only
+    repeats the log its event was made from is left out: a report says what happened in words, and the
+    log is on its events."""
+    logs: dict[str | None, frozenset[str]] = {None: frozenset()}
+    for card_id in {e.card_id for e in events if e.card_id}:
+        card = db.get(Card, card_id)
+        logs[card_id] = log_descriptions(card_text(db, card)) if card else frozenset()
+    described = ((e, (e.description_analyst or "").strip()) for e in events)
+    return " ".join(d for e, d in described if d and d not in logs[e.card_id])[:BEHAVIOR_MAX_CHARS]
 
 
 def default_title(db: Session, t: TTPReport, tech: Technique) -> str:

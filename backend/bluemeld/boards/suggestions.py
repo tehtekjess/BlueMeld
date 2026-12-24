@@ -325,6 +325,14 @@ class _Mail:
     headers: Mapping[str, list[str]]
 
 
+def log_descriptions(text: str) -> frozenset[str]:
+    """What an event is described by when it only repeats the log it was read from: each record and each
+    line of the text, cut as a description is. (An email's delivery is described in words.)"""
+    records = json_records(text)
+    written = [r.line for r in (log_records(text) if records is None else records)]
+    return frozenset(t.strip()[:DESCRIPTION_MAX_CHARS].strip() for t in [*written, *text.splitlines()])
+
+
 def _email_events(mail: _Mail, names: _Names, default_year: int | None, limit: int) -> list[EventSuggestion]:
     """The email's one delivery, at the first time its headers give, and one event per other line with a
     time, such as a log in the mail's text."""

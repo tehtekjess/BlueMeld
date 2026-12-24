@@ -116,6 +116,50 @@ def test_autofill_keeps_the_behavior_to_2000_characters(org, board):
     assert len(report["behavior"]) == 2000
 
 
+DETECTION = (
+    "Host: WKS-OPS-11\nUser: CORP\\r.lopez\nTactic: Execution\nTimestamp: 2026-10-01T10:00:00Z\n\nProcess: a.exe\n"
+)
+# longer than a suggested event's description
+PROXY = f"2026-10-01T10:00:00Z proxy src=WKS-OPS-11 dst=198.51.100.140 agent={'x' * 600}\n"
+KIBANA = '[{"@timestamp": "2026-10-01T10:00:00Z", "source": {"ip": "10.0.0.1"}, "message": "beacon"}]'
+MAIL = (
+    "From: billing@invoices.example\nTo: r.lopez@corp.example\nSubject: Overdue\n"
+    "Date: Thu, 01 Oct 2026 09:41:12 +0000\n\nPlease pay.\n"
+)
+
+
+def _saved(org: SmallOrg, board: Board, text: str, **edits: Any) -> list[str]:
+    """The text saved as findings with the events suggested for it, each changed as `edits` says; their ids."""
+    findings = f"/v1/investigations/{board['id']}/findings"
+    suggested = org.lead.ok("post", f"{findings}/preview", json={"text": text})["events"]
+    events = [{k: v for k, v in {**e, **edits}.items() if k != "line_start"} for e in suggested]
+    saved = org.lead.ok("post", findings, json={"source": "Splunk", "text": text, "events": events})
+    return list(saved["event_ids"])
+
+
+@pytest.mark.parametrize("text", [DETECTION, PROXY, KIBANA], ids=["a detection", "a log line", "json"])
+def test_a_behavior_is_left_empty_when_the_events_only_repeat_their_log(org, board, text):
+    """Regression: a report made from suggested events began with a page of raw log."""
+    report = _report(org, board["id"], attack_id="T1071.001", event_ids=_saved(org, board, text))
+
+    assert (report["behavior"], "core_behavior" in _blocking(report)) == ("", True)
+
+
+def test_a_mails_delivery_is_described_in_the_behavior(org, board):
+    report = _report(org, board["id"], attack_id="T1566.001", event_ids=_saved(org, board, MAIL))
+
+    assert report["behavior"] == 'Email from billing@invoices.example to r.lopez@corp.example: "Overdue"'
+
+
+def test_what_a_person_wrote_on_an_event_is_kept_beside_log_text(org, board):
+    raw = _saved(org, board, DETECTION)
+    told = _saved(org, board, PROXY, description_analyst="It called the server.")
+
+    report = _report(org, board["id"], attack_id="T1071.001", event_ids=[*raw, *told])
+
+    assert report["behavior"] == "It called the server."
+
+
 def test_a_written_behavior_is_kept(org, board):
     one = _connection(org, board, "2026-09-20T10:00:00Z", "WKS-1", description_analyst="One.")
 
