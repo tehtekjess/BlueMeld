@@ -415,6 +415,7 @@ Of the hardening work, these are done: PII redaction, retention with legal hold,
 - **Domain errors.** Services raise FastAPI's `HTTPException` (about 280 places in 56 modules, routes aside). The standard is domain exceptions, mapped to status codes in one handler, so services don't depend on the web layer (docs/style/python.md §7).
 - **Precise types for JSON shapes.** About 410 `dict[str, Any]` annotations remain. Many are untyped JSON by nature (snapshots, settings), but some could become `TypedDict`s.
 - **Every frontend write through `useMutation`.** About 200 writes call the API directly. The standard asks new code to use `useMutation`, which also tracks pending and error states (docs/style/typescript.md §5). Double submits are already guarded where they matter.
+- **Take out the Pillow exception.** Pillow up to 13.0.0 can crash on a crafted image in its ImageMath module (CVE-2026-137940), and no release fixes it yet. BlueMeld doesn't use ImageMath, so `python-audit` ignores that one advisory (`check.toml`) and pylint refuses an import of ImageMath (`preferred-modules` in `backend/pyproject.toml`). Once a Pillow release fixes it: require that version, then remove the exception and the ban together.
 - **Mutation testing** (mutmut for the backend, Stryker for the frontend), to measure how many seeded bugs the tests catch, starting with scoping, the pipeline and the gate.
 
 **Planned next**

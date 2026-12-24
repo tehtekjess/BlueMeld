@@ -540,5 +540,8 @@ stage = "audit"
 description = "pip-audit: known vulnerabilities in the backend's installed packages (needs network)"
 cwd = "backend"
 # The editable bluemeld package is our own code, not a PyPI release: leave it out.
-cmd = ["{python}", "-m", "pip_audit", "--skip-editable", "--progress-spinner", "off"]
+# CVE-2026-137940 (Pillow up to 13.0.0, no fixed release): ImageMath crashes the process on a crafted image. Neither
+# BlueMeld nor a package it installs uses ImageMath, and pylint refuses an import of it (backend/pyproject.toml,
+# preferred-modules). Remove both once Pillow has a fix (README, "Engineering backlog").
+cmd = ["{python}", "-m", "pip_audit", "--skip-editable", "--progress-spinner", "off", "--ignore-vuln", "CVE-2026-137940"]
 paths = ["backend/pyproject.toml", "backend/constraints.txt"]

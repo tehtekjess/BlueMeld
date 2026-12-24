@@ -157,6 +157,13 @@ load-plugins = [
 ignore-paths = ["bluemeld/migrations/versions/.*"]
 
 [tool.pylint.imports]
+# PIL.ImageMath is banned: dividing a crafted image with it crashes the process (CVE-2026-137940, no fixed Pillow
+# yet). The audit's exception for that advisory (check.toml, python-audit) rests on this; they go together
+# (README, "Engineering backlog").
+# Two settings, as neither refuses every way to import it: `from PIL import ImageMath` is the first's, and
+# `from PIL.ImageMath import …` the second's.
+preferred-modules = ["PIL.ImageMath:PIL.ImageChops"]
+deprecated-modules = ["PIL.ImageMath"]
 # The tests' local modules, so pylint orders imports as isort does (known_local_folder above).
 known-first-party = [
   "bluemeld", "conftest", "helpers", "api_samples", "tenancy_walk", "agents_testkit", "small_org",

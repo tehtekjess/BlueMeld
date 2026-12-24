@@ -420,7 +420,7 @@ Positional targets and `--only` take profile, stage or step names. `--skip` leav
 
 **Security checks.**
 - `python-security` (lint stage) runs bandit on `bluemeld` and `scripts`, configured in `[tool.bandit]` (`backend/pyproject.toml`). No test is skipped: a false positive is marked on its own line with `# nosec Bxxx  # reason`. Asserts are for type narrowing only (docs/style/python.md), so each one carries `# nosec B101` and the invariant it relies on.
-- `web-audit` runs `npm audit --omit=dev --audit-level=high`: the dependencies that ship. `python-audit` runs `pip-audit` on the backend's virtual environment, leaving out the editable `bluemeld` package. Both need the network.
+- `web-audit` runs `npm audit --omit=dev --audit-level=high`: the dependencies that ship. `python-audit` runs `pip-audit` on the backend's virtual environment, leaving out the editable `bluemeld` package, and ignores one advisory, CVE-2026-137940 in Pillow, which has no fixed release: `check.toml` says why it can't reach BlueMeld, and README "Engineering backlog" when it goes. Both need the network.
 - A full `npm audit` (dev tools included) is not clean: `braces` (through stylelint's `micromatch` and `fast-glob`) has a high advisory with no fixed release, and vitest 3 a moderate one fixed only in vitest 4.1.11. Neither reaches the build.
 
 **Output.**
