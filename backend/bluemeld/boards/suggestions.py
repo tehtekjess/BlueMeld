@@ -21,6 +21,7 @@ from ..observables.validation import is_ip
 from ..serialize import iso
 from .constants import MAX_EVENT_VALUES
 from .event_ends import RE_DST, ends
+from .event_kinds import CONNECTION_RULE, guess_kind
 from .extractor import Found, extract_observables, normalize
 from .extractor_patterns import AT
 from .grids import grid_rows
@@ -33,71 +34,12 @@ DESCRIPTION_MAX_CHARS: Final = 500
 MACHINE_ACCOUNT_SUFFIX: Final = "$"
 MAX_RECIPIENTS_SHOWN: Final = 3
 
-_KIND_RULES: Final[list[tuple[EventKind, re.Pattern[str]]]] = [
-    # A system cut off the network. A connection a firewall blocked is a connection, and a container none.
-    (EventKind.CONTAINMENT, re.compile(r"\b(isolat\w*|containment|contained|quarantin\w*)\b", re.I)),
-    (
-        EventKind.EXFIL,
-        re.compile(r"\b(exfil|rclone|mega\.nz|upload(ed)? to|bytes_out=\d{7,}|staged .* archive)", re.I),
-    ),
-    (
-        EventKind.MOVEMENT,
-        re.compile(
-            r"\b(psexec|wmic? .*/node|winrm|rdp|remote desktop|lateral|smbexec|remote service|4648)\b"
-            r"|\b(admin|c|ipc)\$",
-            re.I,
-        ),
-    ),
-    (
-        EventKind.PERSISTENCE,
-        re.compile(
-            r"\b(schtasks|scheduled task|service install|7045|4698|run ?key|currentversion\\run|startup folder"
-            r"|crontab|systemd unit|wmi subscription)",
-            re.I,
-        ),
-    ),
-    (
-        EventKind.AUTH,
-        re.compile(
-            r"\b(logon|log-on|login|logged on|authenticat|4624|4625|4768|4769|4771|kerberos|ntlm"
-            r"|accepted password|failed password|sign-?in)",
-            re.I,
-        ),
-    ),
-    (
-        EventKind.DISCOVERY,
-        re.compile(
-            r"\b(whoami|net (user|group|view)|nltest|ipconfig|systeminfo|adfind|bloodhound|sharphound|nmap|scan"
-            r"|enumerat|discovery)\b",
-            re.I,
-        ),
-    ),
-    (
-        EventKind.DELIVERY,
-        re.compile(r"\b(accepted message|delivered|attachment=|mail from|rcpt to|smtp|message-id)", re.I),
-    ),
-    (
-        EventKind.EXECUTION,
-        re.compile(
-            r"\b(process ?create|spawn|executed|4688|sysmon.*(event ?id|eid)[ =:]*1\b|command ?line|cmdline"
-            r"|powershell|cmd\.exe|rundll32|regsvr32|mshta|wscript|cscript|image=|parent)",
-            re.I,
-        ),
-    ),
-    (
-        EventKind.CONNECTION,
-        re.compile(
-            r"(\b(connect\w*|conn|dst_?port|dest_port|dport|dpt|proxy|firewall|outbound|inbound|https?|tls|ssl|dns"
-            r"|query|beacon\w*|sni|ja3|flow|bytes_(?:in|out))\b|get /|post /|->)",
-            re.I,
-        ),
-    ),
-]
-_CONNECTION_RULE: Final = _KIND_RULES[-1][1]
 # Kinds that a line naming both ends is read as a connection instead of, when it looks like one.
 _RECLASSIFIABLE: Final = frozenset({EventKind.EXECUTION, EventKind.PERSISTENCE, EventKind.DISCOVERY, EventKind.OTHER})
 # Kinds that happen on one machine: a lone endpoint is where it happened (the target).
-_ON_ONE_MACHINE: Final = frozenset({EventKind.EXECUTION, EventKind.PERSISTENCE, EventKind.DISCOVERY})
+_ON_ONE_MACHINE: Final = frozenset(
+    {EventKind.EXECUTION, EventKind.PERSISTENCE, EventKind.CREDENTIAL, EventKind.DISCOVERY}
+)
 
 RE_HEADER = re.compile(r"^([A-Za-z][A-Za-z-]{0,40}):[ \t]*(.*)$")
 FOLD_CHARS: Final = " \t"  # a header's line that starts with one carries on the line before it
@@ -147,11 +89,6 @@ class EventSuggestion(TypedDict):
     description_analyst: str
     observables: list[ObservableRef]
     line_start: int
-
-
-def guess_kind(line: str) -> str:
-    """The event kind a line reads as: the first kind whose words it uses, else `other`."""
-    return next((kind for kind, rx in _KIND_RULES if rx.search(line)), EventKind.OTHER)
 
 
 def _ref(f: Found | None) -> EndpointRef | None:
@@ -287,7 +224,7 @@ def _delivery(email: _Email, t: FoundTime, line_start: int) -> EventSuggestion:
 
 def _line_kind(line: str, kind: str, src: Found | None, dst: Found | None) -> str:
     """The line's event kind; a line naming both ends that looks like a connection is one."""
-    if src and dst and kind in _RECLASSIFIABLE and _CONNECTION_RULE.search(line):
+    if src and dst and kind in _RECLASSIFIABLE and CONNECTION_RULE.search(line):
         return EventKind.CONNECTION
     return kind
 

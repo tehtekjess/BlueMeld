@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import pytest
 
+from bluemeld.boards.event_kinds import guess_kind
 from bluemeld.boards.extractor import extract_observables, normalize
-from bluemeld.boards.suggestions import colocated_pairs, guess_kind, suggest_events
+from bluemeld.boards.suggestions import colocated_pairs, suggest_events
 from bluemeld.boards.timestamps import extract_times
 from bluemeld.observables.taxonomy import refang
 
@@ -149,6 +150,22 @@ def test_guess_kind():
     assert guess_kind("host isolated by EDR") == "containment"
     assert guess_kind("MAIL-01 accepted message from 198.51.100.7") == "delivery"
     assert guess_kind("nothing to see") == "other"
+
+
+@pytest.mark.parametrize(
+    ("line", "kind"),
+    [
+        ("Technique: T1003.001 OS Credential Dumping", "credential"),
+        ("Behavior: read the memory of lsass.exe", "credential"),
+        ("EventID=10 TargetImage=C:\\Windows\\system32\\lsass.exe", "credential"),
+        ("Image: helper.exe kerberoast [arguments truncated]", "credential"),
+        # a sign-in that LSASS handled is a sign-in, and a ticket request is a ticket request
+        ("EventID=4624 LogonType=3 ProcessName=C:\\Windows\\System32\\lsass.exe", "auth"),
+        ("EventID=4769 TicketEncryptionType=0x17 ServiceName=svc-sql", "auth"),
+    ],
+)
+def test_guess_kind_tells_stolen_credentials_from_used_ones(line, kind):
+    assert guess_kind(line) == kind
 
 
 def test_colocated_host_and_destination():

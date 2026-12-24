@@ -11,7 +11,14 @@ import { ObservablePill } from "./ObservablePill";
 import { SystemPill } from "./SystemPill";
 
 /** Event kinds that happen on one system: with only a target, it is where they happened. */
-const HOST_LOCAL: ReadonlySet<string> = new Set(["execution", "persistence", "discovery", "containment", "other"]);
+const HOST_LOCAL: ReadonlySet<string> = new Set([
+  "execution",
+  "persistence",
+  "credential",
+  "discovery",
+  "containment",
+  "other",
+]);
 
 export interface EventSummaryProps {
   ev: TimelineEvent;

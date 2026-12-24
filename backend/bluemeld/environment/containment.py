@@ -22,8 +22,12 @@ from .systems import canonical_map, identifiers
 
 # Events of these kinds compromise the system they land on (the target, else the source for
 # host-local kinds).
-COMPROMISING_KINDS: Final = frozenset({EventKind.EXECUTION, EventKind.PERSISTENCE, EventKind.MOVEMENT})
-HOST_LOCAL_KINDS: Final = frozenset({EventKind.EXECUTION, EventKind.PERSISTENCE, EventKind.DISCOVERY})
+COMPROMISING_KINDS: Final = frozenset(
+    {EventKind.EXECUTION, EventKind.PERSISTENCE, EventKind.CREDENTIAL, EventKind.MOVEMENT}
+)
+HOST_LOCAL_KINDS: Final = frozenset(
+    {EventKind.EXECUTION, EventKind.PERSISTENCE, EventKind.CREDENTIAL, EventKind.DISCOVERY}
+)
 # How long after its recorded time an event may have happened, as precisely as its time is known.
 _SPAN: Final[Mapping[str, timedelta]] = {
     Precision.MINUTE: timedelta(minutes=1),
@@ -50,9 +54,15 @@ def cut_off(kind: str, ends: tuple[str | None, str | None], claimed: Sequence[st
     return tuple(named) if len(named) == 1 else ()
 
 
+def taken_across(kind: str, source: str | None, target: str | None) -> bool:
+    """Whether credentials were taken from one system by asking another for them, as when a domain
+    controller answers a Kerberoasting's ticket requests: nothing of the actor's runs on it."""
+    return kind == EventKind.CREDENTIAL and None not in (source, target) and source != target
+
+
 def compromised(kind: str, source: str | None, target: str | None) -> str | None:
     """The system an event of this kind compromises, or None."""
-    if kind not in COMPROMISING_KINDS:
+    if kind not in COMPROMISING_KINDS or taken_across(kind, source, target):
         return None
     return target or (source if kind in HOST_LOCAL_KINDS else None)
 

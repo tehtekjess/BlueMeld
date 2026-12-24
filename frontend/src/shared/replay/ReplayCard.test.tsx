@@ -83,6 +83,7 @@ describe("replay card: a step", () => {
   it.each([
     ["delivery", "Delivery"],
     ["auth", "Sign-in"],
+    ["credential", "Credential access"],
     ["exfil", "Exfiltration"],
     ["other", "Activity"],
     ["beaconing", "beaconing"],

@@ -21,6 +21,7 @@ from bluemeld.reports.keyframes import (
     default_cluster_window,
     group_steps,
 )
+from bluemeld.ttp.assemble import kind_for
 
 
 def ck(
@@ -195,6 +196,39 @@ def test_a_persistence_event_compromises_where_it_lands(db, nodes):
     states = _last_states(db, ws, [ev(1, at(0), "persistence", to=n["dc"])])
 
     assert states[n["dc"]] == "compromised"
+
+
+def test_a_credential_theft_on_one_machine_pulses_it_and_compromises_it(db, nodes):
+    ws, n = nodes
+
+    step = ck(db, ws, [ev(1, at(0), "credential", to=n["wks"])], {"kind": "investigation", "id": "x"})["steps"][0]
+
+    assert [(a["type"], a["style"]) for a in step["animations"]] == [("pulse", "credential")]
+    assert step["node_states"][n["wks"]] == "compromised"
+    assert step["card"]["title"].startswith("Credential access on ")
+
+
+def test_a_credential_theft_between_two_machines_is_a_line_that_compromises_neither(db, nodes):
+    ws, n = nodes
+
+    step = ck(db, ws, [ev(1, at(0), "credential", n["wks"], n["dc"])], {"kind": "investigation", "id": "x"})["steps"][0]
+
+    assert [a["type"] for a in step["animations"]] == ["edge"]
+    assert (step["node_states"][n["wks"]], step["node_states"][n["dc"]]) == ("touched", "touched")
+
+
+@pytest.mark.parametrize(
+    ("tactic", "attack_id", "kind"),
+    [
+        ("credential-access", "T1558.003", "credential"),
+        ("lateral-movement", "T1021.002", "movement"),
+        ("initial-access", "T1078", "delivery"),
+        ("reconnaissance", "T1566.001", "delivery"),
+        (None, None, "other"),
+    ],
+)
+def test_a_report_that_cites_no_events_is_drawn_as_its_tactic(tactic, attack_id, kind):
+    assert kind_for(tactic, attack_id) == kind
 
 
 def test_a_compromising_tactic_compromises_a_blue_target(db, nodes):

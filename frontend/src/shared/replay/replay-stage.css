@@ -149,7 +149,8 @@
 
 .rp-kind.kind-movement,
 .rp-kind.kind-execution,
-.rp-kind.kind-persistence {
+.rp-kind.kind-persistence,
+.rp-kind.kind-credential {
   background: var(--warn-soft);
   color: var(--warn);
 }

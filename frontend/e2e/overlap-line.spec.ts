@@ -48,14 +48,14 @@ async function lineProblems(line: Locator): Promise<string[]> {
   return line.evaluate((el, minimum) => {
     const out: string[] = [];
     const frame = el.getBoundingClientRect();
-    for (const control of el.querySelectorAll<HTMLElement>("button")) {
+    const outside = (a: DOMRect, b: DOMRect): boolean =>
+      [b.left - a.left, b.top - a.top, a.right - b.right, a.bottom - b.bottom].some((over) => over > 1);
+    for (const control of Array.from(el.querySelectorAll<HTMLElement>("button"))) {
       const box = control.getBoundingClientRect();
       const words = document.createRange();
       words.selectNodeContents(control);
-      const text = words.getBoundingClientRect();
-      if (text.top < box.top - 1 || text.bottom > box.bottom + 1 || text.right > box.right + 1)
-        out.push(`${control.innerText} spills out of its button`);
-      if (box.right > frame.right + 1 || box.left < frame.left - 1) out.push(`${control.innerText} leaves the line`);
+      if (outside(words.getBoundingClientRect(), box)) out.push(`${control.innerText} spills out of its button`);
+      if (outside(box, frame)) out.push(`${control.innerText} leaves the line`);
     }
     const notice = el.querySelector(".sys-text")?.parentElement?.getBoundingClientRect().width ?? 0;
     if (notice < minimum) out.push(`the notice is ${Math.round(notice)}px wide`);

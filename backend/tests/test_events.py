@@ -10,7 +10,7 @@ import pytest
 from helpers import new_board
 from small_org import SmallOrg
 
-KINDS = "delivery, connection, execution, auth, persistence, movement, discovery, exfil, containment, other"
+KINDS = "delivery, connection, execution, auth, persistence, credential, movement, discovery, exfil, containment, other"
 PRECISIONS = "second, minute, hour, day, unknown"
 
 

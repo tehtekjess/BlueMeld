@@ -175,7 +175,7 @@ const theftReports: Step = {
   clicks: [
     ...part("The LSASS read", [
       openTab("Events"),
-      tickEvents("Tick the **Other** event at 10:15:07.", /Other\s*2026-06-15 10:15:07/),
+      tickEvents("Tick the **Credential access** event at 10:15:07.", /Credential access\s*2026-06-15 10:15:07/),
       ...reportAs({ id: "T1003.001", name: "LSASS Memory" }),
       confidence("High"),
       submit,

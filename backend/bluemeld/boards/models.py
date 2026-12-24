@@ -85,6 +85,7 @@ class EventKind(StrEnum):
     EXECUTION = "execution"
     AUTH = "auth"
     PERSISTENCE = "persistence"
+    CREDENTIAL = "credential"
     MOVEMENT = "movement"
     DISCOVERY = "discovery"
     EXFIL = "exfil"

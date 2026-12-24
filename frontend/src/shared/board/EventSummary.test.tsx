@@ -40,6 +40,13 @@ describe("EventSummary", () => {
     expect(screen.getByText("exfil_dns")).toBeInTheDocument();
   });
 
+  it("names a credential theft, and says where it happened", () => {
+    render(<EventSummary ev={{ ...onHost, kind: "credential" }} />);
+
+    expect(screen.getByText("Credential access")).toBeInTheDocument();
+    expect(route()).toHaveTextContent(new RegExp(`^on${onHost.target!.label}`));
+  });
+
   it("says where a host-local event happened", () => {
     render(<EventSummary ev={onHost} />);
 

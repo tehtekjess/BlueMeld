@@ -114,6 +114,7 @@ export const EVENT_KIND_LABEL: Record<string, string> = {
   execution: "Execution",
   auth: "Authentication",
   persistence: "Persistence",
+  credential: "Credential access",
   movement: "Lateral movement",
   discovery: "Discovery",
   exfil: "Exfiltration",

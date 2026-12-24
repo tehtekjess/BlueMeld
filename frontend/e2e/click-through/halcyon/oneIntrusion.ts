@@ -87,7 +87,7 @@ const theft: Step = {
       "The theft, on the timeline",
       addEvent({
         at: "2026-06-15T10:15:07Z",
-        kind: "Other",
+        kind: "Credential access",
         target: HOST,
         text: "The loader started rundll32, which used comsvcs.dll's MiniDump to read lsass.exe's memory into lsass.dmp.",
       }),
@@ -95,11 +95,10 @@ const theft: Step = {
   ],
   does: "As Dana: opens #3, adds the Falcon detection, and makes the event by hand: the one BlueMeld suggested names no machine.",
   look: [
-    "The event is on WKS-CORP-14 at 10:15:07.",
+    "The event is Credential access, on WKS-CORP-14 at 10:15:07.",
     "The loader, svchost-helper.exe, is the parent: the same loader as on #1.",
     "The dump file's hash is tagged.",
   ],
-  ask: "There is no Credential access kind of event, so the theft is made as Other. Should there be one?",
   screens: ["Events tab"],
   check: async (h) => {
     const b = await corporate(h, THEFT);
@@ -108,7 +107,7 @@ const theft: Step = {
       events(
         b,
         "The LSASS read on WKS-CORP-14 at 10:15",
-        (e) => at(e, "other", "10:15:07") && e.target?.label === HOST,
+        (e) => at(e, "credential", "10:15:07") && e.target?.label === HOST,
       ),
     ];
   },

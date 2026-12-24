@@ -70,7 +70,7 @@ TACTIC_KIND: Final = {
     "persistence": EventKind.PERSISTENCE,
     "privilege-escalation": EventKind.EXECUTION,
     "defense-evasion": EventKind.EXECUTION,
-    "credential-access": EventKind.AUTH,
+    "credential-access": EventKind.CREDENTIAL,
     "discovery": EventKind.DISCOVERY,
     "lateral-movement": EventKind.MOVEMENT,
     "collection": EventKind.EXECUTION,

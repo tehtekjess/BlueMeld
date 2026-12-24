@@ -206,7 +206,7 @@ def _access_log_ends(line: str, nodes: list[Found]) -> tuple[Found | None, Found
 
 def ends(line: str, found: list[Found], kind: str) -> tuple[Found | None, Found | None]:
     """The line's source and target: those its fields name, else what the line's shape says. A
-    machine is never both. `kind` is what the line reads as (`suggestions.guess_kind`)."""
+    machine is never both. `kind` is what the line reads as (`event_kinds.guess_kind`)."""
     nodes = _distinct([f for f in found if _is_endpoint(f)])
     access = _access_log_ends(line, nodes)
     if access is not None:

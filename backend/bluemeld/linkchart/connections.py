@@ -39,6 +39,7 @@ EVENT_WORD: Final = {
     "execution": "execution",
     "auth": "sign-in",
     "persistence": "persistence",
+    "credential": "credential access",
     "movement": "lateral movement",
     "discovery": "discovery",
     "exfil": "exfiltration",

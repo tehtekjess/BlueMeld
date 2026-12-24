@@ -18,7 +18,7 @@ from typing_extensions import TypedDict
 
 from ..boards.models import EventKind, Precision
 from ..core.wording import plural
-from ..environment.containment import Standing, cut_off
+from ..environment.containment import Standing, compromised, cut_off, taken_across
 from ..environment.models import SYSTEM_STATE_RANK, Band, SystemState
 from ..serialize import iso
 from .constants import AnimationStyle, AnimationType, Audience
@@ -47,13 +47,18 @@ UNKNOWN_DEST: Final = "__unknown_destination__"
 
 STATE_RANK: Final = SYSTEM_STATE_RANK
 HOST_LOCAL: Final = frozenset(
-    {EventKind.EXECUTION, EventKind.PERSISTENCE, EventKind.DISCOVERY, EventKind.OTHER, EventKind.CONTAINMENT}
+    {
+        EventKind.EXECUTION,
+        EventKind.PERSISTENCE,
+        EventKind.CREDENTIAL,
+        EventKind.DISCOVERY,
+        EventKind.OTHER,
+        EventKind.CONTAINMENT,
+    }
 )
 NETWORK: Final = frozenset(
     {EventKind.DELIVERY, EventKind.CONNECTION, EventKind.MOVEMENT, EventKind.AUTH, EventKind.EXFIL}
 )
-# Kinds that compromise the system they land on, whatever its band and the event's tactic.
-COMPROMISING_KINDS: Final = frozenset({EventKind.EXECUTION, EventKind.PERSISTENCE})
 COMPROMISING_TACTICS: Final = frozenset(
     {
         "execution",
@@ -73,6 +78,7 @@ KIND_TITLE: Final[Mapping[str, str]] = {
     EventKind.EXECUTION: "Code execution",
     EventKind.AUTH: "Sign-in",
     EventKind.PERSISTENCE: "Persistence",
+    EventKind.CREDENTIAL: "Credential access",
     EventKind.MOVEMENT: "Lateral movement",
     EventKind.DISCOVERY: "Discovery",
     EventKind.EXFIL: "Data exfiltration",
@@ -122,7 +128,10 @@ class _Ends:
     contained: tuple[str, ...] = ()
 
     def landed(self, kind: str) -> str | None:
-        """Where the event's effect lands: its target, or its source for a host-local kind."""
+        """Where the event's effect lands: its target, or its source for a host-local kind; nowhere
+        for credentials that one system took by asking another."""
+        if taken_across(kind, self.source, self.target):
+            return None
         return self.target or (self.source if kind in HOST_LOCAL else None)
 
     def touched(self) -> Iterator[str]:
@@ -204,17 +213,13 @@ class ReplayState:
         kind = e["kind"]
         if kind == EventKind.CONTAINMENT:
             return []
-        landed = ends.landed(kind)
         nodes: list[str] = []
         if e.get("tactic") in COMPROMISING_TACTICS:
-            nodes += [n for n in (landed, *ends.affected) if n and self.band(n) == Band.BLUE]
-        # An execution or persistence landing compromises its system whatever the tactic, as on
-        # the board's own replay (whose events carry none), red and grey systems included.
-        if kind in COMPROMISING_KINDS and landed:
-            nodes.append(landed)
-        if kind == EventKind.MOVEMENT and ends.target:
-            nodes.append(ends.target)
-        return nodes
+            nodes += [n for n in (ends.landed(kind), *ends.affected) if n and self.band(n) == Band.BLUE]
+        # A kind that compromises its system does so whatever the tactic, as on the board's own
+        # replay (whose events carry none), red and grey systems included.
+        by_kind = compromised(kind, ends.source, ends.target)
+        return [*nodes, by_kind] if by_kind else nodes
 
 
 def _edge_style(replay: ReplayState, kind: str, ends: tuple[str, str], *, step_index: int) -> AnimationStyle:

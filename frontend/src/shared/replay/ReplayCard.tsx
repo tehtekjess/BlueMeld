@@ -13,6 +13,7 @@ const KIND_LABEL: Readonly<Record<string, string>> = {
   execution: "Execution",
   auth: "Sign-in",
   persistence: "Persistence",
+  credential: "Credential access",
   movement: "Movement",
   discovery: "Discovery",
   exfil: "Exfiltration",

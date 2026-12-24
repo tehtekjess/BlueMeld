@@ -453,6 +453,7 @@
 
 .ekind-execution,
 .ekind-persistence,
+.ekind-credential,
 .ekind-movement {
   background: var(--warn-soft);
   color: var(--warn);

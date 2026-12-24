@@ -204,3 +204,21 @@ def test_map_states_follow_the_events(org, kind, state):
 
     nodes = {n["label"]: n["state"] for n in org.lead.ok("get", f"/v1/workspaces/{org.ws_id}/map")["nodes"]}
     assert (nodes["SRV-1"], nodes["WKS-1"]) == (state, "touched")
+
+
+def _states(org: SmallOrg, event: dict[str, Any]) -> dict[str, str]:
+    """The map's node states, by name, after this one event."""
+    org.lead.ok("post", f"/v1/investigations/{_board(org)}/events", json={**event, "description_analyst": "x"})
+    return {n["label"]: n["state"] for n in org.lead.ok("get", f"/v1/workspaces/{org.ws_id}/map")["nodes"]}
+
+
+@pytest.mark.parametrize("end", ["source", "target"])
+def test_a_credential_theft_on_a_machine_compromises_it(org, end):
+    assert _states(org, {"kind": "credential", end: {"type": "host", "value": "WKS-1"}}) == {"WKS-1": "compromised"}
+
+
+def test_a_credential_theft_between_two_machines_compromises_neither(org):
+    """A Kerberoasted domain controller answered a request: nothing of the actor's runs on it."""
+    ends = {"source": {"type": "host", "value": "WKS-1"}, "target": {"type": "host", "value": "DC-1"}}
+
+    assert _states(org, {"kind": "credential", **ends}) == {"WKS-1": "touched", "DC-1": "touched"}

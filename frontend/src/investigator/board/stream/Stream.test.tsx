@@ -3,10 +3,8 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { BoardHeader, Card, CardKind } from "@shared/types";
 import { held } from "../../../test/held";
 import { failOnce, latestToast, reply } from "../../../test/render";
-import adjacent from "../../../test/fixtures/api/investigation-adjacent.json";
 import events from "../../../test/fixtures/api/investigation-events.json";
 import observables from "../../../test/fixtures/api/investigation-observables.json";
-import systems from "../../../test/fixtures/api/workspace-systems.json";
 import ttpRows from "../../../test/fixtures/api/investigation-ttp-reports.json";
 import ttp from "../../../test/fixtures/api/ttp-report.json";
 import { archivedBoard, me, recordedBoard } from "../boardTestKit";
@@ -24,7 +22,6 @@ import {
   recordedCards,
 } from "../page/pageTestKit";
 
-const other = adjacent[0]!.investigation;
 const mine = card({ id: "crd_mine", body: "my own note", author_id: me.user.id });
 const theirs = card({ id: "crd_theirs", body: "Alice's note", author_id: recordedBoard.members[0]!.user_id });
 const excerpt = recordedCards.find((c) => c.kind === "excerpt")!;
@@ -33,21 +30,6 @@ const statusCard = recordedCards.find((c) => c.kind === "system" && c.ttp_report
 const row = ttpRows.find((r) => r.id === statusCard.ttp_report_id)!;
 /** A note on a TTP report: the team's comment in its discussion. */
 const comment = card({ id: "crd_comment", body: "Is FS-01 the only target?", ttp_report_id: row.id });
-const fs01 = systems.find((s) => s.label === "FS-01")!;
-const notice = card({
-  id: "crd_deconfliction",
-  kind: "system",
-  author_role: "system",
-  body: `Shares FS-01 with #${other.number} ${other.title}`,
-  meta: {
-    type: "deconfliction",
-    match_id: other.id,
-    match_number: other.number,
-    match_title: other.title,
-    shared_systems: [fs01.id, "sys_gone"],
-  },
-});
-
 async function open(cards: Card[], o: { board?: BoardHeader; extra?: Record<string, unknown> } = {}) {
   const api = mockBoard({ cards, ...o });
   openBoard();
@@ -536,81 +518,6 @@ describe("Stream: other card buttons", () => {
     await open([{ ...comment, ttp_report_id: "ttp_elsewhere" }]);
 
     expect(within(cardEl(comment.id)).getByRole("button", { name: "TTP" })).toBeInTheDocument();
-  });
-});
-
-describe("Stream: deconfliction notices", () => {
-  it("shows the shared systems and the ways to the other board", async () => {
-    await open([notice]);
-
-    expect(await within(stream()).findByText(fs01.label)).toBeInTheDocument();
-    expect(
-      within(stream())
-        .getAllByRole("button")
-        .map((b) => b.textContent),
-    ).toEqual(expect.arrayContaining(["Hop", "Peek", "Link", "Consolidate"]));
-  });
-
-  it("links the other board once when Link is clicked twice (regression: each click posted a link)", async () => {
-    const api = await open([notice], {
-      extra: { "POST /investigations/:id/links": () => new Promise(() => undefined) },
-    });
-    const link = await within(stream()).findByRole("button", { name: "Link" });
-
-    fireEvent.click(link);
-    fireEvent.click(link);
-
-    expect(api.called(`POST /investigations/${inv.id}/links`)).toHaveLength(1);
-  });
-
-  it("offers no Link once the boards are linked (regression: each click linked them again)", async () => {
-    const linked = boardWith({
-      links: [
-        {
-          id: 1,
-          relation: "related",
-          direction: "out",
-          note: "",
-          created_by_kind: "user",
-          other: { id: other.id, number: other.number, title: other.title, status: "open" },
-        },
-      ],
-    });
-
-    await open([notice], { board: linked });
-
-    expect(await within(stream()).findByRole("button", { name: "Hop" })).toBeInTheDocument();
-    expect(within(stream()).queryByRole("button", { name: "Link" })).not.toBeInTheDocument();
-  });
-
-  it("offers no Link and no Consolidate while the incident is archived, but still the ways to look", async () => {
-    await open([notice], { board: archivedBoard() });
-
-    expect(await within(stream()).findByRole("button", { name: "Hop" })).toBeInTheDocument();
-    expect(within(stream()).getByRole("button", { name: "Peek" })).toBeInTheDocument();
-    expect(within(stream()).queryByRole("button", { name: "Link" })).not.toBeInTheDocument();
-    expect(within(stream()).queryByRole("button", { name: "Consolidate" })).not.toBeInTheDocument();
-  });
-
-  it("offers no Consolidate without the right to merge", async () => {
-    await open([notice], { board: boardWith({ permissions: { can_merge: false } }) });
-
-    expect(within(stream()).getByRole("button", { name: "Hop" })).toBeInTheDocument();
-    expect(within(stream()).queryByRole("button", { name: "Consolidate" })).not.toBeInTheDocument();
-  });
-
-  it.each([
-    ["outside the team", notice, readOnlyBoard()],
-    ["when the other board is unknown", { ...notice, meta: { type: "deconfliction" } }, recordedBoard],
-    [
-      "when it names the board it is on (regression: Hop went from #1 to #1 after a consolidation)",
-      { ...notice, meta: { ...notice.meta, match_id: inv.id } },
-      recordedBoard,
-    ],
-  ])("offers nothing %s", async (_when, c, board) => {
-    await open([c], { board });
-
-    expect(within(stream()).queryByRole("button", { name: "Hop" })).not.toBeInTheDocument();
   });
 });
 

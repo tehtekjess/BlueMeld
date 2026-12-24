@@ -16,6 +16,7 @@ Each release of BlueMeld, newest first. A release is the git tag `v<version>`: c
   - **A pasted email makes one event,** its delivery, at the time the mail server received it. A `Received` header that runs over several lines used to add a second event, **Other**, with a piece of the header as its text.
   - **Known system** in the review means one of your own. It also marked the attacker's address, once another board had named it.
   - **Usually an IOC** no longer marks your organization's own email addresses, domains and links (the names under **Internal domains**).
+- **A kind of event for stolen credentials.** **Credential access** is for credentials taken: LSASS's memory read, a Kerberoasting, a DCSync. BlueMeld reads it in a pasted detection too. On the map a theft on one system compromises it; one that asked another system for the credentials compromises neither. A report of a credential-access technique that cites no events plays as one.
 - **A time copied from a log can be pasted into an event's When (UTC).** The field ignored pasted text.
 - **An event's card lists each value once.** It showed the event's values in grey, and those found in its text again in blue.
 - **The board's details can be folded away, or moved to another screen.** The icon after the side pane's tabs (or **0**) folds them into a strip down the right edge, where each tab's name and count stay; the board remembers it. **Open the details in their own window** (the strip, or the board's ⋯ menu) puts them in a browser window for a second screen, working with the board as one: **Put back on the board** in either, or closing the window, returns them.
@@ -23,6 +24,8 @@ Each release of BlueMeld, newest first. A release is the git tag `v<version>`: c
 - **Idle connections are kept for 130 seconds,** longer than nginx or Caddy keep one for another request. After 5 seconds, as before, a request now and then went out on a connection BlueMeld had just closed, and failed.
 - **Pages keep up with a busy team.** When live updates came in faster than the server answered a page's reload (a few a second, with many people at work), each one cut off the reload under way. The page kept what it showed until things went quiet, so your own change, saved, could look as if it hadn't been.
 - **A value's pill on the mind map fits its text however far the map is zoomed.** The text was laid out at the size the zoom showed it, so it measured a little longer or shorter at another zoom than when its pill was drawn: up to 3 px on Linux.
+- **The line that says a board overlaps another keeps its names inside their buttons,** and has its buttons on a row of their own. A long system name ran out of its button.
+- **Consolidating two boards takes away what each said about overlapping the other.** The line "This board overlaps #1" used to move onto #1 itself.
 - **Signing out always ends at a plain sign-in page.** Now and then it kept the page you were on, and opened it for whoever signed in next on that browser.
 - **The firm's kit** is now version 2, which holds each action's **Contains target**. A version 1 kit is still read.
 - **For API clients:** actions in the catalog have `contains_target` (left out of a save, it keeps what it was), events have `contained_system_ids`, and the map's systems `contained_at` and `active_again_at`.

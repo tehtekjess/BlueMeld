@@ -99,6 +99,7 @@
 .nm-ripple.style-lateral,
 .nm-ripple.style-execution,
 .nm-ripple.style-persistence,
+.nm-ripple.style-credential,
 .nm-ripple.style-discovery,
 .nm-ripple.style-other {
   stroke: var(--st-touched);
