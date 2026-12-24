@@ -103,7 +103,12 @@ test("a finding goes from a team's board through the Intel cell to an accepted v
   await report.getByPlaceholder(/Search technique ID or name/).fill("T1071.001");
   await report.locator(".tech-item", { hasText: "T1071.001" }).first().click();
   await clickForToast(report.getByRole("button", { name: "Create T1071.001" }), lee.page, /created/);
-  // The one required item the selection can't fill: the team's confidence.
+  // The two required items the selection can't fill: the behavior (the event only repeats its log) and the
+  // team's confidence.
+  await lee.page
+    .getByRole("dialog", { name: /^TTP report / })
+    .getByRole("textbox", { name: "Behavior", exact: true })
+    .fill(`${host} posted to ${ip} once a minute.`);
   await lee.page.getByRole("tab", { name: "High", exact: true }).first().click();
   await clickForToast(
     lee.page.getByRole("button", { name: /^Submit to / }),

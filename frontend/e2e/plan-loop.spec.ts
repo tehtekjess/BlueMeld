@@ -194,7 +194,12 @@ test("a question on the plan becomes an investigation, a result that cites its c
   await expect(requirementLine(lena.page, 1)).toContainText("1 investigation · 1 TTP report");
   await expect(requirementLine(mara.page, 1)).not.toContainText("TTP report");
 
-  // the one required item the selection can't fill: the team's confidence
+  // the two required items the selection can't fill: the behavior (the event only repeats its log) and the
+  // team's confidence
+  await pat.page
+    .getByRole("dialog", { name: /^TTP report / })
+    .getByRole("textbox", { name: "Behavior", exact: true })
+    .fill("FS-02 sent an archive to an outside address at night.");
   await pat.page.getByRole("tab", { name: "High", exact: true }).first().click();
   await clickForToast(pat.page.getByRole("button", { name: /^Submit to / }), pat.page, "Submitted to the ");
   const ttp = new URL(pat.page.url()).searchParams.get("ttp");
