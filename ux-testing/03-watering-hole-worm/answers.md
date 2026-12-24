@@ -77,7 +77,7 @@ Run on **6 Oct 2026** against the current extractor. ✔ = present; "events" cou
 | eng/T+0035 kibana dropper | 203.0.113.88, the URL, dl domain, worm sha256, ja3, ja3s, CAMPUS\theo.marsh, user agent `WinHTTP/1.0 svc-telemetry/2.6` | 1 connection 10.88.10.17 → 203.0.113.88 |
 | eng/T+0040 RTR | 203.0.113.47, IPv6 pair, winsvc-telemetry.exe, check-update.ps1, u.cfg | 4 (dir dates, day precision) |
 | eng/T+0045 SMB spread | FS-ENG-01✔, LAB-ENG-01✔, CAMPUS\theo.marsh, 10.88.10.17, IPv6 | 6 (auth/movement): 10.88.10.17 → the logging host |
-| eng/T+0050 Sysmon XML | wks-eng-07.campus.northgate.test, worm sha256, imphash, powershell.exe, CAMPUS\theo.marsh | 2 |
+| eng/T+0050 Sysmon XML | wks-eng-07.campus.northgate.test, worm sha256, imphash, powershell.exe, CAMPUS\theo.marsh | 1 execution on wks-eng-07 (23 Dec 2026: the record is read whole; 2 before) |
 | eng/T+0055 tasklist | winsvc-telemetry.exe, CAMPUS\theo.marsh | 0 |
 | fin/T+0105 inbound SMB | WKS-FINA-03✔, SRV-FINA-SQL✔, NAS-FINA-01✔, FS-CORE-01, CAMPUS\h.vasquez | 6 (auth/movement): `Source_Address` → the logging host |
 | fin/T+0110 7045 | winsvc-telemetry.exe, services.exe | 2 |

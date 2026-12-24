@@ -16,6 +16,7 @@ Each release of BlueMeld, newest first. A release is the git tag `v<version>`: c
   - **A pasted email makes one event,** its delivery, at the time the mail server received it. A `Received` header that runs over several lines used to add a second event, **Other**, with a piece of the header as its text.
   - **Known system** in the review means one of your own. It also marked the attacker's address, once another board had named it.
   - **Usually an IOC** no longer marks your organization's own email addresses, domains and links (the names under **Internal domains**).
+- **A pasted record of several lines makes one event that names its machines.** A Windows event as XML, and a detection's fields (`Host:` on one line, `Timestamp:` on another), were read line by line: the suggested event had the time and nothing else, and a Sysmon record made two. A detection's event is now of the kind its tactic says.
 - **A kind of event for stolen credentials.** **Credential access** is for credentials taken: LSASS's memory read, a Kerberoasting, a DCSync. BlueMeld reads it in a pasted detection too. On the map a theft on one system compromises it; one that asked another system for the credentials compromises neither. A report of a credential-access technique that cites no events plays as one.
 - **A time copied from a log can be pasted into an event's When (UTC).** The field ignored pasted text.
 - **An event's card lists each value once.** It showed the event's values in grey, and those found in its text again in blue.

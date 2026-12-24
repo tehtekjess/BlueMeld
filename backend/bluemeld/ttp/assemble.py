@@ -11,6 +11,7 @@ from typing import Any, Final
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..boards.event_kinds import TACTIC_KIND
 from ..boards.models import EventKind, Investigation, Precision, Technique
 from ..core.models import Organization, Workspace
 from ..core.principal import Principal
@@ -61,23 +62,6 @@ SNAPSHOT_KEYS: Final = (
     "events",
     "investigations",
 )
-# How a replay step without events is drawn, by the report's tactic.
-TACTIC_KIND: Final = {
-    "reconnaissance": EventKind.CONNECTION,
-    "resource-development": EventKind.OTHER,
-    "initial-access": EventKind.DELIVERY,
-    "execution": EventKind.EXECUTION,
-    "persistence": EventKind.PERSISTENCE,
-    "privilege-escalation": EventKind.EXECUTION,
-    "defense-evasion": EventKind.EXECUTION,
-    "credential-access": EventKind.CREDENTIAL,
-    "discovery": EventKind.DISCOVERY,
-    "lateral-movement": EventKind.MOVEMENT,
-    "collection": EventKind.EXECUTION,
-    "command-and-control": EventKind.CONNECTION,
-    "exfiltration": EventKind.EXFIL,
-    "impact": EventKind.EXECUTION,
-}
 # Phishing and its sub-techniques are always drawn as a delivery, whatever the tactic.
 PHISHING_TECHNIQUE: Final = "T1566"
 

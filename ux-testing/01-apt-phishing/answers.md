@@ -262,9 +262,14 @@ Expected behaviour, not a miss: epoch seconds are read only under a time key, so
 TSV (port T+0035, T+0040) and the Amcache `first_run_epoch` column make no events; the story's
 timeline does not depend on them.
 
+A record over several lines is one event since 23 Dec 2026: a Falcon detection's fields and a Windows
+event as XML are read whole, so their events name the host, or the client and the domain controller
+(corp T+0010, T+0012, T+0030, T+0055, T+0105, T+0115; port T+0005, T+0010, T+0020, T+0025, T+0060). A
+detection's event is of the kind its tactic says.
+
 **Net:** every report's key observables extract, and every timeline event the reports need is
 suggested with the right ends. Events still suggested without ends are ones no report depends on
-(single-host EDR lines, the mail-gateway table), and the hunter can complete them in the event form.
+(the mail-gateway table, the Amcache rows), and the hunter can complete them in the event form.
 
 ## Attacker detail kept to detection level
 

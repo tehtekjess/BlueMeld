@@ -1,5 +1,5 @@
-"""Event suggestions: one proposed timeline event per timestamped line of text, and one delivery
-event for a pasted email; also the (domain, ip) pairs a log line ties together.
+"""Event suggestions: one proposed timeline event per record of a pasted log that has a time, and one
+delivery event for a pasted email; also the (domain, ip) pairs a log line ties together.
 
 Suggestions are only proposals: the team turns one into an event with one click.
 """
@@ -7,8 +7,9 @@ Suggestions are only proposals: the team turns one into an event with one click.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from itertools import islice
 from typing import Final
 
 # pydantic accepts only typing_extensions.TypedDict on Python < 3.12, and suggestions are returned
@@ -25,8 +26,9 @@ from .event_kinds import CONNECTION_RULE, guess_kind
 from .extractor import Found, extract_observables, normalize
 from .extractor_patterns import AT
 from .grids import grid_rows
+from .log_records import LogRecord, log_records
 from .models import EventKind
-from .pasted_json import JsonRecord, json_records
+from .pasted_json import json_records
 from .timestamps import FoundTime, extract_times
 
 DESCRIPTION_MAX_CHARS: Final = 500
@@ -263,14 +265,6 @@ def _line_event(
     }
 
 
-def _lines(text: str) -> Iterator[tuple[int, str]]:
-    """Each line, stripped, with the offset it starts at in the text."""
-    offset = 0
-    for line in text.splitlines(keepends=True):
-        yield offset, line.strip()
-        offset += len(line)
-
-
 def suggest_events(
     text: str,
     known_hosts: set[str] | None = None,
@@ -279,8 +273,8 @@ def suggest_events(
     *,
     internal_domains: Sequence[str] = (),
 ) -> list[EventSuggestion]:
-    """One suggestion per line that carries a timestamp; a pasted email is one delivery; pasted JSON
-    (one object, an array, or one object per line) is one suggestion per object with a time.
+    """One suggestion per record with a time: a line, a Windows event as XML, a detection's fields
+    (`log_records`), or an object of pasted JSON (`pasted_json`). A pasted email is one delivery.
 
     Args:
         text: The text, often a pasted log or email.
@@ -293,44 +287,60 @@ def suggest_events(
     records = json_records(text)
     if records is not None:
         return _record_events(records, names, default_year, limit)
-    return _line_events(text, names, default_year, limit)
+    lines = _email_lines(text)
+    headers = _email_headers(lines)
+    if headers:
+        return _email_events(_Mail(text, lines, headers), names, default_year, limit)
+    grid = {row.offset: row.as_fields() for row in grid_rows(text)}
+    return _record_events(log_records(text), names, default_year, limit, grid=grid)
+
+
+def _record_time(record: LogRecord, default_year: int | None) -> FoundTime | None:
+    """The first time of the record: of the field that gives it, else of the whole record."""
+    texts = dict.fromkeys((record.time_text, record.line))
+    return next((times[0] for t in texts if (times := extract_times(t, default_year))), None)
 
 
 def _record_events(
-    records: list[JsonRecord], names: _Names, default_year: int | None, limit: int
+    records: Iterable[LogRecord],
+    names: _Names,
+    default_year: int | None,
+    limit: int,
+    *,
+    grid: Mapping[int, str] | None = None,
 ) -> list[EventSuggestion]:
-    """One event per JSON record with a time, read from its own fields (its first time field)."""
-    suggestions: list[EventSuggestion] = []
-    for r in records:
-        if len(suggestions) >= limit:
-            break
-        times = extract_times(r.time_text, default_year) or extract_times(r.line, default_year)
-        if times:
-            suggestions.append(_line_event(r.line, times[0], names, r.offset))
-    return suggestions
+    """One event per record with a time; a pasted table's row, by where it starts in `grid`, is read by
+    its columns."""
+    fields = grid or {}
+    timed = ((r, t) for r in records if (t := _record_time(r, default_year)) is not None)
+    return [_line_event(r.line, t, names, r.offset, fields=fields.get(r.offset)) for r, t in islice(timed, limit)]
 
 
-def _line_events(text: str, names: _Names, default_year: int | None, limit: int) -> list[EventSuggestion]:
-    """One event per timestamped line, the header lines of a pasted email being its one delivery,
-    and a pasted table's rows read by their columns."""
+@dataclass(frozen=True)
+class _Mail:
+    """A pasted email: its text, its lines, each with where it starts, and its headers."""
+
+    text: str
+    lines: list[tuple[int, str]]
+    headers: Mapping[str, list[str]]
+
+
+def _email_events(mail: _Mail, names: _Names, default_year: int | None, limit: int) -> list[EventSuggestion]:
+    """The email's one delivery, at the first time its headers give, and one event per other line with a
+    time, such as a log in the mail's text."""
     suggestions: list[EventSuggestion] = []
-    email_lines = _email_lines(text)
-    headers = _email_headers(email_lines)
-    email_done = False
-    grid = {row.offset: row.as_fields() for row in grid_rows(text)}
-    for offset, line in email_lines if headers else _lines(text):
+    delivered = False
+    for offset, line in mail.lines:
         if len(suggestions) >= limit:
             break
         times = extract_times(line, default_year)
         if not times:
             continue
-        if headers and RE_HEADER.match(line):
-            # header lines (Date:, Received:) belong to the one delivery event
-            if not email_done:
-                suggestions.append(_delivery(_email(text, headers, names), times[0], offset))
-                email_done = True
-            continue
-        suggestions.append(_line_event(line, times[0], names, offset, fields=grid.get(offset)))
+        if not RE_HEADER.match(line):
+            suggestions.append(_line_event(line, times[0], names, offset))
+        elif not delivered:  # the other header lines (Date:, Received:) belong to the one delivery
+            suggestions.append(_delivery(_email(mail.text, mail.headers, names), times[0], offset))
+            delivered = True
     return suggestions
 
 

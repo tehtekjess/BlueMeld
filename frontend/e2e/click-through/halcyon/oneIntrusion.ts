@@ -2,7 +2,7 @@
 // CIT-18). Raj opens a second board for an alert on the same host and sees it overlaps the first; Dana, the lead, folds
 // it in, opens the credential-theft board, and joins the two into a campaign.
 import { consolidateInto, linkTo, mindMap, nameCampaign, peek } from "../boards";
-import { addEvent, addFindings, bold, dialog, finish, newInvestigation, openTab, part, type Click } from "../clicks";
+import { addFindings, bold, dialog, finish, newInvestigation, openTab, part, type Click } from "../clicks";
 import type { Hands } from "../hands";
 import { found, type Chapter, type Step } from "../story";
 import { at, corporate, events, keeps, linked, overlaps, tags, untagged } from "./checks";
@@ -79,21 +79,11 @@ const theft: Step = {
   who: "dana",
   goal: "The EDR flags something reading LSASS's memory on the finance workstation. Open an investigation for it, with the detection and its event.",
   clicks: [
-    ...part("The detection", [
-      ...newInvestigation(THEFT_TITLE),
-      ...addFindings(handed("T+0055-falcon-detection-lsass-dump.txt"), { noEvents: true }),
-    ]),
-    ...part(
-      "The theft, on the timeline",
-      addEvent({
-        at: "2026-06-15T10:15:07Z",
-        kind: "Credential access",
-        target: HOST,
-        text: "The loader started rundll32, which used comsvcs.dll's MiniDump to read lsass.exe's memory into lsass.dmp.",
-      }),
-    ),
+    ...newInvestigation(THEFT_TITLE),
+    ...addFindings(handed("T+0055-falcon-detection-lsass-dump.txt")),
+    openTab("Events"),
   ],
-  does: "As Dana: opens #3, adds the Falcon detection, and makes the event by hand: the one BlueMeld suggested names no machine.",
+  does: "As Dana: opens #3, and adds the Falcon detection with the event BlueMeld reads in it.",
   look: [
     "The event is Credential access, on WKS-CORP-14 at 10:15:07.",
     "The loader, svchost-helper.exe, is the parent: the same loader as on #1.",
@@ -137,31 +127,19 @@ const memory: Step = {
 const kerberoast: Step = {
   id: "CIT-15",
   who: "dana",
-  goal: "Build the Kerberoasting picture: you are handed the domain controller's 4769 events, a Splunk table of them, and the EDR's view of the loader asking for the tickets.",
+  goal: "Build the Kerberoasting picture: you are handed the domain controller's 4769 event, a Splunk table of such requests, and the EDR's view of the loader asking for the tickets.",
   board: THEFT,
   clicks: [
-    ...part(
-      "The domain controller's events",
-      addFindings(handed("T+0105-winsec-4769-kerberoast.txt"), { noEvents: true }),
-    ),
-    ...part(
-      "The tickets, on the timeline",
-      addEvent({
-        at: "2026-06-15T10:40:03Z",
-        kind: "Authentication",
-        source: HOST,
-        target: DC01,
-        text: "WKS-CORP-14 asked DC01 for service tickets for svc-replication, in RC4 (0x17): Kerberoasting.",
-      }),
-    ),
+    ...part("The domain controller's event", addFindings(handed("T+0105-winsec-4769-kerberoast.txt"))),
     ...part("The Splunk table", addFindings(handed("T+0110-splunk-4769-stats.txt"))),
     ...part("The EDR's view", addFindings(handed("T+0115-falcon-eventsearch-kerberoast.txt"))),
     openTab("Observables"),
   ],
-  does: "As Dana: adds the three, and makes the ticket requests an event by hand, from the workstation to the domain controller. The account the loader asked tickets for is tagged.",
+  does: "As Dana: adds the three, with the events BlueMeld reads in them. The account the loader asked a ticket for is tagged.",
   look: [
     "HALCYON\\svc-replication is tagged, as the account that was roasted.",
-    "The ticket requests at 10:40:03 run from WKS-CORP-14 to DC01.",
+    "The ticket request at 10:40:03 is Authentication, from WKS-CORP-14 to DC01: the event's XML was read whole.",
+    "The loader asking for it, at 10:40:01, is Credential access on WKS-CORP-14.",
     "The Splunk table's Service_Name column isn't read (a known miss); the account comes from the other two.",
   ],
   screens: ["Observables tab", "Events tab"],
@@ -169,9 +147,11 @@ const kerberoast: Step = {
     const b = await corporate(h, THEFT);
     const tickets = (e: Parameters<typeof at>[0]): boolean =>
       at(e, "auth", "10:40:03") && e.source?.label === HOST && e.target?.label === DC01;
+    const roast = (e: Parameters<typeof at>[0]): boolean => at(e, "credential", "10:40:01") && e.target?.label === HOST;
     return [
       tags(b, "The roasted account is tagged", [ROASTED]),
-      events(b, "The ticket requests, WKS-CORP-14 to DC01 at 10:40:03", tickets),
+      events(b, "The ticket request, WKS-CORP-14 to DC01 at 10:40:03", tickets),
+      events(b, "The loader asking for it, on WKS-CORP-14 at 10:40:01", roast),
     ];
   },
 };

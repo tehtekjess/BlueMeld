@@ -3,8 +3,9 @@ what the line's shape says (`suggestions`).
 
 Fields are read as tools write them: `src=`/`dst=` and their kin, ECS (`source.ip`, `host.name`),
 CEF (`shost`, `dhost`), Splunk's Windows fields (`Source_Network_Address`, `Workstation_Name`,
-`Target_Server_Name`, `ComputerName`), and Windows event XML (`<Data Name="IpAddress">`). An Apache or
-NCSA access log line runs from its client to its virtual host, if it names one.
+`Target_Server_Name`, `ComputerName`), Windows' own (`Computer`, `IpAddress`, Sysmon's `DestinationIp`),
+and an endpoint sensor's (`Host`, `RemoteAddress`). An Apache or NCSA access log line runs from its client
+to its virtual host, if it names one.
 """
 
 from __future__ import annotations
@@ -33,6 +34,8 @@ NO_ENDPOINT: Final = frozenset({"", "-", "::1", "127.0.0.1"})
 IPV4_MAPPED_PREFIX: Final = "::ffff:"
 # Kinds where Windows' client fields (IpAddress, WorkstationName) say where the event came from.
 LOGON_KINDS: Final = frozenset({EventKind.AUTH, EventKind.MOVEMENT})
+# An address with the port a field writes after it: `198.51.100.77:443`, `[2001:db8::50]:443`.
+RE_WITH_PORT = re.compile(r"(\d{1,3}(?:\.\d{1,3}){3}|\[[^\]]+\]):\d{1,5}")
 # An endpoint as a field writes it, in a group: a name, or an address (an IPv6 one in brackets too).
 _ENDPOINT = r"([\w.:\[\]-]+)"
 # A field's value after its name: `=`, `:` or nothing, quoted or not.
@@ -63,6 +66,7 @@ RE_SRC = re.compile(
         "source_network_address",
         "source_address",
         "source_workstation",
+        "sourcehostname",
         "client_address",
         "workstation_name",
         "workstation",
@@ -88,7 +92,10 @@ RE_DST = re.compile(
         "s_ip",
         r"id\.resp_h",
         "dhost",
+        "destinationip",
+        "destinationhostname",
         "target_server_name",
+        "targetservername",
         "target_server",
         "computername",
     )
@@ -96,15 +103,20 @@ RE_DST = re.compile(
     + _VALUE,
     re.I,
 )
-# Windows' client of a logon or a ticket request: XML's `<Data Name="IpAddress">`, or the same key.
+# The client of a logon or a ticket request: Windows' `IpAddress` or `WorkstationName`, as XML's
+# `<Data Name="IpAddress">` or as a key, or a sensor's `RemoteAddress`.
+_REMOTE: Final = r"remote[_ ]?(?:address|ip)(?:ip4|ip6)?"
 RE_LOGON_SRC = re.compile(
-    r"(?:<Data Name=[\"'](?:IpAddress|WorkstationName)[\"']>|\b(?:ipaddress|workstationname)[\"']?\s*[=:]\s*[\"']?)"
-    + _ENDPOINT,
+    rf"(?:<Data Name=[\"'](?:IpAddress|WorkstationName)[\"']>|\b(?:ipaddress|workstationname|{_REMOTE})[\"']?"
+    r"\s*[=:]\s*[\"']?)" + _ENDPOINT,
     re.I,
 )
-# Splunk's `host`: the machine that logged the line, its target when no destination is named (the
-# server a logon reached; the web host a proxy line went to). Not ECS's `host.name`.
-RE_HOST_DST = re.compile(r"\bhost(?![.\w])[\"']?\s*[=:]\s*[\"']?" + _ENDPOINT, re.I)
+# What a sensor's host connected to, for anything but a logon.
+RE_REMOTE_DST = re.compile(rf"\b{_REMOTE}{_VALUE}", re.I)
+# Splunk's `host` and Windows' `Computer`: the machine that logged the line, its target when no
+# destination is named (the server a logon reached; the web host a proxy line went to). Not ECS's
+# `host.name`.
+RE_HOST_DST = re.compile(r"\b(?:host|computer)(?![.\w])[\"']?\s*[=:]\s*[\"']?" + _ENDPOINT, re.I)
 # The machine that reported a process or network event (ECS), its source when no source is named.
 RE_HOST_SRC = re.compile(r"\bhost\.(?:name|hostname)" + _VALUE, re.I)
 # An Apache or NCSA access log line: an optional virtual host (vhost_combined), the client, then the
@@ -113,9 +125,11 @@ RE_ACCESS_LOG = re.compile(rf"^\s*(?:([\w.-]+)(?::\d+)?\s+)?{_ENDPOINT}\s+\S+\s+
 
 
 def _node(nodes: Sequence[Found], value: str) -> Found | None:
-    """The endpoint written as `value` (an IPv4 inside IPv6 read as the IPv4); none for a value
-    that names no machine (`-`, loopback)."""
+    """The endpoint written as `value` (without its port, and an IPv4 inside IPv6 read as the IPv4);
+    none for a value that names no machine (`-`, loopback)."""
     v = refang(value)
+    if with_port := RE_WITH_PORT.fullmatch(v):
+        v = with_port.group(1).strip("[]")
     if v.lower().startswith(IPV4_MAPPED_PREFIX):
         v = v[len(IPV4_MAPPED_PREFIX) :]
     if v.lower() in NO_ENDPOINT:
@@ -126,6 +140,12 @@ def _node(nodes: Sequence[Found], value: str) -> Found | None:
 def _named(rx: re.Pattern[str], line: str, nodes: Sequence[Found]) -> Found | None:
     """The first endpoint a field `rx` reads names (a field naming none is passed over)."""
     return next((f for m in rx.finditer(line) if (f := _node(nodes, m.group(1))) is not None), None)
+
+
+def _remote(line: str, nodes: Sequence[Found], kind: str) -> Found | None:
+    """The other end of a connection as the sensor on this one names it; none for a logon, whose remote
+    end is its source."""
+    return None if kind in LOGON_KINDS else _named(RE_REMOTE_DST, line, nodes)
 
 
 def _around_arrow(nodes: list[Found], arrow: int) -> tuple[Found | None, Found | None]:
@@ -212,7 +232,7 @@ def ends(line: str, found: list[Found], kind: str) -> tuple[Found | None, Found 
     if access is not None:
         return access
     src = _named(RE_SRC, line, nodes)
-    dst = _named(RE_DST, line, nodes) or _named(RE_HOST_DST, line, nodes)
+    dst = _named(RE_DST, line, nodes) or _remote(line, nodes, kind) or _named(RE_HOST_DST, line, nodes)
     if src is not None:
         return src, dst or _other_machine(nodes, src)
     reported = _reported_ends(line, nodes, kind, dst)

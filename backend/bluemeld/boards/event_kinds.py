@@ -1,5 +1,5 @@
-"""The kind of timeline event a line of a log or a detection reads as, from the words it uses
-(`suggestions`). A guess: the person who adds the event can change it."""
+"""The kind of timeline event a line of a log or a detection reads as: from the ATT&CK tactic it states,
+else from the words it uses (`suggestions`). A guess: the person who adds the event can change it."""
 
 from __future__ import annotations
 
@@ -8,6 +8,32 @@ from typing import Final
 
 from .models import EventKind
 
+# The kind of event each ATT&CK tactic stands for: how a report's replay step is drawn, and what a record
+# that states its tactic is read as.
+TACTIC_KIND: Final = {
+    "reconnaissance": EventKind.CONNECTION,
+    "resource-development": EventKind.OTHER,
+    "initial-access": EventKind.DELIVERY,
+    "execution": EventKind.EXECUTION,
+    "persistence": EventKind.PERSISTENCE,
+    "privilege-escalation": EventKind.EXECUTION,
+    "defense-evasion": EventKind.EXECUTION,
+    "credential-access": EventKind.CREDENTIAL,
+    "discovery": EventKind.DISCOVERY,
+    "lateral-movement": EventKind.MOVEMENT,
+    "collection": EventKind.EXECUTION,
+    "command-and-control": EventKind.CONNECTION,
+    "exfiltration": EventKind.EXFIL,
+    "impact": EventKind.EXECUTION,
+}
+# A tactic as a detection states it: `Tactic: Credential Access`, `Tactic / Technique: Impact / …`, ECS's
+# `threat.tactic.name`.
+RE_STATED_TACTIC = re.compile(
+    r"(?<![a-z])tactic(?:\.name|s)?(?: / tech\w*)?[\"']?\s*[=:]\s*[\"'\[]{0,3}("
+    + "|".join(t.replace("-", "[ _-]") for t in TACTIC_KIND)
+    + r")\b",
+    re.I,
+)
 # How far from LSASS's name the words that say its memory was read may be, in characters.
 LSASS_WORD_GAP: Final = 40
 
@@ -86,6 +112,13 @@ _KIND_RULES: Final[list[tuple[EventKind, re.Pattern[str]]]] = [
 CONNECTION_RULE: Final = _KIND_RULES[-1][1]
 
 
+def _stated_kind(line: str) -> EventKind | None:
+    """The kind of the tactic the line states, if it states one."""
+    stated = RE_STATED_TACTIC.search(line)
+    return TACTIC_KIND[re.sub(r"[ _]", "-", stated.group(1).lower())] if stated else None
+
+
 def guess_kind(line: str) -> str:
-    """The event kind a line reads as: the first kind whose words it uses, else `other`."""
-    return next((kind for kind, rx in _KIND_RULES if rx.search(line)), EventKind.OTHER)
+    """The event kind a line reads as: that of the tactic it states, else the first kind whose words it
+    uses, else `other`."""
+    return _stated_kind(line) or next((kind for kind, rx in _KIND_RULES if rx.search(line)), EventKind.OTHER)

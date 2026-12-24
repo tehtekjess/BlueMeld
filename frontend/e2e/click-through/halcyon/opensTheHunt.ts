@@ -122,27 +122,15 @@ const detection: Step = {
   goal: "Follow the file. You are handed the Falcon detection: get it onto the board, tag the loader, and put the execution on the timeline.",
   board: BOARD,
   clicks: [
-    ...part(
-      "The detection",
-      addFindings(handed("T+0010-falcon-detection-iso-lnk-loader.txt"), {
-        leave: ["explorer.exe", "cmd.exe"],
-        ioc: [LOADER_SHA, LOADER_MD5],
-        noEvents: true,
-      }),
-    ),
-    ...part(
-      "The execution, on the timeline",
-      addEvent({
-        at: "2026-06-15T08:41:19Z",
-        kind: "Execution",
-        target: HOST,
-        text: "The ISO was mounted, Manifest.lnk ran PowerShell, and PowerShell started svchost-helper.exe.",
-      }),
-    ),
+    ...addFindings(handed("T+0010-falcon-detection-iso-lnk-loader.txt"), {
+      leave: ["explorer.exe", "cmd.exe"],
+      ioc: [LOADER_SHA, LOADER_MD5],
+    }),
+    openTab("Events"),
   ],
-  does: "Adds the detection, flags the loader's hashes as IOCs, then makes the execution event by hand, with the detection behind it.",
+  does: "Adds the detection with the execution BlueMeld reads in it, and flags the loader's hashes as IOCs.",
   look: [
-    "The timeline has Execution at 08:41:19 on WKS-CORP-14.",
+    "The timeline has Execution at 08:41:19 on WKS-CORP-14, as HALCYON\\j.harbor: the detection was read whole.",
     "WKS-CORP-14 is blue: BlueMeld knew the machine from the asset list, by its short name and its full one.",
     "The loader's SHA-256 and MD5 are IOCs at once. In this organization an analyst's flag counts.",
   ],
@@ -171,12 +159,18 @@ const ingress: Step = {
   does: "Adds the Falcon event and flags beacon.dll's hash, the domain and the address as IOCs.",
   look: [
     "The domain, the address and beacon.dll's hash are marked as IOCs.",
+    "The timeline has the download at 08:42:55, from WKS-CORP-14 to 203.0.113.50.",
     "203.0.113.50 is on the network map in grey space: outside, and nobody has called it the attacker's yet.",
   ],
   screens: ["Observables tab", "Systems tab"],
   check: async (h) => {
     const b = await boardOne(h);
-    return [iocs(b, "The attacker's domain, address and second file are IOCs", [C2, C2_IP, BEACON_SHA])];
+    const pulled = (e: Parameters<typeof at>[0]): boolean =>
+      at(e, "connection", "08:42:55") && e.source?.label === HOST && e.target?.label === C2_IP;
+    return [
+      iocs(b, "The attacker's domain, address and second file are IOCs", [C2, C2_IP, BEACON_SHA]),
+      events(b, "The download, WKS-CORP-14 to 203.0.113.50 at 08:42", pulled),
+    ];
   },
 };
 

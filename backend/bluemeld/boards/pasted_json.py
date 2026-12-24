@@ -12,9 +12,9 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass
 from typing import Any, Final
 
+from .log_records import LogRecord
 from .timestamps import TIME_KEYS
 
 # The fields a record's time is read from, the first one it has: the time keys, then ECS's event
@@ -29,19 +29,10 @@ _ARRAY_END: Final = "]"
 _BETWEEN_ITEMS: Final = " \t\r\n,"
 
 
-@dataclass(frozen=True)
-class JsonRecord:
-    """One object of pasted JSON: where it starts in the text, the object on one line with dotted
-    keys, and the text its time is read from (its first time field, else the whole line)."""
-
-    offset: int
-    line: str
-    time_text: str
-
-
-def json_records(text: str) -> list[JsonRecord] | None:
-    """The records of pasted JSON, in order; None when the text is not one object, an array of
-    objects, or objects one after another."""
+def json_records(text: str) -> list[LogRecord] | None:
+    """The records of pasted JSON, in order: each object on one line with dotted keys, its time read
+    from its first time field, else from the whole line. None when the text is not one object, an array
+    of objects, or objects one after another."""
     objects = _objects(text)
     if objects is None:
         return None
@@ -107,9 +98,9 @@ def _dotted(obj: Mapping[str, Any], prefix: str = "", depth: int = 0) -> dict[st
     return out
 
 
-def _record(offset: int, obj: Mapping[str, Any]) -> JsonRecord:
+def _record(offset: int, obj: Mapping[str, Any]) -> LogRecord:
     fields = _dotted(obj)
     line = json.dumps(fields, ensure_ascii=False, default=str)
     time_key = next((k for k in RECORD_TIME_KEYS if k in fields), None)
     time_text = json.dumps({time_key: fields[time_key]}, default=str) if time_key else line
-    return JsonRecord(offset=offset, line=line, time_text=time_text)
+    return LogRecord(offset=offset, line=line, time_text=time_text)
