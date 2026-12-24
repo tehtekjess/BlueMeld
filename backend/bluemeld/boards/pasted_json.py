@@ -54,17 +54,21 @@ def _objects(text: str) -> list[tuple[int, dict[str, Any]]] | None:
     return None
 
 
+def _next_item(text: str, pos: int) -> int:
+    """Where the array's next item starts, or its end, from `pos` on."""
+    while pos < len(text) and text[pos] in _BETWEEN_ITEMS:
+        pos += 1
+    return pos
+
+
 def _array_items(text: str, pos: int) -> Iterator[tuple[int, dict[str, Any]]]:
     """The objects of the array whose items start at `pos`, with where each starts."""
     decoder = json.JSONDecoder()
-    while True:
-        while pos < len(text) and text[pos] in _BETWEEN_ITEMS:
-            pos += 1
-        if pos >= len(text) or text[pos] == _ARRAY_END:
-            return
+    pos = _next_item(text, pos)
+    while pos < len(text) and text[pos] != _ARRAY_END:
         obj, pos_after = decoder.raw_decode(text, pos)
         yield pos, obj
-        pos = pos_after
+        pos = _next_item(text, pos_after)
 
 
 def _stream(text: str, pos: int) -> list[tuple[int, dict[str, Any]]] | None:
