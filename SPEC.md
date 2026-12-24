@@ -6082,7 +6082,7 @@ The Intel console's Requirements page (Part 10), as {Management} has it: **Add a
     - Map buttons: **Zoom in**, **Zoom out**, and **Toggle fit all**, whose tooltip alternates between "Fit everything" and "Follow the action".
     - State legend: **Untouched**, **Touched**, **Compromised**, **Contained**.
     - **Description card**: before play it shows "Ready", "N steps", and "Press play (space) to watch what happened, in order. Use the arrow keys to step." During play it shows:
-      - the kind (Delivery, Connection, Execution, Sign-in, Persistence, Movement, Discovery, Exfiltration, Containment, or Activity), "N events" when the step groups more than one, and "time unknown" when its time is;
+      - the kind (Delivery, Connection, Execution, Sign-in, Persistence, Credential access, Movement, Discovery, Exfiltration, Containment, or Activity), "N events" when the step groups more than one, and "time unknown" when its time is;
       - the title and the management text;
       - **Technique** (id and gloss), **Report** (key and vN), **Actor**, **Who** (when it differs from the actor), **When** ("Time unknown" without a time), and **Board**;
       - in a version replay, the step's released evidence, at most 6: images as thumbnails, text excerpts and files as rows naming their kind ("Text excerpt", "File") and caption (actor and brief replays carry no evidence);
